@@ -723,4 +723,30 @@ theorem eResetRightLast (ks : List Nat) (k : Nat) (R : List (TokR × Nat)) :
 #print axioms eResetSequence
 #print axioms eResetRightLast
 
+
+/-- A prepared starting C with no bad E pullback prefix. C itself
+starts W2 rather than O2. This does not claim authentic reachability. -/
+private def preparedCPreimage : Config :=
+  ⟨.mCL, [(.W, 1), (.Z, 0), (.O, 0)], [(.O, 0), (.W, 0)]⟩
+
+theorem preparedCPreimageReturnsBad :
+    runMacro 8 preparedCPreimage =
+      some ⟨.mCL, [(.O, 1), (.W, 0), (.O, 1), (.Z, 0), (.O, 0)], [(.O, 2)]⟩ := by
+  rfl
+
+theorem preparedCPreimageHitsERow :
+    runMacro 10 preparedCPreimage =
+      some ⟨.mEL, [(.O, 1), (.Z, 0), (.O, 0)], [(.W, 1), (.O, 1)]⟩ := by
+  rfl
+
+theorem preparedCPreimageGuardPath :
+    (List.range 11).all (fun i =>
+      (runMacro i preparedCPreimage).elim false (fun s =>
+        validSideL s.L && validSideR s.R && accMode s.mode (dfaL s.L) (dfaR s.R))) = true := by
+  decide
+
+#print axioms preparedCPreimageReturnsBad
+#print axioms preparedCPreimageHitsERow
+#print axioms preparedCPreimageGuardPath
+
 end BB6.H452
