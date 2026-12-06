@@ -1,0 +1,38 @@
+// Finite discrimination and provenance audit. No all-time verdict.
+"use strict";
+const { step, start } = require("./h452-frontier.cjs");
+const max = Number(process.argv[2] ?? 1000000);
+if (!Number.isSafeInteger(max) || max <= 0) throw Error("positive safe-integer limit required");
+const [A,B,C,E,F]=[0,1,2,4,5];
+const is=(s,i,t,n)=>s[i]?.[0]===t&&(n===undefined||s[i][1]===n);
+const X=(s,i)=>is(s,i,"Z",1)&&is(s,i+1,"O",1);
+const flags={}, first={};
+function flag(key,b,i,s) {
+  flags[key]??=0;
+  if (b) { flags[key]++; first[key]??={i,s}; }
+}
+let s=start(), aThree=0;
+for(let i=0;i<max;i++){
+  const {q,l,r}=s;
+  flag("cLeftZero",q===C&&is(l,0,"Z"),i,s);
+  flag("cLeftLongOne",q===C&&is(l,0,"O")&&l[0][1]>=3,i,s);
+  flag("bLeftLongOneRightNotOne",q===B&&is(l,0,"O")&&l[0][1]>=3&&!is(r,0,"O",1),i,s);
+  flag("bLeftOneBeforeX",q===B&&is(l,0,"O",1)&&X(l,1),i,s);
+  flag("leftLongZeroBeforeOne",l.some(([t,n],j)=>t==="Z"&&n>=2&&is(l,j+1,"O",1)),i,s);
+  flag("leftConsecutiveX",l.some((_,j)=>X(l,j)&&X(l,j+2)),i,s);
+  flag("leftZeroOddWordOne",l.some(([t],j)=>t==="Z"&&is(l,j+1,"W")&&l[j+1][1]%2===1&&is(l,j+2,"O")),i,s);
+  flag("cOddWordThenOne",q===C&&is(l,0,"W")&&l[0][1]%2===1&&is(l,1,"O"),i,s);
+  flag("eTwoOrThreeBeforeX",q===E&&(is(l,0,"O",2)||is(l,0,"O",3))&&X(l,1),i,s);
+  const zo = r.flatMap(([t,n],j)=>t==="Z"&&is(r,j+1,"O")?[j]:[]);
+  flag("rightUnclassifiedZO",zo.length>1||zo.some(j=>!X(r,j)||
+    !((q===F&&j===0&&is(l,0,"O",1))||(q===B&&j===1&&is(r,0,"O",1)))),i,s);
+  if(q===A&&is(l,0,"O",3)){
+    aThree++;
+    const f=step(s), b=f&&step(f), a=b&&step(b);
+    flag("aThreeSweepMismatch",f?.q!==F||b?.q!==B||a?.q!==A||
+      !is(a.l,0,"O",1)||!is(a.r,0,"O",1)||!is(a.r,1,"Z"),i,s);
+  }
+  s=step(s);
+  if(!s) throw Error("macro reached none at "+i);
+}
+console.log(JSON.stringify({max,aThree,flags,first},null,2));
