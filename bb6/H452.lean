@@ -686,4 +686,41 @@ theorem preparedOddWordRouteValid :
 #print axioms cTwoToEWithRightLongOne
 #print axioms preparedOddWordRouteValid
 
+
+/-- Run exactly the requested number of macro transitions, propagating
+the first undefined step. -/
+def runMacro : Nat → Config → Option Config
+  | 0, s => some s
+  | n + 1, s => (stepMacro s).bind (runMacro n)
+
+/-- An arbitrary sequence of canonical O1-W reset blocks. -/
+def eResetLeft : List Nat → List (TokL × Nat) → List (TokL × Nat)
+  | [], L => L
+  | k :: ks, L => (.O, 0) :: (.W, k) :: eResetLeft ks L
+
+def eResetRight : List Nat → List (TokR × Nat) → List (TokR × Nat)
+  | [], R => R
+  | k :: ks, R => eResetRight ks ((.W, k) :: pushZ1R R)
+
+theorem eResetSequence (ks : List Nat) (L : List (TokL × Nat))
+    (j : Nat) (R : List (TokR × Nat)) :
+    runMacro ks.length ⟨.mEL, eResetLeft ks L, (.W, j) :: R⟩ =
+      some ⟨.mEL, L, eResetRight ks ((.W, j) :: R)⟩ := by
+  induction ks generalizing j R with
+  | nil => rfl
+  | cons k ks ih =>
+    change (stepMacro ⟨.mEL, (.O, 0) :: (.W, k) :: eResetLeft ks L, (.W, j) :: R⟩).bind
+      (runMacro ks.length) = _
+    rw [eStripOneWordResetsRight]
+    exact ih k ((.Z, 0) :: (.W, j) :: R)
+
+theorem eResetRightLast (ks : List Nat) (k : Nat) (R : List (TokR × Nat)) :
+    ∃ Rt, eResetRight (ks ++ [k]) R = (.W, k) :: Rt := by
+  induction ks generalizing R with
+  | nil => exact ⟨_, rfl⟩
+  | cons j ks ih => exact ih ((.W, j) :: pushZ1R R)
+
+#print axioms eResetSequence
+#print axioms eResetRightLast
+
 end BB6.H452
