@@ -403,19 +403,19 @@ theorem bExtendsPrecursor (e : Nat) (L : List (TokL × Nat)) (R : List (TokR × 
     have h : 1+e+1 = e+2 := by omega
     rw [h]
   cases R with
-  | nil => exact ⟨_, 0, rfl, by change pushOL 1 (pushZL (e+1+1) ((.Z,0)::(.O,0)::L)) = _; rw [hz]⟩
+  | nil => exact ⟨_, 0, rfl, by change pushOL 1 (pushZL (e+1+1) ((.Z,0)::(.O,0)::L)) = _; rw [hz] <;> rfl⟩
   | cons p tail =>
     rcases p with ⟨t,n⟩
     cases t with
     | O => exact False.elim (adjacentR _ _ _ hv)
-    | W => exact ⟨_, 0, rfl, by change pushOL 1 (pushZL (e+1+1) ((.Z,0)::(.O,0)::L)) = _; rw [hz]⟩
+    | W => exact ⟨_, 0, rfl, by change pushOL 1 (pushZL (e+1+1) ((.Z,0)::(.O,0)::L)) = _; rw [hz] <;> rfl⟩
     | Z =>
       cases n with
-      | zero => exact ⟨_, 0, rfl, by change pushOL 1 (pushZL (e+1+1) ((.Z,0)::(.O,0)::L)) = _; rw [hz]⟩
+      | zero => exact ⟨_, 0, rfl, by change pushOL 1 (pushZL (e+1+1) ((.Z,0)::(.O,0)::L)) = _; rw [hz] <;> rfl⟩
       | succ n =>
         cases n with
-        | zero => exact ⟨_, 1, rfl, by change pushOL 2 (pushZL (e+1+1) ((.Z,0)::(.O,0)::L)) = _; rw [hz]⟩
-        | succ n => exact ⟨_, 1, rfl, by change pushOL 2 (pushZL (e+1+1) ((.Z,0)::(.O,0)::L)) = _; rw [hz]⟩
+        | zero => exact ⟨_, 1, rfl, by change pushOL 2 (pushZL (e+1+1) ((.Z,0)::(.O,0)::L)) = _; rw [hz] <;> rfl⟩
+        | succ n => exact ⟨_, 1, rfl, by change pushOL 2 (pushZL (e+1+1) ((.Z,0)::(.O,0)::L)) = _; rw [hz] <;> rfl⟩
 
 theorem cFourPrecursor (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
     stepMacro ⟨.mCL, (.O,3)::(.Z,0)::(.O,0)::L, R⟩ =
