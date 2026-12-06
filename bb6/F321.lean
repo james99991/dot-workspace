@@ -143,4 +143,153 @@ theorem stepSumGrows {a d x y : Nat} (h : step a d = some (x,y)) :
 
 #print axioms stepSumGrows
 
+
+theorem dyadicInductivePredicateMeetsDiagonal (k : Nat) (Q : Int → Int → Prop)
+    (hseed : Q 6 1)
+    (hhigh : ∀ a d, Q a d → Q (a - d - 2) (2 * d + 3))
+    (hperiodic : ∀ a d t, Q a d → Q (a + (2 : Int)^k * t) d) :
+    ∃ d : Int, Q (d + 1) d := by
+  have hall (n : Nat) : Q (ghostHigh n).1 (ghostHigh n).2 := by
+    induction n with
+    | zero => exact hseed
+    | succ n ih =>
+      have he := hhigh _ _ ih
+      cases hg : ghostHigh n with
+      | mk a d =>
+        rw [hg] at he
+        rw [ghostHigh, hg]
+        exact he
+  obtain ⟨h, t, ht⟩ := dyadicGhostGate k
+  have hw := hperiodic _ _ (-t) (hall h)
+  rw [Int.mul_neg] at hw
+  have he : (ghostHigh h).1 + -((2 : Int)^k * t) = (ghostHigh h).2 + 1 := by omega
+  rw [he] at hw
+  exact ⟨_, hw⟩
+
+theorem inductivePredicateHasLargeSum (P : Nat → Nat → Prop)
+    (hseed : P 1 1)
+    (hlive : ∀ a d, P a d → a ≠ d + 1)
+    (hclosed : ∀ a d x y, P a d → step a d = some (x,y) → P x y) :
+    ∀ b : Nat, ∃ a d : Nat, P a d ∧ b ≤ a + d := by
+  intro b
+  induction b with
+  | zero => exact ⟨1, 1, hseed, by omega⟩
+  | succ b ih =>
+    obtain ⟨a, d, hp, hb⟩ := ih
+    cases hs : step a d with
+    | none => exact (hlive a d hp ((none_iff a d).mp hs)).elim
+    | some xy =>
+      obtain ⟨x, y⟩ := xy
+      have hh := stepSumGrows hs
+      exact ⟨x, y, hclosed a d x y hp hs, by omega⟩
+
+#print axioms dyadicInductivePredicateMeetsDiagonal
+#print axioms inductivePredicateHasLargeSum
+
+
+/-- Signed High iteration from any natural starting counters. -/
+def ghostFrom (a d : Nat) : Nat → Int × Int
+  | 0 => (a, d)
+  | n + 1 =>
+    let (x, y) := ghostFrom a d n
+    (x - y - 2, 2 * y + 3)
+
+theorem ghostFromFormula (a d n : Nat) :
+    ghostFrom a d n =
+      ((a : Int) + d + 3 + n - ((d : Int) + 3) * 2^n,
+        ((d : Int) + 3) * 2^n - 3) := by
+  induction n with
+  | zero =>
+    rw [ghostFrom, Int.pow_zero, Int.mul_one]
+    apply Prod.ext
+    · change (a : Int) = (a : Int) + d + 3 + 0 - ((d : Int) + 3)
+      omega
+    · change (d : Int) = (d : Int) + 3 - 3
+      omega
+  | succ n ih =>
+    rw [ghostFrom, ih, Int.natCast_succ, Int.pow_succ]
+    have hn : ((d : Int) + 3) * (2^n * 2) = 2 * (((d : Int) + 3) * 2^n) := by ac_rfl
+    rw [hn]
+    apply Prod.ext
+    · change (a : Int) + d + 3 + n - ((d : Int) + 3) * 2^n -
+        (((d : Int) + 3) * 2^n - 3) - 2 =
+        (a : Int) + d + 3 + ((n : Int) + 1) - 2 * (((d : Int) + 3) * 2^n)
+      omega
+    · change 2 * (((d : Int) + 3) * 2^n - 3) + 3 =
+        2 * (((d : Int) + 3) * 2^n) - 3
+      omega
+
+theorem dyadicGhostFromGate (a d k : Nat) :
+    ∃ h : Nat, ∃ q : Int,
+      (ghostFrom a d h).1 - (ghostFrom a d h).2 - 1 = ((2 : Int)^k) * q := by
+  let t : Nat := 2^k - 1
+  let u : Nat := k+a+d+5
+  let j : Nat := t*u
+  let h : Nat := k+j
+  have ht : t + 1 = 2^k := by
+    have hp : (0 : Nat) < 2^k := Nat.pow_pos (by decide)
+    dsimp [t]
+    omega
+  have hNat : h + a + d + 5 = 2^k * u := by
+    rw [← ht, Nat.add_mul, Nat.one_mul]
+    dsimp [h, j, u]
+    omega
+  have hi : (h : Int) + a + d + 5 = (2 : Int)^k * (u : Int) := by
+    exact_mod_cast hNat
+  refine ⟨h, (u : Int) - 2 * ((d : Int) + 3) * 2^j, ?_⟩
+  rw [ghostFromFormula]
+  change ((a : Int) + d + 3 + h - ((d : Int) + 3) * 2^h) -
+    (((d : Int) + 3) * 2^h - 3) - 1 = _
+  have hh : (2 : Int)^h = 2^k * 2^j := by
+    change (2 : Int)^(k+j) = _
+    rw [Int.pow_add]
+  have hm : (2 : Int)^k * (2 * ((d : Int) + 3) * 2^j) =
+      2 * (((d : Int) + 3) * (2^k * 2^j)) := by ac_rfl
+  rw [hh, Int.mul_sub, hm]
+  generalize ((d : Int) + 3) * (2^k * 2^j) = P
+  omega
+
+private theorem fromSmallD (T : Nat) (P : Nat → Nat → Prop)
+    (hclosed : ∀ a d x y, P a d → step a d = some (x,y) → P x y)
+    (a d : Nat) (hp : P a d) (hs : 5*T+8 ≤ a+d) (ha : T<a) :
+    ∃ x y : Nat, P x y ∧ T<x ∧ T<y := by
+  by_cases hd : T<d
+  · exact ⟨a, d, hp, ha, hd⟩
+  · have hh : d + 2 ≤ a := by omega
+    have hr : step a d = some (a-d-2, 2*d+3) := by simp [step, hh]
+    have hg := stepSumGrows hr
+    exact fromSmallD T P hclosed _ _ (hclosed a d _ _ hp hr) (by omega) (by omega)
+termination_by T+1-d
+decreasing_by omega
+
+private theorem fromSmallA (T : Nat) (P : Nat → Nat → Prop)
+    (hclosed : ∀ a d x y, P a d → step a d = some (x,y) → P x y)
+    (a d : Nat) (hp : P a d) (hs : 5*T+8 ≤ a+d) (hd : T<d) :
+    ∃ x y : Nat, P x y ∧ T<x ∧ T<y := by
+  by_cases ha : T<a
+  · exact ⟨a, d, hp, ha, hd⟩
+  · have h₁ : ¬ d + 2 ≤ a := by omega
+    have h₂ : a ≠ d + 1 := by omega
+    have h₃ : a ≠ d := by omega
+    have h₄ : 3*a+1 ≤ d := by omega
+    have hr : step a d = some (4*a+6, d-3*a) := by simp [step, h₁, h₂, h₃, h₄]
+    have hg := stepSumGrows hr
+    exact fromSmallA T P hclosed _ _ (hclosed a d _ _ hp hr) (by omega) (by omega)
+termination_by T+1-a
+decreasing_by omega
+
+theorem inductivePredicateHasBothLarge (P : Nat → Nat → Prop)
+    (hseed : P 1 1)
+    (hlive : ∀ a d, P a d → a ≠ d + 1)
+    (hclosed : ∀ a d x y, P a d → step a d = some (x,y) → P x y)
+    (T : Nat) : ∃ a d : Nat, P a d ∧ T<a ∧ T<d := by
+  obtain ⟨a, d, hp, hs⟩ := inductivePredicateHasLargeSum P hseed hlive hclosed (5*T+8)
+  by_cases ha : T<a
+  · exact fromSmallD T P hclosed a d hp hs ha
+  · exact fromSmallA T P hclosed a d hp hs (by omega)
+
+#print axioms ghostFromFormula
+#print axioms dyadicGhostFromGate
+#print axioms inductivePredicateHasBothLarge
+
 end BB6.F321
