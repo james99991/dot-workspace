@@ -599,4 +599,39 @@ theorem aThreeSweepReturnsLeftOne (L : List (TokL × Nat))
 #print axioms aThreeSweep
 #print axioms aThreeSweepReturnsLeftOne
 
+
+/-- An E self-loop stripping O1 W sets, rather than increments, the
+right W head. Counts in this file are actual multiplicity minus one. -/
+theorem eStripOneWordResetsRight (k j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    stepMacro ⟨.mEL, (.O, 0) :: (.W, k) :: L, (.W, j) :: R⟩ =
+      some ⟨.mEL, L, (.W, k) :: (.Z, 0) :: (.W, j) :: R⟩ := by
+  rfl
+
+theorem eStripWordAddsRight (k j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    stepMacro ⟨.mEL, (.W, k) :: L, (.W, j) :: R⟩ =
+      some ⟨.mEL, L, (.W, j + k + 1) :: R⟩ := by
+  rfl
+
+theorem cWordRightOneFromSuccessorGuard (k : Nat) (L : List (TokL × Nat))
+    (R : List (TokR × Nat))
+    (h : accMode .mAR (dfaL (pushOL 3 (tailWL k L))) (dfaR R) = true) :
+    ∃ R', R = (.O, 0) :: R' := by
+  have hw : ∃ n xs, pushOL 3 (tailWL k L) = (.O, n + 2) :: xs := by
+    cases k with
+    | succ k => exact ⟨0, _, rfl⟩
+    | zero =>
+      rcases L with _ | ⟨⟨t, d⟩, Lt⟩
+      · exact ⟨0, _, rfl⟩
+      · cases t with
+        | Z => exact ⟨0, _, rfl⟩
+        | W => exact ⟨0, _, rfl⟩
+        | O => exact ⟨d + 1, _, rfl⟩
+  obtain ⟨n, xs, hg⟩ := hw
+  rw [hg] at h
+  exact aLongLeftForcesRightOne n xs R h
+
+#print axioms eStripOneWordResetsRight
+#print axioms eStripWordAddsRight
+#print axioms cWordRightOneFromSuccessorGuard
+
 end BB6.H452
