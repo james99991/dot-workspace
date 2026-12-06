@@ -36,3 +36,5 @@ jobs:
           node bb6/h452-frontier.cjs
       - name: Check F321 congruence and prepared-anchor constructions
         run: node bb6/f321-congruence-obstruction.cjs
+      - name: Replay F368 blank prefix, finite closure and prepared halt
+        run: node bb6/f368-replay.cjs
