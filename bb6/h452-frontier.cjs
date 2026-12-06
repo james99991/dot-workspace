@@ -156,6 +156,16 @@ if(require.main===module) {
   }
   console.log("Prepared E parity route: 3/3 exact literal boundaries");
 
+  let preimage={q:C,l:[["W",2],["Z",1],["O",1]],r:[["O",1],["W",1]]};
+  for (const mode of [A,F,B,A,F,B,B,C]) {
+    checkPrepared(preimage);
+    preimage=step(preimage);
+    assert.equal(preimage.q,mode);
+  }
+  assert.deepEqual(preimage.l,[["O",2],["W",1],["O",2],["Z",1],["O",1]]);
+  assert.deepEqual(preimage.r,[["O",3]]);
+  console.log("Prepared C-return preimage: 8/8 exact literal boundaries");
+
 
   const modes={}, fCases={}, arCases={};
   let s=start(), i=0, total=1, maxLeft=0, maxRight=0, maxCount=0;
