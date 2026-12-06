@@ -111,7 +111,7 @@ function check(s) {
   assert.equal(pop,ones.size,`extra ones after ${ticks} ordinary steps`);
 }
 
-function checkPrepared(s) {
+function loadPrepared(s) {
   ones.clear();
   head=0; q=s.q; ticks=0;
   let left=head-Number(s.q===A||s.q===B), right=left+1;
@@ -124,6 +124,9 @@ function checkPrepared(s) {
     }
   }
   check(s);
+}
+function checkPrepared(s) {
+  loadPrepared(s);
   const next=step(s);
   assert(next,"prepared branch yielded no successor");
   for(let j=0;j<next.k;j++) primitive();
@@ -165,6 +168,20 @@ if(require.main===module) {
   assert.deepEqual(preimage.l,[["O",2],["W",1],["O",2],["Z",1],["O",1]]);
   assert.deepEqual(preimage.r,[["O",3]]);
   console.log("Prepared C-return preimage: 8/8 exact literal boundaries");
+
+  let basin={q:C,l:[["W",2],["Z",1],["O",1]],r:[["O",1],["Z",1],["W",1]]};
+  loadPrepared(basin);
+  for(let i=0;i<58;i++) {
+    basin=step(basin);
+    assert(basin,"prepared basin stopped early");
+    for(let j=0;j<basin.k;j++) primitive();
+    check(basin);
+  }
+  assert.equal(step(basin),null);
+  assert.equal(ticks,164);
+  assert.equal(table[2*q+Number(ones.has(head))],"---");
+  console.log("Prepared C basin: literal F0 after 164 ordinary transitions");
+  ones.clear(); head=0; q=0; ticks=0;
 
 
   const modes={}, fCases={}, arCases={};
