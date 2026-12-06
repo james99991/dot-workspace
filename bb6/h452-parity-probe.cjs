@@ -6,6 +6,7 @@ if (!Number.isSafeInteger(max) || max <= 0) throw Error("positive safe-integer l
 const [A,B,C,E,F]=[0,1,2,4,5];
 const is=(s,i,t,n)=>s[i]?.[0]===t&&(n===undefined||s[i][1]===n);
 const X=(s,i)=>is(s,i,"Z",1)&&is(s,i+1,"O",1);
+const U=(s,i)=>is(s,i,"W")&&s[i][1]%2===1&&is(s,i+1,"O");
 const flags={}, first={};
 function flag(key,b,i,s) {
   flags[key]??=0;
@@ -22,6 +23,10 @@ for(let i=0;i<max;i++){
   flag("leftConsecutiveX",l.some((_,j)=>X(l,j)&&X(l,j+2)),i,s);
   flag("leftZeroOddWordOne",l.some(([t],j)=>t==="Z"&&is(l,j+1,"W")&&l[j+1][1]%2===1&&is(l,j+2,"O")),i,s);
   flag("cOddWordThenOne",q===C&&is(l,0,"W")&&l[0][1]%2===1&&is(l,1,"O"),i,s);
+  flag("eTwoBeforeOddWord",q===E&&is(l,0,"O",2)&&U(l,1),i,s);
+  flag("ePairBeforeOddWord",q===E&&X(l,0)&&U(l,2),i,s);
+  flag("eOnePairBeforeOddWord",q===E&&is(l,0,"O",1)&&X(l,1)&&U(l,3),i,s);
+  flag("eFourBeforeOddWordOddRight",q===E&&is(l,0,"O",4)&&U(l,1)&&is(r,0,"W")&&r[0][1]%2===1,i,s);
   flag("eTwoOrThreeBeforeX",q===E&&(is(l,0,"O",2)||is(l,0,"O",3))&&X(l,1),i,s);
   const zo = r.flatMap(([t,n],j)=>t==="Z"&&is(r,j+1,"O")?[j]:[]);
   flag("rightUnclassifiedZO",zo.length>1||zo.some(j=>!X(r,j)||
