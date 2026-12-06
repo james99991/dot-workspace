@@ -142,6 +142,21 @@ if(require.main===module) {
   }
   console.log("Prepared C-long-O checks: 15/15 exact literal boundaries");
 
+  // A guard-valid E source can create an odd-word left factor by
+  // E -> A -> B -> A, even when its first step does not create it.
+  let oddWord={q:E,l:[["O",4],["W",1],["O",1]],r:[["W",1]]};
+  for (const [mode,left,right] of [
+    [A,[["O",1],["W",2],["O",1]],[["W",1]]],
+    [B,[["W",3],["O",1]],[["O",1]]],
+    [A,[["O",1],["Z",1],["W",3],["O",1]],[]],
+  ]) {
+    checkPrepared(oddWord);
+    oddWord=step(oddWord);
+    assert.deepEqual([oddWord.q,oddWord.l,oddWord.r],[mode,left,right]);
+  }
+  console.log("Prepared E parity route: 3/3 exact literal boundaries");
+
+
   const modes={}, fCases={}, arCases={};
   let s=start(), i=0, total=1, maxLeft=0, maxRight=0, maxCount=0;
   primitive(); check(s);
