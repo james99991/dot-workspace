@@ -468,7 +468,10 @@ theorem dyadicPreparedAnchorCongruence (a c k lower : Nat) :
   simp only [Int.natCast_add,Int.natCast_mul,Int.natCast_pow]
   change (2 : Int)^h*(2*((c : Int)+3))-((c : Int)+5+h) =
     a+2^k*(2^(lower+j)*(2*((c : Int)+3))-(u : Int))
-  rw [hh,Int.mul_sub,← Int.mul_assoc]
+  have hmul : (2 : Int)^k * (2^(lower+j)*(2*((c : Int)+3))) =
+      (2^k * 2^(lower+j))*(2*((c : Int)+3)) := by ac_rfl
+  rw [hh,Int.mul_sub,hmul]
+  generalize (2 : Int)^k * 2^(lower+j) * (2*((c : Int)+3)) = P
   omega
 
 theorem dyadicPreparedTerminalDense (a c k lower : Nat) :
