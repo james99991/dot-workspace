@@ -292,4 +292,94 @@ theorem inductivePredicateHasBothLarge (P : Nat → Nat → Prop)
 #print axioms dyadicGhostFromGate
 #print axioms inductivePredicateHasBothLarge
 
+
+theorem dyadicAbstractHighFromMeetsDiagonal (a d k : Nat) (Q : Int → Int → Prop)
+    (hseed : Q a d)
+    (hhigh : ∀ x y, Q x y → Q (x - y - 2) (2 * y + 3))
+    (hperiodic : ∀ x y t, Q x y → Q (x + (2 : Int)^k * t) y) :
+    ∃ y : Int, Q (y + 1) y := by
+  have hall (n : Nat) : Q (ghostFrom a d n).1 (ghostFrom a d n).2 := by
+    induction n with
+    | zero => exact hseed
+    | succ n ih =>
+      have he := hhigh _ _ ih
+      cases hg : ghostFrom a d n with
+      | mk x y =>
+        rw [hg] at he
+        rw [ghostFrom, hg]
+        exact he
+  obtain ⟨h, t, ht⟩ := dyadicGhostFromGate a d k
+  have hw := hperiodic _ _ (-t) (hall h)
+  rw [Int.mul_neg] at hw
+  have he : (ghostFrom a d h).1 + -((2 : Int)^k * t) = (ghostFrom a d h).2 + 1 := by omega
+  rw [he] at hw
+  exact ⟨_, hw⟩
+
+/-- An arithmetic safety invariant may behave arbitrarily in either
+small-counter strip. Above both thresholds it is dyadic-residue based. -/
+def TailPeriodic (m T : Nat) (P : Nat → Nat → Prop) : Prop :=
+  ∀ a d b e : Nat, T < a → T < d → T < b → T < e →
+    (∃ i : Int, (b : Int) = a + (m : Int) * i) →
+    (∃ j : Int, (e : Int) = d + (m : Int) * j) → P a d → P b e
+
+theorem noDyadicTailInvariant (P : Nat → Nat → Prop) (T k : Nat)
+    (hseed : P 1 1)
+    (hlive : ∀ a d, P a d → a ≠ d + 1)
+    (hclosed : ∀ a d x y, P a d → step a d = some (x,y) → P x y)
+    (hperiodic : TailPeriodic (2^k) T P) : False := by
+  obtain ⟨a, d, hp, ha, hd⟩ := inductivePredicateHasBothLarge P hseed hlive hclosed T
+  let m : Nat := 2^k
+  have hm : 1 ≤ m := Nat.pow_pos (by decide)
+  have hc : (m : Int) = (2 : Int)^k := by
+    dsimp [m]
+    exact_mod_cast (show (2 : Nat)^k = 2^k from rfl)
+  let Q : Int → Int → Prop := fun x y =>
+    ∃ b e : Nat, P b e ∧ T<b ∧ T<e ∧
+      (∃ i : Int, (b : Int) = x + (m : Int) * i) ∧
+      (∃ j : Int, (e : Int) = y + (m : Int) * j)
+  have hQ : Q a d := by
+    exact ⟨a, d, hp, ha, hd, ⟨0, by simp⟩, ⟨0, by simp⟩⟩
+  have hHigh (x y : Int) (hq : Q x y) : Q (x-y-2) (2*y+3) := by
+    obtain ⟨b, e, hb, hbt, het, ⟨i, hi⟩, ⟨j, hj⟩⟩ := hq
+    let B : Nat := b + (e+T+3)*m
+    have hmul : e+T+3 ≤ (e+T+3)*m := by
+      simpa only [Nat.mul_one] using Nat.mul_le_mul_left (e+T+3) hm
+    have hguard : e+2 ≤ B := by dsimp [B]; omega
+    have hra : T < B-e-2 := by dsimp [B]; omega
+    have hr : step B e = some (B-e-2,2*e+3) := by simp [step, hguard]
+    have hLiftNat : B = b+m*(e+T+3) := by
+      dsimp [B]
+      rw [Nat.mul_comm m (e+T+3)]
+    have hLift : (B : Int) = (b : Int)+(m : Int)*((e+T+3 : Nat) : Int) := by
+      exact_mod_cast hLiftNat
+    have hb' : P B e := hperiodic b e B e hbt het (by dsimp [B]; omega) het
+      ⟨_, hLift⟩ ⟨0, by simp⟩ hb
+    refine ⟨B-e-2, 2*e+3, hclosed B e _ _ hb' hr, hra, by omega, ?_, ?_⟩
+    · refine ⟨i+((e+T+3 : Nat) : Int)-j, ?_⟩
+      have hN : ((B-e-2 : Nat) : Int) = (B : Int)-(e : Int)-2 := by
+        rw [Int.natCast_sub (show 2 ≤ B-e by omega),
+          Int.natCast_sub (show e≤B by omega)]
+        rfl
+      simp only [hN,hLift,hi,hj,Int.mul_sub,Int.mul_add]
+      omega
+    · refine ⟨2*j, ?_⟩
+      simp only [Int.natCast_add, Int.natCast_mul, Int.natCast_ofNat, hj]
+      have hcomm : (m : Int)*(2*j) = 2*((m : Int)*j) := by ac_rfl
+      rw [hcomm]
+      omega
+  have hPer (x y t : Int) (hq : Q x y) : Q (x+(2 : Int)^k*t) y := by
+    obtain ⟨b,e,hb,hbt,het,⟨i,hi⟩,hj⟩ := hq
+    refine ⟨b,e,hb,hbt,het,⟨i-t,?_⟩,hj⟩
+    rw [← hc, Int.mul_sub]
+    omega
+  obtain ⟨y, hy⟩ := dyadicAbstractHighFromMeetsDiagonal a d k Q hQ hHigh hPer
+  obtain ⟨b,e,hb,hbt,het,⟨i,hi⟩,⟨j,hj⟩⟩ := hy
+  have hp' : P (e+1) e := hperiodic b e (e+1) e hbt het (by omega) het
+    ⟨j-i, by simp only [Int.natCast_add, Int.natCast_ofNat, Int.mul_sub]; omega⟩
+    ⟨0, by simp⟩ hb
+  exact hlive _ _ hp' rfl
+
+#print axioms dyadicAbstractHighFromMeetsDiagonal
+#print axioms noDyadicTailInvariant
+
 end BB6.F321
