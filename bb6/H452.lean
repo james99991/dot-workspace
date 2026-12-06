@@ -254,7 +254,7 @@ theorem noneOnlyF (s : Config) (hvL : validSideL s.L = true)
         | cons r2 Rt2 =>
           rcases r2 with ⟨t2, e⟩
           cases t2 with
-          | O => exact adjacentR _ _ _ hvR
+          | O => exact False.elim (adjacentR _ _ _ hvR)
           | Z => cases e with | zero => simp [stepMacro] at hnone | succ e1 => cases e1 <;> simp [stepMacro] at hnone
           | W => cases L with
             | nil => by_cases h : e % 2 == 0 <;> simp [stepMacro, h] at hnone
@@ -277,7 +277,7 @@ theorem noneOnlyF (s : Config) (hvL : validSideL s.L = true)
             | zero => cases Lt with
               | nil => simp [stepMacro] at hnone
               | cons r2 Lt2 => rcases r2 with ⟨t2, e⟩; cases t2 with
-                | O => exact adjacentL _ _ _ hvL
+                | O => exact False.elim (adjacentL _ _ _ hvL)
                 | Z => cases e <;> simp [stepMacro] at hnone
                 | W => simp [stepMacro] at hnone
   | mEL =>
@@ -293,7 +293,7 @@ theorem noneOnlyF (s : Config) (hvL : validSideL s.L = true)
         | zero => cases Lt with
           | nil => simp [stepMacro] at hnone
           | cons r2 Lt2 => rcases r2 with ⟨t2, e⟩; cases t2 with
-            | O => exact adjacentL _ _ _ hvL
+            | O => exact False.elim (adjacentL _ _ _ hvL)
             | Z => cases e <;> simp [stepMacro] at hnone
             | W => simp [stepMacro] at hnone
   | mFL => rfl
