@@ -781,4 +781,20 @@ theorem cWTwoOneXToEWithRightZero (k : Nat) (L : List (TokL × Nat)) (R : List (
 #print axioms cWTwoOneXToEWithRightWord
 #print axioms cWTwoOneXToEWithRightZero
 
+
+private def preparedCTerminalBasin : Config :=
+  ⟨.mCL, [(.W, 1), (.Z, 0), (.O, 0)], [(.O, 0), (.Z, 0), (.W, 0)]⟩
+
+theorem preparedCTerminalBasinStops : runMacro 59 preparedCTerminalBasin = none := by
+  rfl
+
+theorem preparedCTerminalBasinGuards :
+    (List.range 59).all (fun i =>
+      (runMacro i preparedCTerminalBasin).elim false (fun s =>
+        validSideL s.L && validSideR s.R && accMode s.mode (dfaL s.L) (dfaR s.R))) = true := by
+  decide
+
+#print axioms preparedCTerminalBasinStops
+#print axioms preparedCTerminalBasinGuards
+
 end BB6.H452
