@@ -385,4 +385,47 @@ theorem badE_O1Z2O1 (L : List (TokL × Nat)) (R : List (TokR × Nat))
 #print axioms badE_Z2O1
 #print axioms badE_O1Z2O1
 
+/-- First leg of the two-macro C-to-B left-adjacency precursor. -/
+theorem cShortPrecursor (e : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    stepMacro ⟨.mCL, (.O,0)::(.Z,0)::(.O,0)::L, (.O,e)::R⟩ =
+      some ⟨.mBR, (.Z,0)::(.O,0)::L, (.O,e+1)::R⟩ := by
+  rfl
+
+/-- The B write consumes an O-run of length at least two on the right and
+    lengthens the left zero immediately before its single O. -/
+theorem bExtendsPrecursor (e : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hv : validSideR ((.O,e+1)::R) = true) :
+    ∃ s : Config, ∃ d : Nat,
+      stepMacro ⟨.mBR, (.Z,0)::(.O,0)::L, (.O,e+1)::R⟩ = some s ∧
+        s.L = (.O,d)::(.Z,e+2)::(.O,0)::L := by
+  cases R with
+  | nil => exact ⟨_, 0, rfl, rfl⟩
+  | cons p tail =>
+    rcases p with ⟨t,n⟩
+    cases t with
+    | O => exact False.elim (adjacentR _ _ _ hv)
+    | W => exact ⟨_, 0, rfl, rfl⟩
+    | Z =>
+      cases n with
+      | zero => exact ⟨_, 0, rfl, rfl⟩
+      | succ n =>
+        cases n with
+        | zero => exact ⟨_, 1, rfl, rfl⟩
+        | succ n => exact ⟨_, 1, rfl, rfl⟩
+
+theorem cFourPrecursor (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    stepMacro ⟨.mCL, (.O,3)::(.Z,0)::(.O,0)::L, R⟩ =
+      some ⟨.mAR, (.O,0)::(.Z,1)::(.O,0)::L, pushZ1R (pushOR 1 R)⟩ := by
+  rfl
+
+theorem eTwoPrecursor (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    stepMacro ⟨.mEL, (.O,1)::(.Z,0)::(.O,0)::L, R⟩ =
+      some ⟨.mAR, (.O,0)::(.Z,1)::(.O,0)::L, R⟩ := by
+  rfl
+
+#print axioms cShortPrecursor
+#print axioms bExtendsPrecursor
+#print axioms cFourPrecursor
+#print axioms eTwoPrecursor
+
 end BB6.H452
