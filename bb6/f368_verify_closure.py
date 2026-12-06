@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Compile a pinned standalone F368 Lean import closure; no upstream scripts."""
 import argparse
+import base64
 import concurrent.futures
 import hashlib
 import json
+import lzma
 import os
 import pathlib
 import re
@@ -41,6 +43,14 @@ def main():
     ).strip()
     if revision != PIN:
         raise SystemExit(f"unexpected pin {revision}")
+    # The pinned repository stores this source as a data blob. Reconstruct
+    # only the imported module and verify its upstream published checksum.
+    cover = checkout / "im-results/agent13-coverage/BB6Coverage.lean"
+    payload = lzma.decompress(base64.b64decode(cover.with_suffix(".lean.xz.b64").read_bytes()))
+    digest = hashlib.sha256(payload).hexdigest()
+    if digest != "fbe453c5c170029885ba328bfdd9262600f918a8ce2371c60ecbb843897fd6bd":
+        raise RuntimeError(f"unexpected BB6Coverage source digest: {digest}")
+    cover.write_bytes(payload)
     idx = defaultdict(list)
     for p in checkout.rglob("*.lean"):
         qname = ".".join(p.relative_to(checkout).with_suffix("").parts)
