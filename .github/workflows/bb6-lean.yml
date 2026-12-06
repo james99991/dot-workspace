@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'bb6/**/*.lean'
+      - 'bb6/**/*.cjs'
       - '.github/workflows/bb6-lean.yml'
   workflow_dispatch:
 permissions:
@@ -19,12 +20,17 @@ jobs:
           curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
-      - name: Kernel check F321
+      - name: Kernel check F321 and H452
         run: |
           set -euo pipefail
           lean +leanprover/lean4:v4.36.0-rc2 --version
           lean +leanprover/lean4:v4.36.0-rc2 bb6/F321.lean | tee lean-audit.log
+          lean +leanprover/lean4:v4.36.0-rc2 bb6/H452.lean | tee -a lean-audit.log
           if grep -Eq 'sorryAx|ofReduceBool|implemented_by' lean-audit.log; then
             echo "Unexpected proof trust dependency"
             exit 1
           fi
+      - name: Replay literal-machine boundaries
+        run: |
+          node bb6/f321-replay.cjs
+          node bb6/h452-frontier.cjs
