@@ -330,9 +330,8 @@ theorem noDyadicTailInvariant (P : Nat → Nat → Prop) (T k : Nat)
   obtain ⟨a, d, hp, ha, hd⟩ := inductivePredicateHasBothLarge P hseed hlive hclosed T
   let m : Nat := 2^k
   have hm : 1 ≤ m := Nat.pow_pos (by decide)
-  have hc : (m : Int) = (2 : Int)^k := by
-    dsimp [m]
-    exact_mod_cast (show (2 : Nat)^k = 2^k from rfl)
+  have hc : (m : Int) = (2 : Int)^k := by dsimp [m]
+  change TailPeriodic m T P at hperiodic
   let Q : Int → Int → Prop := fun x y =>
     ∃ b e : Nat, P b e ∧ T<b ∧ T<e ∧
       (∃ i : Int, (b : Int) = x + (m : Int) * i) ∧
@@ -363,7 +362,7 @@ theorem noDyadicTailInvariant (P : Nat → Nat → Prop) (T k : Nat)
       simp only [hN,hLift,hi,hj,Int.mul_sub,Int.mul_add]
       omega
     · refine ⟨2*j, ?_⟩
-      simp only [Int.natCast_add, Int.natCast_mul, Int.natCast_ofNat, hj]
+      simp only [Int.natCast_add, Int.natCast_mul, hj]
       have hcomm : (m : Int)*(2*j) = 2*((m : Int)*j) := by ac_rfl
       rw [hcomm]
       omega
@@ -375,11 +374,67 @@ theorem noDyadicTailInvariant (P : Nat → Nat → Prop) (T k : Nat)
   obtain ⟨y, hy⟩ := dyadicAbstractHighFromMeetsDiagonal a d k Q hQ hHigh hPer
   obtain ⟨b,e,hb,hbt,het,⟨i,hi⟩,⟨j,hj⟩⟩ := hy
   have hp' : P (e+1) e := hperiodic b e (e+1) e hbt het (by omega) het
-    ⟨j-i, by simp only [Int.natCast_add, Int.natCast_ofNat, Int.mul_sub]; omega⟩
+    ⟨j-i, by simp only [Int.natCast_add, Int.mul_sub]; omega⟩
     ⟨0, by simp⟩ hb
   exact hlive _ _ hp' rfl
 
 #print axioms dyadicAbstractHighFromMeetsDiagonal
 #print axioms noDyadicTailInvariant
+
+
+/-- The anchor giving a genuine block of h High moves, then the
+terminal diagonal, in the chosen phase c. -/
+def preparedHighAnchor (h c : Nat) : Nat :=
+  2^h * (2*(c+3)) - (c+5+h)
+
+private theorem twoPowGeIndexPlusOne (h : Nat) : h+1 ≤ 2^h := by
+  induction h with
+  | zero => decide
+  | succ h ih =>
+    rw [Nat.pow_succ]
+    omega
+
+private theorem preparedAnchorBudget (h c : Nat) :
+    c+5+h+(c+1+h) ≤ 2^h * (2*(c+3)) := by
+  have hp := twoPowGeIndexPlusOne h
+  have hm := Nat.mul_le_mul_right (2*(c+3)) hp
+  rw [Nat.add_mul, Nat.one_mul] at hm
+  have hh : h*2 ≤ h*(2*(c+3)) := Nat.mul_le_mul_left h (by omega)
+  omega
+
+theorem preparedAnchorLarge (h c : Nat) : c+1+h ≤ preparedHighAnchor h c := by
+  have hp := preparedAnchorBudget h c
+  unfold preparedHighAnchor
+  omega
+
+theorem preparedAnchorNext (h c : Nat) :
+    step (preparedHighAnchor (h+1) c) c =
+      some (preparedHighAnchor h (2*c+3), 2*c+3) := by
+  have hg : c+2 ≤ preparedHighAnchor (h+1) c := by
+    have hh := preparedAnchorLarge (h+1) c
+    omega
+  simp only [step, if_pos hg, Option.some.injEq, Prod.mk.injEq, and_true]
+  unfold preparedHighAnchor
+  rw [Nat.pow_succ, Nat.mul_assoc]
+  have hx : 2 * (2*(c+3)) = 2*(2*c+3+3) := by omega
+  rw [hx, Nat.sub_sub, Nat.sub_sub]
+  congr 1
+  omega
+
+theorem preparedHighAnchorHalts (h c : Nat) :
+    ∃ d : Nat, run h (preparedHighAnchor h c, c) = some (d+1,d) := by
+  induction h generalizing c with
+  | zero =>
+    exact ⟨c, by simp only [run, preparedHighAnchor, Nat.pow_zero, Nat.one_mul,
+      Option.some.injEq, Prod.mk.injEq, and_true]; omega⟩
+  | succ h ih =>
+    obtain ⟨d, hd⟩ := ih (2*c+3)
+    refine ⟨d, ?_⟩
+    rw [run, preparedAnchorNext]
+    exact hd
+
+#print axioms preparedAnchorLarge
+#print axioms preparedAnchorNext
+#print axioms preparedHighAnchorHalts
 
 end BB6.F321
