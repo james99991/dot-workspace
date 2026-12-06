@@ -437,4 +437,50 @@ theorem preparedHighAnchorHalts (h c : Nat) :
 #print axioms preparedAnchorNext
 #print axioms preparedHighAnchorHalts
 
+
+theorem dyadicPreparedAnchorCongruence (a c k lower : Nat) :
+    ∃ h : Nat, ∃ t : Int, lower ≤ h ∧
+      (preparedHighAnchor h c : Int) = a + (2 : Int)^k * t := by
+  let b := k+lower
+  let v : Nat := 2^k-1
+  let u := b+a+c+5
+  let j := v*u
+  let h := b+j
+  have hv : v+1 = 2^k := by
+    have hh : (0 : Nat) < 2^k := Nat.pow_pos (by decide)
+    dsimp [v]
+    omega
+  have hNat : h + a + c + 5 = 2^k * u := by
+    rw [← hv,Nat.add_mul,Nat.one_mul]
+    dsimp [h,j,u]
+    omega
+  have hi : (h : Int) + a + c + 5 = (2 : Int)^k * (u : Int) := by
+    exact_mod_cast hNat
+  have hSub : c+5+h ≤ 2^h * (2*(c+3)) := by
+    have hb := preparedAnchorBudget h c
+    omega
+  have hh : (2 : Int)^h = 2^k * 2^(lower+j) := by
+    have ha : h = k+(lower+j) := by dsimp [h,b]; omega
+    rw [ha,Int.pow_add]
+  refine ⟨h, (2 : Int)^(lower+j)*(2*((c : Int)+3)) - (u : Int),
+    by dsimp [h,b]; omega, ?_⟩
+  rw [preparedHighAnchor, Int.natCast_sub hSub]
+  simp only [Int.natCast_add,Int.natCast_mul,Int.natCast_pow]
+  change (2 : Int)^h*(2*((c : Int)+3))-((c : Int)+5+h) =
+    a+2^k*(2^(lower+j)*(2*((c : Int)+3))-(u : Int))
+  rw [hh,Int.mul_sub,← Int.mul_assoc]
+  omega
+
+theorem dyadicPreparedTerminalDense (a c k lower : Nat) :
+    ∃ A h D : Nat, lower ≤ A ∧
+      (∃ t : Int, (A : Int) = a + (2 : Int)^k * t) ∧
+      run h (A,c) = some (D+1,D) := by
+  obtain ⟨h,t,hlo,hres⟩ := dyadicPreparedAnchorCongruence a c k lower
+  obtain ⟨D,hD⟩ := preparedHighAnchorHalts h c
+  have hl := preparedAnchorLarge h c
+  exact ⟨_,h,D,by omega,⟨t,hres⟩,hD⟩
+
+#print axioms dyadicPreparedAnchorCongruence
+#print axioms dyadicPreparedTerminalDense
+
 end BB6.F321
