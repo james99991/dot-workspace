@@ -1,0 +1,30 @@
+name: BB6 Lean verification
+on:
+  push:
+    paths:
+      - 'bb6/**/*.lean'
+      - '.github/workflows/bb6-lean.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Kernel check F321
+        run: |
+          set -euo pipefail
+          lean +leanprover/lean4:v4.36.0-rc2 --version
+          lean +leanprover/lean4:v4.36.0-rc2 bb6/F321.lean | tee lean-audit.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' lean-audit.log; then
+            echo "Unexpected proof trust dependency"
+            exit 1
+          fi
