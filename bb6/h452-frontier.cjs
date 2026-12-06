@@ -53,7 +53,7 @@ function step({q,l,r}) {
     if(!t || t!=="O") return S(A,o(t==="W"?3:1,tail(t,Math.max(0,d-1),xs)),r,1);
     if(d===1) return S(B,xs,o(1,r),2);
     if(d===2) return S(E,xs,zero(1,o(1,r)),2);
-    if(d>3) return S(A,o(1,zero(1,tail("O",d-3,xs))),zero(1,o(1,r)),5);
+    if(d>3) return S(A,o(1,zero(1,tail("O",d-4,xs))),zero(1,o(1,r)),5);
     const R=zero(1,zero(1,o(1,r)));
     if(!u||u==="Z"&&e===1) return S(C,ys,o(1,R),4);
     if(u==="Z") return S(A,o(1,tail("Z",e-2,ys)),o(1,R),5);
@@ -110,7 +110,38 @@ function check(s) {
   }
   assert.equal(pop,ones.size,`extra ones after ${ticks} ordinary steps`);
 }
+
+function checkPrepared(s) {
+  ones.clear();
+  head=0; q=s.q; ticks=0;
+  let left=head-Number(s.q===A||s.q===B), right=left+1;
+  for(const [side,sign,pos] of [[s.l,-1,left],[s.r,1,right]]) {
+    let i=pos;
+    for(const [t,d] of side) for(let j=0;j<d;j++) {
+      if(t==="O") ones.add(i);
+      if(t==="W") { ones.add(i+sign); ones.add(i+2*sign); i+=sign*2; }
+      i+=sign;
+    }
+  }
+  check(s);
+  const next=step(s);
+  assert(next,"prepared branch yielded no successor");
+  for(let j=0;j<next.k;j++) primitive();
+  check(next);
+  ones.clear(); head=0; q=0; ticks=0;
+}
+
 if(require.main===module) {
+  // At C with a left O run of length >=4 and right O1, the source
+  // DFA pair is (7,1), which the pinned guard accepts. These independent
+  // literal cases cover the branch that the early blank replay misses.
+  for(let d=4;d<=8;d++) {
+    for(const tail of [[],[["Z",1],["O",1]],[["W",2],["O",2]]]) {
+      checkPrepared({q:C,l:[["O",d],...tail],r:[["O",1]]});
+    }
+  }
+  console.log("Prepared C-long-O checks: 15/15 exact literal boundaries");
+
   const modes={}, fCases={}, arCases={};
   let s=start(), i=0, total=1, maxLeft=0, maxRight=0, maxCount=0;
   primitive(); check(s);
