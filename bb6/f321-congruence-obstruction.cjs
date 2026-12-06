@@ -23,12 +23,13 @@ function factors(m) {
 function gap(h,m,a,d) {
   return mod(a+d+5n+h-2n*(d+3n)*powMod(2n,h,m),m);
 }
-function witness(m,a=6n,d=1n,want=0n) {
+function witness(m,a=6n,d=1n,want=0n,atLeast=0n) {
   if(m<1n||a<0n||d<0n) throw Error("positive modulus and natural counters required");
   const fs=factors(m);
   const two=fs[0]?.p===2n?fs.shift():{e:0,q:1n};
   const v=BigInt(two.e);
-  let h=v+mod(want-a-d-5n-v,two.q);
+  const low=atLeast>v?atLeast:v;
+  let h=low+mod(want-a-d-5n-low,two.q);
   let period=two.q, fixed=two.q;
   assert.equal(gap(h,fixed,a,d),mod(want,fixed));
   for (const {p,e,q} of fs) {
@@ -57,6 +58,17 @@ function residues(h,m,a=6n,d=1n) {
   const D=mod((d+3n)*powMod(2n,h,m),m);
   return [mod(a+d+3n+h-D,m),mod(D-3n,m)];
 }
+function preparedAnchor(h,c) {
+  return 2n*(c+3n)*(1n<<h)-c-5n-h;
+}
+function preparedReplay(R,c,h) {
+  let a=R,d=c;
+  for(let i=0n;i<h;i++){
+    assert(a>=d+2n);
+    [a,d]=[a-d-2n,2n*d+3n];
+  }
+  assert.equal(a,d+1n);
+}
 function regress(h,m,a,d) {
   if(h>100n) return;
   let [x,y]=[mod(a,m),mod(d,m)];
@@ -76,6 +88,14 @@ if(require.main===module){
     assert.equal(x,mod(y+1n,m));
     const a2=2n*m+7n,d2=(m%9n)+2n,want=1n-m;
     regress(witness(m,a2,d2,want),m,a2,d2);
+  }
+  // Unlike the re-lifted abstract execution, each prepared anchor
+  // here has a genuinely legal complete High block all the way to halt.
+  for(let m=1n;m<=64n;m++) for(const c of [1n,2n]){
+    const target=m-1n,h=witness(m,target,c,0n,12n);
+    const R=preparedAnchor(h,c);
+    assert.equal(mod(R,m),target);
+    preparedReplay(R,c,h);
   }
   const specs=process.argv.slice(2);
   const moduli=specs.length ? specs.map(BigInt) :
