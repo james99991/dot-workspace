@@ -749,4 +749,36 @@ theorem preparedCPreimageGuardPath :
 #print axioms preparedCPreimageHitsERow
 #print axioms preparedCPreimageGuardPath
 
+
+/-- Any two-word C head immediately before X has this E preimage.
+The exact right count is irrelevant for the exposed left row. -/
+theorem cWTwoXToEWithRightWord (k : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    ∃ Rt, runMacro 10
+      ⟨.mCL, (.W, 1) :: (.Z, 0) :: (.O, 0) :: L, (.O, 0) :: (.W, k) :: R⟩ =
+      some ⟨.mEL, (.O, 1) :: (.Z, 0) :: (.O, 0) :: L, Rt⟩ := by
+  exact ⟨_, rfl⟩
+
+theorem cWTwoXToEWithRightZero (k : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    ∃ Rt, runMacro 9
+      ⟨.mCL, (.W, 1) :: (.Z, 0) :: (.O, 0) :: L, (.O, 0) :: (.Z, k) :: R⟩ =
+      some ⟨.mEL, (.O, 1) :: (.Z, 0) :: (.O, 0) :: L, Rt⟩ := by
+  exact ⟨_, rfl⟩
+
+theorem cWTwoOneXToEWithRightWord (k : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    ∃ Rt, runMacro 10
+      ⟨.mCL, (.W, 1) :: (.O, 0) :: (.Z, 0) :: (.O, 0) :: L, (.O, 0) :: (.W, k) :: R⟩ =
+      some ⟨.mEL, (.O, 2) :: (.Z, 0) :: (.O, 0) :: L, Rt⟩ := by
+  exact ⟨_, rfl⟩
+
+theorem cWTwoOneXToEWithRightZero (k : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    ∃ Rt, runMacro 9
+      ⟨.mCL, (.W, 1) :: (.O, 0) :: (.Z, 0) :: (.O, 0) :: L, (.O, 0) :: (.Z, k) :: R⟩ =
+      some ⟨.mEL, (.O, 2) :: (.Z, 0) :: (.O, 0) :: L, Rt⟩ := by
+  exact ⟨_, rfl⟩
+
+#print axioms cWTwoXToEWithRightWord
+#print axioms cWTwoXToEWithRightZero
+#print axioms cWTwoOneXToEWithRightWord
+#print axioms cWTwoOneXToEWithRightZero
+
 end BB6.H452
