@@ -1,0 +1,148 @@
+// Independent executable transcription of H452's guarded word-stack map.
+// Model and source soundness: Google DeepMind Cryptids, Apache-2.0,
+// revision ab67d842db2f8a93efec9419fcdcb9ed19f495df, H452/PriorGuarded.lean.
+// This runner does not implement the upstream DFA guard and is not a proof.
+// Counters here are actual token multiplicities (the Lean d field is one less).
+"use strict";
+const assert = require("node:assert/strict");
+const [A,B,C,E,F]=[0,1,2,4,5];
+const S=(q,l,r,k)=>({q,l,r,k});
+const tag=x=>x?.[0], n=x=>x?.[1]??0;
+const tail=(t,k,x)=>k ? [[t,k],...x] : x;
+function push(t,k,x) {
+  if(!k) return x;
+  return tag(x[0])===t ? [[t,k+n(x[0])],...x.slice(1)] : [[t,k],...x];
+}
+function zero(k,x) {
+  if(!k || !x.length) return x;
+  if(tag(x[0])!=="O" || n(x[0])<2) return push("Z",k,x);
+  return tail("Z",k-1,push("W",1,tail("O",n(x[0])-2,x.slice(1))));
+}
+function pairs(k,x) {
+  if(!k) return x;
+  const r=[];
+  for(let i=1;i<k;i++) r.push(["Z",1],["O",1]);
+  return r.concat(zero(1,push("O",1,x)));
+}
+const o=(k,x)=>push("O",k,x), w=(k,x)=>push("W",k,x);
+function step({q,l,r}) {
+  const x = (q===A||q===B) ? r : l;
+  const t=tag(x[0]), d=n(x[0]), u=tag(x[1]), e=n(x[1]);
+  const xs=x.slice(1), ys=x.slice(2);
+  if(q===A) {
+    if(!t || t==="Z"&&d===1) return S(B,o(1,l),xs,1);
+    if(t==="Z") return S(C,o(1,l),o(1,tail("Z",d-2,xs)),2);
+    if(t==="O") return S(F,l,zero(1,tail("O",d-1,xs)),1);
+    const k=d-1;
+    const L=w(k,zero(1,o(1,l)));
+    return k%2 ? S(A,o(1,L),xs,8*(k+1)) : S(B,L,o(1,xs),8*k+4);
+  }
+  if(q===B) {
+    if(!t) return S(C,l,[["O",1]],1);
+    if(t!=="O") return S(C,l,o(t==="W"?3:1,tail(t,d-1,xs)),1);
+    const L=zero(d,l), k=3*(d-1);
+    if(!u||u==="Z"&&e===1) return S(A,o(1,L),ys,k+2);
+    if(u==="Z"&&e===2) return S(B,o(2,L),ys,k+3);
+    if(u==="Z") return S(C,o(2,L),o(1,tail("Z",e-3,ys)),k+4);
+    if(u==="O") return null;
+    if(l.length) return S(F,o(1,L),zero(1,o(1,tail("W",e-1,ys))),k+3);
+    return e%2 ? S(A,[["O",1],["W",e]],ys,k+12+8*(e-1))
+      : S(B,[["W",e]],o(1,ys),k+16+8*(e-2));
+  }
+  if(q===C) {
+    if(!t || t!=="O") return S(A,o(t==="W"?3:1,tail(t,Math.max(0,d-1),xs)),r,1);
+    if(d===1) return S(B,xs,o(1,r),2);
+    if(d===2) return S(E,xs,zero(1,o(1,r)),2);
+    if(d>3) return S(A,o(1,zero(1,tail("O",d-3,xs))),zero(1,o(1,r)),5);
+    const R=zero(1,zero(1,o(1,r)));
+    if(!u||u==="Z"&&e===1) return S(C,ys,o(1,R),4);
+    if(u==="Z") return S(A,o(1,tail("Z",e-2,ys)),o(1,R),5);
+    if(u==="W") return S(E,ys,w(e,R),3*e+3);
+    return null;
+  }
+  if(q===E) {
+    if(!t||t==="Z"&&d===1) return S(C,xs,o(1,r),1);
+    if(t==="Z") return S(A,o(1,tail("Z",d-2,xs)),o(1,r),2);
+    if(t==="W") return S(E,xs,w(d,r),3*d);
+    if(d>1) return S(A,o(1,zero(1,tail("O",d-2,xs))),r,3);
+    const R=zero(1,r);
+    if(!u||u==="Z"&&e===1) return S(C,ys,o(1,R),2);
+    if(u==="Z") return S(A,o(1,tail("Z",e-2,ys)),o(1,R),3);
+    if(u==="W") return S(E,ys,w(e,R),3*e+1);
+    return null;
+  }
+  if(t!=="O") return null;
+  if(d%2===0) return S(F,xs,pairs(d/2,r),d);
+  if(u==="O") return null;
+  return S(B,o(u==="W"?3:1,tail(u,Math.max(0,e-1),ys)),o(1,pairs((d-1)/2,r)),d+1);
+}
+const start=()=>S(B,[["O",1]],[],1);
+module.exports={step,start};
+
+// The split is between head-1 and head in AR/BR, and between head and
+// head+1 in CL/EL/FL. Each stack is stored nearest cell first.
+const table="1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA".replaceAll("_","").match(/.{3}/g);
+const ones=new Set();
+let head=0,q=0,ticks=0;
+function primitive() {
+  const x=table[2*q+Number(ones.has(head))];
+  assert.notEqual(x,"---","literal ran into a halt");
+  if(x[0]==="1") ones.add(head); else ones.delete(head);
+  head+=x[1]==="R" ? 1 : -1;
+  q=x.charCodeAt(2)-65;
+  ticks++;
+}
+function check(s) {
+  assert.equal(q,s.q,`wrong mode after ${ticks} ordinary steps`);
+  let pop=0;
+  let left=head-Number(s.q===A||s.q===B), right=left+1;
+  for(const [side,sign,pos] of [[s.l,-1,left],[s.r,1,right]]) {
+    let i=pos;
+    for(const [t,d] of side) for(let j=0;j<d;j++) {
+      if(t==="O") { assert(ones.has(i),`expected one at ${i} after ${ticks}`); pop++; }
+      if(t==="W") {
+        assert(ones.has(i+sign)&&ones.has(i+2*sign),`wrong word at ${i} after ${ticks}`);
+        pop+=2;
+        i+=sign*2;
+      }
+      i+=sign;
+    }
+  }
+  assert.equal(pop,ones.size,`extra ones after ${ticks} ordinary steps`);
+}
+if(require.main===module) {
+  const modes={}, fCases={}, arCases={};
+  let s=start(), i=0, total=1, maxLeft=0, maxRight=0, maxCount=0;
+  primitive(); check(s);
+  const limit=Number(process.argv[2]??100_000);
+  assert(Number.isSafeInteger(limit)&&limit>=2000);
+  for(;i<limit;i++) {
+    modes[s.q]=(modes[s.q]??0)+1;
+    if(s.q===A) {
+      const code=[tag(s.l[0])??"-",n(s.l[0])].join("/");
+      arCases[code]=(arCases[code]??0)+1;
+    }
+    if(s.q===F) {
+      const t=tag(s.l[0])??"-", d=n(s.l[0]), u=tag(s.l[1])??"-";
+      const code=[t,d%2===0?"even":"odd",u].join("/");
+      fCases[code]=(fCases[code]??0)+1;
+    }
+    const next=step(s);
+    assert(next,`macro reached none at ${i}`);
+    assert(Number.isSafeInteger(next.k)&&next.k>0);
+    maxLeft=Math.max(maxLeft,next.l.length);
+    maxRight=Math.max(maxRight,next.r.length);
+    for(const [_,n] of [...next.l,...next.r]) {
+      assert(Number.isSafeInteger(n)&&n>0);
+      maxCount=Math.max(maxCount,n);
+    }
+    if(i<2000) {
+      for(let j=0;j<next.k;j++) primitive();
+      check(next);
+    }
+    total+=next.k;
+    assert(Number.isSafeInteger(total));
+    s=next;
+  }
+  console.log({macros:i, directCheckMacros:2000, checkedPrimitiveSteps:ticks, total, modes, arCases, fCases, maxLeft,maxRight,maxCount});
+}
