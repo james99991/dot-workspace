@@ -537,4 +537,66 @@ theorem fLongLeftForcesNonemptyRight (d : Nat) (L : List (TokL × Nat))
 #print axioms aLongLeftForcesRightOne
 #print axioms fLongLeftForcesNonemptyRight
 
+
+/-- Left stack after the odd, three-one F move. -/
+def fThreeLeft : List (TokL × Nat) → List (TokL × Nat)
+  | [] => [(.O, 0)]
+  | (.Z, e) :: Lt => pushOL 1 (tailZL e Lt)
+  | (.W, e) :: Lt => pushOL 3 (tailWL e Lt)
+  | (.O, _) :: _ => [] -- impossible under the canonical guard
+
+/-- A with exactly three left ones visits F, then B, then returns to
+A. The original right O1 has been consumed and replaced before
+the (incremented or newly inserted) right zero run. -/
+theorem aThreeSweep (L : List (TokL × Nat)) (R Rt : List (TokR × Nat)) (z : Nat)
+    (hv : validSideL ((.O, 2) :: L) = true)
+    (hz : pushZ1R R = (.Z, z) :: Rt) :
+    (stepMacro ⟨.mAR, (.O, 2) :: L, (.O, 0) :: R⟩).bind
+      (fun s => (stepMacro s).bind stepMacro) =
+    some ⟨.mAR, pushOL 1 (pushZ1L (fThreeLeft L)), (.O, 0) :: (.Z, z) :: Rt⟩ := by
+  change (stepMacro ⟨.mFL, (.O, 2) :: L, pushZ1R R⟩).bind stepMacro = _
+  rw [hz]
+  rcases L with _ | ⟨⟨t, d⟩, Lt⟩
+  · rfl
+  · cases t with
+    | O => exact (adjacentL 2 d Lt hv).elim
+    | Z => rfl
+    | W => rfl
+
+private theorem oAfterSingleZero (n : Nat) (L : List (TokL × Nat)) :
+    ∃ Lt, pushOL 1 (pushZ1L ((.O, n) :: L)) = (.O, 0) :: Lt := by
+  rcases n with _ | _ | n
+  · exact ⟨_, rfl⟩
+  · rcases L with _ | ⟨⟨t, d⟩, Lt⟩
+    · exact ⟨_, rfl⟩
+    · cases t <;> exact ⟨_, rfl⟩
+  · exact ⟨_, rfl⟩
+
+private theorem oAfterPositiveWrite (k : Nat) (L : List (TokL × Nat)) :
+    ∃ n Lt, pushOL (k + 1) L = (.O, n) :: Lt := by
+  rcases L with _ | ⟨⟨t, d⟩, Lt⟩
+  · exact ⟨_, _, rfl⟩
+  · cases t <;> exact ⟨_, _, rfl⟩
+
+theorem aThreeSweepReturnsLeftOne (L : List (TokL × Nat))
+    (hv : validSideL ((.O, 2) :: L) = true) :
+    ∃ Lt, pushOL 1 (pushZ1L (fThreeLeft L)) = (.O, 0) :: Lt := by
+  rcases L with _ | ⟨⟨t, d⟩, Lt⟩
+  · exact ⟨_, rfl⟩
+  · cases t with
+    | O => exact (adjacentL 2 d Lt hv).elim
+    | Z =>
+      obtain ⟨n, xs, h⟩ := oAfterPositiveWrite 0 (tailZL d Lt)
+      change ∃ ys, pushOL 1 (pushZ1L (pushOL 1 (tailZL d Lt))) = (.O, 0) :: ys
+      rw [h]
+      exact oAfterSingleZero n xs
+    | W =>
+      obtain ⟨n, xs, h⟩ := oAfterPositiveWrite 2 (tailWL d Lt)
+      change ∃ ys, pushOL 1 (pushZ1L (pushOL 3 (tailWL d Lt))) = (.O, 0) :: ys
+      rw [h]
+      exact oAfterSingleZero n xs
+
+#print axioms aThreeSweep
+#print axioms aThreeSweepReturnsLeftOne
+
 end BB6.H452
