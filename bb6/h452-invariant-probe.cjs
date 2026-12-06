@@ -5,7 +5,7 @@ if (!Number.isSafeInteger(opts) || opts < 1) throw Error("positive safe-integer 
 const tok = (l,i,t,k) => l[i]?.[0]===t && (k===undefined || l[i]?.[1]===k);
 let s=start();
 const tally={c:0,cLeftZero:0,cLeftO3:0,cW1OOdd:0,cRightNotO:0,eRightNotW:0,bLeftZ:0,bLeftO1RightLongO:0,aRightContainsZO:0,longZOLeft:0,longZORight:0,maxEStrips:0};
-const first={};
+const first={}, leftOZO={};
 function flag(key,i,yes){
   if(yes){tally[key]++;if(!Object.hasOwn(first,key)) first[key]={i,s};}
 }
@@ -13,6 +13,10 @@ const anyZO=(x,long)=>x.some(([t,k],j)=>t==="Z"&&(!long||k>1)&&tok(x,j+1,"O"));
 let E=0;
 for(let i=0;i<opts;i++){
   const {q,l,r}=s;
+  for(let j=0;j+2<l.length;j++) if(tok(l,j,"O")&&tok(l,j+1,"Z",1)&&tok(l,j+2,"O",1)){
+    const k=[q,j===0?"top":"internal",l[j][1]].join("/");
+    leftOZO[k]=(leftOZO[k]??0)+1;
+  }
   flag("longZOLeft",i,anyZO(l,true));
   flag("longZORight",i,anyZO(r,true));
   if(q===0) flag("aRightContainsZO",i,anyZO(r,false));
@@ -35,4 +39,4 @@ for(let i=0;i<opts;i++){
   s=step(s);
   if(!s) throw Error("prepared halt from authentic macro index "+i);
 }
-console.log(JSON.stringify({opts,tally,first},null,2));
+console.log(JSON.stringify({opts,tally,first,leftOZO},null,2));
