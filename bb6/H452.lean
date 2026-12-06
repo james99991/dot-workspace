@@ -398,20 +398,24 @@ theorem bExtendsPrecursor (e : Nat) (L : List (TokL × Nat)) (R : List (TokR × 
     ∃ s : Config, ∃ d : Nat,
       stepMacro ⟨.mBR, (.Z,0)::(.O,0)::L, (.O,e+1)::R⟩ = some s ∧
         s.L = (.O,d)::(.Z,e+2)::(.O,0)::L := by
+  have hz : pushZL (e+1+1) ((.Z,0)::(.O,0)::L) = (.Z,e+2)::(.O,0)::L := by
+    change (TokL.Z,1+e+1)::(.O,0)::L = (.Z,e+2)::(.O,0)::L
+    have h : 1+e+1 = e+2 := by omega
+    rw [h]
   cases R with
-  | nil => exact ⟨_, 0, rfl, rfl⟩
+  | nil => exact ⟨_, 0, rfl, by change pushOL 1 _ = _; rw [hz]⟩
   | cons p tail =>
     rcases p with ⟨t,n⟩
     cases t with
     | O => exact False.elim (adjacentR _ _ _ hv)
-    | W => exact ⟨_, 0, rfl, rfl⟩
+    | W => exact ⟨_, 0, rfl, by change pushOL 1 _ = _; rw [hz]⟩
     | Z =>
       cases n with
-      | zero => exact ⟨_, 0, rfl, rfl⟩
+      | zero => exact ⟨_, 0, rfl, by change pushOL 1 _ = _; rw [hz]⟩
       | succ n =>
         cases n with
-        | zero => exact ⟨_, 1, rfl, rfl⟩
-        | succ n => exact ⟨_, 1, rfl, rfl⟩
+        | zero => exact ⟨_, 1, rfl, by change pushOL 2 _ = _; rw [hz]⟩
+        | succ n => exact ⟨_, 1, rfl, by change pushOL 2 _ = _; rw [hz]⟩
 
 theorem cFourPrecursor (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
     stepMacro ⟨.mCL, (.O,3)::(.Z,0)::(.O,0)::L, R⟩ =
