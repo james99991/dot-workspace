@@ -163,6 +163,13 @@ function preparedCylinder(path) {
 }
 function preparedFatalLiteral(path,limit=50000000) {
   const P=preparedCylinder(path);
+  let current=P,s="";
+  for(let i=0;i<path.length;i++){
+    assert.equal(!parity(current),path[i]==="1","constructed seed chose a different phase");
+    const a=polyStep(current,s);
+    assert.equal(a===null,i===path.length-1,"constructed seed chose a different halt index");
+    if(a){current=a.P;s=a.suffix;}
+  }
   const t=prepare(P,"");
   while(t.ticks<=limit&&transition(t)){}
   assert(t.ticks<=limit,"did not see a literal stop within prepared replay budget");
