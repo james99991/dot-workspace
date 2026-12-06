@@ -25,3 +25,7 @@ Keep exact evidence, finite experiments, and conjectures separate. Validate any 
 - Next: use the predecessor equalities to test an invariant or root-connected inverse language at the reset-to-reset boundary; consult the upstream Middle work to avoid duplicated scans. For a different angle, pin H452's `PriorGuarded.lean` at upstream revision `ab67d842db2f8a93efec9419fcdcb9ed19f495df` and extract an exact reachable-stack trace from `startCfg` to investigate a language invariant excluding the `none` branches (begin with mFL mode and the left-stack top). Don't infer nonhalting merely because the existing finite guard is preserved.
 
 Verification: [GitHub Actions run 47694629686](https://github.com/james99991/dot-workspace/actions/runs/47694629686) passed on `60e3c2d690e8af2c55b4e8087c41f52e4a0118d4`. Lean 4.36.0-rc2 accepted both stopping lemmas using only standard axioms; the short counter prefix check uses none. The finite replay is separate and remains finite evidence.
+
+## Active checkpoint: H452
+
+Read [the H452 proof target](H452.md) before resuming. The independent replay and source case split isolate a simple parity condition on reachable entries into F-left. Work on the C-left/E-left predecessor invariant or formal integration; do not extend the finite replay by default.
