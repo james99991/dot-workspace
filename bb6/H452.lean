@@ -432,4 +432,109 @@ theorem eTwoPrecursor (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
 #print axioms cFourPrecursor
 #print axioms eTwoPrecursor
 
+
+/- Pinned source finite guard, copied below verbatim except for Nat notation.
+   The following lemmas quantify over arbitrary stack tails. -/
+def rPush (r : Fin 8) (b : Fin 2) : Fin 8 :=
+  cond (Nat.beq b.val 0)
+    (cond (Nat.ble 4 r.val) (cond (Nat.ble 6 r.val) (5 : Fin 8) (4 : Fin 8)) (cond (Nat.ble 2 r.val) (cond (Nat.beq r.val 2) (4 : Fin 8) (5 : Fin 8)) (cond (Nat.beq r.val 0) (0 : Fin 8) (2 : Fin 8))))
+    (cond (Nat.ble 4 r.val) (cond (Nat.ble 6 r.val) (7 : Fin 8) (6 : Fin 8)) (cond (Nat.ble 2 r.val) (cond (Nat.beq r.val 2) (6 : Fin 8) (7 : Fin 8)) (cond (Nat.beq r.val 0) (1 : Fin 8) (3 : Fin 8))))
+
+def dfaStep (c : Fin 22) (b : Fin 2) : Fin 22 :=
+  cond (Nat.beq b.val 0)
+    (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) (2 : Fin 22) (cond (Nat.beq c.val 20) (4 : Fin 22) (17 : Fin 22))) (cond (Nat.beq c.val 16) (17 : Fin 22) (cond (Nat.beq c.val 17) (15 : Fin 22) (11 : Fin 22)))) (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) (6 : Fin 22) (cond (Nat.beq c.val 14) (18 : Fin 22) (4 : Fin 22))) (cond (Nat.beq c.val 11) (15 : Fin 22) (17 : Fin 22)))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) (11 : Fin 22) (cond (Nat.beq c.val 9) (2 : Fin 22) (14 : Fin 22))) (cond (Nat.beq c.val 5) (4 : Fin 22) (cond (Nat.beq c.val 6) (8 : Fin 22) (2 : Fin 22)))) (cond (Nat.ble 2 c.val) (cond (Nat.beq c.val 2) (4 : Fin 22) (cond (Nat.beq c.val 3) (6 : Fin 22) (4 : Fin 22))) (cond (Nat.beq c.val 0) (0 : Fin 22) (2 : Fin 22)))))
+    (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) (13 : Fin 22) (cond (Nat.beq c.val 20) (4 : Fin 22) (13 : Fin 22))) (cond (Nat.beq c.val 16) (4 : Fin 22) (cond (Nat.beq c.val 17) (16 : Fin 22) (21 : Fin 22)))) (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) (7 : Fin 22) (cond (Nat.beq c.val 14) (19 : Fin 22) (20 : Fin 22))) (cond (Nat.beq c.val 11) (16 : Fin 22) (13 : Fin 22)))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) (12 : Fin 22) (cond (Nat.beq c.val 9) (13 : Fin 22) (7 : Fin 22))) (cond (Nat.beq c.val 5) (4 : Fin 22) (cond (Nat.beq c.val 6) (9 : Fin 22) (10 : Fin 22)))) (cond (Nat.ble 2 c.val) (cond (Nat.beq c.val 2) (5 : Fin 22) (cond (Nat.beq c.val 3) (7 : Fin 22) (4 : Fin 22))) (cond (Nat.beq c.val 0) (1 : Fin 22) (3 : Fin 22)))))
+
+def accMode (m : ListCounterMode) (r : Fin 8) (c : Fin 22) : Bool :=
+  match m with
+  | .mAR => (cond (Nat.ble 4 r.val) (cond (Nat.ble 6 r.val) (cond (Nat.beq r.val 6) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) true (cond (Nat.beq c.val 20) false true)) true) (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) true (cond (Nat.beq c.val 14) true false)) true)) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) true (cond (Nat.beq c.val 5) false true)) (cond (Nat.ble 2 c.val) (cond (Nat.beq c.val 2) false (cond (Nat.beq c.val 3) true false)) true))) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) true (cond (Nat.beq c.val 20) false true)) false) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false (cond (Nat.beq c.val 9) true false)) false) false))) false) (cond (Nat.ble 2 r.val) (cond (Nat.beq r.val 2) false (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) true (cond (Nat.beq c.val 20) false true)) false) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false (cond (Nat.beq c.val 9) true false)) false) false))) (cond (Nat.beq r.val 0) false (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) false (cond (Nat.beq c.val 20) false true)) false) (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) true (cond (Nat.beq c.val 14) true false)) (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false true) (cond (Nat.beq c.val 5) false (cond (Nat.beq c.val 6) true false))) (cond (Nat.ble 2 c.val) (cond (Nat.beq c.val 2) false (cond (Nat.beq c.val 3) true false)) (cond (Nat.beq c.val 0) true false)))))))
+  | .mBR => (cond (Nat.ble 4 r.val) (cond (Nat.ble 6 r.val) (cond (Nat.beq r.val 6) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) true (cond (Nat.beq c.val 16) true false)) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false (cond (Nat.beq c.val 9) true false)) (cond (Nat.beq c.val 5) true false)) (cond (Nat.ble 2 c.val) false (cond (Nat.beq c.val 0) false true)))) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) true (cond (Nat.beq c.val 16) true (cond (Nat.beq c.val 17) false true))) (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) true (cond (Nat.beq c.val 14) true false)) (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) true (cond (Nat.beq c.val 5) true (cond (Nat.beq c.val 6) true false))) (cond (Nat.ble 2 c.val) (cond (Nat.beq c.val 2) false (cond (Nat.beq c.val 3) true false)) true)))) (cond (Nat.beq r.val 4) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) true (cond (Nat.beq c.val 20) false true)) false) (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) true false) (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false true) (cond (Nat.beq c.val 5) false (cond (Nat.beq c.val 6) false true))) (cond (Nat.ble 2 c.val) (cond (Nat.beq c.val 2) false (cond (Nat.beq c.val 3) true false)) (cond (Nat.beq c.val 0) false true)))) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) true (cond (Nat.beq c.val 20) false true)) false) (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) true false) (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false (cond (Nat.beq c.val 9) true false)) (cond (Nat.beq c.val 5) false (cond (Nat.beq c.val 6) false true))) (cond (Nat.ble 2 c.val) false (cond (Nat.beq c.val 0) false true)))))) (cond (Nat.ble 2 r.val) (cond (Nat.beq r.val 2) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) false (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) true false) false)) false) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) true (cond (Nat.beq c.val 16) true false)) (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) true false) (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false true) (cond (Nat.beq c.val 5) true false)) (cond (Nat.ble 2 c.val) (cond (Nat.beq c.val 2) false (cond (Nat.beq c.val 3) true false)) true)))) (cond (Nat.beq r.val 0) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) true (cond (Nat.beq c.val 20) false true)) false) (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) true false) (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false (cond (Nat.beq c.val 9) true false)) false) (cond (Nat.ble 2 c.val) (cond (Nat.beq c.val 2) false (cond (Nat.beq c.val 3) true false)) (cond (Nat.beq c.val 0) false true)))) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) false (cond (Nat.beq c.val 16) true false)) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) false (cond (Nat.beq c.val 5) true false)) (cond (Nat.ble 2 c.val) false (cond (Nat.beq c.val 0) true false)))))))
+  | .mCL => (cond (Nat.ble 4 r.val) (cond (Nat.ble 6 r.val) (cond (Nat.beq r.val 6) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) true (cond (Nat.beq c.val 20) false true)) false) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false (cond (Nat.beq c.val 9) true false)) false) false)) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) true (cond (Nat.beq c.val 20) false true)) false) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false (cond (Nat.beq c.val 9) true false)) (cond (Nat.beq c.val 5) false (cond (Nat.beq c.val 6) false true))) (cond (Nat.ble 2 c.val) false (cond (Nat.beq c.val 0) false true))))) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) true (cond (Nat.beq c.val 20) false true)) false) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false (cond (Nat.beq c.val 9) true false)) false) false))) (cond (Nat.ble 2 r.val) (cond (Nat.beq r.val 2) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) true (cond (Nat.beq c.val 20) false true)) false) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false (cond (Nat.beq c.val 9) true false)) false) false)) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) true (cond (Nat.beq c.val 20) false true)) false) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false (cond (Nat.beq c.val 9) true false)) false) (cond (Nat.ble 2 c.val) false (cond (Nat.beq c.val 0) false true))))) (cond (Nat.beq r.val 0) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) false (cond (Nat.beq c.val 20) false true)) false) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false (cond (Nat.beq c.val 9) true false)) false) false)) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) (cond (Nat.beq c.val 19) true (cond (Nat.beq c.val 20) false true)) false) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) false true))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) false (cond (Nat.beq c.val 9) true false)) false) (cond (Nat.ble 2 c.val) false (cond (Nat.beq c.val 0) false true)))))))
+  | .mEL => (cond (Nat.ble 4 r.val) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) false (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) false (cond (Nat.beq c.val 14) true false)) false)) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) false (cond (Nat.beq c.val 5) false (cond (Nat.beq c.val 6) true false))) false)) (cond (Nat.ble 2 r.val) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) false (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) false (cond (Nat.beq c.val 14) true false)) false)) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) false (cond (Nat.beq c.val 5) false (cond (Nat.beq c.val 6) true false))) false)) (cond (Nat.beq r.val 0) (cond (Nat.ble 11 c.val) false (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) false (cond (Nat.beq c.val 5) false (cond (Nat.beq c.val 6) true false))) false)) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) false (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) false (cond (Nat.beq c.val 14) true false)) false)) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) false (cond (Nat.beq c.val 5) false (cond (Nat.beq c.val 6) true false))) false)))))
+  | .mFL => (cond (Nat.ble 4 r.val) (cond (Nat.ble 6 r.val) (cond (Nat.beq r.val 6) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) false (cond (Nat.beq c.val 16) false true)) (cond (Nat.ble 13 c.val) (cond (Nat.beq c.val 13) false true) (cond (Nat.beq c.val 11) true false))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) true false) (cond (Nat.beq c.val 5) false (cond (Nat.beq c.val 6) true false))) (cond (Nat.ble 2 c.val) (cond (Nat.beq c.val 2) true false) (cond (Nat.beq c.val 0) true false)))) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) false (cond (Nat.beq c.val 16) false true)) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) true false))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) true false) false) false))) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) false (cond (Nat.beq c.val 16) false (cond (Nat.beq c.val 17) true false))) false) false)) (cond (Nat.ble 2 r.val) (cond (Nat.beq r.val 2) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) false (cond (Nat.beq c.val 16) false (cond (Nat.beq c.val 17) true false))) false) false) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) false (cond (Nat.beq c.val 16) false true)) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) true false))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) true false) false) false))) (cond (Nat.beq r.val 0) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) false (cond (Nat.beq c.val 16) false (cond (Nat.beq c.val 17) true false))) false) false) (cond (Nat.ble 11 c.val) (cond (Nat.ble 16 c.val) (cond (Nat.ble 19 c.val) false (cond (Nat.beq c.val 16) false (cond (Nat.beq c.val 17) true false))) (cond (Nat.ble 13 c.val) false (cond (Nat.beq c.val 11) true false))) (cond (Nat.ble 5 c.val) (cond (Nat.ble 8 c.val) (cond (Nat.beq c.val 8) true false) false) (cond (Nat.ble 2 c.val) (cond (Nat.beq c.val 2) true false) false))))))
+
+def rStepW (r : Fin 8) : Fin 8 :=
+  rPush (rPush (rPush r 1) 1) 0
+
+def rStepRec (r : Fin 8) (t : TokL) (d : Nat) : Fin 8 :=
+  match t with
+  | .Z => match d with
+          | 0 => rPush r 0
+          | _ => rPush (rPush r 0) 0
+  | .O => match d with
+          | 0 => rPush r 1
+          | 1 => rPush (rPush r 1) 1
+          | _ => rPush (rPush (rPush r 1) 1) 1
+  | .W => rStepW r
+
+def dfaL : List (TokL × Nat) → Fin 8
+  | [] => 0
+  | (t, d) :: rest => rStepRec (dfaL rest) t d
+
+def dfaStepW (c : Fin 22) : Fin 22 :=
+  dfaStep (dfaStep (dfaStep c 1) 1) 0
+
+def dfaStepRec (c : Fin 22) (t : TokR) (d : Nat) : Fin 22 :=
+  match t with
+  | .Z => match d with
+          | 0 => dfaStep c 0
+          | 1 => dfaStep (dfaStep c 0) 0
+          | 2 => dfaStep (dfaStep (dfaStep c 0) 0) 0
+          | 3 => dfaStep (dfaStep (dfaStep (dfaStep c 0) 0) 0) 0
+          | _ => dfaStep (dfaStep (dfaStep (dfaStep (dfaStep c 0) 0) 0) 0) 0
+  | .O => match d with
+          | 0 => dfaStep c 1
+          | 1 => dfaStep (dfaStep c 1) 1
+          | d' + 2 =>
+            let c3 := dfaStep (dfaStep (dfaStep c 1) 1) 1
+            if d' % 2 == 0 then c3 else dfaStep c3 1
+  | .W => match d with
+          | 0 => dfaStepW c
+          | _ => dfaStepW (dfaStepW c)
+
+def dfaR : List (TokR × Nat) → Fin 22
+  | [] => 0
+  | (t, d) :: rest => dfaStepRec (dfaR rest) t d
+
+
+private theorem leftSaturates : ∀ r : Fin 8, rPush (rPush (rPush r 1) 1) 1 = 7 := by
+  decide
+
+private theorem a7NotZero : ∀ c : Fin 22, accMode .mAR 7 (dfaStep c 0) = false := by
+  decide
+
+private theorem a7NotTwoOnes : ∀ c : Fin 22,
+    accMode .mAR 7 (dfaStep (dfaStep c 1) 1) = false := by
+  decide
+
+theorem aLongLeftForcesRightOne (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : accMode .mAR (dfaL ((.O, d + 2) :: L)) (dfaR R) = true) :
+    ∃ R', R = (.O, 0) :: R' := by
+  change accMode .mAR (rPush (rPush (rPush (dfaL L) 1) 1) 1) (dfaR R) = true at h
+  rw [leftSaturates] at h
+  rcases R with _ | ⟨⟨t, k⟩, Rt⟩
+  · have hf : accMode .mAR 7 0 = false := by decide
+    simp [dfaR, hf] at h
+  · cases t with
+    | Z =>
+      rcases k with _ | _ | _ | _ | k <;>
+        simp [dfaR, dfaStepRec, a7NotZero] at h
+    | W =>
+      cases k <;> simp [dfaR, dfaStepRec, dfaStepW, a7NotZero] at h
+    | O =>
+      rcases k with _ | _ | k
+      · exact ⟨Rt, rfl⟩
+      · simp [dfaR, dfaStepRec, a7NotTwoOnes] at h
+      · by_cases hk : k % 2 == 0 <;> simp [dfaR, dfaStepRec, hk, a7NotTwoOnes] at h
+
+theorem fLongLeftForcesNonemptyRight (d : Nat) (L : List (TokL × Nat))
+    (h : accMode .mFL (dfaL ((.O, d + 2) :: L)) (dfaR []) = true) : False := by
+  change accMode .mFL (rPush (rPush (rPush (dfaL L) 1) 1) 1) 0 = true at h
+  rw [leftSaturates] at h
+  have hf : accMode .mFL 7 0 = false := by decide
+  simp [hf] at h
+
+#print axioms aLongLeftForcesRightOne
+#print axioms fLongLeftForcesNonemptyRight
+
 end BB6.H452
