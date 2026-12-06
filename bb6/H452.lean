@@ -634,4 +634,56 @@ theorem cWordRightOneFromSuccessorGuard (k : Nat) (L : List (TokL × Nat))
 #print axioms eStripWordAddsRight
 #print axioms cWordRightOneFromSuccessorGuard
 
+
+/-- Four local forward moves for the conditional odd-word provenance
+audit. These equations do not assert root reachability or parity. -/
+theorem eTwoBeforeWord (k : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    stepMacro ⟨.mEL, (.O, 1) :: (.W, k) :: L, R⟩ =
+      some ⟨.mAR, (.O, 0) :: (.Z, 0) :: (.W, k) :: L, R⟩ := by
+  rfl
+
+theorem eZeroOneBeforeWord (k : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    stepMacro ⟨.mEL, (.Z, 0) :: (.O, 0) :: (.W, k) :: L, R⟩ =
+      some ⟨.mCL, (.O, 0) :: (.W, k) :: L, pushOR 1 R⟩ := by
+  rfl
+
+theorem eOneZeroOneBeforeWord (k : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    stepMacro ⟨.mEL, (.O, 0) :: (.Z, 0) :: (.O, 0) :: (.W, k) :: L, R⟩ =
+      some ⟨.mCL, (.O, 0) :: (.W, k) :: L, pushOR 1 (pushZ1R R)⟩ := by
+  rfl
+
+theorem eFourBeforeWord (k : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    stepMacro ⟨.mEL, (.O, 3) :: (.W, k) :: L, R⟩ =
+      some ⟨.mAR, (.O, 0) :: (.W, k + 1) :: L, R⟩ := by
+  rfl
+
+theorem cTwoToEWithRightOneWord (j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    stepMacro ⟨.mCL, (.O, 1) :: L, (.O, 0) :: (.W, j) :: R⟩ =
+      some ⟨.mEL, L, (.W, j + 1) :: R⟩ := by
+  rfl
+
+theorem cTwoToEWithRightLongOne (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+    stepMacro ⟨.mCL, (.O, 1) :: L, (.O, d + 1) :: R⟩ =
+      some ⟨.mEL, L, (.W, 0) :: (.O, d) :: R⟩ := by
+  rfl
+
+private def preparedOddWordRoute : List Config :=
+  [⟨.mEL, [(.O, 3), (.W, 0), (.O, 0)], [(.W, 0)]⟩,
+   ⟨.mAR, [(.O, 0), (.W, 1), (.O, 0)], [(.W, 0)]⟩,
+   ⟨.mBR, [(.W, 2), (.O, 0)], [(.O, 0)]⟩,
+   ⟨.mAR, [(.O, 0), (.Z, 0), (.W, 2), (.O, 0)], []⟩]
+
+theorem preparedOddWordRouteValid :
+    preparedOddWordRoute.all (fun s =>
+      validSideL s.L && validSideR s.R && accMode s.mode (dfaL s.L) (dfaR s.R)) = true := by
+  decide
+
+#print axioms eTwoBeforeWord
+#print axioms eZeroOneBeforeWord
+#print axioms eOneZeroOneBeforeWord
+#print axioms eFourBeforeWord
+#print axioms cTwoToEWithRightOneWord
+#print axioms cTwoToEWithRightLongOne
+#print axioms preparedOddWordRouteValid
+
 end BB6.H452
