@@ -103,6 +103,59 @@ function atTape(s,P,suffix){
   for(let i=0;i<bits.length;i++) if(bits[i]==="1"){if(!s.ones.has(s.head-1-i)) return false;pop++;}
   return pop===s.ones.size;
 }
+
+function clockedD(w){
+  // Separate weighted recursion on the complete, non-normalized input.
+  // Restored prefixes are charged only after the nested call returns.
+  function go(p,w,k=0){
+    const t=w[0]??"Z", tail=w.slice(1);
+    const ok=(word,ticks)=>({word,ticks});
+    const call=(base,prefix,q,word,carry=0)=>{
+      const r=go(q,word,carry);
+      if(r.word===null) return ok(null,base+r.ticks);
+      const restore=[...prefix].reduce((n,t)=>n+Tok[t].length,0);
+      return ok(prefix+r.word,base+r.ticks+restore);
+    };
+    if(p==="D"){
+      if(t==="U") return call(8,"V","D",tail);
+      if(t==="V") return call(0,"","P",tail);
+      if(t==="B") return call(10,"V","E",tail);
+      if(t==="C") return ok("U"+tail,19);
+      if(t==="b") return ok("C"+tail,7);
+      return ok("V",23);
+    }
+    if(p==="E"){
+      if(t==="U"||t==="V") return call(t==="U"?8:10,"V","E",tail);
+      if(t==="B") return ok("VC"+tail,21);
+      if(t==="C") return call(8,"","M",tail);
+      if(t==="b") return call(0,"","P",tail);
+      return ok("V",21);
+    }
+    if(p==="P"){
+      if(t==="U") return call(36,"U","P",tail);
+      if(t==="V") return call(44,"UV","D",tail);
+      if(t==="B") return call(56,"UB","D",tail);
+      if(t==="b") return call(32,"Ub","D",tail);
+      if(t==="Z") return ok("UB",79);
+      const a=go("E",tail);
+      if(a.word===null) return ok(null,39+a.ticks);
+      const b=go("D",a.word);
+      const ticks=41+a.ticks+b.ticks;
+      return b.word===null?ok(null,ticks):ok(addFour(b.word),ticks+8);
+    }
+    if(t==="U") return call(8,"","M",tail,k+1);
+    if(t==="V") return call(24+16*k,"V".repeat(k+1),"M",tail);
+    if(t==="C") return ok(null,9);
+    if(t==="Z") return ok("V".repeat(k+2)+"C",73+22*k);
+    const a=go(t==="B"?"P":"E",tail);
+    const pre=(t==="B"?5:7)+a.ticks;
+    if(a.word===null) return ok(null,pre);
+    const b=call(4+16*k,"V".repeat(k+1),"E",a.word);
+    return ok(b.word,pre+b.ticks);
+  }
+  return go("D",w);
+}
+
 function literalBlank(sections=300){
   const t={ones:new Set(),head:0,q:0,ticks:0};
   for(let i=0;i<11;i++) assert(transition(t),"literal stopped on blank entry");
@@ -111,14 +164,11 @@ function literalBlank(sections=300){
   for(let i=0;i<sections;i++){
     const a=polyStep(P,s);
     assert(a,"grammar stopped during finite blank replay");
-    const goal=physical(word(a.P)+a.suffix);
-    let population=0;
-    for(const b of goal) if(b==="1") population++;
-    const limit=t.ticks+500000;
-    do{
-      assert(transition(t),"literal stopped during finite blank replay");
-      assert(t.ticks<=limit,"did not encounter next expected return");
-    }while(t.q!==0||t.ones.size!==population||!atTape(t,a.P,a.suffix));
+
+    const clock=clockedD(word(P)+s);
+    assert.equal(clock.word,word(a.P)+a.suffix,"weighted whole-word output mismatch");
+    for(let j=0;j<4+clock.ticks;j++) assert(transition(t),"literal stopped during finite blank replay");
+    assert(atTape(t,a.P,a.suffix),"literal tape differs at the exact weighted boundary");
     P=a.P;s=a.suffix;
     streak=a.pending?streak+1:0;
     maxPending=Math.max(maxPending,streak);
@@ -161,19 +211,28 @@ function preparedCylinder(path) {
   }
   return P0;
 }
+
 function preparedFatalLiteral(path,limit=50000000) {
   const P=preparedCylinder(path);
+  const t=prepare(P,"");
   let current=P,s="";
   for(let i=0;i<path.length;i++){
     assert.equal(!parity(current),path[i]==="1","constructed seed chose a different phase");
     const a=polyStep(current,s);
     assert.equal(a===null,i===path.length-1,"constructed seed chose a different halt index");
-    if(a){current=a.P;s=a.suffix;}
+    const clock=clockedD(word(current)+s);
+    const ordinary=4+clock.ticks-Number(a===null);
+    assert(t.ticks+ordinary<=limit,"did not see a literal stop within prepared replay budget");
+    for(let j=0;j<ordinary;j++) assert(transition(t),"prepared literal stopped before the predicted boundary");
+    if(a){
+      assert.equal(clock.word,word(a.P)+a.suffix,"weighted prepared output mismatch");
+      assert(atTape(t,a.P,a.suffix),"prepared literal boundary mismatch");
+      current=a.P;s=a.suffix;
+    } else {
+      assert.equal(clock.word,null);
+      assert(!transition(t)&&t.q===3&&t.ones.has(t.head),"unexpected literal terminal query");
+    }
   }
-  const t=prepare(P,"");
-  while(t.ticks<=limit&&transition(t)){}
-  assert(t.ticks<=limit,"did not see a literal stop within prepared replay budget");
-  assert(t.q===3&&t.ones.has(t.head),"unexpected literal terminal query");
   return {degree:P.toString(2).length-1,ordinaryTicks:t.ticks,head:t.head};
 }
 if(require.main===module){
