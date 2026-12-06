@@ -17,3 +17,9 @@ Input is the all-zero, two-way-infinite tape, with head at 0 and state A. Reachi
 - **H452:** [guarded-stack proof intake](https://github.com/FlareZ123/bb6/blob/main/communications/broadcast/20261205T2132Z_Critic-one-sided-stack-counted-kernel-intake.md). Reuse the upstream blank-entry and step-soundness lemmas, and seek an invariant on the genuine orbit, not all prepared inputs.
 
 Keep exact evidence, finite experiments, and conjectures separate. Validate any finished proof against the exact table and check all theorem assumptions before reporting it.
+
+## Checkpoint: 6 December 2026
+
+- [F321.lean](F321.lean) is an independent counter-map transcription with two local stopping tests: a state stops exactly on `a=d+1`; a live predecessor leads to that diagonal exactly on `a=3d+6` (High) or `d=7a+5` (Far). These facts concern the arithmetic model, not an unconditional machine verdict. The source bridge remains upstream.
+- [f321-replay.cjs](f321-replay.cjs), run in an independent JavaScript runtime, starts from the literal all-zero machine, checks the exact counter entry at primitive step 70, and matches the first 20 counter transitions to full primitive configurations through step 140,219. A separate exact BigInt replay from (1,1) reaches 250,000 counter transitions without a gate visit (248,370 High, 700 Far, one Equal, 929 Middle). This is finite evidence, not proof.
+- Next: use the predecessor equalities to test an invariant or root-connected inverse language at the reset-to-reset boundary; consult the upstream Middle work to avoid duplicated scans. For a different angle, pin H452's `PriorGuarded.lean` at upstream revision `ab67d842db2f8a93efec9419fcdcb9ed19f495df` and extract an exact reachable-stack trace from `startCfg` to investigate a language invariant excluding the `none` branches (begin with mFL mode and the left-stack top). Don't infer nonhalting merely because the existing finite guard is preserved.
