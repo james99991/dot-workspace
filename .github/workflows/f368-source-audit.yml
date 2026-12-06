@@ -1,0 +1,43 @@
+name: F368 pinned source audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'bb6/f368_verify_closure.py'
+      - '.github/workflows/f368-source-audit.yml'
+permissions:
+  contents: read
+jobs:
+  source-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: FlareZ123/bb6
+          ref: c32e9c1ee5f19900d06c25ca5d7959ec0011924f
+          path: f368-upstream
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Compile checked upstream import closure and audit target axioms
+        run: |
+          set -euo pipefail
+          lean_bin="$(elan which --toolchain leanprover/lean4:v4.36.0-rc2 lean)"
+          python bb6/f368_verify_closure.py f368-upstream "$RUNNER_TEMP/f368-audit" "$lean_bin" --jobs 3
+      - name: Preserve source manifest and compiler logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f368-audit-receipt
+          path: |
+            ${{ runner.temp }}/f368-audit/source-manifest.json
+            ${{ runner.temp }}/f368-audit/*.log
+          if-no-files-found: warn
