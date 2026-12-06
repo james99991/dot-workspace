@@ -84,7 +84,12 @@ theorem ghostHighFormula (n : Nat) :
   | zero => rfl
   | succ n ih =>
     rw [ghostHigh, ih, Int.natCast_succ, Int.pow_succ]
-    congr 1 <;> omega
+    apply Prod.ext
+    · change 10 + (n : Int) - 4 * (2 : Int)^n - (4 * 2^n - 3) - 2 =
+        10 + ((n : Int) + 1) - 4 * (2^n * 2)
+      omega
+    · change 2 * (4 * (2 : Int)^n - 3) + 3 = 4 * (2^n * 2) - 3
+      omega
 
 /-- At every dyadic resolution the affine High orbit from the post-seed
 state meets a terminal residue. The actual High block is much shorter. -/
@@ -111,11 +116,31 @@ theorem dyadicGhostGate (k : Nat) :
   have hh : (2 : Int)^h = 2^k * 2^j := by
     change (2 : Int)^(k+j) = _
     rw [Int.pow_add]
-  rw [hh, Int.mul_sub]
-  rw [← Int.mul_assoc, Int.mul_comm ((2 : Int)^k) 8, Int.mul_assoc]
+  have hm : (2 : Int)^k * (8 * 2^j) = 8 * (2^k * 2^j) := by ac_rfl
+  rw [hh, Int.mul_sub, hm]
+  generalize (2 : Int)^k * 2^j = P
   omega
 
 #print axioms ghostHighFormula
 #print axioms dyadicGhostGate
+
+
+theorem stepSumGrows {a d x y : Nat} (h : step a d = some (x,y)) :
+    a + d < x + y := by
+  unfold step at h
+  split at h
+  · simp only [Option.some.injEq, Prod.mk.injEq] at h
+    omega
+  · split at h
+    · simp at h
+    · split at h
+      · simp only [Option.some.injEq, Prod.mk.injEq] at h
+        omega
+      · split at h
+        · simp only [Option.some.injEq, Prod.mk.injEq] at h
+          omega
+        · split at h <;> (simp only [Option.some.injEq, Prod.mk.injEq] at h; omega)
+
+#print axioms stepSumGrows
 
 end BB6.F321
