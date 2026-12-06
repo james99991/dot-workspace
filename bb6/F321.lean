@@ -22,7 +22,13 @@ theorem none_iff (a d : Nat) : step a d = none ↔ a = d + 1 := by
     omega
   · split
     · simp_all
-    · split <;> try split <;> simp_all
+    · have h : ¬ a = d + 1 := by assumption
+      simp only [h, iff_false]
+      split
+      · simp
+      · split
+        · simp
+        · split <;> simp
 
 /-- Only a High or Far predecessor can land on the stopping diagonal. -/
 theorem gate_predecessor_iff (a d : Nat) :
