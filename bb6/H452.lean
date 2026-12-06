@@ -321,4 +321,68 @@ theorem evenRunStopsNext (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × N
 #print axioms noneOnlyF
 #print axioms evenRunStopsNext
 
+/-- Existential right-stack head; no constraints on the unread tail. -/
+def StartsO (xs : List (TokR × Nat)) : Prop :=
+  ∃ e tail, xs = (.O,e)::tail
+
+theorem startsO_pushOne (R : List (TokR × Nat)) : StartsO (pushOR 1 R) := by
+  cases R with
+  | nil => exact ⟨0, [], rfl⟩
+  | cons p tail =>
+    rcases p with ⟨t,d⟩
+    cases t with
+    | O => exact ⟨d+1, tail, rfl⟩
+    | Z => exact ⟨0, (.Z,d)::tail, rfl⟩
+    | W => exact ⟨0, (.W,d)::tail, rfl⟩
+
+def macro3 (s : Config) : Option Config :=
+  ((stepMacro s).bind stepMacro).bind stepMacro
+
+def macro4 (s : Config) : Option Config :=
+  (stepMacro s).bind macro3
+
+theorem badA (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hr : StartsO R) (hd : d % 2 = 1) (hv : validSideL ((.O,d)::L) = true) :
+    macro3 ⟨.mAR, (.O,d)::L, R⟩ = none := by
+  rcases hr with ⟨e, rTail, rfl⟩
+  change (stepMacro ⟨.mFL, (.O,d)::L, pushZ1R (tailOR e rTail)⟩).bind stepMacro = none
+  exact evenRunStopsNext d L _ hd hv
+
+theorem badC_Z1O1 (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hr : StartsO R) (hv : validSideL ((.O,1)::L) = true) :
+    macro4 ⟨.mCL, (.Z,0)::(.O,0)::L, R⟩ = none := by
+  change macro3 ⟨.mAR, (.O,1)::L, R⟩ = none
+  exact badA 1 L R hr (by decide) hv
+
+theorem badC_W1Oodd (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hr : StartsO R) (hd : d % 2 = 0)
+    (hv : validSideL ((.O,d+3)::L) = true) :
+    macro4 ⟨.mCL, (.W,0)::(.O,d)::L, R⟩ = none := by
+  change macro3 ⟨.mAR, (.O,d+3)::L, R⟩ = none
+  exact badA (d+3) L R hr (by omega) hv
+
+theorem badC_O3Z2O1 (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hv : validSideL ((.O,1)::L) = true) :
+    macro4 ⟨.mCL, (.O,2)::(.Z,1)::(.O,0)::L, R⟩ = none := by
+  change macro3 ⟨.mAR, (.O,1)::L, pushOR 1 (pushZ1R (pushZ1R (pushOR 1 R)))⟩ = none
+  exact badA 1 L _ (startsO_pushOne _) (by decide) hv
+
+theorem badE_Z2O1 (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hv : validSideL ((.O,1)::L) = true) :
+    macro4 ⟨.mEL, (.Z,1)::(.O,0)::L, R⟩ = none := by
+  change macro3 ⟨.mAR, (.O,1)::L, pushOR 1 R⟩ = none
+  exact badA 1 L _ (startsO_pushOne _) (by decide) hv
+
+theorem badE_O1Z2O1 (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hv : validSideL ((.O,1)::L) = true) :
+    macro4 ⟨.mEL, (.O,0)::(.Z,1)::(.O,0)::L, R⟩ = none := by
+  change macro3 ⟨.mAR, (.O,1)::L, pushOR 1 (pushZ1R R)⟩ = none
+  exact badA 1 L _ (startsO_pushOne _) (by decide) hv
+
+#print axioms badC_Z1O1
+#print axioms badC_W1Oodd
+#print axioms badC_O3Z2O1
+#print axioms badE_Z2O1
+#print axioms badE_O1Z2O1
+
 end BB6.H452
