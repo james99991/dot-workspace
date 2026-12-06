@@ -34,3 +34,5 @@ jobs:
         run: |
           node bb6/f321-replay.cjs
           node bb6/h452-frontier.cjs
+      - name: Check F321 congruence and prepared-anchor constructions
+        run: node bb6/f321-congruence-obstruction.cjs
