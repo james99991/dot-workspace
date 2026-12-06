@@ -69,4 +69,53 @@ theorem blankPrefix : run 13 (1,1) = some (110,1) := by decide
 #print axioms gate_predecessor_iff
 #print axioms blankPrefix
 
+
+/-- The unconditional affine High formula on signed integers. This is
+a congruence abstraction, not a legal counter path past the High guard. -/
+def ghostHigh : Nat → Int × Int
+  | 0 => (6, 1)
+  | n + 1 =>
+    let (a, d) := ghostHigh n
+    (a - d - 2, 2 * d + 3)
+
+theorem ghostHighFormula (n : Nat) :
+    ghostHigh n = (10 + (n : Int) - 4 * (2 : Int)^n, 4 * (2 : Int)^n - 3) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [ghostHigh, ih, Int.natCast_succ, Int.pow_succ]
+    congr 1 <;> omega
+
+/-- At every dyadic resolution the affine High orbit from the post-seed
+state meets a terminal residue. The actual High block is much shorter. -/
+theorem dyadicGhostGate (k : Nat) :
+    ∃ h : Nat, ∃ q : Int,
+      (ghostHigh h).1 - (ghostHigh h).2 - 1 = ((2 : Int)^k) * q := by
+  let t : Nat := 2^k - 1
+  let u : Nat := k+12
+  let j : Nat := t*u
+  let h : Nat := k+j
+  have ht : t + 1 = 2^k := by
+    have hp : (0 : Nat) < 2^k := Nat.pow_pos (by decide)
+    dsimp [t]
+    omega
+  have hNat : h + 12 = 2^k * u := by
+    rw [← ht, Nat.add_mul, Nat.one_mul]
+    dsimp [h, j, u]
+    omega
+  have hi : (h : Int) + 12 = (2 : Int)^k * (u : Int) := by
+    exact_mod_cast hNat
+  refine ⟨h, (u : Int) - 8 * (2 : Int)^j, ?_⟩
+  rw [ghostHighFormula]
+  change 10 + (h : Int) - 4 * 2^h - (4 * 2^h - 3) - 1 = _
+  have hh : (2 : Int)^h = 2^k * 2^j := by
+    change (2 : Int)^(k+j) = _
+    rw [Int.pow_add]
+  rw [hh, Int.mul_sub]
+  rw [← Int.mul_assoc, Int.mul_comm ((2 : Int)^k) 8, Int.mul_assoc]
+  omega
+
+#print axioms ghostHighFormula
+#print axioms dyadicGhostGate
+
 end BB6.F321
