@@ -41,3 +41,5 @@ jobs:
         run: node bb6/f368-replay.cjs
       - name: Check F368 backward cylinders and the surviving prepared cap hit
         run: node bb6/f368-x-preimage.cjs
+      - name: Reproduce H452’s backward cylinders and exact escape cut
+        run: node bb6/h452-backward.cjs
