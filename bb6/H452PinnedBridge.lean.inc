@@ -854,6 +854,16 @@ theorem pinnedETallClockNeedsSevenEarlierB {n : Nat} {s : Config} (h : MacroAt n
 
 #print axioms pinnedETallClockNeedsSevenEarlierB
 
+theorem pinnedETallClockExcessNeedsEarlierBuriedE {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L)) (hm : s.mode=.mEL)
+    (j w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,j+5)::L) (hr : s.R=(.W,1)::(.O,1)::(.W,w)::R) :
+    ∃ i, i+11=n ∧ MacroAt i ⟨.mEL,(.Z,0)::(.W,1)::(.O,j+3)::L,(.W,w+1)::R⟩ :=
+  eTallClockExcessNeedsEarlierBuriedE h macroReachCanonical macroReachGuarded ho hwide hm j w L R hl hr
+
+#print axioms pinnedETallClockExcessNeedsEarlierBuriedE
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

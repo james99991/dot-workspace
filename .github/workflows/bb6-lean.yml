@@ -38,6 +38,10 @@ jobs:
             echo "Unexpected proof trust dependency"
             exit 1
           fi
+      - name: Reproduce bounded F321 block acceleration
+        run: |
+          node bb6/f321-block-run.cjs 1000
+          python3 bb6/f321-accelerated.py 1000
       - name: Replay literal-machine boundaries
         run: |
           node bb6/f321-replay.cjs

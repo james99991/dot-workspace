@@ -1114,3 +1114,15 @@ require("./h452-right-three-grid.cjs");
  }
  console.log("H452: checked",checked,"prepared exact seven-step tall E clock paths");
 }
+
+{
+ let checked=0;
+ for(const j of [0,1,3])for(const w of [1,3,7]){
+  const L=[["W",3],["Z",1],["O",1]], R=[["O",2],["W",4]];
+  const path=replayMacros(E,[["Z",1],["W",2],["O",j+4],...L],[["W",w+1],...R],11);
+  assert.deepEqual(path.at(-1).l,[["O",j+6],...L]);
+  assert.deepEqual(path.at(-1).r,[["W",2],["O",2],["W",w],...R]);
+  checked++;
+ }
+ console.log("H452: checked",checked,"prepared excessive-tall E clock paths through the earlier buried E");
+}

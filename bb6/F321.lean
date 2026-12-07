@@ -767,4 +767,268 @@ theorem bitLedger_gate (bs : List Bool) (x : Int × Int × Int) :
 #print axioms far_is_two_bits
 #print axioms bitLedger_mass
 #print axioms bitLedger_clock
+/-- The guarded High test at visit j, phrased using the initial counters. -/
+def highBlockGood (a d j : Nat) : Prop :=
+  2*(d+3)*2^j ≤ a+d+j+4
+
+/-- The guarded Far test at visit j, phrased using the initial counters. -/
+def farBlockGood (a d j : Nat) : Prop :=
+  4*(a+2)*4^j ≤ a+d+6*j+7
+
+private theorem highBlockGoodDown (a d j : Nat) (hg : highBlockGood a d (j+1)) :
+    highBlockGood a d j := by
+  unfold highBlockGood at *
+  rw [Nat.pow_succ,← Nat.mul_assoc (2*(d+3)) (2^j) 2] at hg
+  have hp : 0 < 2*(d+3)*2^j := Nat.mul_pos (Nat.mul_pos (by decide) (by omega)) (Nat.pow_pos (by decide))
+  omega
+
+private theorem farBlockGoodDown (a d j : Nat) (hg : farBlockGood a d (j+1)) :
+    farBlockGood a d j := by
+  unfold farBlockGood at *
+  rw [Nat.pow_succ,← Nat.mul_assoc (4*(a+2)) (4^j) 4] at hg
+  have hp : 2 ≤ 4*(a+2)*4^j := by
+    have hh : 1 ≤ 4^j := Nat.pos_of_ne_zero (by simp)
+    have h := Nat.mul_le_mul_left (4*(a+2)) hh
+    simp only [Nat.mul_one] at h
+    omega
+  omega
+
+private theorem prefixFromLast (P : Nat → Prop) (down : ∀ j, P (j+1) → P j)
+    (n : Nat) (hn : P n) : ∀ j≤n, P j := by
+  induction n with
+  | zero =>
+    intro i hi
+    obtain rfl : i=0 := by omega
+    exact hn
+  | succ n ih =>
+    intro i hi
+    by_cases h : i=n+1
+    · simpa [h] using hn
+    · exact ih (down n hn) i (by omega)
+
+private theorem highBlockGoodShift (a d j : Nat) (h : d+2≤a) :
+    highBlockGood (a-d-2) (2*d+3) j ↔ highBlockGood a d (j+1) := by
+  unfold highBlockGood
+  have hsum : a-d-2+(2*d+3)=a+d+1 := by omega
+  rw [hsum,Nat.pow_succ]
+  have hmul : 2*(2*d+3+3)*2^j = 2*(d+3)*(2^j*2) := by
+    have h' : 2*d+3+3=2*(d+3) := by omega
+    rw [h']
+    ac_rfl
+  rw [hmul]
+  omega
+
+private theorem farBlockGoodShift (a d j : Nat) (h : 3*a+1≤d) :
+    farBlockGood (4*a+6) (d-3*a) j ↔ farBlockGood a d (j+1) := by
+  unfold farBlockGood
+  have hsum : 4*a+6+(d-3*a)=a+d+6 := by omega
+  rw [hsum,Nat.pow_succ]
+  have hmul : 4*(4*a+6+2)*4^j = 4*(a+2)*(4^j*4) := by
+    have h' : 4*a+6+2=4*(a+2) := by omega
+    rw [h']
+    ac_rfl
+  rw [hmul]
+  omega
+
+theorem highGuardBlock (n a d : Nat) (hg : ∀ j<n, highBlockGood a d j) :
+    let D := (d+3)*2^n-3
+    D≤a+d+n ∧ run n (a,d)=some (a+d+n-D,D) := by
+  induction n generalizing a d with
+  | zero => simp [run]
+  | succ n ih =>
+    have hzero := hg 0 (by omega)
+    simp [highBlockGood] at hzero
+    have hgate : d+2≤a := by omega
+    have ih' := ih (a-d-2) (2*d+3) (fun j hj => (highBlockGoodShift a d j hgate).2 (hg (j+1) (by omega)))
+    have hsum : a-d-2+(2*d+3)+n=a+d+(n+1) := by omega
+    have hcounter : (2*d+3+3)*2^n=(d+3)*2^(n+1) := by
+      have h' : 2*d+3+3=2*(d+3) := by omega
+      rw [h',Nat.pow_succ]
+      ac_rfl
+    dsimp only at ih' ⊢
+    rw [hsum,hcounter] at ih'
+    simpa [run,step,hgate] using ih'
+
+theorem farGuardBlock (n a d : Nat) (hg : ∀ j<n, farBlockGood a d j) :
+    let A := (a+2)*4^n-2
+    A≤a+d+6*n ∧ run n (a,d)=some (A,a+d+6*n-A) := by
+  induction n generalizing a d with
+  | zero => simp [run]
+  | succ n ih =>
+    have hzero := hg 0 (by omega)
+    simp [farBlockGood] at hzero
+    have hgate : 3*a+1≤d := by omega
+    have hn1 : ¬d+2≤a := by omega
+    have hn2 : a≠d+1 := by omega
+    have hn3 : a≠d := by omega
+    have ih' := ih (4*a+6) (d-3*a) (fun j hj => (farBlockGoodShift a d j hgate).2 (hg (j+1) (by omega)))
+    have hsum : 4*a+6+(d-3*a)+6*n=a+d+6*(n+1) := by omega
+    have hcounter : (4*a+6+2)*4^n=(a+2)*4^(n+1) := by
+      have h' : 4*a+6+2=4*(a+2) := by omega
+      rw [h',Nat.pow_succ]
+      ac_rfl
+    dsimp only at ih' ⊢
+    rw [hsum,hcounter] at ih'
+    simpa [run,step,hn1,hn2,hn3,hgate] using ih'
+
+theorem highBlockExactExit (n a d : Nat) (hLast : highBlockGood a d n) (hExit : ¬ highBlockGood a d (n+1)) :
+    let D := (d+3)*2^(n+1)-3
+    let A := a+d+(n+1)-D
+    run (n+1) (a,d)=some (A,D) ∧ ¬ D+2≤A := by
+  have h := highGuardBlock (n+1) a d
+    (fun j hj => prefixFromLast (highBlockGood a d) (highBlockGoodDown a d) n hLast j (by omega))
+  have hp : 3≤(d+3)*2^(n+1) := by
+    have h' := Nat.mul_le_mul_left (d+3) (show 1≤2^(n+1) from Nat.pos_of_ne_zero (by simp))
+    simp only [Nat.mul_one] at h'
+    omega
+  unfold highBlockGood at hExit
+  rw [Nat.mul_assoc] at hExit
+  dsimp only at h ⊢
+  exact ⟨h.2,by omega⟩
+
+theorem farBlockExactExit (n a d : Nat) (hLast : farBlockGood a d n) (hExit : ¬ farBlockGood a d (n+1)) :
+    let A := (a+2)*4^(n+1)-2
+    let D := a+d+6*(n+1)-A
+    run (n+1) (a,d)=some (A,D) ∧ ¬ 3*A+1≤D := by
+  have h := farGuardBlock (n+1) a d
+    (fun j hj => prefixFromLast (farBlockGood a d) (farBlockGoodDown a d) n hLast j (by omega))
+  have hp : 2≤(a+2)*4^(n+1) := by
+    have h' := Nat.mul_le_mul_left (a+2) (show 1≤4^(n+1) from Nat.pos_of_ne_zero (by simp))
+    simp only [Nat.mul_one] at h'
+    omega
+  unfold farBlockGood at hExit
+  rw [Nat.mul_assoc] at hExit
+  dsimp only at h ⊢
+  exact ⟨h.2,by omega⟩
+
+#print axioms highBlockExactExit
+#print axioms farBlockExactExit
+
+theorem highBlockHitsGate (n a d : Nat) (hLast : highBlockGood a d n) :
+    (∃ x y, run (n+1) (a,d)=some (x,y) ∧ x=y+1) ↔
+      2*((d+3)*2^(n+1))=a+d+(n+1)+5 := by
+  have hh := highGuardBlock (n+1) a d
+    (fun j hj => prefixFromLast (highBlockGood a d) (highBlockGoodDown a d) n hLast j (by omega))
+  have hp : 3≤(d+3)*2^(n+1) := by
+    have h' := Nat.mul_le_mul_left (d+3) (show 1≤2^(n+1) from Nat.pos_of_ne_zero (by simp))
+    simp only [Nat.mul_one] at h'
+    omega
+  dsimp only at hh
+  rw [hh.2]
+  constructor
+  · rintro ⟨x,y,hxy,hgate⟩
+    obtain ⟨rfl,rfl⟩ := Prod.mk.inj (Option.some.inj hxy)
+    omega
+  · intro hgate
+    exact ⟨_,_,rfl,by omega⟩
+
+theorem farBlockHitsGate (n a d : Nat) (hLast : farBlockGood a d n) :
+    (∃ x y, run (n+1) (a,d)=some (x,y) ∧ x=y+1) ↔
+      2*((a+2)*4^(n+1))=a+d+6*(n+1)+5 := by
+  have hh := farGuardBlock (n+1) a d
+    (fun j hj => prefixFromLast (farBlockGood a d) (farBlockGoodDown a d) n hLast j (by omega))
+  have hp : 2≤(a+2)*4^(n+1) := by
+    have h' := Nat.mul_le_mul_left (a+2) (show 1≤4^(n+1) from Nat.pos_of_ne_zero (by simp))
+    simp only [Nat.mul_one] at h'
+    omega
+  dsimp only at hh
+  rw [hh.2]
+  constructor
+  · rintro ⟨x,y,hxy,hgate⟩
+    obtain ⟨rfl,rfl⟩ := Prod.mk.inj (Option.some.inj hxy)
+    omega
+  · intro hgate
+    exact ⟨_,_,rfl,by omega⟩
+
+#print axioms highBlockHitsGate
+#print axioms farBlockHitsGate
+
+/-- The stored number in a High/Far instruction is its length minus one. -/
+inductive BlockOp where
+  | high : Nat → BlockOp
+  | far : Nat → BlockOp
+  | reset : BlockOp
+  deriving DecidableEq, Repr
+
+def checkedBlockOp (op : BlockOp) (s : Nat × Nat) : Option ((Nat × Nat) × Nat) :=
+  let (a,d) := s
+  match op with
+  | .high n =>
+    if 2*(d+3)*2^n ≤ a+d+n+4 ∧ ¬ 2*(d+3)*2^(n+1) ≤ a+d+(n+1)+4 then
+      let D := (d+3)*2^(n+1)-3
+      some ((a+d+(n+1)-D,D),n+1)
+    else none
+  | .far n =>
+    if 4*(a+2)*4^n ≤ a+d+6*n+7 ∧ ¬ 4*(a+2)*4^(n+1) ≤ a+d+6*(n+1)+7 then
+      let A := (a+2)*4^(n+1)-2
+      some ((A,a+d+6*(n+1)-A),n+1)
+    else none
+  | .reset =>
+    if d+2≤a ∨ 3*a+1≤d then none
+    else (step a d).map (fun t => (t,1))
+
+def checkedBlockTrace : List BlockOp → (Nat × Nat) → Option ((Nat × Nat) × Nat)
+  | [], s => some (s,0)
+  | op::ops, s => do
+    let (t,k) ← checkedBlockOp op s
+    let (u,l) ← checkedBlockTrace ops t
+    some (u,k+l)
+
+theorem checkedBlockOpSound (op : BlockOp) (s t : Nat × Nat) (k : Nat)
+    (h : checkedBlockOp op s=some (t,k)) : run k s=some t := by
+  rcases s with ⟨a,d⟩
+  cases op with
+  | high n =>
+    simp only [checkedBlockOp] at h
+    split at h
+    · rename_i hyes
+      simp only [Option.some.injEq,Prod.mk.injEq] at h
+      obtain ⟨rfl,rfl⟩ := h
+      exact (highBlockExactExit n a d hyes.1 hyes.2).1
+    · contradiction
+  | far n =>
+    simp only [checkedBlockOp] at h
+    split at h
+    · rename_i hyes
+      simp only [Option.some.injEq,Prod.mk.injEq] at h
+      obtain ⟨rfl,rfl⟩ := h
+      exact (farBlockExactExit n a d hyes.1 hyes.2).1
+    · contradiction
+  | reset =>
+    simp only [checkedBlockOp] at h
+    split at h
+    · contradiction
+    · rcases hs : step a d with _ | u <;> simp [hs] at h
+      obtain ⟨rfl,rfl⟩ := h
+      simp [run,hs]
+
+theorem checkedBlockTraceSound (ops : List BlockOp) (s t : Nat × Nat) (k : Nat)
+    (h : checkedBlockTrace ops s=some (t,k)) : run k s=some t := by
+  induction ops generalizing s t k with
+  | nil =>
+    simp [checkedBlockTrace] at h
+    obtain ⟨rfl,rfl⟩ := h
+    rfl
+  | cons op ops ih =>
+    unfold checkedBlockTrace at h
+    rcases ho : checkedBlockOp op s with _ | ⟨u,i⟩ <;> simp [ho] at h
+    rcases ht : checkedBlockTrace ops u with _ | ⟨v,j⟩ <;> simp [ht] at h
+    obtain ⟨rfl,rfl⟩ := h
+    rw [run_add_exact,checkedBlockOpSound _ _ _ _ ho]
+    exact ih _ _ _ ht
+
+theorem checkedBlockTraceTerminal (ops : List BlockOp) (d k : Nat)
+    (h : checkedBlockTrace ops (1,1)=some ((d+1,d),k)) :
+    run k (1,1)=some (d+1,d) ∧ run (k+1) (1,1)=none := by
+  have hs := checkedBlockTraceSound ops _ _ k h
+  refine ⟨hs,?_⟩
+  rw [run_add_exact,hs]
+  have hstop : step (d+1) d=none := (none_iff (d+1) d).2 rfl
+  simp [run,hstop]
+
+theorem checkedBlockTraceExample :
+    checkedBlockTrace [.reset,.high 0,.reset] (1,1)=some ((18,2),3) := by decide
+
+#print axioms checkedBlockTraceTerminal
+#print axioms checkedBlockTraceExample
 end BB6.F321
