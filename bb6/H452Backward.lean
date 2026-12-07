@@ -46,7 +46,7 @@ structure Pat where
   cells : List (Int × Bool)
   deriving DecidableEq, Repr
 
-def matches (p : Pat) (s : Cfg) : Prop :=
+def patternHolds (p : Pat) (s : Cfg) : Prop :=
   s.mode = p.mode ∧ ∀ x ∈ p.cells, s.tape x.1 = x.2
 
 def compatible (p : Pat) (d : Int) (w : Bool) : Bool :=
@@ -67,8 +67,8 @@ def back (p : Pat) : List Pat :=
   allModes.flatMap fun q => [false,true].filterMap (backEntry p q)
 
 theorem backSound {s t : Cfg} {p : Pat}
-    (hs : step s = some t) (hm : matches p t) :
-    ∃ r ∈ back p, matches r s := by
+    (hs : step s = some t) (hm : patternHolds p t) :
+    ∃ r ∈ back p, patternHolds r s := by
   rcases s with ⟨q,T⟩
   cases hi : instruction q (T 0) with
   | none => simp [step,hi] at hs
@@ -118,7 +118,7 @@ def certificateOK (S : List Pat) : Bool :=
   S.all fun p => rejectsBlank p && (back p).all fun r => decide (r ∈ S)
 
 private theorem blankNotMatched {p : Pat} (hb : rejectsBlank p = true) :
-    ¬ matches p blank := by
+    ¬ patternHolds p blank := by
   intro hm
   have hq : p.mode = .A := hm.1.symm
   have ha : p.cells.any (fun x => x.2) = true := by simpa [rejectsBlank,hq] using hb
@@ -127,7 +127,7 @@ private theorem blankNotMatched {p : Pat} (hb : rejectsBlank p = true) :
   simp [← hh] at hval
 
 theorem certificateSound (S : List Pat) (hc : certificateOK S = true)
-    {s : Cfg} (hr : Reach s) : ∀ p ∈ S, ¬ matches p s := by
+    {s : Cfg} (hr : Reach s) : ∀ p ∈ S, ¬ patternHolds p s := by
   have hg (p : Pat) (hp : p ∈ S) :=
     Bool.and_eq_true.mp (List.all_eq_true.mp hc p hp)
   induction hr with
@@ -151,21 +151,21 @@ def basinPattern : Pat := ⟨.C,[(0,false),(3,false),(8,false),(-1,true)]⟩
 
 theorem basinCertificate : certificateOK (ball 8 basinPattern) = true := by decide
 
-theorem basinNotReachable {s : Cfg} (hr : Reach s) : ¬ matches basinPattern s :=
+theorem basinNotReachable {s : Cfg} (hr : Reach s) : ¬ patternHolds basinPattern s :=
   certificateSound _ basinCertificate hr _ (targetInBall 8 _)
 
 def zeroFourPattern : Pat := ⟨.C,[(0,false),(4,false),(-1,true)]⟩
 
 theorem zeroFourCertificate : certificateOK (ball 4 zeroFourPattern) = true := by decide
 
-theorem zeroFourNotReachable {s : Cfg} (hr : Reach s) : ¬ matches zeroFourPattern s :=
+theorem zeroFourNotReachable {s : Cfg} (hr : Reach s) : ¬ patternHolds zeroFourPattern s :=
   certificateSound _ zeroFourCertificate hr _ (targetInBall 4 _)
 
 def oneSixPattern : Pat := ⟨.C,[(0,false),(3,false),(6,true),(-1,true)]⟩
 
 theorem oneSixCertificate : certificateOK (ball 8 oneSixPattern) = true := by decide
 
-theorem oneSixNotReachable {s : Cfg} (hr : Reach s) : ¬ matches oneSixPattern s :=
+theorem oneSixNotReachable {s : Cfg} (hr : Reach s) : ¬ patternHolds oneSixPattern s :=
   certificateSound _ oneSixCertificate hr _ (targetInBall 8 _)
 
 #print axioms backSound
