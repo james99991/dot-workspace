@@ -194,11 +194,16 @@ function checkPrimitiveHaltingCylinders() {
       assert(steps<=left.length+right.length+4);
     }
   }
-  for(let j=0;j<128;j++)assert.equal(count(C,"0"+"1".repeat(2*j+1)+"0","1"),2*j+4);
+  for(let j=0;j<128;j++){
+    const run="1".repeat(2*j+1)+"0";
+    assert.equal(count(C,"0"+run,"1"),2*j+4);
+    assert.equal(count(C,"1100"+run,""),2*j+7);
+    assert.equal(count(C,"11100"+run,""),2*j+8);
+  }
   assert.equal(count(C,"1110010",""),8);
   assert.equal(count(E,"0010",""),5);
   assert.equal(count(E,"10010",""),6);
-  console.log("Literal halt cylinders: 128 odd-run sizes and three fixed prefixes; no unspecified tape cell read");
+  console.log("Literal halt cylinders: three C families at 128 odd-run sizes each, plus fixed prefixes; no unspecified tape cell read");
 }
 
 if(require.main===module) {

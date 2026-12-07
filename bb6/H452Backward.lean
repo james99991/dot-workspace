@@ -766,4 +766,134 @@ theorem literal_halt_iff_reachable_pre :
 #print axioms oddCExactPreimage
 #print axioms literal_halt_iff_reachable_pre
 
+/-- A fixed prefix followed by an odd run of ones and a terminating zero.
+No cell to the right of the head is constrained. -/
+def LeftPrefixOdd (read : Nat → Bool) : List Bool → Prop
+  | [] => ∃ j : Nat, (∀ i < 2*j+1, read i = true) ∧ read (2*j+1) = false
+  | b::bs => read 0 = b ∧ LeftPrefixOdd (fun i => read (i+1)) bs
+
+def readsLeft (T : Int → Bool) (i : Nat) : Bool := T (-(i : Int))
+
+private theorem pre_headWord (q : Mode) (T : Int → Bool) :
+    OddCPre ⟨q,T⟩ ↔ (q = .B ∨ q = .E) ∧ LeftPrefixOdd (readsLeft T) [false,false] := by
+  unfold OddCPre
+  simp only [LeftPrefixOdd,readsLeft]
+  constructor
+  · rintro ⟨hm,h0,h1,j,ho,hz⟩
+    refine ⟨hm,h0,h1,j,?_,?_⟩
+    · intro i hi
+      have hh := ho (i+1) (by omega) (by omega)
+      exact hh
+    · have h : 2*j+1+1+1 = 2*j+3 := by omega
+      rwa [h]
+  · rintro ⟨hm,h0,h1,j,ho,hz⟩
+    refine ⟨hm,h0,h1,j,?_,?_⟩
+    · intro i hi hj
+      cases i with
+      | zero => omega
+      | succ i => exact ho i (by omega)
+    · have h : 2*j+3 = 2*j+1+1+1 := by omega
+      rwa [h]
+
+private theorem leftWord_step (T : Int → Bool) (w b : Bool) (ps : List Bool)
+    (hb : T 0 = b) :
+    LeftPrefixOdd (readsLeft (moved (-1) w T)) ps ↔
+      LeftPrefixOdd (readsLeft T) (b::ps) := by
+  have he : readsLeft (moved (-1) w T) = fun i => readsLeft T (i+1) := by
+    funext i
+    unfold readsLeft
+    rw [unchangedLeft _ _ _ (by omega)]
+    congr 1 <;> omega
+  rw [LeftPrefixOdd,he]
+  simp [readsLeft,hb]
+
+private theorem reachedD {T : Int → Bool} (hr : Reach ⟨.D,T⟩) :
+    ∃ U, Reach ⟨.C,U⟩ ∧ U 0 = true ∧ T = moved (-1) true U := by
+  cases hr with
+  | next hp hs =>
+    rename_i s
+    rcases s with ⟨q,U⟩
+    cases q <;> cases hb : U 0 <;>
+      simp [step,instruction,hb] at hs
+    exact ⟨U,hp,hb,hs.symm⟩
+
+private theorem reachedE {T : Int → Bool} (hr : Reach ⟨.E,T⟩) :
+    ∃ U, Reach ⟨.D,U⟩ ∧ U 0 = true ∧ T = moved (-1) false U := by
+  cases hr with
+  | next hp hs =>
+    rename_i s
+    rcases s with ⟨q,U⟩
+    cases q <;> cases hb : U 0 <;>
+      simp [step,instruction,hb] at hs
+    exact ⟨U,hp,hb,hs.symm⟩
+
+private theorem reachedBZeroPair {T : Int → Bool} (hr : Reach ⟨.B,T⟩)
+    (h0 : T 0 = false) (h1 : T (-1) = false) :
+    ∃ U, Reach ⟨.E,U⟩ ∧ U 0 = true ∧ T = moved (-1) false U := by
+  cases hr with
+  | next hp hs =>
+    rename_i s
+    rcases s with ⟨q,U⟩
+    cases q <;> cases hb : U 0 <;>
+      simp [step,instruction,hb] at hs
+    case A.false =>
+      have he := hs
+      rw [← he] at h1
+      simp [moved] at h1
+    case D.false =>
+      have he := hs
+      rw [← he] at h0
+      obtain ⟨V,_,_,rfl⟩ := reachedD hp
+      simp [moved] at h0
+    case E.true => exact ⟨U,hp,hb,hs.symm⟩
+
+theorem reachedOddPre_hasEarlierC {s : Cfg} (hr : Reach s) (hp : OddCPre s) :
+    ∃ T, Reach ⟨.C,T⟩ ∧
+      (LeftPrefixOdd (readsLeft T) [true,true,false,false] ∨
+       LeftPrefixOdd (readsLeft T) [true,true,true,false,false]) := by
+  rcases s with ⟨q,T⟩
+  obtain ⟨hq,hword⟩ := (pre_headWord q T).mp hp
+  rcases hq with rfl | rfl
+  · obtain ⟨E0,hE,he,rfl⟩ := reachedBZeroPair hr hp.2.1 hp.2.2.1
+    have eWord := (leftWord_step E0 false true [false,false] he).mp hword
+    obtain ⟨D0,hD,hd,rfl⟩ := reachedE hE
+    have dWord := (leftWord_step D0 false true [true,false,false] hd).mp eWord
+    obtain ⟨C0,hC,hc,rfl⟩ := reachedD hD
+    exact ⟨C0,hC,Or.inr ((leftWord_step C0 true true [true,true,false,false] hc).mp dWord)⟩
+  · obtain ⟨D0,hD,hd,rfl⟩ := reachedE hr
+    have dWord := (leftWord_step D0 false true [false,false] hd).mp hword
+    obtain ⟨C0,hC,hc,rfl⟩ := reachedD hD
+    exact ⟨C0,hC,Or.inl ((leftWord_step C0 true true [true,false,false] hc).mp dWord)⟩
+
+#print axioms reachedOddPre_hasEarlierC
+
+private theorem followLeftWord {q r : Mode} {b w : Bool} {T : Int → Bool} {ps : List Bool}
+    (hi : instruction q b = some (w,-1,r)) (hr : Reach ⟨q,T⟩)
+    (hw : LeftPrefixOdd (readsLeft T) (b::ps)) :
+    ∃ U, Reach ⟨r,U⟩ ∧ LeftPrefixOdd (readsLeft U) ps := by
+  have hb : T 0 = b := hw.1
+  let U := moved (-1) w T
+  have hs : step ⟨q,T⟩ = some ⟨r,U⟩ := by simp [step,hb,hi,U]
+  exact ⟨U,.next hr hs,(leftWord_step T w b ps hb).mpr hw⟩
+
+theorem literal_halt_iff_reachable_c_pair :
+    (∃ s, Reach s ∧ step s = none) ↔
+      ∃ T, Reach ⟨.C,T⟩ ∧
+        (LeftPrefixOdd (readsLeft T) [true,true,false,false] ∨
+         LeftPrefixOdd (readsLeft T) [true,true,true,false,false]) := by
+  rw [literal_halt_iff_reachable_pre]
+  constructor
+  · rintro ⟨s,hr,hp⟩
+    exact reachedOddPre_hasEarlierC hr hp
+  · rintro ⟨T,hr,hw | hw⟩
+    · obtain ⟨U,hu,h⟩ := followLeftWord (q:=.C) (r:=.D) (w:=true) rfl hr hw
+      obtain ⟨V,hv,h'⟩ := followLeftWord (q:=.D) (r:=.E) (w:=false) rfl hu h
+      exact ⟨⟨.E,V⟩,hv,(pre_headWord .E V).mpr ⟨Or.inr rfl,h'⟩⟩
+    · obtain ⟨U,hu,h⟩ := followLeftWord (q:=.C) (r:=.D) (w:=true) rfl hr hw
+      obtain ⟨V,hv,h'⟩ := followLeftWord (q:=.D) (r:=.E) (w:=false) rfl hu h
+      obtain ⟨W,hw',h''⟩ := followLeftWord (q:=.E) (r:=.B) (w:=false) rfl hv h'
+      exact ⟨⟨.B,W⟩,hw',(pre_headWord .B W).mpr ⟨Or.inl rfl,h''⟩⟩
+
+#print axioms literal_halt_iff_reachable_c_pair
+
 end BB6.H452.Backward
