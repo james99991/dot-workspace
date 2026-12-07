@@ -906,7 +906,7 @@ theorem pureRPushZeroUnlessOne (R : List (TokR × Nat))
     | O =>
       rcases n with _ | _ | n
       · simp [startsO1R] at ho
-      · exact pureRPushW _ _ (pureRTail _ _ h)
+      · exact pureRPushW 1 _ (pureRTail _ _ h)
       · simpa [pushZ1R] using h
 
 private theorem nonOAfterPushZeroL (d : Nat) (L : List (TokL × Nat)) :
@@ -950,5 +950,150 @@ private theorem pushOneAfterZeroL (d : Nat) (L : List (TokL × Nat)) :
 #print axioms fGuardNoRightO
 #print axioms pureRPushZeroUnlessOne
 
+
+
+inductive RightLanguage : Config → Prop
+  | pure (s : Config) : pureR s.R = true → RightLanguage s
+  | bPair (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      pureR R = true → RightLanguage ⟨.mBR,L,(.O,0)::(.Z,0)::(.O,0)::R⟩
+  | fPair (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      pureR R = true → RightLanguage ⟨.mFL,(.O,0)::L,(.Z,0)::(.O,0)::R⟩
+
+private theorem notOAfterO (d : Nat) (R : List (TokR × Nat))
+    (h : validSideR ((.O,d)::R) = true) : startsOR R = false := by
+  rcases R with _ | ⟨⟨t,n⟩,Rt⟩
+  · rfl
+  · cases t with
+    | O => exact (adjacentR d n Rt h).elim
+    | Z => rfl
+    | W => rfl
+
+private theorem notOneOfNotO (R : List (TokR × Nat))
+    (h : startsOR R = false) : startsO1R R = false := by
+  rcases R with _ | ⟨⟨t,n⟩,Rt⟩
+  · rfl
+  · cases t with
+    | O => simp [startsOR] at h
+    | Z => rfl
+    | W => rfl
+
+private theorem zeroAfterPushO (R : List (TokR × Nat)) (h : pureR R = true) :
+    pureR (pushZ1R (pushOR 1 R)) = true ∨
+    pushZ1R (pushOR 1 R) = (.Z,0)::(.O,0)::R := by
+  rcases R with _ | ⟨⟨t,d⟩,Rt⟩
+  · exact Or.inr rfl
+  · cases t with
+    | O =>
+      apply Or.inl
+      have hh := pureRPushO 1 _ h
+      have hn : startsO1R (pushOR 1 ((.O,d)::Rt)) = false := by
+        cases d <;> rfl
+      exact pureRPushZeroUnlessOne _ hh hn
+    | Z => exact Or.inr rfl
+    | W => exact Or.inr rfl
+
+theorem aRightLanguage
+    (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s' : Config)
+    (hp : pureR R = true) (hv : validSideR R = true)
+    (hl : ∃ n Lt, L = (.O,n)::Lt ∧ (n = 0 ∨ n = 2))
+    (ha : accMode .mAR (dfaL L) (dfaR R) = true)
+    (hs : stepMacro ⟨.mAR,L,R⟩ = some s') : RightLanguage s' := by
+  rcases R with _ | ⟨⟨t,n⟩,Rt⟩
+  · simp only [stepMacro,Option.some.injEq] at hs
+    subst s'
+    exact .pure _ rfl
+  · cases t with
+    | Z =>
+      cases n with
+      | zero =>
+        simp only [stepMacro,Option.some.injEq] at hs
+        subst s'
+        exact .pure _ (pureRTail _ _ hp)
+      | succ n =>
+        simp only [stepMacro,Option.some.injEq] at hs
+        subst s'
+        have hh : pureR ((.Z,n)::Rt) = true := by simpa using hp
+        exact .pure _ (pureRPushO _ _ (pureRTailZ _ _ hh))
+    | W =>
+      by_cases hh : n % 2 == 0 <;>
+        simp only [stepMacro,hh,if_true,if_false,Option.some.injEq] at hs <;> subst s'
+      · exact .pure _ (pureRPushO _ _ (pureRTail _ _ hp))
+      · exact .pure _ (pureRTail _ _ hp)
+    | O =>
+      simp only [stepMacro,Option.some.injEq] at hs
+      subst s'
+      rcases n with _ | _ | n
+      · exact .pure _ (pureRPushZeroUnlessOne _ (pureRTail _ _ hp)
+          (notOneOfNotO _ (notOAfterO _ _ hv)))
+      · obtain ⟨k,Lt,rfl,hk⟩ := hl
+        rcases hk with rfl | rfl
+        · exact .fPair _ _ (pureRTail _ _ hp)
+        · obtain ⟨xs,he⟩ := aLongLeftForcesRightOne 0 Lt _ ha
+          cases he
+      · exact .pure _ (pureRPushZeroUnlessOne _ (pureRTailO _ _ hp) rfl)
+
+theorem bRightLanguage
+    (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s' : Config)
+    (hp : pureR R = true)
+    (hs : stepMacro ⟨.mBR,L,R⟩ = some s') : RightLanguage s' := by
+  rcases R with _ | ⟨⟨t,n⟩,Rt⟩
+  · simp only [stepMacro,Option.some.injEq] at hs
+    subst s'
+    exact .pure _ rfl
+  · cases t with
+    | Z =>
+      simp only [stepMacro,Option.some.injEq] at hs
+      subst s'
+      exact .pure _ (pureRPushO _ _ (pureRTailZ _ _ hp))
+    | W =>
+      simp only [stepMacro,Option.some.injEq] at hs
+      subst s'
+      exact .pure _ (pureRPushO _ _ (pureRTailW _ _ hp))
+    | O =>
+      have hr : pureR Rt = true := pureRTail _ _ hp
+      rcases Rt with _ | ⟨⟨u,e⟩,Rt'⟩
+      · simp only [stepMacro,Option.some.injEq] at hs
+        subst s'
+        exact .pure _ rfl
+      · cases u with
+        | O => simp [stepMacro] at hs
+        | Z =>
+          rcases e with _ | _ | e
+          · simp only [stepMacro,Option.some.injEq] at hs
+            subst s'
+            exact .pure _ (pureRTail _ _ hr)
+          · simp only [stepMacro,Option.some.injEq] at hs
+            subst s'
+            exact .pure _ (pureRTail _ _ hr)
+          · simp only [stepMacro,Option.some.injEq] at hs
+            subst s'
+            have hh : pureR ((.Z,e)::Rt') = true := by simpa using hr
+            exact .pure _ (pureRPushO _ _ (pureRTailZ _ _ hh))
+        | W =>
+          rcases L with _ | ⟨l,Lt⟩
+          · by_cases hh : e % 2 == 0 <;>
+              simp only [stepMacro,hh,if_true,if_false,Option.some.injEq] at hs <;> subst s'
+            · exact .pure _ (pureRTail _ _ hr)
+            · exact .pure _ (pureRPushO _ _ (pureRTail _ _ hr))
+          · simp only [stepMacro,Option.some.injEq] at hs
+            subst s'
+            have htail := pureRTailW _ _ hr
+            rcases zeroAfterPushO _ htail with h | h
+            · exact .pure _ h
+            · obtain ⟨xs,hL⟩ := pushOneAfterZeroL n (l::Lt)
+              rw [h,hL]
+              exact .fPair _ _ htail
+
+theorem bPairConsumed (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s' : Config)
+    (hp : pureR R = true)
+    (hs : stepMacro ⟨.mBR,L,(.O,0)::(.Z,0)::(.O,0)::R⟩ = some s') :
+    RightLanguage s' := by
+  simp only [stepMacro,Option.some.injEq] at hs
+  subst s'
+  exact .pure _ (by simpa using hp)
+
+#print axioms aRightLanguage
+#print axioms bRightLanguage
+#print axioms bPairConsumed
 
 end BB6.H452
