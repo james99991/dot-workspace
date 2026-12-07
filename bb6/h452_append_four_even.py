@@ -14,6 +14,10 @@ def four_even_source():
         "H452FourEvenRelayBudget.lean.inc",
         "H452FourEvenFLoop.lean.inc",
         "H452FourEvenALoop.lean.inc",
+        "H452FourEvenAOddLoop.lean.inc",
+        "H452FourEvenALongLoop.lean.inc",
+        "H452FourEvenCTwoSeed.lean.inc",
+        "H452FourEvenPeelPlan.lean.inc",
     ])
 
 

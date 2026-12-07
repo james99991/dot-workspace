@@ -58,9 +58,51 @@ function skipAPacket(s,rem=null){
    r:two?[["W",b-6n*times],["O",2n],["W",c+24n*times]]:[["W",b+6n*times]]};
 }
 
+// aOddRepeat: transfer two units of odd left fuel per 108 counts.
+function skipAOdd(s,rem=null){
+ const {q,l,r}=s;
+ if(q!==0||!is(l,0,"O",1n)||!is(l,1,"W",3n)||!is(l,2,"O",2n)||!is(l,3,"W",1n)||
+    !is(l,4,"Z",1n)||!is(l,5,"W")||l[5][1]<3n||l[5][1]%2n===0n||
+    r.length!==2||!is(r,0,"O",2n)||!is(r,1,"W")||r[1][1]<2n||r[1][1]%2n)return null;
+ let times=(l[5][1]-1n)/2n;
+ if(rem!==null&&rem/108n<times)times=rem/108n;
+ if(!times)return null;
+ return {ms:108n*times,k:times*(66n*r[1][1]+440n)+198n*times*(times-1n),
+   q:0,mw:1,aodd:true,l:[...l.slice(0,5),["W",l[5][1]-2n*times],...l.slice(6)],
+   r:[r[0],["W",r[1][1]+6n*times]]};
+}
+
+// Arbitrary-depth A period when the first word stays at least four.
+function skipALong(s,rem=null){
+ const {q,l,r}=s;
+ if(q!==0||!is(l,0,"O",1n)||!is(l,1,"Z",1n)||!is(l,2,"W",2n)||!is(l,3,"O",2n)||
+    !is(l,4,"W",1n)||!is(l,5,"Z",1n)||!is(l,6,"W")||l[6][1]<4n||l[6][1]%2n||
+    r.length<5||r.length%2!==1||!is(r,0,"W")||r[0][1]<10n)return null;
+ const n=(r.length+1)/2,stride=27n*4n**BigInt(n);
+ const ws=[];
+ let times=(l[6][1]-2n)/2n,charge=6n,weighted=0n,delta=0n;
+ if(rem!==null&&rem/stride<times)times=rem/stride;
+ for(let i=0;i<r.length;i+=2){
+    if(!is(r,i,"W")||(i+1<r.length&&!is(r,i+1,"O",2n)))return null;
+    const w=r[i][1], end=i===r.length-1?1n:-1n;
+    if(w%2n!==0n||w<2n)return null;
+    const min=i===0?4n:2n;
+    if(end<0n&&(w-min)/charge<times)times=(w-min)/charge;
+    const weight=11n*charge;
+    ws.push([w,end*charge]);weighted+=weight*w;delta+=weight*end*charge;charge*=4n;
+ }
+ if(times===0n)return null;
+ const power=4n**BigInt(n-2);
+ weighted+=(44352n*power*power+12840n*power-372n)/15n;
+ const out=ws.map(([w,x])=>w+times*x);
+ return {ms:stride*times,k:times*weighted+delta*times*(times-1n)/2n,q:0,mw:n,along:true,
+   l:[...l.slice(0,6),["W",l[6][1]-2n*times],...l.slice(7)],
+   r:[["W",out[0]],...expand(out.slice(1))]};
+}
+
 function skip(s,rem=null,allowF4=true){
  const {q,l,r}=s;
- if(q===0)return allowF4?skipAPacket(s,rem):null;
+ if(q===0)return allowF4?(skipAPacket(s,rem)??skipAOdd(s,rem)??skipALong(s,rem)):null;
  if(q===5)return allowF4?skipFFour(s,rem):null;
  if(q!==1||!is(l,0,"O",3n)||!is(l,1,"W")||
     !is(r,0,"O",1n)||!is(r,1,"Z",1n)||!is(r,2,"O",1n)||r.length%2!==0)return null;
@@ -124,4 +166,4 @@ if(require.main===module){
    console.log(ser(out));
  }
 }
-module.exports={skip,skipAPacket,run,crosscheck};
+module.exports={skip,skipAPacket,skipAOdd,skipALong,run,crosscheck};

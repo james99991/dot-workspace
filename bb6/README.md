@@ -45,3 +45,7 @@ Read [the H452 proof target](H452.md) before resuming. The independent replay an
 **H452 A packets:** the one- and two-word batched returns now have Lean
 proofs; the resumable finite search has passed 98.1 billion counted
 boundaries with eight budgeted large-odd donors. See [H452.md](H452.md).
+
+**H452 donor recurrence:** the blank-start counted scan reached 10^82
+macro boundaries. The [research notes](H452.md) give the exact observed
+two-/four-word recurrence and its real exceptions. No verdict yet.
