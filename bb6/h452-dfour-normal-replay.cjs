@@ -249,6 +249,8 @@ for(const h of [7,8,10,14,30])for(const offset of [0n,6n,403n]){
  assert.equal(4n**BigInt(peel.length),N);
  const input=[2n*a+1n,9n], side=[p,q,...peel];
  const charge46=48n*N-2n;
+ for(let j=0;j<peel.length;j++)assert(2n*side[j]>=48n*4n**BigInt(peel.length-j-1)-2n);
+ assert(2n*side.at(-2)>=14n&&side.at(-1)>=1n);
  checkClock(input,charge46);
  const v=side.slice(0,-2).reverse().map((w,j)=>2n*w+1n-(48n*4n**BigInt(j)-2n));
  const source=[...v,...rightSweep(input,charge46)], U=source.slice(0,depth), V=source.slice(depth);
@@ -285,3 +287,33 @@ for(const h of [7,8,10,14,30])for(const offset of [0n,6n,403n]){
  pass6cases++;
 }
 console.log("H452: checked all sixth-sweep algebraic guards, three interior boundaries and the exact reset on "+pass6cases+" geometric inputs");
+let f5checks=0,w8checks=0;
+for(const N of [16384n,65536n,1048576n,67108864n]){
+ const p=9n,b=7n,a=12n,xs=[13n,59n,119n];
+ const J=(122n*N-767210n)/6n,u=p+J+4n+N-8700n;
+ const tail=[Z(1n),W(2n*a+1n),...oddTail(xs.map(x=>x-1n))];
+ const src={q:5,l:[O(1n),W(4n),Z(1n),W(2n*u+14535n),Z(1n),W(2n*b+128n),O(2n),W(1n),...tail],
+  r:[Z(1n),O(1n),W(8n*N-208n),O(2n),W(24n*N-34368n),O(2n),W(224n*N-879520n),O(2n),W(2790154n),O(2n),W(256n*N-27646n)]};
+ const pre={q:1,l:[O(3n),W(2n*b+130n),O(2n),W(2n*a+3n),...oddTail(xs.map(x=>x-1n))],
+   r:relayFeed([2n*u+14544n,40n,8n*N-60n,24n*N-33776n,224n*N-877152n,2799626n,256n*N-65534n])};
+ const detour=reach(pre,681967n).s;
+ assert.deepEqual([detour.q,detour.l,detour.r],[src.q,src.l,src.r]);w8checks++;
+ const mid=reach(src,200897749n).s;
+ assert.deepEqual(mid.l,[O(1n),W(4n),Z(1n),W(2n*u+1n),Z(1n),W(2n*b+128n),O(2n),W(1n),...tail]);
+ assert.deepEqual(mid.r,[Z(1n),O(1n),W(8n*N-43810n),O(2n),W(24n*N-208776n),O(2n),W(224n*N-1577150n),O(2n),W(256n*N+11133340n)]);
+ const end=reach(mid,16128n*N+18n*BigInt(xs.length)-113554386n).s;
+ const expected=bPack([1152n*N+4824760n,2n*p+4n,2n*b+126n,2n*a+2n,...xs.map(x=>2n*x+2n),2n]);
+ assert.deepEqual([end.q,end.l,end.r],[expected.q,expected.l,expected.r]);f5checks++;
+}
+console.log("H452: checked the W8-to-F5 connector on "+w8checks+" packet scales and the full F5 recharge on "+f5checks);
+let prefix6=0;
+for(const h of [7,8,11,15,28]){
+ const N=4n**BigInt(h+1);
+ const ws=Array.from({length:h-1},(_,j)=>56n*4n**BigInt(h-j-2)+2n*BigInt(j%5)+(j===0?1n:2n)).concat(2n);
+ const start=pack(4,ws,[2n,2n*N-26n,98n,16n*N-30n,130n]);
+ const t=7560n*N+36n*BigInt(h)+302086n,out=reach(start,t).s;
+ const expected=bPack([256n*N-185438n,231938n,32n*N-34802n,10n*N-316n,N/2n-24n,
+   ...ws.slice(0,-1).map((w,j)=>w-24n*4n**BigInt(h-j-2)+(j===0?3n:0n)),2n]);
+ assert.deepEqual([out.q,out.l,out.r],[expected.q,expected.l,expected.r]);prefix6++;
+}
+console.log("H452: checked all first six ordinary sweeps jointly at "+prefix6+" scales");

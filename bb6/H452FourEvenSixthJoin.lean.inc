@@ -2,7 +2,7 @@
 The left words are passed in half-width coordinates; the right-width
 charge includes just the three cores actually run. -/
 theorem bP6RestartToSeal {n : Nat} (a p q : Nat) (xs : List Nat)
-    (I : peelInsertBudget p q xs)
+    (I : P6InsertBudget p q xs)
     (B : ClockBudget (peelCharge 46 xs.length) [2*a+1,9])
     (h : MacroAt n ⟨.mBR,(.W,2*a+3)::(.Z,1)::(.W,2*p+3)::(.Z,1)::(.W,2*q+3)::
         peelLeft [(.Z,1),(.W,1),(.O,1)] xs,[(.O,0)]⟩) :
@@ -462,16 +462,22 @@ theorem p6PrefixBudgetMono (a b : Nat) (U : List Nat) (h : a≤b) (B : P6PrefixB
     obtain ⟨o,j,K⟩ := B
     exact ⟨o,by omega,ih (4*a) (4*b) (by omega) K⟩
 
+def p6GeneratedWidths (k p q : Nat) (T U : List Nat) : List Nat :=
+  match k,U with
+  | k+1,c::R => p6GeneratedWidths k ((c-17)/2) (p-1) (q::T) (p6PrefixDebit 48 R)
+  | _,_ => (2*p+1)::(2*q+3)::T.map (fun v => 2*v+3)
+
 private theorem p6TallChainLeftOdd (k p q : Nat) (T U : List Nat)
     (J : U.length=k) (A : P6PrefixBudget 88 U) (P : 36≤p) :
     ∃ b c R, 36≤b ∧ (0<k → 35≤c) ∧ R.length=k+T.length ∧
       p6TallChainLeft k p (2*q+2) (phase6OddSuffix T) U =
-        (.O,2)::(.W,2*b+5)::(.O,1)::(.W,2*c+4)::phase6OddSuffix R := by
+        (.O,2)::(.W,2*b+5)::(.O,1)::(.W,2*c+4)::phase6OddSuffix R ∧
+      p6GeneratedWidths k p q T U=(2*b+1)::(2*c+3)::R.map (fun v => 2*v+3) := by
   induction k generalizing p q T U with
   | zero =>
     have H := List.length_eq_zero_iff.mp J
     subst U
-    exact ⟨p,q,T,P,by omega,by simp,rfl⟩
+    exact ⟨p,q,T,P,by omega,by simp,rfl,rfl⟩
   | succ k ih =>
     cases U with
     | nil => simp at J
@@ -482,8 +488,8 @@ private theorem p6TallChainLeftOdd (k p q : Nat) (T U : List Nat)
         p6PrefixBudgetDebit 48 88 U (by decide)
           (p6PrefixBudgetMono (48+88) (4*88) U (by decide) A.2.2)
       have V : (p6PrefixDebit 48 U).length=k := by simp [E]
-      obtain ⟨b,c,R,H,Z,L,F⟩ := ih ((h-17)/2) (p-1) (q::T) (p6PrefixDebit 48 U) V C (by omega)
-      refine ⟨b,c,R,H,?_,by simp only [List.length_cons] at L; omega,?_⟩
+      obtain ⟨b,c,R,H,Z,L,F,HW⟩ := ih ((h-17)/2) (p-1) (q::T) (p6PrefixDebit 48 U) V C (by omega)
+      refine ⟨b,c,R,H,?_,by simp only [List.length_cons] at L; omega,?_,HW⟩
       · intro _
         cases k with
         | zero =>
@@ -509,6 +515,7 @@ theorem bP6LiftedToReset {n : Nat} (p q a b c d u v : Nat) (U V T : List Nat)
     (h : MacroAt n ⟨.mBR,(.O,2)::(.W,2*p+5)::(.O,1)::(.W,2*q+4)::phase6OddSuffix T,
       oddRelayFeed (U++V)⟩) :
     ∃ e f xs, xs.length=U.length+T.length ∧
+      (2*e+59)::(2*f+73)::xs.map (fun v => 2*v+3)=p6GeneratedWidths U.length p q T U ∧
       MacroAt (n+(p6TriadChainTime U.length 8+1380741+18*xs.length))
         ⟨.mBR,passWidthStack (phase6ResetWords u (v+7105) a b c d e f xs) passBase,[(.O,0)]⟩ := by
   have V8 : V.length=8 := by
@@ -518,7 +525,7 @@ theorem bP6LiftedToReset {n : Nat} (p q a b c d u v : Nat) (U V T : List Nat)
   have W : 0<U.length := by cases U <;> simp_all
   have G := bP6TallChain p (2*q+2) (phase6OddSuffix T) U V (by omega)
     (p6PrefixBudgetMono 16 88 U (by decide) A) B (by simpa only [Nat.add_assoc] using h)
-  obtain ⟨j,k,xs,J,K,X,E⟩ := p6TallChainLeftOdd U.length p q T U rfl A P
+  obtain ⟨j,k,xs,J,K,X,E,Hw⟩ := p6TallChainLeftOdd U.length p q T U rfl A P
   have K0 := K W
   rw [V8,S,E] at G
   let L := (.W,2*j+5)::(.O,1)::(.W,2*k+4)::phase6OddSuffix xs
@@ -535,7 +542,9 @@ theorem bP6LiftedToReset {n : Nat} (p q a b c d u v : Nat) (U V T : List Nat)
   have F := bP6LastTallToReset u v a b c d e f xs (by
     simpa only [phase6BeforeSmall,L,A1,A2,Nat.mul_add,Nat.add_assoc,
       show (2:Nat)*66+1=133 by decide] using L2)
-  refine ⟨e,f,xs,X,?_⟩
+  have E1 : 2*e+59=2*j+1 := by dsimp [e]; omega
+  have E2 : 2*f+73=2*k+3 := by dsimp [f]; omega
+  refine ⟨e,f,xs,X,by rw [E1,E2,Hw],?_⟩
   have Kt : n+p6TriadChainTime U.length 8+7+7+(1380727+18*xs.length)=
       n+(p6TriadChainTime U.length 8+1380741+18*xs.length) := by omega
   simp only [Nat.add_assoc] at Kt F
@@ -549,7 +558,7 @@ restart packet. No macro-reachability premise between the two
 resets is required. -/
 theorem bP6RestartClosed {n : Nat}
     (a p q j u v r s c d : Nat) (xs U V : List Nat)
-    (I : peelInsertBudget p q xs)
+    (I : P6InsertBudget p q xs)
     (B : ClockBudget (peelCharge 46 xs.length) [2*a+1,9])
     (J : 36≤j) (H : U≠[]) (A : P6PrefixBudget 88 U)
     (C : ClockBudget (p6TriadCharge U.length) V)
@@ -562,6 +571,8 @@ theorem bP6RestartClosed {n : Nat}
     (h : MacroAt n ⟨.mBR,(.W,2*a+3)::(.Z,1)::(.W,2*p+3)::(.Z,1)::(.W,2*q+3)::
         peelLeft [(.Z,1),(.W,1),(.O,1)] xs,[(.O,0)]⟩) :
     ∃ e f ys, ys.length=U.length ∧
+      (2*e+59)::(2*f+73)::ys.map (fun v => 2*v+3)=
+        p6GeneratedWidths U.length j ((peelEnd p q xs).2-2) [] U ∧
       MacroAt (n+((3456*arcPow xs+38-xs.length)+p6TriadChainTime U.length 8+1380748+18*U.length))
         ⟨.mBR,passWidthStack (phase6ResetWords u (v+7105) r s c d e f ys) passBase,[(.O,0)]⟩ := by
   let z := (peelEnd p q xs).2-2
@@ -577,9 +588,9 @@ theorem bP6RestartClosed {n : Nat}
       ⟨.mBR,(.O,2)::(.W,2*j+5)::(.O,1)::(.W,2*z+4)::phase6OddSuffix [],
        oddRelayFeed (U++V)⟩ := by
       simpa only [X,Nat.mul_add,Nat.add_assoc] using R1
-    obtain ⟨e,f,ys,l,N⟩ := bP6LiftedToReset j z r s c d u v U V [] J H A C S R2
+    obtain ⟨e,f,ys,l,g0,N⟩ := bP6LiftedToReset j z r s c d u v U V [] J H A C S R2
     have l0 : ys.length=U.length := by simpa using l
-    refine ⟨e,f,ys,l0,?_⟩
+    refine ⟨e,f,ys,l0,g0,?_⟩
     rw [l0] at N
     have Kt : n+(3456*arcPow xs+38-xs.length)+7+(p6TriadChainTime U.length 8+1380741+18*U.length)=
         n+((3456*arcPow xs+38-xs.length)+p6TriadChainTime U.length 8+1380748+18*U.length) := by omega

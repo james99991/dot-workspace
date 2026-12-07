@@ -1443,7 +1443,7 @@ theorem aRechargeBurst {n : Nat} (N p : Nat) (T : List (TokL × Nat))
 def rechargeRelays (a : Nat) (xs : List Nat) : List (TokL × Nat) :=
   wordRelayLeft [(.W,0),(.Z,0),(.O,0)] (2*a) (xs.map (2*·))
 
-private def rechargeRelaysTail : List Nat → List (TokL × Nat)
+def rechargeRelaysTail : List Nat → List (TokL × Nat)
   | [] => [(.W,0),(.Z,0),(.O,0)]
   | a::xs => (.W,0)::rechargeRelays a xs
 
