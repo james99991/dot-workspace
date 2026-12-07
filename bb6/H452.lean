@@ -7251,4 +7251,399 @@ theorem aPreparatoryEarlierTransportOrE {n : Nat} {s : Config} (h : MacroAt n s)
   · exact ⟨i,t,ht,Or.inl ⟨hi,he⟩⟩
 
 #print axioms aPreparatoryEarlierTransportOrE
+
+inductive CriticalFPairTail : List (TokL × Nat) → Prop
+  | x (L : List (TokL × Nat)) : CriticalFPairTail ((.Z,0)::(.O,0)::L)
+  | even (L : List (TokL × Nat)) : WordRunMatch EvenOddRuns L → CriticalFPairTail ((.Z,0)::L)
+  | oneWord (j : Nat) (L : List (TokL × Nat)) : j%2=0 →
+      CriticalFPairTail ((.W,0)::(.O,j)::L)
+
+private theorem pairPrepCannotHaveOneOdd (j : Nat) (L : List (TokL × Nat))
+    (h : j%2=0) (hp : APreparesBothOddLeft ((.O,0)::(.W,0)::(.O,j)::L)) : False := by
+  rcases hp with ⟨_,he,_⟩ | ⟨k,T,he,ht⟩
+  · simp at he
+  · simp only [List.cons.injEq,Prod.mk.injEq,true_and] at he
+    obtain ⟨rfl,rfl⟩ := he
+    exact ht.elim (by omega) (fun hno => hno ⟨j,L,rfl,h⟩)
+
+private theorem fPairPushThreeInverse (k : Nat) (L : List (TokL × Nat))
+    (h : APreparesBothOddLeft (pushOL 1 (pushZ1L (pushOL 3 (tailWL k L))))) :
+    CriticalFPairTail ((.W,k)::L) := by
+  cases k with
+  | succ k =>
+    have h' : APreparesBothOddLeft ((.O,0)::(.W,0)::(.O,0)::(.W,k)::L) := h
+    exact (pairPrepCannotHaveOneOdd 0 _ rfl h').elim
+  | zero =>
+    rcases L with _ | ⟨⟨t,j⟩,L⟩
+    · exact (pairPrepCannotHaveOneOdd 0 _ rfl h).elim
+    cases t with
+    | W => exact (pairPrepCannotHaveOneOdd 0 _ rfl h).elim
+    | Z => exact (pairPrepCannotHaveOneOdd 0 _ rfl h).elim
+    | O =>
+      change APreparesBothOddLeft ((.O,0)::(.W,0)::(.O,j+1)::L) at h
+      by_cases hj : j%2=0
+      · exact .oneWord _ _ hj
+      · exact (pairPrepCannotHaveOneOdd (j+1) L (by omega) h).elim
+
+private theorem fPairPushOneInverse (k : Nat) (L : List (TokL × Nat))
+    (hv : validSideL ((.Z,k)::L)=true)
+    (h : APreparesBothOddLeft (pushOL 1 (pushZ1L (pushOL 1 (tailZL k L))))) :
+    CriticalFPairTail ((.Z,k)::L) := by
+  cases k with
+  | succ k =>
+    change APreparesBothOddLeft ((.O,0)::(.Z,0)::(.O,0)::(.Z,k)::L) at h
+    rcases h with ⟨T,he,hw⟩ | ⟨_,_,he,_⟩
+    · have hT := (List.cons.inj (List.cons.inj (List.cons.inj he).2).2).2
+      subst T
+      exact hw.elim
+    · simp at he
+  | zero =>
+    rcases L with _ | ⟨⟨t,j⟩,L⟩
+    · change APreparesBothOddLeft [(TokL.O,0),(.Z,0),(.O,0)] at h
+      exact (by
+        rcases h with ⟨T,he,hw⟩ | ⟨_,_,he,_⟩
+        · have hT := (List.cons.inj (List.cons.inj (List.cons.inj he).2).2).2
+          subst T
+          exact hw.elim
+        · simp at he)
+    cases t with
+    | Z => simp [validSideL] at hv
+    | O =>
+      cases j with
+      | zero => exact .x _
+      | succ j => simp [validSideL] at hv
+    | W =>
+      change APreparesBothOddLeft ((.O,0)::(.Z,0)::(.O,0)::(.W,j)::L) at h
+      rcases h with ⟨T,he,hw⟩ | ⟨_,_,he,_⟩
+      · have hT := (List.cons.inj (List.cons.inj (List.cons.inj he).2).2).2
+        subst T
+        exact .even _ hw
+      · simp at he
+
+/-- Left inverse of the one-left-1 F transfer followed by the single-zero
+B write. It keeps all run counts and the deeper tail unrestricted. -/
+theorem fPairTransportLeftInverse (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (s : Config) (hv : validSideL ((.O,0)::L)=true)
+    (hs : stepMacro ⟨.mFL,(.O,0)::L,R⟩ = some s)
+    (h : APreparesBothOddLeft (pushOL 1 (pushZ1L s.L))) : CriticalFPairTail L := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · simp [stepMacro] at hs
+    subst s
+    change APreparesBothOddLeft [(TokL.O,0),(.Z,0),(.O,0)] at h
+    rcases h with ⟨T,he,hw⟩ | ⟨_,_,he,_⟩
+    · have hT := (List.cons.inj (List.cons.inj (List.cons.inj he).2).2).2
+      subst T
+      exact hw.elim
+    · simp at he
+  cases t with
+  | O => simp [stepMacro] at hs
+  | Z =>
+    simp [stepMacro] at hs
+    subst s
+    exact fPairPushOneInverse k L (validAfterOZ _ _ _ hv) h
+  | W =>
+    simp [stepMacro] at hs
+    subst s
+    exact fPairPushThreeInverse k L h
+
+#print axioms fPairTransportLeftInverse
+
+private theorem criticalFPairNotLongWord (k : Nat) (L : List (TokL × Nat)) :
+    ¬ CriticalFPairTail ((.W,k+1)::L) := by
+  intro h; cases h
+
+private theorem wPushAgainLong (k : Nat) (L : List (TokL × Nat)) :
+    ∃ j T, pushWL (k+1) (pushWL 1 L) = (.W,j+1)::T := by
+  obtain ⟨d,T,h⟩ := wLeftPositive 0 L
+  rw [h]
+  exact ⟨d+k,T,rfl⟩
+
+private theorem bZThenLongOImpossible (c d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : RightLanguage ⟨.mBR,L,(.O,c)::(.Z,0)::(.O,d+1)::R⟩) : False := by
+  cases h with | pure _ ht => simp [pureR] at ht
+
+private theorem ePushOneOrZeroCannotLong (R T : List (TokR × Nat)) (j : Nat)
+    (hw : WTop R) :
+    pushOR 1 R ≠ (.O,j+1)::T ∧ pushOR 1 (pushZ1R R) ≠ (.O,j+1)::T := by
+  obtain ⟨k,S,rfl⟩ := hw
+  constructor <;> simp [pushOR,pushZ1R]
+
+/-- A left left-tail selected by the F-pair inverse cannot coexist with a
+long right O at A. The right-only property is used on the earlier prefix. -/
+theorem aCriticalFPairNoLongRight {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode = .mAR) (L : List (TokL × Nat)) (j : Nat) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::L) (hc : CriticalFPairTail L) (hr : s.R=(.O,j+1)::R) : False := by
+  cases h with
+  | root => cases hm
+  | @next k p s hp hs =>
+    have hreach := macroAtReach hp
+    have hcno := cNoLongLeftFromRoot p hreach canonical guarded
+    have hzno := cNoZeroLeftFromRoot p hreach canonical guarded
+    have hAO := aAtLeastTwoHasRightOFromRoot p hreach guarded
+    have hAL := aLeftFromRoot p hreach
+    have hEW := eRightFromRoot p hreach guarded
+    have hRV := rightLanguageBeforeObstruction hp canonical guarded (fun i hi u hu => ho i (by omega) u hu)
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      rename_i _ d Rt hparity
+      obtain ⟨a,T',he⟩ := hAL rfl
+      cases a with
+      | zero =>
+        change T = _ at he
+        subst T
+        obtain ⟨j',Q,hh⟩ := wPushAgainLong (2*(d/2)) T'
+        change pushOL 1 (pushWL (_+1) (pushWL 1 T')) = _ at hl
+        rw [hh] at hl
+        have hlast := (List.cons.inj hl).2
+        change ((.W,j'+1)::Q : List (TokL × Nat)) = L at hlast
+        subst L
+        exact criticalFPairNotLongWord _ _ hc
+      | succ a =>
+        obtain ⟨b,U,hS⟩ := hAO rfl ⟨a,T',he⟩
+        cases hS
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hr; done)
+        | (dsimp only at hr
+           rw [hr] at hRV
+           exact bZThenLongOImpossible _ _ _ _ hRV)
+        | (simp at hl
+           subst L
+           cases hc)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (hcno rfl ⟨_,_,rfl⟩).elim
+        | exact (hzno rfl ⟨_,_,rfl⟩).elim
+        | exact (pushOL3NotSingle _ _ hl).elim
+        | (simp at hl
+           subst L
+           cases hc)
+    | mEL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (ePushOneOrZeroCannotLong _ _ _ (hEW rfl)).1 hr
+        | exact (ePushOneOrZeroCannotLong _ _ _ (hEW rfl)).2 hr
+        | (obtain ⟨w,T,hT⟩ := hEW rfl
+           change S = _ at hT
+           subst S
+           simp at hr)
+    | mFL => macro_cases hs into s <;> contradiction
+
+#print axioms aCriticalFPairNoLongRight
+
+theorem macroAtStepTo {n : Nat} {s t : Config} (hs : MacroAt n s) (ht : MacroAt (n+1) t) :
+    stepMacro s = some t := by
+  cases ht with
+  | @next k u v hu hstep =>
+    have he := macroAtUnique hs hu
+    simpa [he] using hstep
+
+inductive CriticalBPairHead : List (TokL × Nat) → Prop
+  | one (L : List (TokL × Nat)) : CriticalBPairHead ((.O,0)::L)
+  | even (L : List (TokL × Nat)) : WordRunMatch EvenOddRuns L → CriticalBPairHead L
+  | tall (j : Nat) (L : List (TokL × Nat)) : j%2=0 → CriticalBPairHead ((.O,j+2)::L)
+
+private theorem criticalPairNotLongZero (k : Nat) (L : List (TokL × Nat)) :
+    ¬ CriticalFPairTail ((.Z,k+1)::L) := by
+  intro h; cases h
+
+private theorem criticalPairZWordInverse (w : Nat) (L : List (TokL × Nat))
+    (hf : CriticalFPairTail ((.Z,0)::(.W,w)::L)) :
+    WordRunMatch EvenOddRuns ((.W,w)::L) := by
+  cases hf with | even _ h => exact h
+
+private theorem criticalPairWordInverse (k j : Nat) (L : List (TokL × Nat))
+    (hf : CriticalFPairTail ((.W,k)::(.O,j)::L)) : k=0 ∧ j%2=0 := by
+  cases hf with | oneWord _ _ h => exact ⟨rfl,h⟩
+
+private theorem criticalPairFromOneZero (L : List (TokL × Nat))
+    (hv : validSideL L=true) (hf : CriticalFPairTail (pushZ1L L)) : CriticalBPairHead L := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · cases hf
+  cases t with
+  | Z => exact (criticalPairNotLongZero _ _ hf).elim
+  | W => exact .even _ (criticalPairZWordInverse _ _ hf)
+  | O =>
+    rcases k with _ | _ | k
+    · exact .one _
+    · change CriticalFPairTail (pushWL 1 L) at hf
+      rcases L with _ | ⟨⟨t,j⟩,L⟩
+      · change CriticalFPairTail [(TokL.W,0)] at hf
+        cases hf
+      cases t with
+      | O => exact (adjacentL _ _ _ hv).elim
+      | Z =>
+        change CriticalFPairTail ((.W,0)::(.Z,j)::L) at hf
+        cases hf
+      | W =>
+        change CriticalFPairTail ((.W,j+1)::L) at hf
+        exact (criticalFPairNotLongWord _ _ hf).elim
+    · exact .tall k L (criticalPairWordInverse _ _ _ hf).2
+
+private theorem criticalPairFromManyZeros (d : Nat) (L : List (TokL × Nat))
+    (hno : ¬ OTop L) (hf : CriticalFPairTail (pushZL (d+2) L)) : False := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · cases hf
+  cases t with
+  | O => exact hno ⟨k,L,rfl⟩
+  | Z =>
+    change CriticalFPairTail ((.Z,k+1+d+1)::L) at hf
+    exact criticalPairNotLongZero _ _ hf
+  | W => exact criticalPairNotLongZero _ _ hf
+
+private theorem bCriticalPairWriteInverse (c d v : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (s : Config) (hv : validSideL L = true)
+    (hb : ¬ BadBZeroWrite ⟨.mBR,L,(.O,c)::(.W,d+1)::(.O,v)::R⟩)
+    (hs : stepMacro ⟨.mBR,L,(.O,c)::(.W,d+1)::(.O,v)::R⟩ = some s)
+    (hm : s.mode = .mFL) (T : List (TokL × Nat)) (hl : s.L=(.O,0)::T)
+    (hf : CriticalFPairTail T) : c=0 ∧ CriticalBPairHead L := by
+  rcases L with _ | ⟨l,L⟩
+  · macro_cases hs into s <;> contradiction
+  · have he : pushOL 1 (pushZL (c+1) (l::L))=(.O,0)::T := by
+      exact (congrArg GLCState.L (Option.some.inj hs)).trans hl
+    have hZ := pushOL1SingleExposes _ _ he
+    have ht : CriticalFPairTail (pushZL (c+1) (l::L)) := hZ.symm ▸ hf
+    cases c with
+    | zero => exact ⟨rfl,criticalPairFromOneZero _ hv ht⟩
+    | succ c => exact (criticalPairFromManyZeros c _
+        (fun ho => hb ⟨rfl,ho,_,_,rfl⟩) ht).elim
+
+#print axioms bCriticalPairWriteInverse
+
+inductive CriticalBPairSource : Config → Prop
+  | source (d v : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      d%2=0 → CriticalBPairHead L →
+      CriticalBPairSource ⟨.mBR,L,(.O,0)::(.W,d+1)::(.O,v)::R⟩
+
+theorem aPreparatoryEarlierCriticalBOrE {n : Nat} {s : Config} (h : MacroAt n s) (ha : ABuildsBothOddSweep s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n) :
+    ∃ i t, MacroAt i t ∧ ((i+1=n ∧ EBeforeAPreparesBothOdd t) ∨ (i+3=n ∧ CriticalBPairSource t)) := by
+  obtain ⟨i,t,hi,ht,hb | he⟩ := aPreparatoryEarlierBPairOrEBare h ha canonical guarded ho
+  · obtain ⟨hm,d,v,R,hR,hd,hfinal⟩ := hb
+    have hoi : NoAShortObstructionBefore i := fun j hj u hu => ho j (by omega) u hu
+    obtain ⟨j,L,hj,hF⟩ := bTransportWithWordNeedsFOne ht canonical guarded hoi hm d v R hR
+    let f : Config := ⟨.mFL,(.O,0)::L,(.Z,0)::(.O,0)::(.W,d)::(.O,v)::R⟩
+    change MacroAt j f at hF
+    have ht' : MacroAt (j+1) t := hj.symm ▸ ht
+    have hFB := macroAtStepTo hF ht'
+    have hPrep : APreparesBothOddLeft (pushOL 1 (pushZ1L t.L)) := by
+      rw [← hfinal]
+      cases ha with | prepares d v S R hS hd => exact hS
+    have hcritical := fPairTransportLeftInverse L f.R t (canonical _ (macroAtReach hF)).1 hFB hPrep
+    have hoj : NoAShortObstructionBefore j := fun k hk u hu => ho k (by omega) u hu
+    obtain ⟨k,p,hk,hp,hP⟩ := fPairWordTransportNeedsSource hF canonical guarded hoj rfl d v R rfl
+    have hF' : MacroAt (k+1) f := hk.symm ▸ hF
+    have hPF := macroAtStepTo hp hF'
+    have hok : NoAShortObstructionBefore k := fun l hl u hu => ho l (by omega) u hu
+    cases hP with
+    | fromA T =>
+      change some { mode := .mFL, L := T, R := f.R } = some f at hPF
+      have hT := congrArg GLCState.L (Option.some.inj hPF)
+      exact (aCriticalFPairNoLongRight hp canonical guarded hok rfl L 0 _ hT hcritical rfl).elim
+    | fromB c T =>
+      have hr := macroAtReach hp
+      obtain ⟨rfl,hhead⟩ := bCriticalPairWriteInverse c d v T R f
+        (canonical _ hr).1 (root_not_bad_b_zero_write _ hr canonical guarded) hPF rfl L rfl hcritical
+      exact ⟨k,_,hp,Or.inr ⟨by omega,.source d v T R hd hhead⟩⟩
+  · exact ⟨i,t,ht,Or.inl ⟨hi,he⟩⟩
+
+#print axioms aPreparatoryEarlierCriticalBOrE
+
+theorem bRightWordMustComeFromFOne {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode = .mBR) (d : Nat) (R : List (TokR × Nat))
+    (hr : s.R=(.O,0)::(.W,d)::R) :
+    ∃ i L, i+1=n ∧ MacroAt i ⟨.mFL,(.O,0)::L,(.W,d)::R⟩ ∧
+      stepMacro ⟨.mFL,(.O,0)::L,(.W,d)::R⟩ = some s := by
+  cases h with
+  | root => simp [macroRoot] at hr
+  | @next k p s hp hs =>
+    have hprefix : NoAShortObstructionBefore k := fun i hi u hu => ho i (by omega) u hu
+    have hreach := macroAtReach hp
+    have hRL := rightLanguageBeforeObstruction hp canonical guarded hprefix
+    have hg := guarded _ hreach
+    have hv := (canonical _ hreach).2
+    rcases p with ⟨m,L,T⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hr; done)
+        | (dsimp only at hr
+           rw [hr] at hRL
+           exact (badZORightAtA _ _ _ _ hRL).elim)
+        | (have he := pushRightOneInv _ _ hr
+           rw [he] at hv
+           exact (adjacentWordR _ _ _ hv).elim)
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (dsimp only at hr
+           rw [hr] at hRL
+           exact (badSecondZORightAtB _ _ _ _ _ hRL).elim)
+        | (have he := pushRightOneInv _ _ hr
+           rw [he] at hv
+           simp [validSideR] at hv)
+    | mCL =>
+      obtain ⟨a,T',rfl⟩ := cGuardRightO L T hg
+      macro_cases hs into s <;> try contradiction
+      simp [pushOR] at hr
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      obtain ⟨a,S,hL,ha⟩ := shortAFBeforeObstruction hp canonical guarded hprefix (Or.inr rfl)
+      change L = _ at hL
+      subst L
+      have hn : startsOR T=false := by
+        rcases T with _ | ⟨⟨t,j⟩,Rt⟩
+        · rfl
+        cases t with
+        | Z => rfl
+        | W => rfl
+        | O => exact (fGuardNoRightO _ _ _ hg).elim
+      rcases ha with rfl | rfl
+      · obtain ⟨_,hproj⟩ := fRightProj 0 S T s rfl hs
+        have hT := pushOneOnNonOInv T _ hn (hproj.symm.trans hr)
+        subst T
+        exact ⟨k,S,rfl,hp,hs⟩
+      · obtain ⟨_,hproj⟩ := fRightProj 2 S T s rfl hs
+        change s.R=pushOR 1 (push01PairsR 1 T) at hproj
+        rw [fPairWrite _ hn,hr] at hproj
+        simp at hproj
+
+private theorem fPairTransportAlwaysO (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (s : Config) (hs : stepMacro ⟨.mFL,(.O,0)::L,R⟩ = some s) : OTop s.L := by
+  macro_cases hs into s
+  all_goals first
+    | exact oPushPositive 0 _
+    | exact oPushPositive 2 _
+    | exact ⟨0,[],rfl⟩
+
+theorem criticalBPairSourceHasOddOneHead {n : Nat} {s : Config} (h : MacroAt n s) (hc : CriticalBPairSource s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n) : OddOTop s.L := by
+  cases hc with
+  | source d v L R hd hL =>
+    obtain ⟨i,T,hi,hF,hs⟩ := bRightWordMustComeFromFOne h canonical guarded ho rfl (d+1) _ rfl
+    have hO := fPairTransportAlwaysO _ _ _ hs
+    change OTop L at hO
+    cases hL with
+    | one T => exact ⟨0,T,rfl,rfl⟩
+    | tall k T hk => exact ⟨k+2,T,rfl,by omega⟩
+    | even T hW =>
+      obtain ⟨j,L,rfl⟩ := hO
+      exact hW.elim
+
+#print axioms criticalBPairSourceHasOddOneHead
 end BB6.H452

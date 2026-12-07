@@ -357,3 +357,28 @@ for(let d=1;d<=7;d+=2)for(let v=1;v<=5;v++){
  }
 }
 console.log("H452: checked",pairTransportChecks,"F pair transport entries and",bareZeroChecks,"E bare-zero arrivals");
+
+// Left selector of the one-left-1 F pair transport, with the exact right
+// sequence kept fixed. Verify the finite grid by literal replay as well.
+let pairLeftInverses=0, pairLeftHits=0;
+const rightPair=[["Z",1],["O",1],["W",1],["O",2]];
+const isOddO=(s,i)=>is(s,i,"O")&&s[i][1]%2===1;
+const isEvenOdd=(s,i)=>is(s,i,"W")&&s[i][1]%2===0&&isOddO(s,i+1);
+const smallTails=[[]];
+for(let z=1;z<=4;z++)for(let w=1;w<=4;w++)for(let j=1;j<=4;j++){
+ smallTails.push([["Z",z],["W",w],["O",j]]);
+ if(z===1)smallTails.push([["Z",z],["O",1],["W",w],["O",j]]);
+}
+for(let w=1;w<=4;w++) for(const t of [[],[["O",1]],[["O",2]],[["Z",1],["O",1]]])
+ smallTails.push([["W",w],...t]);
+for(const l of smallTails){
+ const expected=xTop(l,0)||is(l,0,"Z",1)&&isEvenOdd(l,1)||is(l,0,"W",1)&&isOddO(l,1);
+ const [b,a]=replayMacros(F,[["O",1],...l],rightPair,2);
+ assert.equal(b.q,B); assert.equal(a.q,A);
+ const t=a.l.slice(1);
+ const found=xTop(t,0)&&isEvenOdd(t,2)||is(t,0,"W")&&(t[0][1]>=2||!isOddO(t,1));
+ assert.equal(found,expected,JSON.stringify({l,t}));
+ pairLeftInverses++;
+ if(found)pairLeftHits++;
+}
+console.log("H452: checked",pairLeftInverses,"left-selector pair transports, including",pairLeftHits,"matching prepared cases");

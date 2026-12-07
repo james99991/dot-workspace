@@ -205,6 +205,20 @@ theorem pinnedAPreparatoryEarlierTransportOrE {n : Nat} {s : Config}
 
 #print axioms pinnedAPreparatoryEarlierTransportOrE
 
+theorem pinnedAPreparatoryEarlierOddBOrE {n : Nat} {s : Config} (h : MacroAt n s) (ha : ABuildsBothOddSweep s)
+    (ho : NoAShortObstructionBefore n) :
+    ∃ i t, MacroAt i t ∧ ((i+1=n ∧ EBeforeAPreparesBothOdd t) ∨ (i+3=n ∧
+      (CriticalBPairSource t ∧ OddOTop t.L))) := by
+  obtain ⟨i,t,ht,hb | he⟩ :=
+    aPreparatoryEarlierCriticalBOrE h ha macroReachCanonical macroReachGuarded ho
+  · exact ⟨i,t,ht,Or.inl hb⟩
+  · obtain ⟨hi,hc⟩ := he
+    have hoi : NoAShortObstructionBefore i := fun j hj u hu => ho j (by omega) u hu
+    exact ⟨i,t,ht,Or.inr ⟨hi,hc,criticalBPairSourceHasOddOneHead ht hc
+      macroReachCanonical macroReachGuarded hoi⟩⟩
+
+#print axioms pinnedAPreparatoryEarlierOddBOrE
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
