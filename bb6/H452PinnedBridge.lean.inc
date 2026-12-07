@@ -379,6 +379,26 @@ theorem pinnedANakedWTwoClockNeedsOddSweepOrC {n : Nat} {s : Config} (h : MacroA
 
 #print axioms pinnedANakedWTwoClockNeedsOddSweepOrC
 
+theorem pinnedCNoResetClockNeedsBWord {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode=.mCL) (k : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,1)::L) (hr : s.R=(.O,k+1)::R) :
+    ∃ i p w S, i+1=n ∧ MacroAt i p ∧ p.mode=.mBR ∧ p.L=(.O,1)::L ∧ p.R=(.W,w)::S ∧
+      pushOR 3 (tailWR w S)=(.O,k+1)::R :=
+  cNoResetClockNeedsBWord h macroReachCanonical macroReachGuarded ho hm k L R hl hr
+
+theorem pinnedCNoResetClockNeedsEarlierAWordOne {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode=.mCL) (k : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::L) (hr : s.R=(.O,k+1)::R) :
+    ∃ i w S, i+4=n ∧ MacroAt i
+      ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::L,(.O,0)::(.Z,0)::(.W,w)::S⟩ ∧
+      pushOR 3 (tailWR w S)=(.O,k+1)::R :=
+  cNoResetClockNeedsEarlierAWordOne h macroReachCanonical macroReachGuarded ho hm k L R hl hr
+
+#print axioms pinnedCNoResetClockNeedsBWord
+#print axioms pinnedCNoResetClockNeedsEarlierAWordOne
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

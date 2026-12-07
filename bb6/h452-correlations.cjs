@@ -605,3 +605,29 @@ for(let t=1;t<=9;t+=2)for(let c=1;c<=6;c++){
  noResetClockChecks++;
 }
 console.log("H452: checked",noResetClockChecks,"prepared C starts of the no-reset W2 clock");
+
+let cClockInputChecks=0;
+for(let t=1;t<=9;t+=2)for(let w=1;w<=4;w++)for(let j=1;j<=3;j++){
+ const L=[["W",t],["Z",2],["W",2]], full=[["O",2],["W",1],["O",2],...L];
+ const tr=replayMacros(B,[["O",4],...L],[["O",1],["Z",2],["W",w],["O",j]],2);
+ assert.deepEqual(tr.map(x=>x.q),[B,C]);
+ assert.deepEqual(tr[0].l,full);assert.deepEqual(tr[1].l,full);
+ assert.deepEqual(tr[0].r,[["W",w],["O",j]]);
+ assert.deepEqual(tr[1].r,w===1?[["O",j+3]]:[["O",3],["W",w-1],["O",j]]);
+ cClockInputChecks++;
+}
+console.log("H452: checked",cClockInputChecks,"literal two-B inputs to the no-reset C clock");
+
+let cClockLongInputChecks=0;
+for(let t=1;t<=9;t+=2)for(let w=1;w<=4;w++)for(let j=1;j<=3;j++){
+ const L=[["W",t],["Z",2],["W",2]], full=[["O",2],["W",1],["O",2],...L];
+ const tr=replayMacros(A,[["O",1],["W",1],["O",1],...L],
+   [["O",1],["Z",1],["W",w],["O",j]],4);
+ assert.deepEqual(tr.map(x=>x.q),[F,B,B,C]);
+ assert.deepEqual(tr[1].l,[["O",4],...L]);
+ assert.deepEqual(tr[1].r,[["O",1],["Z",2],["W",w],["O",j]]);
+ assert.deepEqual(tr[3].l,full);
+ assert.deepEqual(tr[3].r,w===1?[["O",j+3]]:[["O",3],["W",w-1],["O",j]]);
+ cClockLongInputChecks++;
+}
+console.log("H452: checked",cClockLongInputChecks,"literal A/F/B/B/C routes to the no-reset C clock");
