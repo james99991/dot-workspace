@@ -1165,3 +1165,61 @@ require("./h452-right-three-grid.cjs");
  assert.deepEqual(t.at(-1).r,[["W",2],["O",2],["W",4],["O",2],["W",4],...tail]);
  console.log("H452: literal 22-boundary replay confirms the deep bare-E copy");
 }
+
+{
+ // The old left payload is preserved both by a bare E strip and by the
+ // later copy from the deep bare E. The seed affects the right remainder.
+ let checked=0;
+ for(const v of [1,2,7,14])for(const w of [1,3,7])
+ for(const seed of [[["O",1]],[["O",3],["W",5],["O",2],["W",3]]]){
+   const payload=[["W",1],["Z",1],["W",v],["Z",1],["W",2],["O",1],["W",3],["Z",2],["W",2]];
+   const path=replayMacros(C,[["O",2],["W",w],["O",2],...payload],seed,3);
+   const target=seed.length===1 ? [["W",w+1]] : [["W",w+1],["O",2],...seed.slice(1)];
+   assert.deepEqual(path.map(x=>x.q),[E,E,A]);
+   assert.deepEqual(path[1].l,[["O",2],...payload]);
+   assert.deepEqual(path[1].r,target);
+   assert.deepEqual(path[2].l,[["O",1],["Z",1],...payload]);
+   assert.deepEqual(path[2].r,target);
+   checked++;
+ }
+ // The surviving A case is not merely a formal branch: this shallow real
+ // packet is handled by A→B→A, though it is not the selected deep payload.
+ const l=[["O",1],["Z",1],["W",1],["Z",1],["W",1],["Z",1],["O",1]];
+ const r=[["W",1],["Z",1],["W",6],["O",2],["W",6]];
+ const actual=exec(A,[],1326);
+ assert.equal(actual.q,A);
+ assert.deepEqual(actual.ones,physical({q:A,l,r}));
+ const path=replayMacros(A,l,r,2);
+ assert.deepEqual(path.map(x=>x.q),[B,A]);
+ assert.deepEqual(path[1].l,[["O",1],["Z",1],["W",1],...l.slice(1)]);
+ console.log("H452: checked",checked,"prepared deep packet sources; shallow A→B writer confirmed from blank");
+}
+
+{
+ // Check the 18-macro carrier without using the Lean transition functions.
+ // The first two inputs also appear on the literal blank run.
+ const witnesses=[
+   [66429,63,9,[["W",2],["O",1],["W",53],["Z",2],["W",2],["O",2]],[]],
+   [8420451,101,101,[["W",2],["O",1],["W",39],["Z",2],["W",2],["O",2]],
+       [["O",2],["W",1002],["O",2],["W",98]]],
+ ];
+ for(const v of [1,2,7,14])for(const w of [2,3,7])
+   witnesses.push([null,v,w,[["W",2],["O",1],["W",3],["Z",2],["W",2]],[]]);
+ for(const [tick,v,w,T,R] of witnesses){
+   const P=[["Z",1],["W",v],["Z",1],...T];
+   const l=[["W",v+2],["Z",1],...T],r=[["O",1],["W",w],...R];
+   if(tick!==null){
+     const x=exec(A,[],tick);
+     assert.equal(x.q,C);
+     assert.deepEqual(x.ones,physical({q:C,l,r}));
+   }
+   const tr=replayMacros(C,l,r,18);
+   assert.deepEqual(tr[10].l,[["O",1],...P]);
+   assert.deepEqual(tr[10].r,[["W",2],["O",2],["W",w-1],...R]);
+   assert.deepEqual(tr[13].l,[["O",3],["W",1],...P]);
+   assert.deepEqual(tr[13].r,[["O",1],["Z",1],["O",1],["W",w-1],...R]);
+   assert.deepEqual(tr[17].l,[["O",1],["W",1],["O",2],["W",1],...P]);
+   assert.deepEqual(tr[17].r,[["W",w-1],...R]);
+ }
+ console.log("H452: checked the 18-boundary W1 carrier from two literal blank checkpoints and 12 prepared sources");
+}

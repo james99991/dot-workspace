@@ -23649,4 +23649,424 @@ theorem deepBareEClockNeedsEarlierLeftWord {n : Nat} {s : Config} (h : MacroAt n
     exact ⟨by omega,h1.symm⟩
 
 #print axioms deepBareEClockNeedsEarlierLeftWord
+/-- Search every position for a positive zero count followed by a selected suffix. -/
+def ZeroPrefixPayloadTop (P : List (TokL × Nat) → Prop) (L : List (TokL × Nat)) : Prop :=
+  match L with
+  | (.Z,_)::T => P T
+  | _ => False
+
+def HasZeroPrefixPayload (P : List (TokL × Nat) → Prop) : List (TokL × Nat) → Prop
+  | [] => False
+  | x::T => ZeroPrefixPayloadTop P (x::T) ∨ HasZeroPrefixPayload P T
+
+section GenericZeroPrefixPayload
+variable {P : List (TokL × Nat) → Prop}
+
+private theorem zeroPrefixTail (x : TokL × Nat) (L : List (TokL × Nat)) :
+    HasZeroPrefixPayload P L → HasZeroPrefixPayload P (x::L) := Or.inr
+
+@[simp] private theorem zeroPrefixO (d : Nat) (L : List (TokL × Nat)) :
+    HasZeroPrefixPayload P ((.O,d)::L) ↔ HasZeroPrefixPayload P L := by
+  change (False ∨ _) ↔ _
+  simp
+
+@[simp] private theorem zeroPrefixW (d : Nat) (L : List (TokL × Nat)) :
+    HasZeroPrefixPayload P ((.W,d)::L) ↔ HasZeroPrefixPayload P L := by
+  change (False ∨ _) ↔ _
+  simp
+
+private theorem zeroPrefixZ (d : Nat) (L : List (TokL × Nat)) :
+    HasZeroPrefixPayload P ((.Z,d)::L) ↔ P L ∨ HasZeroPrefixPayload P L := Iff.rfl
+
+private theorem zeroPrefixPushO (d : Nat) (L : List (TokL × Nat)) :
+    HasZeroPrefixPayload P (pushOL d L) ↔ HasZeroPrefixPayload P L := by
+  cases d
+  · exact Iff.rfl
+  · cases L with
+    | nil => simp [pushOL,HasZeroPrefixPayload]
+    | cons h L =>
+      obtain ⟨t,k⟩ := h
+      cases t <;> simp [pushOL]
+
+private theorem zeroPrefixPushW (d : Nat) (L : List (TokL × Nat)) :
+    HasZeroPrefixPayload P (pushWL d L) → HasZeroPrefixPayload P L := by
+  cases d
+  · exact id
+  · cases L with
+    | nil => simp [pushWL,HasZeroPrefixPayload]
+    | cons h L =>
+      obtain ⟨t,k⟩ := h
+      cases t <;> simp [pushWL]
+
+private theorem zeroPrefixTailW (d k : Nat) (L : List (TokL × Nat)) :
+    HasZeroPrefixPayload P (tailWL k L) → HasZeroPrefixPayload P ((.W,d)::L) := by
+  cases k <;> simp [tailWL]
+
+private theorem zeroPrefixShrink (d k : Nat) (L : List (TokL × Nat))
+    (h : HasZeroPrefixPayload P (tailZL d L)) : HasZeroPrefixPayload P ((.Z,k)::L) := by
+  cases d
+  · exact Or.inr h
+  · exact (zeroPrefixZ k L).mpr ((zeroPrefixZ _ L).mp h)
+
+private theorem zeroPrefixSingleZero (L : List (TokL × Nat))
+    (pWord : ∀ L, P L → WordLeft L)
+    (h : HasZeroPrefixPayload P (pushZ1L L)) : HasZeroPrefixPayload P L ∨ P L := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · exact h.elim
+  cases t with
+  | W =>
+    exact h.elim Or.inr (fun hh => Or.inl hh)
+  | Z =>
+    exact Or.inl ((zeroPrefixZ k L).mpr ((zeroPrefixZ (k+1) L).mp h))
+  | O =>
+    left
+    rcases k with _ | _ | k
+    · exact (zeroPrefixO 0 L).mpr (h.elim (fun hp => (oNotWord _ ⟨0,L,rfl⟩ (pWord _ hp)).elim) (zeroPrefixO 0 L).mp)
+    · exact (zeroPrefixO 1 L).mpr (zeroPrefixPushW 1 L h)
+    · exact (zeroPrefixO (k+2) L).mpr ((zeroPrefixO k L).mp ((zeroPrefixW 0 _).mp h))
+
+private theorem zeroPrefixManyZeros (d : Nat) (L : List (TokL × Nat))
+    (hn : ¬ OTop L) (h : HasZeroPrefixPayload P (pushZL (d+2) L)) :
+    HasZeroPrefixPayload P L ∨ P L := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · exact Or.inr h.elim
+  cases t with
+  | W => exact ((zeroPrefixZ _ _).mp h).elim Or.inr Or.inl
+  | Z => exact Or.inl ((zeroPrefixZ _ _).mpr ((zeroPrefixZ _ _).mp h))
+  | O => exact (hn ⟨_,_,rfl⟩).elim
+
+private theorem zeroPrefixAWrite (pWord : ∀ L, P L → WordLeft L) (L : List (TokL × Nat)) (ha : OTop L)
+    (h : HasZeroPrefixPayload P (pushZ1L (pushOL 1 L))) : HasZeroPrefixPayload P L := by
+  rcases zeroPrefixSingleZero _ pWord h with hi|hi
+  · exact (zeroPrefixPushO 1 L).mp hi
+  · obtain ⟨k,S,rfl⟩ := ha
+    exact (oNotWord _ (oPushPositive 0 _) (pWord _ hi)).elim
+
+inductive ZeroPrefixPayloadBirth (P : List (TokL × Nat) → Prop) : Config → Prop
+  | bInsert (d L R) : P L → ZeroPrefixPayloadBirth P ⟨.mBR,L,(.O,d)::R⟩
+  | eInsert (L R) : P L → ZeroPrefixPayloadBirth P ⟨.mEL,(.O,1)::L,R⟩
+
+private theorem zeroPrefixBWrite (pWord : ∀ L, P L → WordLeft L) (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hb : ¬ BadBZeroWrite ⟨.mBR,L,(.O,d)::R⟩)
+    (h : HasZeroPrefixPayload P (pushZL (d+1) L)) :
+    HasZeroPrefixPayload P L ∨ ZeroPrefixPayloadBirth P ⟨.mBR,L,(.O,d)::R⟩ := by
+  cases d with
+  | zero => exact (zeroPrefixSingleZero L pWord h).imp id (.bInsert 0 L R)
+  | succ d =>  exact (zeroPrefixManyZeros d L (fun ho => hb ⟨rfl,ho,_,_,rfl⟩) h).imp id (.bInsert (d+1) L R)
+
+private theorem zeroPrefixEWrite (pWord : ∀ L, P L → WordLeft L) (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : HasZeroPrefixPayload P (pushZ1L (tailOL d L))) :
+    HasZeroPrefixPayload P ((.O,d+1)::L) ∨ ZeroPrefixPayloadBirth P ⟨.mEL,(.O,d+1)::L,R⟩ := by
+  rcases zeroPrefixSingleZero _ pWord h with hi|hi
+  · cases d
+    · exact Or.inl ((zeroPrefixO _ _).mpr hi)
+    · exact Or.inl ((zeroPrefixO _ _).mpr ((zeroPrefixO _ _).mp hi))
+  · cases d with
+    | zero => exact Or.inr (.eInsert L R hi)
+    | succ d => exact (oNotWord _ ⟨d,L,rfl⟩ (pWord _ hi)).elim
+
+theorem oneStepZeroPrefixPayloadBirth (s t : Config)
+    (pWord : ∀ L, P L → WordLeft L)
+    (ha : s.mode = .mAR → OTop s.L)
+    (hc : s.mode = .mCL → ¬ ZeroLeft s.L ∧ ¬ ThreeOrMore s.L)
+    (hb : ¬ BadBZeroWrite s)
+    (hs : stepMacro s = some t) (ht : HasZeroPrefixPayload P t.L) :
+    HasZeroPrefixPayload P s.L ∨ ZeroPrefixPayloadBirth P s := by
+  rcases s with ⟨m,L,R⟩
+  cases m with
+  | mAR =>
+    left
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact ht
+      | exact (zeroPrefixPushO 1 _).mp ht
+      | exact zeroPrefixAWrite pWord _ (ha rfl) (zeroPrefixPushW _ _ ht)
+      | exact zeroPrefixAWrite pWord _ (ha rfl) (zeroPrefixPushW _ _ ((zeroPrefixPushO 1 _).mp ht))
+  | mBR =>
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact Or.inl ht
+      | exact zeroPrefixBWrite pWord _ _ _ hb ((zeroPrefixPushO 1 _).mp ht)
+      | exact zeroPrefixBWrite pWord _ _ _ hb ((zeroPrefixPushO 2 _).mp ht)
+      | (simp [HasZeroPrefixPayload,ZeroPrefixPayloadTop] at ht; done)
+  | mCL =>
+    left
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact ((hc rfl).1 ⟨_,_,rfl⟩).elim
+      | exact ((hc rfl).2 ⟨_,_,rfl⟩).elim
+      | exact zeroPrefixTail _ _ ht
+      | exact zeroPrefixTailW _ _ _ ((zeroPrefixPushO 3 _).mp ht)
+      | (simp [HasZeroPrefixPayload,ZeroPrefixPayloadTop] at ht; done)
+  | mEL =>
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact Or.inl ht
+      | exact Or.inl (zeroPrefixTail _ _ ht)
+      | exact Or.inl (zeroPrefixTail _ _ (zeroPrefixTail _ _ ht))
+      | exact Or.inl (zeroPrefixShrink _ _ _ ((zeroPrefixPushO 1 _).mp ht))
+      | exact Or.inl (zeroPrefixTail _ _ (zeroPrefixShrink _ _ _ ((zeroPrefixPushO 1 _).mp ht)))
+      | exact zeroPrefixEWrite pWord _ _ _ ((zeroPrefixPushO 1 _).mp ht)
+      | (simp [HasZeroPrefixPayload,ZeroPrefixPayloadTop] at ht; done)
+  | mFL =>
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact Or.inl (zeroPrefixTail _ _ ht)
+      | exact Or.inl (zeroPrefixTail _ _ (zeroPrefixShrink _ _ _ ((zeroPrefixPushO 1 _).mp ht)))
+      | exact Or.inl (zeroPrefixTail _ _ (zeroPrefixTailW _ _ _ ((zeroPrefixPushO 3 _).mp ht)))
+      | (simp [HasZeroPrefixPayload,ZeroPrefixPayloadTop] at ht; done)
+
+#print axioms oneStepZeroPrefixPayloadBirth
+
+/-- The selected writer is reached and immediately followed by an occurrence
+that was absent immediately before, not merely a matching prepared tape. -/
+theorem zeroPrefixPayloadFirstWrite {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (pWord : ∀ L, P L → WordLeft L)
+    (hf : HasZeroPrefixPayload P s.L) :
+    ∃ i < n, ∃ t v, MacroAt i t ∧ MacroAt (i+1) v ∧
+      (∀ j ≤ i, ∀ u, MacroAt j u → ¬HasZeroPrefixPayload P u.L) ∧
+      HasZeroPrefixPayload P v.L ∧ ZeroPrefixPayloadBirth P t := by
+  induction n using Nat.strongRecOn generalizing s with
+  | ind n ih =>
+    by_cases earlier : ∃ k < n, ∃ t, MacroAt k t ∧ HasZeroPrefixPayload P t.L
+    · obtain ⟨k,hk,t,ht,hft⟩ := earlier
+      obtain ⟨i,hi,t,v,ht,hv,hfirst,hvL,hB⟩ := ih k hk ht hft
+      exact ⟨i,by omega,t,v,ht,hv,hfirst,hvL,hB⟩
+    · cases h with
+      | root => exact ((zeroPrefixO _ _).mp hf).elim
+      | @next k u _ hu hs =>
+        have hr := macroAtReach hu
+        have hnone : ∀ j ≤ k, ∀ t, MacroAt j t → ¬HasZeroPrefixPayload P t.L :=
+          fun j hj t ht hf => earlier ⟨j,by omega,t,ht,hf⟩
+        rcases oneStepZeroPrefixPayloadBirth u s pWord (aLeftFromRoot _ hr)
+          (fun hm => ⟨cNoZeroLeftFromRoot _ hr canonical guarded hm,cNoLongLeftFromRoot _ hr canonical guarded hm⟩)
+          (root_not_bad_b_zero_write _ hr canonical guarded) hs hf with h | h
+        · exact (hnone k (Nat.le_refl _) u hu h).elim
+        · exact ⟨k,by omega,u,s,hu,.next hu hs,hnone,hf,h⟩
+
+#print axioms zeroPrefixPayloadFirstWrite
+
+theorem zeroPrefixPayloadNeedsEarlierBirth {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (pWord : ∀ L, P L → WordLeft L)
+    (hf : HasZeroPrefixPayload P s.L) :
+    ∃ i < n, ∃ t, MacroAt i t ∧ ZeroPrefixPayloadBirth P t := by
+  obtain ⟨i,hi,t,v,ht,hv,hfirst,hvL,hB⟩ := zeroPrefixPayloadFirstWrite h canonical guarded pWord hf
+  exact ⟨i,hi,t,ht,hB⟩
+
+#print axioms zeroPrefixPayloadNeedsEarlierBirth
+end GenericZeroPrefixPayload
+
+/-- Exact earlier A branch for a B left key. The only other predecessor
+is C, which must already have the same key below its first one. -/
+private theorem bRawKeyNeedsAOrC {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode=.mBR) (v : Nat) (L : List (TokL × Nat))
+    (hl : s.L=(.W,0)::(.Z,0)::(.W,v)::L) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧
+      ((p.mode=.mAR ∧ p.L=(.O,0)::(.Z,0)::(.W,v)::L ∧ ∃ R, p.R=(.W,0)::R ∧ ¬StartsO R) ∨
+       (p.mode=.mCL ∧ p.L=(.O,0)::(.W,0)::(.Z,0)::(.W,v)::L)) := by
+  have hw : WordLeft s.L := ⟨_,_,hl⟩
+  cases h with
+  | root => cases hl
+  | @next i p s hp hs =>
+    have hre := macroAtReach hp
+    have hpre : NoAShortObstructionBefore i := fun j hj u hu => ho j (by omega) u hu
+    have hA := aLeftFromRoot p hre
+    have hAO := aAtLeastTwoHasRightOFromRoot p hre guarded
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (oNotWord _ (oPushPositive 0 _) hw).elim
+        | (rename_i _ d Rt hh
+           have hd : d%2=0 := by simpa using hh
+           obtain ⟨c,U,hc⟩ := hA rfl
+           change T=_ at hc
+           subst T
+           cases c with
+           | zero =>
+             change pushWL (2*(d/2)) (pushWL 1 U) = _ at hl
+             have hQ : SelectorPayload ((.W,0)::(.Z,0)::(.W,v)::L) := .key v L
+             obtain rfl := selectorPayloadOddASweepSmall d U _ hd hQ hl
+             change pushWL 1 U = _ at hl
+             have hU := pushOneWordExactTail 0 U _ hl
+             change U=(.Z,0)::(.W,v)::L at hU
+             subst U
+             refine ⟨i,_,rfl,hp,Or.inl ⟨rfl,rfl,Rt,rfl,?_⟩⟩
+             rintro ⟨c,R,hR⟩
+             subst Rt
+             obtain ⟨rfl,_,_⟩ := aOddWSelectorOrigin canonical guarded hp hpre rfl _ 0 c R rfl rfl (by decide)
+             exact aOneZWordNoRightWOneTwo hp canonical guarded hpre rfl v L R rfl rfl
+           | succ c =>
+             obtain ⟨j,R',hR⟩ := hAO rfl ⟨c,U,rfl⟩
+             cases hR)
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (oNotWord _ (oPushPositive 1 _) hw).elim
+        | (simp at hl)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      dsimp only at hl
+      rw [hl] at hp
+      exact ⟨i,_,rfl,hp,Or.inr ⟨rfl,rfl⟩⟩
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      obtain ⟨d,U,hU,hd⟩ := shortAFBeforeObstruction hp canonical guarded hpre (Or.inr rfl)
+      change T=_ at hU
+      subst T
+      rcases hd with rfl | rfl <;> macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp [WordLeft] at hw;done)
+        | exact (oNotWord _ (oPushPositive 0 _) hw).elim
+        | exact (oNotWord _ (oPushPositive 2 _) hw).elim
+
+#print axioms bRawKeyNeedsAOrC
+
+/-- On the protected prefix the C alternative would already contain an
+odd left key in E. Therefore a B writer needs the exact preceding A. -/
+theorem bRawKeyNeedsAOnProtectedPrefix {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n) (hw : MacroPrefixAvoids n FUnpairedOddKeyWriter)
+    (hm : s.mode=.mBR) (v : Nat) (L : List (TokL × Nat))
+    (hl : s.L=(.W,0)::(.Z,0)::(.W,v)::L) :
+    ∃ i R, i+1=n ∧ ¬StartsO R ∧
+      MacroAt i ⟨.mAR,(.O,0)::(.Z,0)::(.W,v)::L,(.W,0)::R⟩ := by
+  obtain ⟨i,p,hi,hp,hA | hC⟩ := bRawKeyNeedsAOrC h canonical guarded ho hm v L hl
+  · obtain ⟨hmode,hL,R,hR,hno⟩ := hA
+    obtain ⟨pm,pL,pR⟩ := p
+    dsimp only at hmode hL hR
+    subst pm pL pR
+    exact ⟨i,R,hi,hno,hp⟩
+  · obtain ⟨cm,cl⟩ := hC
+    obtain ⟨j,hj,u,hu,huE,hU⟩ :=
+      cOneTailHasEarlierE hp canonical guarded cm ((.W,0)::(.Z,0)::(.W,v)::L) cl (by simp)
+    have hscope := oddLeftKeyScopeBeforeUnpairedWriter hu canonical guarded
+      (fun z hz x hx => ho z (by omega) x hx) (fun z hz x hx => hw z (by omega) x hx)
+    have hn := oddLeftKeyNeverAtEInScope u huE hscope
+    rcases hU with he | he <;> rw [he] at hn
+    · exact (hn (Or.inr (Or.inl ⟨rfl,trivial⟩))).elim
+    · exact (hn (Or.inr (Or.inr (Or.inl ⟨rfl,trivial⟩)))).elim
+
+#print axioms bRawKeyNeedsAOnProtectedPrefix
+
+/-- Trace the deep donor's left packet at any depth to its first writer.
+Before an unpaired F, either E inserted the zero before the exact
+payload, or A supplied an exact B writer one boundary later. -/
+theorem deepBareLeftPacketEarlierWriter {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n) (hw : MacroPrefixAvoids n FUnpairedOddKeyWriter)
+    (v k b : Nat) (L : List (TokL × Nat))
+    (hf : HasZeroPrefixPayload
+      (· = (.W,0)::(.Z,0)::(.W,v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L) s.L) :
+    (∃ i R, i<n ∧ MacroAt i
+      ⟨.mEL,(.O,1)::(.W,0)::(.Z,0)::(.W,v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,R⟩) ∨
+    (∃ i R, i+1<n ∧ ¬StartsO R ∧ MacroAt i
+      ⟨.mAR,(.O,0)::(.Z,0)::(.W,v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,0)::R⟩) := by
+  obtain ⟨i,hi,t,ht,hb⟩ := zeroPrefixPayloadNeedsEarlierBirth h canonical guarded
+    (fun Q hQ => ⟨0,_,hQ⟩) hf
+  cases hb with
+  | eInsert Q R hQ =>
+    subst Q
+    exact Or.inl ⟨i,R,hi,ht⟩
+  | bInsert d Q R hQ =>
+    subst Q
+    obtain ⟨j,T,hj,hn,hA⟩ := bRawKeyNeedsAOnProtectedPrefix ht canonical guarded
+      (fun z hz x hx => ho z (by omega) x hx) (fun z hz x hx => hw z (by omega) x hx)
+      rfl v _ rfl
+    exact Or.inr ⟨j,T,by omega,hn,hA⟩
+
+#print axioms deepBareLeftPacketEarlierWriter
+/-- A nonreset right word at an O-headed E could not have been written
+on entry: direct C entry would require two adjacent left O tokens. -/
+theorem eNonresetOHeadNeedsEarlierCStrip {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mEL) (c w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hz : ¬ZeroRight R) (hl : s.L=(.O,c)::L) (hr : s.R=(.W,w)::R) :
+    ∃ i p g j, i+2=n ∧ MacroAt i p ∧ p.mode=.mCL ∧
+      p.L=(.O,1)::(.W,j)::(.O,c)::L ∧
+      pushZ1R (pushOR 1 p.R)=(.W,g)::R ∧ w=g+j+1 := by
+  rcases eNonresetHasAtMostOneBareStrip h canonical guarded hm w _ R hz hl hr with
+    ⟨i,p,hi,hp,hpm,hpL,hpR⟩ | he
+  · have hv := (canonical _ (macroAtReach hp)).1
+    rw [hpL] at hv
+    exact (adjacentL _ _ _ hv).elim
+  · exact he
+
+#print axioms eNonresetOHeadNeedsEarlierCStrip
+
+/-- In the two seed cases seen before the deep O2 writer, the written
+right run is exactly one longer than the old C's left word. -/
+theorem eNonresetOHeadCStripCopyExact {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mEL) (c w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hz : ¬ZeroRight R) (hl : s.L=(.O,c)::L) (hr : s.R=(.W,w)::R) :
+    ∃ i p g j, i+2=n ∧ MacroAt i p ∧ p.mode=.mCL ∧
+      p.L=(.O,1)::(.W,j)::(.O,c)::L ∧
+      pushZ1R (pushOR 1 p.R)=(.W,g)::R ∧ w=g+j+1 ∧
+      (p.R=[(.O,0)] → w=j+1 ∧ R=[]) ∧
+      (∀ S, p.R=(.O,2)::S → w=j+1 ∧ R=(.O,1)::S) := by
+  obtain ⟨i,p,g,j,hi,hp,hpm,hpL,hpR,hc⟩ :=
+    eNonresetOHeadNeedsEarlierCStrip h canonical guarded hm c w L R hz hl hr
+  refine ⟨i,p,g,j,hi,hp,hpm,hpL,hpR,hc,?_,?_⟩
+  · intro hs
+    rw [hs] at hpR
+    change [(.W,0)]=(.W,g)::R at hpR
+    obtain ⟨h0,h1⟩ := List.cons.inj hpR
+    have hg := (Prod.mk.inj h0).2
+    exact ⟨by omega,h1.symm⟩
+  · intro S hs
+    rw [hs] at hpR
+    change (.W,0)::(.O,1)::S=(.W,g)::R at hpR
+    obtain ⟨h0,h1⟩ := List.cons.inj hpR
+    have hg := (Prod.mk.inj h0).2
+    exact ⟨by omega,h1.symm⟩
+
+#print axioms eNonresetOHeadCStripCopyExact
+/-- An exact counted route that produces W1 before a previously buried
+Z1/W_v payload. Its earlier C retains the original right tail R.
+The formula alone imposes no parity on the middle word. -/
+theorem cWordPacketCopiesAndShortens {n : Nat} (v a : Nat)
+    (T : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : MacroAt n ⟨.mCL,(.W,v+2)::(.Z,0)::T,(.O,0)::(.W,a+1)::R⟩) :
+    MacroAt (n+11) ⟨.mAR,(.O,0)::(.Z,0)::(.W,v)::(.Z,0)::T,(.W,1)::(.O,1)::(.W,a)::R⟩ ∧
+    MacroAt (n+14) ⟨.mBR,(.O,2)::(.W,0)::(.Z,0)::(.W,v)::(.Z,0)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,a)::R⟩ ∧
+    MacroAt (n+18) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,0)::(.Z,0)::(.W,v)::(.Z,0)::T,(.W,a)::R⟩ := by
+  have h1 : MacroAt (n+1) ⟨.mAR,(.O,2)::(.W,v+1)::(.Z,0)::T,(.O,0)::(.W,a+1)::R⟩ := .next h rfl
+  have h2 : MacroAt (n+2) ⟨.mFL,(.O,2)::(.W,v+1)::(.Z,0)::T,(.Z,0)::(.W,a+1)::R⟩ := .next h1 rfl
+  have h3 : MacroAt (n+3) ⟨.mBR,(.O,2)::(.W,v)::(.Z,0)::T,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,a+1)::R⟩ := .next h2 rfl
+  have h4 : MacroAt (n+4) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,v)::(.Z,0)::T,(.O,0)::(.Z,0)::(.W,a+1)::R⟩ := .next h3 rfl
+  have h5 : MacroAt (n+5) ⟨.mFL,(.O,0)::(.W,0)::(.O,0)::(.W,v)::(.Z,0)::T,(.Z,1)::(.W,a+1)::R⟩ := .next h4 rfl
+  have h6 : MacroAt (n+6) ⟨.mBR,(.O,3)::(.W,v)::(.Z,0)::T,(.O,0)::(.Z,1)::(.W,a+1)::R⟩ := .next h5 rfl
+  have h7 : MacroAt (n+7) ⟨.mBR,(.O,1)::(.W,0)::(.O,1)::(.W,v)::(.Z,0)::T,(.W,a+1)::R⟩ := .next h6 rfl
+  have h8 : MacroAt (n+8) ⟨.mCL,(.O,1)::(.W,0)::(.O,1)::(.W,v)::(.Z,0)::T,(.O,2)::(.W,a)::R⟩ := .next h7 rfl
+  have h9 : MacroAt (n+9) ⟨.mEL,(.W,0)::(.O,1)::(.W,v)::(.Z,0)::T,(.W,0)::(.O,1)::(.W,a)::R⟩ := .next h8 rfl
+  have h10 : MacroAt (n+10) ⟨.mEL,(.O,1)::(.W,v)::(.Z,0)::T,(.W,1)::(.O,1)::(.W,a)::R⟩ := .next h9 rfl
+  have h11 : MacroAt (n+11) ⟨.mAR,(.O,0)::(.Z,0)::(.W,v)::(.Z,0)::T,(.W,1)::(.O,1)::(.W,a)::R⟩ := .next h10 rfl
+  have h12 : MacroAt (n+12) ⟨.mAR,(.O,0)::(.W,1)::(.Z,0)::(.W,v)::(.Z,0)::T,(.O,1)::(.W,a)::R⟩ := .next h11 rfl
+  have h13 : MacroAt (n+13) ⟨.mFL,(.O,0)::(.W,1)::(.Z,0)::(.W,v)::(.Z,0)::T,(.Z,0)::(.O,0)::(.W,a)::R⟩ := .next h12 rfl
+  have h14 : MacroAt (n+14) ⟨.mBR,(.O,2)::(.W,0)::(.Z,0)::(.W,v)::(.Z,0)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,a)::R⟩ := .next h13 rfl
+  have h15 : MacroAt (n+15) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,0)::(.Z,0)::(.W,v)::(.Z,0)::T,(.O,0)::(.W,a)::R⟩ := .next h14 rfl
+  have h16 : MacroAt (n+16) ⟨.mFL,(.O,0)::(.W,0)::(.O,0)::(.W,0)::(.Z,0)::(.W,v)::(.Z,0)::T,(.Z,0)::(.W,a)::R⟩ := .next h15 rfl
+  have h17 : MacroAt (n+17) ⟨.mBR,(.O,3)::(.W,0)::(.Z,0)::(.W,v)::(.Z,0)::T,(.O,0)::(.Z,0)::(.W,a)::R⟩ := .next h16 rfl
+  have h18 : MacroAt (n+18) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,0)::(.Z,0)::(.W,v)::(.Z,0)::T,(.W,a)::R⟩ := .next h17 rfl
+  exact ⟨h11,h14,h18⟩
+
+#print axioms cWordPacketCopiesAndShortens
 end BB6.H452

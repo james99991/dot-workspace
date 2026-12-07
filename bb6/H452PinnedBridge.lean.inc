@@ -886,6 +886,31 @@ theorem pinnedELevelThreeClockNeedsDeepBareEOrAlternative {n : Nat} {s : Config}
 
 #print axioms pinnedELevelThreeClockNeedsDeepBareEOrAlternative
 
+theorem pinnedDeepBareLeftPacketEarlierWriter {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n) (hw : MacroPrefixAvoids n FUnpairedOddKeyWriter)
+    (v k b : Nat) (L : List (TokL × Nat))
+    (hf : HasZeroPrefixPayload
+      (· = (.W,0)::(.Z,0)::(.W,v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L) s.L) :
+    (∃ i R, i<n ∧ MacroAt i
+      ⟨.mEL,(.O,1)::(.W,0)::(.Z,0)::(.W,v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,R⟩) ∨
+    (∃ i R, i+1<n ∧ ¬StartsO R ∧ MacroAt i
+      ⟨.mAR,(.O,0)::(.Z,0)::(.W,v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,0)::R⟩) :=
+  deepBareLeftPacketEarlierWriter h macroReachCanonical macroReachGuarded ho hw v k b L hf
+
+#print axioms pinnedDeepBareLeftPacketEarlierWriter
+
+theorem pinnedENonresetOHeadCStripCopyExact {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mEL) (c w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hz : ¬ZeroRight R) (hl : s.L=(.O,c)::L) (hr : s.R=(.W,w)::R) :
+    ∃ i p g j, i+2=n ∧ MacroAt i p ∧ p.mode=.mCL ∧
+      p.L=(.O,1)::(.W,j)::(.O,c)::L ∧
+      pushZ1R (pushOR 1 p.R)=(.W,g)::R ∧ w=g+j+1 ∧
+      (p.R=[(.O,0)] → w=j+1 ∧ R=[]) ∧
+      (∀ S, p.R=(.O,2)::S → w=j+1 ∧ R=(.O,1)::S) :=
+  eNonresetOHeadCStripCopyExact h macroReachCanonical macroReachGuarded hm c w L R hz hl hr
+
+#print axioms pinnedENonresetOHeadCStripCopyExact
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
