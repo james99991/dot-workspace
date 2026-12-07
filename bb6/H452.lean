@@ -1323,4 +1323,543 @@ theorem rightLanguageRun (n : Nat) (s t : Config)
 #print axioms rightLanguageStep
 #print axioms rightLanguageRun
 
+/-- Exact guarded macro root: B after the initial literal A0 transition. -/
+def macroRoot : Config := ⟨.mBR, [(.O,0)], []⟩
+
+inductive MacroReach : Config → Prop
+  | root : MacroReach macroRoot
+  | next {s t : Config} : MacroReach s → stepMacro s = some t → MacroReach t
+
+def WTop (R : List (TokR × Nat)) : Prop := ∃ n Rt, R = (.W,n)::Rt
+def OTop (L : List (TokL × Nat)) : Prop := ∃ n Lt, L = (.O,n)::Lt
+
+private theorem wPushPositive (n : Nat) (R : List (TokR × Nat)) :
+    WTop (pushWR (n+1) R) := by
+  rcases R with _ | ⟨⟨t,k⟩,Rt⟩
+  · exact ⟨n,[],rfl⟩
+  · cases t <;> exact ⟨_,_,rfl⟩
+
+private theorem oPushPositive (n : Nat) (L : List (TokL × Nat)) :
+    OTop (pushOL (n+1) L) := by
+  rcases L with _ | ⟨⟨t,k⟩,Lt⟩
+  · exact ⟨n,[],rfl⟩
+  · cases t <;> exact ⟨_,_,rfl⟩
+
+private theorem cSingleZeroAddsWord (n : Nat) (R : List (TokR × Nat)) :
+    WTop (pushZ1R (pushOR 1 ((.O,n)::R))) := by
+  cases n with
+  | zero => exact wPushPositive 0 R
+  | succ n => exact ⟨0,(.O,n)::R,rfl⟩
+
+private theorem cIncomingRight (L : List (TokL × Nat)) (n : Nat)
+    (R : List (TokR × Nat)) (t : Config)
+    (hm : t.mode = .mEL) (hs : stepMacro ⟨.mCL,L,(.O,n)::R⟩ = some t) :
+    WTop t.R := by
+  rcases L with _ | ⟨⟨tag,k⟩,Lt⟩
+  · simp [stepMacro] at hs
+    subst t
+    cases hm
+  · cases tag with
+    | Z =>
+      simp only [stepMacro,Option.some.injEq] at hs
+      subst t
+      cases hm
+    | W =>
+      simp only [stepMacro,Option.some.injEq] at hs
+      subst t
+      cases hm
+    | O =>
+      rcases k with _ | _ | _ | k
+      · simp only [stepMacro,Option.some.injEq] at hs
+        subst t
+        cases hm
+      · simp only [stepMacro,Option.some.injEq] at hs
+        subst t
+        exact cSingleZeroAddsWord n R
+      · rcases Lt with _ | ⟨⟨tag,k⟩,Lt'⟩
+        · simp only [stepMacro,Option.some.injEq] at hs
+          subst t
+          cases hm
+        · cases tag with
+          | O => simp [stepMacro] at hs
+          | W =>
+            simp only [stepMacro,Option.some.injEq] at hs
+            subst t
+            exact wPushPositive k _
+          | Z =>
+            cases k <;> simp only [stepMacro,Option.some.injEq] at hs <;> subst t <;> cases hm
+      · simp only [stepMacro,Option.some.injEq] at hs
+        subst t
+        cases hm
+
+private theorem eIncomingRight (L : List (TokL × Nat))
+    (R : List (TokR × Nat)) (t : Config)
+    (hm : t.mode = .mEL) (hs : stepMacro ⟨.mEL,L,R⟩ = some t) : WTop t.R := by
+  rcases L with _ | ⟨⟨tag,k⟩,Lt⟩
+  · simp only [stepMacro,Option.some.injEq] at hs
+    subst t
+    cases hm
+  · cases tag with
+    | Z => cases k <;> simp only [stepMacro,Option.some.injEq] at hs <;> subst t <;> cases hm
+    | W =>
+      simp only [stepMacro,Option.some.injEq] at hs
+      subst t
+      exact wPushPositive k _
+    | O =>
+      cases k with
+      | succ k =>
+        simp only [stepMacro,Option.some.injEq] at hs
+        subst t
+        cases hm
+      | zero =>
+        rcases Lt with _ | ⟨⟨tag,k⟩,Lt'⟩
+        · simp only [stepMacro,Option.some.injEq] at hs
+          subst t
+          cases hm
+        · cases tag with
+          | O => simp [stepMacro] at hs
+          | Z => cases k <;> simp only [stepMacro,Option.some.injEq] at hs <;> subst t <;> cases hm
+          | W =>
+            simp only [stepMacro,Option.some.injEq] at hs
+            subst t
+            exact wPushPositive k _
+
+-- The closed macro case split, reused for output shape and mode projections.
+-- Split only the equation (not the whole goal) so assumptions on unreachable
+-- branches never enter a surviving output.
+macro "macro_cases" hs:Lean.Parser.Tactic.locationHyp "into" t:ident : tactic => do
+  let loc : Lean.TSyntax [`Lean.Parser.Tactic.locationWildcard, `Lean.Parser.Tactic.locationHyp] := ⟨hs.raw⟩
+  `(tactic| (
+    simp only [stepMacro] at $loc
+    repeat' split at $loc
+    all_goals first | contradiction | simp only [Option.some.injEq] at $loc
+    all_goals subst $t))
+
+theorem eRightFromGuardedPredecessor (s t : Config)
+    (hg : accMode s.mode (dfaL s.L) (dfaR s.R) = true)
+    (hm : t.mode = .mEL) (hs : stepMacro s = some t) : WTop t.R := by
+  rcases s with ⟨q,L,R⟩
+  cases q with
+  | mCL =>
+    obtain ⟨n,Rt,rfl⟩ := cGuardRightO L R hg
+    exact cIncomingRight L n Rt t hm hs
+  | mEL => exact eIncomingRight L R t hm hs
+  | mAR => macro_cases hs into t <;> cases hm
+  | mBR => macro_cases hs into t <;> cases hm
+  | mFL => macro_cases hs into t <;> cases hm
+
+theorem aLeftFromPredecessor (s t : Config)
+    (hm : t.mode = .mAR) (hs : stepMacro s = some t) : OTop t.L := by
+  rcases s with ⟨q,L,R⟩
+  cases q <;> macro_cases hs into t <;>
+    first | exact oPushPositive 0 _ | exact oPushPositive 2 _ | exact ⟨_,_,rfl⟩ | (cases hm; done)
+
+theorem eRightFromRoot (s : Config) (hr : MacroReach s)
+    (hg : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (hm : s.mode = .mEL) : WTop s.R := by
+  cases hr with
+  | root => cases hm
+  | next hu hs => exact eRightFromGuardedPredecessor _ s (hg _ hu) hm hs
+
+theorem aLeftFromRoot (s : Config) (hr : MacroReach s)
+    (hm : s.mode = .mAR) : OTop s.L := by
+  cases hr with
+  | root => cases hm
+  | next _ hs => exact aLeftFromPredecessor _ s hm hs
+
+/-- Only A with even multiplicity and O-headed right is a candidate for the
+first dangerous F-entry. No bound on multiplicities is imposed. -/
+def ATrigger (s : Config) : Prop :=
+  s.mode = .mAR ∧ ∃ n L k R, s.L = (.O,n)::L ∧ s.R = (.O,k)::R ∧ n % 2 = 1
+
+def OddOTop (L : List (TokL × Nat)) : Prop :=
+  ∃ n Lt, L = (.O,n)::Lt ∧ n % 2 = 0
+
+private theorem fKeepsSafe (s t : Config)
+    (ha : s.mode = .mAR → OTop s.L)
+    (htr : ¬ ATrigger s)
+    (hf : s.mode = .mFL → OddOTop s.L)
+    (hm : t.mode = .mFL) (hs : stepMacro s = some t) : OddOTop t.L := by
+  rcases s with ⟨q,L,R⟩
+  cases q with
+  | mAR =>
+    rcases R with _ | ⟨⟨tag,k⟩,Rt⟩
+    · simp only [stepMacro,Option.some.injEq] at hs
+      subst t
+      cases hm
+    · cases tag with
+      | Z => cases k <;> simp only [stepMacro,Option.some.injEq] at hs <;> subst t <;> cases hm
+      | W =>
+        macro_cases hs into t <;> cases hm
+      | O =>
+        simp only [stepMacro,Option.some.injEq] at hs
+        subst t
+        obtain ⟨n,Lt,hL⟩ := ha rfl
+        refine ⟨n,Lt,hL,?_⟩
+        have hn : n % 2 ≠ 1 := fun hp => htr ⟨rfl,n,Lt,k,Rt,hL,rfl,hp⟩
+        omega
+  | mBR =>
+    macro_cases hs into t <;> try contradiction
+    change OddOTop (pushOL 1 (pushZL (_+1) _))
+    obtain ⟨xs,hx⟩ := pushOneAfterZeroL _ _
+    exact ⟨0,xs,hx,rfl⟩
+  | mCL => macro_cases hs into t <;> cases hm
+  | mEL => macro_cases hs into t <;> cases hm
+  | mFL =>
+    obtain ⟨n,Lt,hL,hp⟩ := hf rfl
+    change L = _ at hL
+    subst L
+    simp only [stepMacro,hp,Nat.reduceBEq,Bool.false_eq_true,ite_false] at hs
+    repeat' split at hs
+    all_goals first | contradiction | simp only [Option.some.injEq] at hs
+    all_goals subst t <;> cases hm
+
+private theorem fOddLive (n : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (ho : n % 2 = 0) (hv : validSideL ((.O,n)::L) = true) :
+    ∃ t, stepMacro ⟨.mFL,(.O,n)::L,R⟩ = some t := by
+  rcases L with _ | ⟨⟨tag,k⟩,Lt⟩
+  · exact ⟨⟨.mBR,[(.O,0)],pushOR 1 (push01PairsR (n/2) R)⟩,by simp [stepMacro,ho]⟩
+  · cases tag with
+    | O => exact (adjacentL n k Lt hv).elim
+    | Z => exact ⟨⟨.mBR,pushOL 1 (tailZL k Lt),pushOR 1 (push01PairsR (n/2) R)⟩,by simp [stepMacro,ho]⟩
+    | W => exact ⟨⟨.mBR,pushOL 3 (tailWL k Lt),pushOR 1 (push01PairsR (n/2) R)⟩,by simp [stepMacro,ho]⟩
+
+theorem haltImpliesReachableATrigger
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    {t : Config} (hr : MacroReach t) (hn : stepMacro t = none) :
+    ∃ u, MacroReach u ∧ ATrigger u := by
+  classical
+  apply Classical.byContradiction
+  intro hb
+  have hntr : ∀ u, MacroReach u → ¬ ATrigger u :=
+    fun u hu hat => hb ⟨u,hu,hat⟩
+  have hf : ∀ s, MacroReach s → s.mode = .mFL → OddOTop s.L := by
+    intro s h
+    induction h with
+    | root => intro hm; cases hm
+    | next hprev hstep ih =>
+      intro hm
+      exact fKeepsSafe _ _ (aLeftFromRoot _ hprev) (hntr _ hprev) ih hm hstep
+  obtain ⟨hl,hh⟩ := canonical t hr
+  have hm := noneOnlyF t hl hh hn
+  obtain ⟨n,L,hL,hp⟩ := hf t hr hm
+  rcases t with ⟨q,Lt,R⟩
+  change q = _ at hm
+  change Lt = _ at hL
+  subst q
+  subst Lt
+  obtain ⟨u,hu⟩ := fOddLive n L R hp hl
+  simp [hu] at hn
+
+theorem reachableATriggerHalts
+    {s : Config} (hr : MacroReach s) (h : ATrigger s) (hc : validSideL s.L = true) :
+    ∃ t, MacroReach t ∧ stepMacro t = none := by
+  rcases s with ⟨q,L,R⟩
+  obtain ⟨hq,n,Lt,k,Rt,hL,hR,hn⟩ := h
+  change q = _ at hq
+  change L = _ at hL
+  change R = _ at hR
+  subst q
+  subst L
+  subst R
+  have he : stepMacro (⟨.mAR,(.O,n)::Lt,(.O,k)::Rt⟩ : Config) =
+      some ⟨.mFL,(.O,n)::Lt,pushZ1R (tailOR k Rt)⟩ := rfl
+  have hp := evenRunPops n Lt (pushZ1R (tailOR k Rt)) hn
+  have hz := evenRunStopsNext n Lt (pushZ1R (tailOR k Rt)) hn hc
+  rw [hp] at hz
+  exact ⟨_, .next (.next hr he) hp, hz⟩
+
+#print axioms eRightFromRoot
+#print axioms aLeftFromRoot
+#print axioms haltImpliesReachableATrigger
+#print axioms reachableATriggerHalts
+
+theorem haltIffReachableATrigger
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true) :
+    (∃ t, MacroReach t ∧ stepMacro t = none) ↔ (∃ u, MacroReach u ∧ ATrigger u) := by
+  constructor
+  · rintro ⟨t,hr,hn⟩
+    exact haltImpliesReachableATrigger canonical hr hn
+  · rintro ⟨u,hr,ht⟩
+    exact reachableATriggerHalts hr ht (canonical u hr).1
+
+private theorem wThenOne (k : Nat) (L : List (TokL × Nat)) :
+    ∃ Lt, pushOL 1 (pushWL (k+1) L) = (.O,0)::Lt := by
+  rcases L with _ | ⟨⟨t,n⟩,Lt⟩
+  · exact ⟨_,rfl⟩
+  · cases t <;> exact ⟨_,rfl⟩
+
+private theorem aToAOne (L : List (TokL × Nat)) (R : List (TokR × Nat)) (t : Config)
+    (hm : t.mode = .mAR) (hs : stepMacro ⟨.mAR,L,R⟩ = some t) :
+    ∃ Lt, t.L = (.O,0)::Lt := by
+  macro_cases hs into t <;> try contradiction
+  exact wThenOne _ _
+
+private theorem bToAOne (L : List (TokL × Nat)) (R : List (TokR × Nat)) (t : Config)
+    (hm : t.mode = .mAR) (hs : stepMacro ⟨.mBR,L,R⟩ = some t) :
+    ∃ Lt, t.L = (.O,0)::Lt := by
+  macro_cases hs into t <;> try contradiction
+  all_goals first
+    | change ∃ Lt, pushOL 1 (pushZL (_+1) _) = (.O,0)::Lt
+      exact pushOneAfterZeroL _ _
+    | change ∃ Lt, ((TokL.O,0)::_) = (TokL.O,0)::Lt
+      exact ⟨_,rfl⟩
+
+private theorem aTriggerNotLeftOne (t : Config) (h : ATrigger t)
+    (ho : ∃ Lt, t.L = (.O,0)::Lt) : False := by
+  obtain ⟨_,n,L,_,_,hp,_,hn⟩ := h
+  obtain ⟨Lt,hL⟩ := ho
+  rw [hL] at hp
+  have hh : n = 0 := by
+    have hc := (List.cons.inj hp).1
+    exact (Prod.mk.inj hc).2.symm
+  simp [hh] at hn
+
+theorem aTriggerOnlyFromCE (s t : Config) (ha : ATrigger t)
+    (hs : stepMacro s = some t) : s.mode = .mCL ∨ s.mode = .mEL := by
+  have hm := ha.1
+  rcases s with ⟨q,L,R⟩
+  cases q with
+  | mAR => exact (aTriggerNotLeftOne t ha (aToAOne L R t hm hs)).elim
+  | mBR => exact (aTriggerNotLeftOne t ha (bToAOne L R t hm hs)).elim
+  | mCL => exact Or.inl rfl
+  | mEL => exact Or.inr rfl
+  | mFL => macro_cases hs into t <;> contradiction
+
+theorem haltIffReachableCEPrecursor
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true) :
+    (∃ t, MacroReach t ∧ stepMacro t = none) ↔
+      (∃ s t, MacroReach s ∧ (s.mode = .mCL ∨ s.mode = .mEL) ∧
+        stepMacro s = some t ∧ ATrigger t) := by
+  rw [haltIffReachableATrigger canonical]
+  constructor
+  · rintro ⟨t,hr,hat⟩
+    cases hr with
+    | root => cases hat.1
+    | next hprev hstep => exact ⟨_,_,hprev,aTriggerOnlyFromCE _ _ hat hstep,hstep,hat⟩
+  · rintro ⟨s,t,hr,_,hs,hat⟩
+    exact ⟨t,.next hr hs,hat⟩
+
+#print axioms haltIffReachableATrigger
+#print axioms aTriggerOnlyFromCE
+#print axioms haltIffReachableCEPrecursor
+
+/-- The five possible input prefixes for an exact terminal A-entry.
+The word branch stores an even field, i.e. an odd actual multiplicity. -/
+inductive CEHazard : Config → Prop
+  | cZ (L R) : CEHazard ⟨.mCL,(.Z,0)::(.O,0)::L,R⟩
+  | cW (n : Nat) (L R) : n % 2 = 0 → CEHazard ⟨.mCL,(.W,0)::(.O,n)::L,R⟩
+  | cO (L R) : CEHazard ⟨.mCL,(.O,2)::(.Z,1)::(.O,0)::L,R⟩
+  | eZ (L R) : CEHazard ⟨.mEL,(.Z,1)::(.O,0)::L,R⟩
+  | eO (L R) : CEHazard ⟨.mEL,(.O,0)::(.Z,1)::(.O,0)::L,R⟩
+
+private def EvenHead (L : List (TokL × Nat)) : Prop :=
+  ∃ n Lt, L = (.O,n)::Lt ∧ n % 2 = 1
+
+private theorem triggerEven (s : Config) (h : ATrigger s) : EvenHead s.L := by
+  obtain ⟨_,n,L,_,_,hp,_,hn⟩ := h
+  exact ⟨n,L,hp,hn⟩
+
+private theorem noEvenOnOdd (u : Nat) (L : List (TokL × Nat)) (hu : u % 2 = 0)
+    (h : EvenHead ((.O,u)::L)) : False := by
+  obtain ⟨n,L',hL,hn⟩ := h
+  have he := (Prod.mk.inj (List.cons.inj hL).1).2
+  omega
+
+private theorem noEvenAfterZero (L : List (TokL × Nat))
+    (h : EvenHead (pushOL 1 (pushZ1L L))) : False := by
+  obtain ⟨Lt,hp⟩ := pushOneAfterZeroL 0 L
+  change pushOL 1 (pushZ1L L) = _ at hp
+  rw [hp] at h
+  exact noEvenOnOdd 0 Lt rfl h
+
+private theorem evenAfterTailZ (z k : Nat) (L : List (TokL × Nat))
+    (hc : validSideL ((.Z,k)::L) = true)
+    (h : EvenHead (pushOL 1 (tailZL z L))) :
+    z = 0 ∧ ∃ Lt, L = (.O,0)::Lt := by
+  cases z with
+  | succ z => exact (noEvenOnOdd 0 _ rfl h).elim
+  | zero =>
+    rcases L with _ | ⟨⟨tag,n⟩,Lt⟩
+    · exact (noEvenOnOdd 0 _ rfl h).elim
+    · cases tag with
+      | Z => exact (noEvenOnOdd 0 _ rfl h).elim
+      | W => exact (noEvenOnOdd 0 _ rfl h).elim
+      | O =>
+        cases n with
+        | zero => exact ⟨rfl,Lt,rfl⟩
+        | succ n => simp [validSideL] at hc
+
+private theorem evenAfterTailW (w : Nat) (L : List (TokL × Nat))
+    (h : EvenHead (pushOL 3 (tailWL w L))) :
+    w = 0 ∧ ∃ n Lt, L = (.O,n)::Lt ∧ n % 2 = 0 := by
+  cases w with
+  | succ w => exact (noEvenOnOdd 2 _ rfl h).elim
+  | zero =>
+    rcases L with _ | ⟨⟨tag,n⟩,Lt⟩
+    · exact (noEvenOnOdd 2 _ rfl h).elim
+    · cases tag with
+      | Z => exact (noEvenOnOdd 2 _ rfl h).elim
+      | W => exact (noEvenOnOdd 2 _ rfl h).elim
+      | O =>
+        obtain ⟨d,X,hX,hd⟩ := h
+        have h' : (TokL.O,n+3)::Lt = (.O,d)::X := hX
+        have he := (Prod.mk.inj (List.cons.inj h').1).2
+        exact ⟨rfl,n,Lt,rfl,by omega⟩
+
+private theorem validAfterO (k : Nat) (L : List (TokL × Nat))
+    (hv : validSideL ((.O,k)::L) = true) : validSideL L = true := by
+  rcases L with _ | ⟨⟨tag,n⟩,Lt⟩
+  · rfl
+  · cases tag with
+    | O => exact (adjacentL k n Lt hv).elim
+    | Z => simpa [validSideL] using hv
+    | W => simpa [validSideL] using hv
+
+private theorem cHazardNec (L : List (TokL × Nat)) (R : List (TokR × Nat)) (t : Config)
+    (hc : validSideL L = true) (ht : ATrigger t)
+    (hs : stepMacro ⟨.mCL,L,R⟩ = some t) : CEHazard ⟨.mCL,L,R⟩ := by
+  rcases L with _ | ⟨⟨tag,d⟩,Lt⟩
+  · simp only [stepMacro,Option.some.injEq] at hs
+    subst t
+    exact (noEvenOnOdd 0 [] rfl (triggerEven _ ht)).elim
+  · cases tag with
+    | Z =>
+      simp only [stepMacro,Option.some.injEq] at hs
+      subst t
+      obtain ⟨rfl,X,rfl⟩ := evenAfterTailZ d d Lt hc (triggerEven _ ht)
+      exact .cZ X R
+    | W =>
+      simp only [stepMacro,Option.some.injEq] at hs
+      subst t
+      obtain ⟨rfl,n,X,rfl,hn⟩ := evenAfterTailW d Lt (triggerEven _ ht)
+      exact .cW n X R hn
+    | O =>
+      rcases d with _ | _ | _ | d
+      · simp only [stepMacro,Option.some.injEq] at hs
+        subst t
+        cases ht.1
+      · simp only [stepMacro,Option.some.injEq] at hs
+        subst t
+        cases ht.1
+      · have hv := validAfterO 2 Lt hc
+        rcases Lt with _ | ⟨⟨tag,d⟩,L⟩
+        · simp only [stepMacro,Option.some.injEq] at hs
+          subst t
+          cases ht.1
+        · cases tag with
+          | O => simp [stepMacro] at hs
+          | W =>
+            simp only [stepMacro,Option.some.injEq] at hs
+            subst t
+            cases ht.1
+          | Z =>
+            cases d with
+            | zero =>
+              simp only [stepMacro,Option.some.injEq] at hs
+              subst t
+              cases ht.1
+            | succ d =>
+              simp only [stepMacro,Option.some.injEq] at hs
+              subst t
+              obtain ⟨rfl,X,rfl⟩ := evenAfterTailZ d (d+1) L hv (triggerEven _ ht)
+              exact .cO X R
+      · simp only [stepMacro,Option.some.injEq] at hs
+        subst t
+        exact (noEvenAfterZero _ (triggerEven _ ht)).elim
+
+private theorem eHazardNec (L : List (TokL × Nat)) (R : List (TokR × Nat)) (t : Config)
+    (hc : validSideL L = true) (ht : ATrigger t)
+    (hs : stepMacro ⟨.mEL,L,R⟩ = some t) : CEHazard ⟨.mEL,L,R⟩ := by
+  rcases L with _ | ⟨⟨tag,d⟩,Lt⟩
+  · simp only [stepMacro,Option.some.injEq] at hs
+    subst t
+    cases ht.1
+  · cases tag with
+    | W =>
+      simp only [stepMacro,Option.some.injEq] at hs
+      subst t
+      cases ht.1
+    | Z =>
+      cases d with
+      | zero =>
+        simp only [stepMacro,Option.some.injEq] at hs
+        subst t
+        cases ht.1
+      | succ d =>
+        simp only [stepMacro,Option.some.injEq] at hs
+        subst t
+        obtain ⟨rfl,X,rfl⟩ := evenAfterTailZ d (d+1) Lt hc (triggerEven _ ht)
+        exact .eZ X R
+    | O =>
+      cases d with
+      | succ d =>
+        simp only [stepMacro,Option.some.injEq] at hs
+        subst t
+        exact (noEvenAfterZero _ (triggerEven _ ht)).elim
+      | zero =>
+        have hv := validAfterO 0 Lt hc
+        rcases Lt with _ | ⟨⟨tag,d⟩,L⟩
+        · simp only [stepMacro,Option.some.injEq] at hs
+          subst t
+          cases ht.1
+        · cases tag with
+          | O => simp [stepMacro] at hs
+          | W =>
+            simp only [stepMacro,Option.some.injEq] at hs
+            subst t
+            cases ht.1
+          | Z =>
+            cases d with
+            | zero =>
+              simp only [stepMacro,Option.some.injEq] at hs
+              subst t
+              cases ht.1
+            | succ d =>
+              simp only [stepMacro,Option.some.injEq] at hs
+              subst t
+              obtain ⟨rfl,X,rfl⟩ := evenAfterTailZ d (d+1) L hv (triggerEven _ ht)
+              exact .eO X R
+
+theorem aTriggerOnlyFromFive (s t : Config) (hc : validSideL s.L = true)
+    (ht : ATrigger t) (hs : stepMacro s = some t) : CEHazard s := by
+  obtain hm | hm := aTriggerOnlyFromCE s t ht hs
+  all_goals
+    rcases s with ⟨q,L,R⟩
+    change q = _ at hm
+    subst q
+  · exact cHazardNec L R t hc ht hs
+  · exact eHazardNec L R t hc ht hs
+
+private theorem mkATrigger (n : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hn : n % 2 = 1) (hr : StartsO R) : ATrigger ⟨.mAR,(.O,n)::L,R⟩ := by
+  obtain ⟨k,Rt,rfl⟩ := hr
+  exact ⟨rfl,n,L,k,Rt,rfl,rfl,hn⟩
+
+theorem fiveYieldATrigger (s : Config) (h : CEHazard s)
+    (guard : accMode s.mode (dfaL s.L) (dfaR s.R) = true) :
+    ∃ t, stepMacro s = some t ∧ ATrigger t := by
+  cases h with
+  | cZ L R => exact ⟨_,rfl,mkATrigger 1 L R rfl (cGuardRightO _ _ guard)⟩
+  | cW n L R hn => exact ⟨_,rfl,mkATrigger (n+3) L R (by omega) (cGuardRightO _ _ guard)⟩
+  | cO L R => exact ⟨_,rfl,mkATrigger 1 L _ rfl (startsO_pushOne _)⟩
+  | eZ L R => exact ⟨_,rfl,mkATrigger 1 L _ rfl (startsO_pushOne _)⟩
+  | eO L R => exact ⟨_,rfl,mkATrigger 1 L _ rfl (startsO_pushOne _)⟩
+
+theorem haltIffReachableFive
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true) :
+    (∃ t, MacroReach t ∧ stepMacro t = none) ↔ ∃ s, MacroReach s ∧ CEHazard s := by
+  rw [haltIffReachableCEPrecursor canonical]
+  constructor
+  · rintro ⟨s,t,hr,_,hs,hat⟩
+    exact ⟨s,hr,aTriggerOnlyFromFive s t (canonical s hr).1 hat hs⟩
+  · rintro ⟨s,hr,h⟩
+    obtain ⟨t,hs,hat⟩ := fiveYieldATrigger s h (guarded s hr)
+    exact ⟨s,t,hr,aTriggerOnlyFromCE s t hat hs,hs,hat⟩
+
+#print axioms aTriggerOnlyFromFive
+#print axioms fiveYieldATrigger
+#print axioms haltIffReachableFive
+
 end BB6.H452
