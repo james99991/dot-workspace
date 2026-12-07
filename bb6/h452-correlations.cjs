@@ -1223,3 +1223,42 @@ require("./h452-right-three-grid.cjs");
  }
  console.log("H452: checked the 18-boundary W1 carrier from two literal blank checkpoints and 12 prepared sources");
 }
+
+{
+ // Complete early-A to recovered-A finite two-word ancestry.
+ const inputs=[[65722,66,6,53,2,[["O",2]]]];
+ for(const N of [6,8,14,24])for(const M of [2,4,8])
+   inputs.push([null,N,M,3,2,[["O",2]]]);
+ for(const [tick,N,M,k,b,L] of inputs) {
+   const Q=[["Z",2],["W",b],...L], tagged=[["W",k],...Q];
+   const l=[["O",1],["Z",1],["W",2],["O",1],...tagged];
+   const r=[["W",N],["O",2],["W",M]];
+   if(tick!==null) {
+     const x=exec(A,[],tick);
+     assert.equal(x.q,A);
+     assert.deepEqual(x.ones,physical({q:A,l,r}));
+   }
+   const tr=replayMacros(A,l,r,202);
+   assert.equal(tr[41].q,E);
+   assert.deepEqual(tr[41].l,[["O",2],["W",1],["Z",1],["W",N-3],["Z",1],["W",2],["O",1],...tagged]);
+   assert.deepEqual(tr[41].r,[["W",M+4]]);
+   assert.equal(tr[69].q,E);
+   assert.deepEqual(tr[69].l,[["O",3],...tagged]);
+   assert.deepEqual(tr[69].r,[["W",2],["O",2],["W",N-2],["O",2],["W",M+4]]);
+   for(const s of tr.slice(69))if(s.q===E) {
+     assert.notDeepEqual(s.l,[["Z",1],["O",1],...tagged]);
+     assert.notDeepEqual(s.l,[["O",1],["Z",1],["O",1],...tagged]);
+   }
+   const f=tr.at(-1);
+   assert.equal(f.q,A);
+   assert.deepEqual(f.l,[["O",1],["W",k+1],...Q]);
+   assert.deepEqual(f.r,[["O",1],["Z",1],["W",N-3],["O",2],["W",M+12]]);
+   if(tick!==null) {
+     const finalTick=tick+tr.reduce((sum,c)=>sum+c.k,0);
+     const x=exec(A,[],finalTick);
+     assert.equal(x.q,A);
+     assert.deepEqual(x.ones,physical(f));
+   }
+ }
+ console.log("H452: complete 202-macro recovery independently replayed from the blank prefix and 12 prepared two-word ancestors");
+}

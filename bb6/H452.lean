@@ -24069,4 +24069,140 @@ theorem cWordPacketCopiesAndShortens {n : Nat} (v a : Nat)
   exact ⟨h11,h14,h18⟩
 
 #print axioms cWordPacketCopiesAndShortens
+macro "packet_clock_step" : tactic =>
+  `(tactic| first
+    | rfl
+    | (simp [stepMacro,pushOL,pushWL,pushZ1L,pushZL,pushOR,pushZ1R,pushWR,
+        push01PairsR,tailOL,tailWL,tailZL,tailOR,tailZR,tailWR,
+        Nat.add_mod,Nat.mul_mod,Nat.add_assoc] <;> omega))
+
+set_option linter.unusedSimpArgs false in
+
+/-- For an exact finite two-word A clock with even counts, the complete
+carrier produces the deep zero-prefixed packet. The middle left word is
+three shorter than the initial large right word and the final right word
+is four longer than the initial second right word. -/
+theorem aEvenClockWritesDeepPacket {n : Nat} (v a : Nat)
+    (T : List (TokL × Nat))
+    (h : MacroAt n ⟨.mAR,(.O,0)::(.Z,0)::T,(.W,2*v+3)::(.O,1)::(.W,2*a+1)::[]⟩) :
+    MacroAt (n+19) ⟨.mCL,(.W,2*v+2)::(.Z,0)::T,(.O,0)::(.W,2*a+4)::[]⟩ ∧
+    MacroAt (n+42) ⟨.mEL,(.O,1)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::T,(.W,2*a+5)::[]⟩ ∧
+    MacroAt (n+43) ⟨.mAR,(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::T,(.W,2*a+5)::[]⟩ := by
+  have h1 : MacroAt (n+1) ⟨.mAR,(.O,0)::(.W,2*v+3)::(.Z,0)::T,(.O,1)::(.W,2*a+1)::[]⟩ := .next h (by packet_clock_step)
+  have h2 : MacroAt (n+2) ⟨.mFL,(.O,0)::(.W,2*v+3)::(.Z,0)::T,(.Z,0)::(.O,0)::(.W,2*a+1)::[]⟩ := .next h1 (by packet_clock_step)
+  have h3 : MacroAt (n+3) ⟨.mBR,(.O,2)::(.W,2*v+2)::(.Z,0)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*a+1)::[]⟩ := .next h2 (by packet_clock_step)
+  have h4 : MacroAt (n+4) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,2*v+2)::(.Z,0)::T,(.O,0)::(.W,2*a+1)::[]⟩ := .next h3 (by packet_clock_step)
+  have h5 : MacroAt (n+5) ⟨.mFL,(.O,0)::(.W,0)::(.O,0)::(.W,2*v+2)::(.Z,0)::T,(.Z,0)::(.W,2*a+1)::[]⟩ := .next h4 (by packet_clock_step)
+  have h6 : MacroAt (n+6) ⟨.mBR,(.O,3)::(.W,2*v+2)::(.Z,0)::T,(.O,0)::(.Z,0)::(.W,2*a+1)::[]⟩ := .next h5 (by packet_clock_step)
+  have h7 : MacroAt (n+7) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,2*v+2)::(.Z,0)::T,(.W,2*a+1)::[]⟩ := .next h6 (by packet_clock_step)
+  have h8 : MacroAt (n+8) ⟨.mAR,(.O,0)::(.W,2*a+2)::(.O,1)::(.W,2*v+2)::(.Z,0)::T,[]⟩ := .next h7 (by packet_clock_step)
+  have h9 : MacroAt (n+9) ⟨.mBR,(.O,1)::(.W,2*a+2)::(.O,1)::(.W,2*v+2)::(.Z,0)::T,[]⟩ := .next h8 (by packet_clock_step)
+  have h10 : MacroAt (n+10) ⟨.mCL,(.O,1)::(.W,2*a+2)::(.O,1)::(.W,2*v+2)::(.Z,0)::T,(.O,0)::[]⟩ := .next h9 (by packet_clock_step)
+  have h11 : MacroAt (n+11) ⟨.mEL,(.W,2*a+2)::(.O,1)::(.W,2*v+2)::(.Z,0)::T,(.W,0)::[]⟩ := .next h10 (by packet_clock_step)
+  have h12 : MacroAt (n+12) ⟨.mEL,(.O,1)::(.W,2*v+2)::(.Z,0)::T,(.W,2*a+3)::[]⟩ := .next h11 (by packet_clock_step)
+  have h13 : MacroAt (n+13) ⟨.mAR,(.O,0)::(.Z,0)::(.W,2*v+2)::(.Z,0)::T,(.W,2*a+3)::[]⟩ := .next h12 (by packet_clock_step)
+  have h14 : MacroAt (n+14) ⟨.mAR,(.O,0)::(.W,2*a+3)::(.Z,0)::(.W,2*v+2)::(.Z,0)::T,[]⟩ := .next h13 (by packet_clock_step)
+  have h15 : MacroAt (n+15) ⟨.mBR,(.O,1)::(.W,2*a+3)::(.Z,0)::(.W,2*v+2)::(.Z,0)::T,[]⟩ := .next h14 (by packet_clock_step)
+  have h16 : MacroAt (n+16) ⟨.mCL,(.O,1)::(.W,2*a+3)::(.Z,0)::(.W,2*v+2)::(.Z,0)::T,(.O,0)::[]⟩ := .next h15 (by packet_clock_step)
+  have h17 : MacroAt (n+17) ⟨.mEL,(.W,2*a+3)::(.Z,0)::(.W,2*v+2)::(.Z,0)::T,(.W,0)::[]⟩ := .next h16 (by packet_clock_step)
+  have h18 : MacroAt (n+18) ⟨.mEL,(.Z,0)::(.W,2*v+2)::(.Z,0)::T,(.W,2*a+4)::[]⟩ := .next h17 (by packet_clock_step)
+  have h19 : MacroAt (n+19) ⟨.mCL,(.W,2*v+2)::(.Z,0)::T,(.O,0)::(.W,2*a+4)::[]⟩ := .next h18 (by packet_clock_step)
+  have h37 : MacroAt (n+37) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::T,(.W,2*a+3)::[]⟩ := (cWordPacketCopiesAndShortens (2*v) (2*a+3) T [] h19).2.2
+  have h38 : MacroAt (n+38) ⟨.mAR,(.O,0)::(.W,2*a+4)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::T,[]⟩ := .next h37 (by packet_clock_step)
+  have h39 : MacroAt (n+39) ⟨.mBR,(.O,1)::(.W,2*a+4)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::T,[]⟩ := .next h38 (by packet_clock_step)
+  have h40 : MacroAt (n+40) ⟨.mCL,(.O,1)::(.W,2*a+4)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::T,(.O,0)::[]⟩ := .next h39 (by packet_clock_step)
+  have h41 : MacroAt (n+41) ⟨.mEL,(.W,2*a+4)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::T,(.W,0)::[]⟩ := .next h40 (by packet_clock_step)
+  have h42 : MacroAt (n+42) ⟨.mEL,(.O,1)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::T,(.W,2*a+5)::[]⟩ := .next h41 (by packet_clock_step)
+  have h43 : MacroAt (n+43) ⟨.mAR,(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::T,(.W,2*a+5)::[]⟩ := .next h42 (by packet_clock_step)
+  exact ⟨h19,h42,h43⟩
+
+#print axioms aEvenClockWritesDeepPacket
+
+
+set_option linter.unusedSimpArgs false in
+/-- The finite E writer branch feeds the same O3 donor with two even words. -/
+theorem eTwoWordPacketFeedsDonor {n : Nat} (v a k b : Nat)
+    (L : List (TokL × Nat))
+    (h : MacroAt n ⟨.mEL,(.O,1)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,2*a+5)::[]⟩) :
+    MacroAt (n+6) ⟨.mEL,(.Z,0)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,2*a+6)::[]⟩ ∧
+    MacroAt (n+28) ⟨.mEL,(.O,2)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,1)::(.O,1)::(.W,2*v+1)::(.O,1)::(.W,2*a+5)::[]⟩ := by
+  have h1 : MacroAt (n+1) ⟨.mAR,(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,2*a+5)::[]⟩ := .next h (by
+    packet_clock_step)
+  have h2 : MacroAt (n+2) ⟨.mAR,(.O,0)::(.W,2*a+5)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,[]⟩ := .next h1 (by
+    packet_clock_step)
+  have h3 : MacroAt (n+3) ⟨.mBR,(.O,1)::(.W,2*a+5)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,[]⟩ := .next h2 (by
+    packet_clock_step)
+  have h4 : MacroAt (n+4) ⟨.mCL,(.O,1)::(.W,2*a+5)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.O,0)::[]⟩ := .next h3 (by
+    packet_clock_step)
+  have h5 : MacroAt (n+5) ⟨.mEL,(.W,2*a+5)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,0)::[]⟩ := .next h4 (by
+    packet_clock_step)
+  have h6 : MacroAt (n+6) ⟨.mEL,(.Z,0)::(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,2*a+6)::[]⟩ := .next h5 (by
+    packet_clock_step)
+  have h7 : MacroAt (n+7) ⟨.mCL,(.W,0)::(.Z,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.O,0)::(.W,2*a+6)::[]⟩ := .next h6 (by
+    packet_clock_step)
+  have h8 : MacroAt (n+8) ⟨.mAR,(.O,2)::(.Z,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.O,0)::(.W,2*a+6)::[]⟩ := .next h7 (by
+    packet_clock_step)
+  have h9 : MacroAt (n+9) ⟨.mFL,(.O,2)::(.Z,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.Z,0)::(.W,2*a+6)::[]⟩ := .next h8 (by
+    packet_clock_step)
+  have h10 : MacroAt (n+10) ⟨.mBR,(.O,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*a+6)::[]⟩ := .next h9 (by
+    packet_clock_step)
+  have h11 : MacroAt (n+11) ⟨.mAR,(.O,0)::(.Z,0)::(.O,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.O,0)::(.Z,0)::(.W,2*a+6)::[]⟩ := .next h10 (by
+    packet_clock_step)
+  have h12 : MacroAt (n+12) ⟨.mFL,(.O,0)::(.Z,0)::(.O,0)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.Z,1)::(.W,2*a+6)::[]⟩ := .next h11 (by
+    packet_clock_step)
+  have h13 : MacroAt (n+13) ⟨.mBR,(.O,1)::(.W,2*v)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.O,0)::(.Z,1)::(.W,2*a+6)::[]⟩ := .next h12 (by
+    packet_clock_step)
+  have h14 : MacroAt (n+14) ⟨.mBR,(.O,1)::(.W,2*v+1)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,2*a+6)::[]⟩ := .next h13 (by
+    packet_clock_step)
+  have h15 : MacroAt (n+15) ⟨.mCL,(.O,1)::(.W,2*v+1)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.O,2)::(.W,2*a+5)::[]⟩ := .next h14 (by
+    packet_clock_step)
+  have h16 : MacroAt (n+16) ⟨.mEL,(.W,2*v+1)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,0)::(.O,1)::(.W,2*a+5)::[]⟩ := .next h15 (by
+    packet_clock_step)
+  have h17 : MacroAt (n+17) ⟨.mEL,(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,2*v+2)::(.O,1)::(.W,2*a+5)::[]⟩ := .next h16 (by
+    packet_clock_step)
+  have h18 : MacroAt (n+18) ⟨.mCL,(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.O,0)::(.W,2*v+2)::(.O,1)::(.W,2*a+5)::[]⟩ := .next h17 (by
+    packet_clock_step)
+  have h19 : MacroAt (n+19) ⟨.mAR,(.O,2)::(.W,0)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.O,0)::(.W,2*v+2)::(.O,1)::(.W,2*a+5)::[]⟩ := .next h18 (by
+    packet_clock_step)
+  have h20 : MacroAt (n+20) ⟨.mFL,(.O,2)::(.W,0)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.Z,0)::(.W,2*v+2)::(.O,1)::(.W,2*a+5)::[]⟩ := .next h19 (by
+    packet_clock_step)
+  have h21 : MacroAt (n+21) ⟨.mBR,(.O,3)::(.W,k)::(.Z,1)::(.W,b)::L,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*v+2)::(.O,1)::(.W,2*a+5)::[]⟩ := .next h20 (by
+    packet_clock_step)
+  have h22 : MacroAt (n+22) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,k)::(.Z,1)::(.W,b)::L,(.O,0)::(.Z,0)::(.W,2*v+2)::(.O,1)::(.W,2*a+5)::[]⟩ := .next h21 (by
+    packet_clock_step)
+  have h23 : MacroAt (n+23) ⟨.mFL,(.O,0)::(.W,0)::(.O,1)::(.W,k)::(.Z,1)::(.W,b)::L,(.Z,1)::(.W,2*v+2)::(.O,1)::(.W,2*a+5)::[]⟩ := .next h22 (by
+    packet_clock_step)
+  have h24 : MacroAt (n+24) ⟨.mBR,(.O,4)::(.W,k)::(.Z,1)::(.W,b)::L,(.O,0)::(.Z,1)::(.W,2*v+2)::(.O,1)::(.W,2*a+5)::[]⟩ := .next h23 (by
+    packet_clock_step)
+  have h25 : MacroAt (n+25) ⟨.mBR,(.O,1)::(.W,0)::(.O,2)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,2*v+2)::(.O,1)::(.W,2*a+5)::[]⟩ := .next h24 (by
+    packet_clock_step)
+  have h26 : MacroAt (n+26) ⟨.mCL,(.O,1)::(.W,0)::(.O,2)::(.W,k)::(.Z,1)::(.W,b)::L,(.O,2)::(.W,2*v+1)::(.O,1)::(.W,2*a+5)::[]⟩ := .next h25 (by
+    packet_clock_step)
+  have h27 : MacroAt (n+27) ⟨.mEL,(.W,0)::(.O,2)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,0)::(.O,1)::(.W,2*v+1)::(.O,1)::(.W,2*a+5)::[]⟩ := .next h26 (by
+    packet_clock_step)
+  have h28 : MacroAt (n+28) ⟨.mEL,(.O,2)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,1)::(.O,1)::(.W,2*v+1)::(.O,1)::(.W,2*a+5)::[]⟩ := .next h27 (by
+    packet_clock_step)
+  exact ⟨h6,h28⟩
+
+#print axioms eTwoWordPacketFeedsDonor
+
+/-- Uniform recovery of the complete finite two-word ancestry, not only
+of the final donor. The initial even words are 2*v+6 and 2*a+2, and the
+last A's right words are 2*v+3 and 2*a+14 (actual multiplicities). -/
+theorem aEvenPacketThroughRecovery {n : Nat} (v a k b : Nat)
+    (L : List (TokL × Nat))
+    (h : MacroAt n ⟨.mAR,(.O,0)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,
+      [(.W,2*v+5),(.O,1),(.W,2*a+1)]⟩) :
+    MacroAt (n+70) ⟨.mEL,(.O,2)::(.W,k)::(.Z,1)::(.W,b)::L,
+      [(.W,1),(.O,1),(.W,2*v+3),(.O,1),(.W,2*a+5)]⟩ ∧
+    MacroAt (n+202) ⟨.mAR,(.O,0)::(.W,k+1)::(.Z,1)::(.W,b)::L,
+      [(.O,0),(.Z,0),(.W,2*v+2),(.O,1),(.W,2*a+13)]⟩ ∧
+    ClockQuiet ((.W,k)::(.Z,1)::(.W,b)::L) (n+70) 132 := by
+  obtain ⟨_,h42,_⟩ := aEvenClockWritesDeepPacket (v+1) a _ h
+  obtain ⟨_,h70⟩ := eTwoWordPacketFeedsDonor (v+1) a k b L h42
+  obtain ⟨h202,hquiet⟩ := evenLongClockConsumesX v (a+1) k _ h70
+  exact ⟨h70,h202,hquiet⟩
+
+#print axioms aEvenPacketThroughRecovery
+
 end BB6.H452
