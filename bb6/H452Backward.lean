@@ -88,7 +88,7 @@ theorem backSound {s t : Cfg} {p : Pat}
       · simp [hh]
     have hback : backEntry p q (T 0) = some ⟨q,(0,T 0)::shifted p d⟩ := by
       simp [backEntry,hi,hz,hc]
-    refine ⟨_, ?_, rfl, ?_⟩
+    refine ⟨⟨q,(0,T 0)::shifted p d⟩, ?_, rfl, ?_⟩
     · apply List.mem_flatMap.mpr
       refine ⟨q, ?_, ?_⟩
       · cases q <;> simp [allModes]
@@ -128,8 +128,10 @@ private theorem blankNotMatched {p : Pat} (hb : rejectsBlank p = true) :
 
 theorem certificateSound (S : List Pat) (hc : certificateOK S = true)
     {s : Cfg} (hr : Reach s) : ∀ p ∈ S, ¬ patternHolds p s := by
-  have hg (p : Pat) (hp : p ∈ S) :=
-    Bool.and_eq_true.mp (List.all_eq_true.mp hc p hp)
+  have hg (p : Pat) (hp : p ∈ S) :
+      rejectsBlank p = true ∧ (back p).all (fun r => decide (r ∈ S)) = true := by
+    have hh := List.all_eq_true.mp hc p hp
+    simpa only [Bool.and_eq_true] using hh
   induction hr with
   | initial =>
     intro p hp
@@ -172,4 +174,107 @@ theorem oneSixNotReachable {s : Cfg} (hr : Reach s) : ¬ patternHolds oneSixPatt
 #print axioms basinNotReachable
 #print axioms zeroFourNotReachable
 #print axioms oneSixNotReachable
+
+def LeftBlank (t : Int → Bool) : Prop := ∀ i < 0, t i = false
+
+def LeftOne (t : Int → Bool) : Prop := t (-1) = true ∧ ∀ i < -1, t i = false
+
+/-- An unbounded backward-closed domain. Its C branch contains a whole
+family with a blank left half and a positive run of at least three. -/
+def Escape (s : Cfg) : Prop :=
+  match s.mode with
+  | .A => LeftBlank s.tape ∧ s.tape 0 = false ∧ s.tape 1 = false ∧ s.tape 2 = true
+  | .B => (LeftBlank s.tape ∧ s.tape 0 = true ∧ s.tape 1 = true ∧ s.tape 2 = true) ∨
+          (LeftOne s.tape ∧ s.tape 0 = false ∧ s.tape 1 = true)
+  | .C => LeftBlank s.tape ∧ s.tape 0 = true ∧ s.tape 1 = true ∧ s.tape 2 = true
+  | .D => LeftBlank s.tape ∧ s.tape 0 = false ∧ s.tape 1 = true ∧ s.tape 2 = true ∧ s.tape 3 = true
+  | .E => s.tape 1 = true
+  | .F => False
+
+private theorem pastRightBlank {T : Int → Bool} {w : Bool}
+    (h : LeftBlank (moved 1 w T)) : LeftBlank T := by
+  intro i hi
+  have ht := h (i-1) (by omega)
+  have he : i-1+1=i := by omega
+  have hn : i ≠ 0 := by omega
+  simpa [moved,he,hn] using ht
+
+private theorem pastRightOne {T : Int → Bool} {w : Bool}
+    (h : LeftOne (moved 1 w T)) : LeftBlank T := by
+  intro i hi
+  have ht := h.2 (i-1) (by omega)
+  have he : i-1+1=i := by omega
+  have hn : i ≠ 0 := by omega
+  simpa [moved,he,hn] using ht
+
+private theorem pastLeftFar {T : Int → Bool} {w : Bool}
+    (h : LeftBlank (moved (-1) w T)) : ∀ i < -1, T i = false := by
+  intro i hi
+  have ht := h (i+1) (by omega)
+  have he : i+1+(-1)=i := by omega
+  have hn : i ≠ 0 := by omega
+  simpa [moved,he,hn] using ht
+
+private theorem pastLeftBlank {T : Int → Bool} {w : Bool}
+    (h : LeftBlank (moved (-1) w T)) (h0 : T (-1) = false) : LeftBlank T := by
+  intro i hi
+  by_cases he : i = -1
+  · simpa [he] using h0
+  · exact pastLeftFar h i (by omega)
+
+theorem escapeBack {s t : Cfg} (hs : step s = some t) (h : Escape t) : Escape s := by
+  rcases s with ⟨q,T⟩
+  cases q <;> cases hb : T 0 <;>
+    simp only [step,hb,instruction,Option.map_some,Option.some.injEq,Option.map_none,Option.none_ne_some] at hs
+  all_goals subst t
+  case A.false =>
+    rcases h with hp | hp
+    · have hbad := hp.1 (-1) (by decide)
+      simp [moved] at hbad
+    · exact ⟨pastRightOne hp.1,hb,hp.2.1,hp.2.2⟩
+  case A.true => exact h.elim
+  case B.false =>
+    exact Or.inr ⟨⟨h.2.1,pastLeftFar h.1⟩,hb,h.2.2.2⟩
+  case B.true =>
+    exact Or.inl ⟨pastRightBlank h.1,hb,h.2.1,h.2.2.1⟩
+  case C.false =>
+    have hbad := h.1 (-1) (by decide)
+    simp [moved] at hbad
+  case C.true =>
+    exact ⟨pastLeftBlank h.1 h.2.1,hb,h.2.2.2.1,h.2.2.2.2⟩
+  case D.false =>
+    rcases h with hp | hp
+    · exact ⟨pastRightBlank hp.1,hb,hp.2.1,hp.2.2.1,hp.2.2.2⟩
+    · have hbad := hp.1.1
+      simp [moved] at hbad
+  case D.true =>
+    change moved (-1) false T 1 = true at h
+    simp [moved] at h
+  case E.false =>
+    exact h.2.2.2
+  case E.true =>
+    rcases h with hp | hp
+    · have hbad := hp.2.2.1
+      simp [moved] at hbad
+    · have hbad := hp.2.2
+      simp [moved] at hbad
+  case F.true =>
+    have hbad := h.2.2.1
+    simp [moved] at hbad
+
+theorem escapeNotReachable {s : Cfg} (hr : Reach s) : ¬ Escape s := by
+  induction hr with
+  | initial => simp [Escape,blank]
+  | next hs ht ih =>
+    intro h
+    exact ih (escapeBack ht h)
+
+theorem cBlankLeftAndThreeOnesUnreachable {t : Int → Bool}
+    (hr : Reach ⟨.C,t⟩) (hl : LeftBlank t)
+    (h0 : t 0 = true) (h1 : t 1 = true) (h2 : t 2 = true) : False :=
+  escapeNotReachable hr ⟨hl,h0,h1,h2⟩
+
+#print axioms escapeBack
+#print axioms cBlankLeftAndThreeOnesUnreachable
+
 end BB6.H452.Backward
