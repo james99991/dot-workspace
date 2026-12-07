@@ -462,3 +462,35 @@ for(const h of [9,10,12,16,24,44])for(const extra of [0n,7n,1283n]){
  assert.deepEqual([out.q,out.l,out.r],[goal.q,goal.l,goal.r]);
 }
 console.log("H452: checked exact seventh-sweep recovered frame and reset on 18 prepared geometry inputs");
+let fullSeven=0;
+for(const h of [10,11,13,16,24,44])for(const offset of [0n,9n,129n]){
+ const N=4n**BigInt(h+1);
+ const w=Array.from({length:h-1},(_,i)=>(56n+2n*offset)*4n**BigInt(h-i-2)+
+   2n*BigInt(i%7)+(i===0?1n:2n));
+ const start=pack(4,[...w,2n],[2n,2n*N-26n,98n,16n*N-30n,130n]);
+ const t=8712n*N+42n*BigInt(h)+50400484n;
+ const out=reach(start,t).s;
+ const goal=bPack([64n*N+2783242n,240n*N-881248n,28n*N-34800n,9n*N-316n,N/4n-24n,
+    ...w.map((z,i)=>z-28n*4n**BigInt(h-i-2)+(i===0?3n:0n)),2n]);
+ assert.deepEqual([out.q,out.l,out.r],[goal.q,goal.l,goal.r]);
+ fullSeven++;
+}
+console.log("H452: checked all first seven ordinary sweeps jointly at "+fullSeven+" deep D4 inputs");
+let deepD4Closure=0;
+for(const h of [10,11,13,16,24,44])for(const extra of [0n,3n,109n]){
+ const N=4n**BigInt(h+1),Q=N/1024n,f=28n+extra,J=(122n*N-767210n)/6n;
+ const m=16n*(f-12n)-32n;
+ const x=64n*Q+J+N-m*Q-1435n+extra;
+ assert(x>=0n);
+ const slack=Array.from({length:h-1},(_,i)=>i===0?x:BigInt(i%7));
+ const ws=slack.map((s,i)=>(2n*f+(i===0?0n:4n))*4n**BigInt(h-i-2)+2n*s+(i===0?N/16n+1n:2n));
+ const start=pack(4,[...ws,2n],[2n,2n*N-26n,98n,16n*N-30n,130n]);
+ const t=29538n*N+60n*BigInt(h)+137246492n;
+ const out=reach(start,t).s;
+ const X=m*Q+x+1435n-J-N-64n*Q;
+ const want=pack(4,[2303n*N/2n+4824759n,2n*X+2n,
+   ...slack.slice(1).map((s,i)=>2n*(f-18n)*4n**BigInt(h-i-3)+2n*s+2n),2n],[2n,4n*N,10n]);
+ assert.deepEqual([out.q,out.l,out.r],[want.q,want.l,want.r]);
+ deepD4Closure++;
+}
+console.log("H452: checked the entire deep ordinary D4-to-D2 arc on "+deepD4Closure+" prepared inputs, including tight recharge");

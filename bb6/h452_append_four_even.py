@@ -39,6 +39,7 @@ def four_even_source():
         "H452FourEvenSeventhCorridor4.lean.inc",
         "H452FourEvenSeventhCorridor5.lean.inc",
         "H452FourEvenSeventhRecovered.lean.inc",
+        "H452FourEvenSeventhOrdinaryArc.lean.inc",
         "H452FourEvenW12Rollover.lean.inc",
         "H452FourEvenW12Whole.lean.inc",
     ])
