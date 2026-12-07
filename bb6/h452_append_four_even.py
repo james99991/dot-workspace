@@ -21,6 +21,9 @@ def four_even_source():
         "H452FourEvenFirstPass.lean.inc",
         "H452FourEvenD4Handoffs.lean.inc",
         "H452FourEvenFirstArc.lean.inc",
+        "H452FourEvenRestart.lean.inc",
+        "H452FourEvenSecondArc.lean.inc",
+        "H452FourEvenW12Rollover.lean.inc",
     ])
 
 

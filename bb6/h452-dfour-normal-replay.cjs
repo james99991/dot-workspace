@@ -1,0 +1,136 @@
+"use strict";
+// Finite replay checks for the ordinary and rollover D4-to-D2 arcs. This is
+// independent of the closed first-arc proof and is not a blank proof.
+const assert=require("node:assert/strict");
+const {step}=require("./h452-frontier-big.cjs"),{skip}=require("./h452-fast-counted.cjs");
+const W=x=>["W",x],Z=x=>["Z",x],O=x=>["O",x];
+const is=(x,t,w)=>x?.[0]===t&&(w==null||x[1]===w);
+const pack=(state,ws,rs)=>({q:state,l:[O(3n),W(ws[0]),...ws.slice(1).flatMap(w=>[Z(2n),W(w)]),O(2n)],
+ r:[W(rs[0]),...rs.slice(1).flatMap(w=>[O(2n),W(w)])]});
+function next(s,lim){
+ let i=0n,iter=0;
+ while(i<lim&&iter++<2000000){
+  if(i && s.q===4&&is(s.l[0],"O",3n)&&is(s.l[1],"W")&&s.l[1][1]>=3n&&s.l[1][1]%2n&&is(s.l[2],"Z",2n)&&is(s.l[3],"W"))return {i,s,state:"donor"};
+  const j=skip(s,lim-i);
+  if(j&&j.ms<=lim-i){s=j;i+=j.ms;continue;}
+  const t=step(s);if(!t)return {i,s,state:"stop"};s=t;i++;
+ }
+ return {i,s,state:"bound"};
+}
+function widths(N,h){
+ return [(1039n*N/8n-775823n)/3n,...Array.from({length:h-2},(_,j)=>5n*N/(2n*4n**BigInt(j+2))),0n];
+}
+let passes=0, below=0, tight=0;
+for(const h of [6,8,9,12,16,24])for(const offset of [0n,2n,128n,1048576n]){
+ const N=4n**BigInt(h+1), debit=widths(N,h), H=(2303n*N)/8n+4824759n;
+ const ws=debit.map((w,j)=>j===h-1?2n:w+2n+2n*offset*BigInt(j+1));
+ const s=pack(4,ws,[2n,2n*N-26n,98n,16n*N-30n,130n]);
+ const t=29538n*N+60n*BigInt(h)+137246492n, out=next(s,t+1n);
+ assert.equal(out.state,"donor");assert.equal(out.i,t);
+ const g=pack(4,[2303n*N/2n+4824759n,...ws.map((w,j)=>w-debit[j])],[2n,4n*N,10n]);
+ assert.deepEqual([out.s.q,out.s.l,out.s.r],[g.q,g.l,g.r]);
+ passes++;if(ws[0]<H-N/4n+2n)below++;if(!offset)tight++;
+}
+let rollover=0;
+for(const h of [6,8,12,16]){
+ const N=4n**BigInt(h+1), debit=widths(N,h), t=29538n*N+60n*BigInt(h)+137246492n;
+ const ws=debit.map((d,j)=>j===0?d:d+2n);
+ const out=next(pack(4,ws,[2n,2n*N-26n,98n,16n*N-30n,130n]),t+10000000n);
+ assert.equal(out.state,"donor");
+ assert.notEqual(out.s.r[2]?.[1],4n*N);
+ rollover++;
+}
+console.log("H452: checked "+passes+" ordinary D4 packets ("+below+" below the old-head line, "+tight+" tight), and "+rollover+" rollover controls");
+let shallowRollovers=0;
+for(const h of [7,9,10,12,15,17])for(const extra of [0n,6n,38n]){
+ const N=4n**BigInt(h+1), debit=widths(N,h);
+ const ws=debit.map((v,j)=>j===h-1?2n:j===h-2?12n:v+2n+extra);
+ const base=pack(4,ws,[2n,2n*N-26n,98n,16n*N-30n,130n]);
+ const t=2160n*N+30n*BigInt(h)+299713n, out=next(base,t+1n);
+ assert.equal(out.state,"donor"); assert.equal(out.i,t);
+ const inherited=ws.slice(0,-2).map((w,j)=>w-15n*N/(64n*4n**BigInt(j))+(j===0?3n:0n));
+ const exact=pack(4,[12n*N+15465n,9n*N-3864n,49n*N/4n-318n,17n*N/16n-24n,...inherited,2n],[2n,64n*N,10n]);
+ assert.deepEqual([out.s.q,out.s.l,out.s.r],[exact.q,exact.l,exact.r]);
+ shallowRollovers++;
+}
+console.log("H452: checked "+shallowRollovers+" W12 rollover packets, including exact times and inherited widths");
+let splitCases=0;
+for(const depth of [2,3,5,8,14]){
+ const P=4n**BigInt(depth), slack=Array.from({length:depth+3},(_,j)=>BigInt(2*j+1));
+ const q=slack.slice(0,-1).map((w,j)=>72n*4n**BigInt(slack.length-2-j)+2n*w+2n).reverse();
+ const r=[["Z",1n],W(2n*slack.at(-1)+21n),
+   ...[...q,5504n*P-24n,54784n*P-318n,55296n*P-3864n,40960n*P+15466n].flatMap(w=>[O(2n),W(w)])];
+ const s={q:5,l:[O(3n),W(1n),O(2n),W(1n),Z(1n),O(1n)],r};
+ const t=6635520n*P+19n*BigInt(depth)+443n, out=next(s,t+1n);
+ assert.equal(out.state,"donor"); assert.equal(out.i,t);
+ const exact=pack(4,[49152n*P+15465n,36864n*P-3864n,50176n*P-318n,4352n*P-24n,
+   ...slack.map(w=>2n*w+2n),2n],[2n,262144n*P,10n]);
+ assert.deepEqual([out.s.q,out.s.l,out.s.r],[exact.q,exact.l,exact.r]);splitCases++;
+}
+console.log("H452: checked "+splitCases+" exact post-split rollover rejoin packets");
+function reach(s,lim){
+ let i=0n,k=0n;
+ while(i<lim){
+  const u=skip(s,lim-i);
+  if(u&&u.ms<=lim-i){s=u;i+=u.ms;k+=u.k;continue;}
+  s=step(s);assert(s);k+=s.k;i++;
+ }
+ return {s,k};
+}
+function bPack(ws){return {q:1,l:[W(ws[0]),...ws.slice(1).flatMap(w=>[Z(2n),W(w)]),O(2n)],r:[O(1n)]};}
+for(const h of [6,7,10,14,24]){
+ const N=4n**BigInt(h+1), debit=Array.from({length:h},(_,j)=>j===h-1?0n:N/(4n*4n**BigInt(j+1)));
+ const ws=debit.map((d,j)=>j===h-1?2n:d+(j===0?1n:2n)+4n*BigInt(j%3));
+ const in0=pack(4,ws,[2n,2n*N-26n,98n,16n*N-30n,130n]);
+ const t=72n*N+6n*BigInt(h)+20908n, out=reach(in0,t).s;
+ const expected=bPack([4n*N+1290n,15n*N-320n,7n*N/4n-24n,
+   ...ws.map((w,j)=>w-debit[j]+(j===0?3n:0n))]);
+ assert.deepEqual([out.q,out.l,out.r],[expected.q,expected.l,expected.r]);
+}
+const tm="1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA".replaceAll("_","").match(/.{3}/g);
+function physical(s){
+ const bits=L=>L.map(([k,a])=>({O:"1",Z:"0",W:"011"})[k].repeat(Number(a))).join("");
+ const T=new Set(),sep=+(s.q<=1);
+ [...bits(s.l)].forEach((v,j)=>{if(v==="1")T.add(-j-sep)});
+ [...bits(s.r)].forEach((v,j)=>{if(v==="1")T.add(j+1-sep)});
+ return T;
+}
+function literal(s,count){
+ const T=physical(s);let q=s.q,h=0;
+ for(let j=0;j<count;j++){
+  const op=tm[2*q+Number(T.has(h))];assert.notEqual(op,"---");
+  if(op[0]==="1")T.add(h);else T.delete(h);
+  h+=op[1]==="R"?1:-1; q=op[2].charCodeAt(0)-65;
+ }
+ return [q,[...T].map(v=>v-h).sort((a,b)=>a-b)];
+}
+let tailSamples=0;
+for(const xs of [[],[3n],[3n,15n],[1n,7n,11n,31n]])for(const V of [2n,6n,20n]){
+ const P=16n,Q=10n,a=7n;
+ const s={q:0,l:[O(1n),Z(1n),W(2n),O(2n),W(1n),Z(1n),W(P),O(2n),W(1n),Z(1n),W(Q),O(2n),W(1n),
+   ...[a,...xs].flatMap(w=>[Z(1n),W(w),Z(1n),W(1n)]),Z(1n),O(1n)],
+   r:[W(6n),O(2n),W(V)]};
+ // Between relayed words the preceding Z,W1 is shared, so the
+ // above concatenation is the exact wordRelayLeft package.
+ const out=reach(s,767n+18n*BigInt(xs.length));
+ const want=bPack([V+40n,P-2n,Q,a+1n,...xs.map(w=>w+1n),2n]);
+ assert.deepEqual([out.s.q,out.s.l,out.s.r],[want.q,want.l,want.r]);
+ assert.deepEqual(literal(s,Number(out.k)),[want.q,[...physical(want)].sort((a,b)=>a-b)]);
+ tailSamples++;
+}
+console.log("H452: checked five first D4 sweeps and "+tailSamples+" literal recharge suffixes");
+const saved=require("./H452Checkpoint-300045207604.json");
+const seed={q:saved.s.q,l:saved.s.l.map(([k,a])=>[k,BigInt(a)]),r:saved.s.r.map(([k,a])=>[k,BigInt(a)])};
+const N=4194304n,h=10n;
+const splitAt=540n*N+11n*h+299365n, endAt=2160n*N+30n*h+299713n;
+const split=reach(seed,splitAt), end=reach(split.s,endAt-splitAt);
+assert.equal(BigInt(saved.i)+splitAt,302310431239n);
+assert.equal(BigInt(saved.i)+endAt,309105204257n);
+assert.equal(BigInt(saved.k)+split.k,567621652239660594827n);
+assert.equal(BigInt(saved.k)+split.k+end.k,568145599757610101652n);
+assert.deepEqual(split.s.l,[O(3n),W(1n),O(2n),W(1n),Z(1n),O(1n)]);
+assert.equal(split.s.q,5);
+const inherited=seed.l.filter(x=>x[0]==="W").slice(0,-2).map((w,j)=>w[1]-15n*N/(64n*4n**BigInt(j))+(j===0?3n:0n));
+const goal=pack(4,[12n*N+15465n,9n*N-3864n,49n*N/4n-318n,17n*N/16n-24n,...inherited,2n],[2n,64n*N,10n]);
+assert.deepEqual([end.s.q,end.s.l,end.s.r],[goal.q,goal.l,goal.r]);
+console.log("H452: replayed both weighted W12 boundaries from the saved trajectory checkpoint");

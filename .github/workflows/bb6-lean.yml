@@ -62,5 +62,7 @@ jobs:
         run: node bb6/h452-dtwo-first-pass.cjs
       - name: Check H452 first-arc input encoding
         run: node bb6/h452-dtwo-width-guard.cjs
+      - name: Replay H452 four-word return and rollover packets
+        run: node bb6/h452-dfour-normal-replay.cjs
       - name: Replay H452 splice and C-sweep witnesses
         run: node bb6/h452-correlations.cjs
