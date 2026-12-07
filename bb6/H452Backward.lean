@@ -331,7 +331,8 @@ theorem exactBackSound {s t : Cfg} {p : ExactPat}
     have hz : z = p.mode := hm.1
     have hw : w = decide (-d ∈ p.ones) := by
       have hh := hm.2 (-d)
-      simpa [moved] using hh
+      have hd : -d+d=0 := by omega
+      simpa [moved,hd] using hh
     let r : ExactPat := ⟨q,(if T 0 then [0] else []) ++ exactShift p d⟩
     have hback : exactEntry p q (T 0) = some r := by
       simp [exactEntry,hi,hz,hw,r]
@@ -345,11 +346,14 @@ theorem exactBackSound {s t : Cfg} {p : ExactPat}
       change T i = decide (i ∈ (if T 0 then [0] else []) ++ exactShift p d)
       by_cases h0 : i = 0
       · subst i
-        cases hb : T 0 <;> simp [hb,exactShiftMem]
+        by_cases hb : T 0 = true
+        · simp [hb,exactShiftMem]
+        · have hf : T 0 = false := by cases ht : T 0 <;> simp_all
+          simp [hf,exactShiftMem]
       · have hval : T i = decide (i-d ∈ p.ones) := by
           have hh := hm.2 (i-d)
           simpa [moved,h0] using hh
-        cases hb : T 0 <;> simp [hb,h0,exactShiftMem,hval]
+        by_cases hb : T 0 = true <;> simp [hb,h0,exactShiftMem,hval]
 
 def exactEscape (p : ExactPat) : Bool :=
   decide (p.mode = .C ∧ 0 ∈ p.ones ∧ 1 ∈ p.ones ∧ 2 ∈ p.ones) &&
