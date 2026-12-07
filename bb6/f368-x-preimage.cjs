@@ -2,7 +2,7 @@
 // Relies on the independently checked grammar, not on a long root scan.
 "use strict";
 const assert=require("node:assert/strict");
-const {norm,polyStep}=require("./f368-replay.cjs");
+const {norm,polyStep,preparedCylinder,replayPreparedPrefix}=require("./f368-replay.cjs");
 const mask=k=>(1n<<BigInt(k))-1n;
 function changeBasis(f){
   // z -> 1+X (or X -> 1+z); involution over F2.
@@ -86,6 +86,8 @@ if(require.main===module){
   assert.notEqual(fatal.residue,1n);
   const P=changeBasis(fatal.residue);
   assert.equal(P.toString(2).length-1,530);
+  const known="1110"+"1".repeat(222)+"0"+"1".repeat(303)+"0";
+  assert.equal(P,preparedCylinder(known));
   let end=forwardBlock(P,"",3);
   end=forwardBlock(end.P,end.s,222);
   assert(isVal(end.P,303));
@@ -95,7 +97,17 @@ if(require.main===module){
     end={P:a.P,s:a.suffix};
   }
   assert.equal(polyStep(end.P,end.s),null);
-  console.log("Exact X-adic preimage:", {firstCapBits:cap.bits,sharpFatalBits:fatal.bits,
-    leastFatalItineraryDegree:P.toString(2).length-1,blankExcludedForThisItinerary:true});
+  const survivor=changeBasis(cap.residue);
+  assert.equal(survivor.toString(2).length-1,524);
+  let live=forwardBlock(survivor,"",3);
+  live=forwardBlock(live.P,live.s,222);
+  assert(isVal(live.P,304));
+  forwardBlock(live.P,live.s,304);
+  const verified=replayPreparedPrefix(survivor,532);
+  assert.deepEqual(verified,{ordinaryTicks:15145130,degree:1019,suffix:"CUVUVUVU"});
+  console.log("Exact X-adic preimage:", {firstCapBits:cap.bits,leastCapHitDegree:524,
+    sharpFatalBits:fatal.bits,leastFatalItineraryDegree:530,blankExcludedForThisItinerary:true});
+  console.log("Prepared cap hit survives 304 pending returns and the following clean boundary",
+    {valuation:304,checkedReturns:532,...verified});
 }
 module.exports={edge,preimage,pullback,changeBasis};
