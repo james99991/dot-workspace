@@ -30,6 +30,7 @@ def four_even_source():
         "H452FourEvenSixthGeo.lean.inc",
         "H452FourEvenRechargeConnectors.lean.inc",
         "H452FourEvenSeventhTail.lean.inc",
+        "H452FourEvenSeventhSeal.lean.inc",
         "H452FourEvenW12Rollover.lean.inc",
         "H452FourEvenW12Whole.lean.inc",
     ])

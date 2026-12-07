@@ -351,3 +351,48 @@ for(const h of [6,8,10,14,24])for(const offset of [2n,101n]){
  assert.deepEqual([end.q,end.l,end.r],[expected.q,expected.l,expected.r]);seventhGuard++;
 }
 console.log("H452: checked seventh-restart charge and exact W8-lane input on "+seventhGuard+" geometric packets");
+let sharedSplit=0,terminalSeal=0;
+for(const x of [1n,2n,6n,20n])for(const u of [3n,9n,23n])
+ for(const T of [[],[Z(1n),O(1n)],[O(2n),W(5n)],[Z(2n),W(2n),O(2n)]]){
+ const R=[O(2n),W(6n)];
+ const s={q:5,l:[O(3n),W(1n),O(2n),W(x),...T],r:[Z(1n),W(u),...R]};
+ const t={q:1,l:[O(3n),W(x+2n),...T],r:[O(1n),Z(1n),O(1n),W(u-1n),...R]};
+ const got=reach(s,12n);
+ assert.equal(got.k,40n);
+ assert.deepEqual([got.s.q,got.s.l,got.s.r],[t.q,t.l,t.r]);
+ assert.deepEqual(literal(s,40),[1,[...physical(t)].sort((a,b)=>a-b)]);
+ sharedSplit++;
+ }
+for(const depth of [2,3,4])for(const u of [0n,2n,13n]){
+ const P=4n**BigInt(depth-1);
+ const widths=Array.from({length:depth},(_,j)=>14n*4n**BigInt(j)+2n+2n*u);
+ const s={q:1,l:[O(3n),W(1n),Z(1n),W(2n*u+4n),O(1n),W(1n),O(2n)],r:relayFeed(widths)};
+ const phase1=108n*P-1n, f=reach(s,phase1);
+ const F={q:5,l:[O(1n),W(2n),Z(1n),O(1n)],
+  r:[Z(1n),O(1n),W(2n*u+4n),...rightSweep(widths,6n).flatMap(w=>[O(2n),W(w)])]};
+ assert.deepEqual([f.s.q,f.s.l,f.s.r],[F.q,F.l,F.r]);
+ const phase2=144n*P+8n+7n*BigInt(depth+1);
+ const out=reach(F,phase2);
+ const want=bPack([...rightSweep(widths,14n).reverse(),2n*u+2n,2n]);
+ assert.deepEqual([out.s.q,out.s.l,out.s.r],[want.q,want.l,want.r]);
+ if(depth<=3) assert.deepEqual(literal(s,Number(f.k+out.k)),[1,[...physical(want)].sort((a,b)=>a-b)]);
+ terminalSeal++;
+}
+console.log("H452: checked "+sharedSplit+" shared depletion connectors and "+terminalSeal+" seventh-sweep terminal seals");
+let deepSeals=0;
+for(const k of [0,1,3,7])for(const offset of [0n,9n,63n]){
+ const P=4n**BigInt(k);
+ const half=Array.from({length:k+2},(_,i)=>96n*4n**BigInt(Math.max(k-i,0))+1n+offset*BigInt(i+1));
+ const [p,q,...peel]=half, n=2;
+ const right=[64n*P+3n,29n+2n*offset].map(x=>x+1n);
+ const start={q:1,l:[O(3n),W(1n),Z(1n),W(2n*p+2n),O(1n),W(2n*q+3n),
+   ...peel.flatMap(x=>[Z(2n),W(2n*x+4n)]),Z(2n),W(2n),O(2n)],r:relayFeed(right)};
+ const elapsed=1152n*4n**BigInt(n-1+k)-36n*4n**BigInt(n-1)+6n*BigInt(k)+7n*BigInt(n-1)+27n;
+ const older=half.slice(0,k).reverse().map((x,i)=>2n*x+2n-(64n*4n**BigInt(i)-2n));
+ const left=[2n*half[k]+2n-14n,...older,...rightSweep(right,64n*P-2n)].reverse();
+ const want=bPack([...left,2n*half[k+1],2n]);
+ const got=reach(start,elapsed).s;
+ assert.deepEqual([got.q,got.l,got.r],[want.q,want.l,want.r]);
+ deepSeals++;
+}
+console.log("H452: checked "+deepSeals+" variable-depth seventh-sweep peels through final redistribution");

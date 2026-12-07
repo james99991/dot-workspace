@@ -1,5 +1,28 @@
 set_option linter.unusedSimpArgs false in
 set_option maxHeartbeats 3500000 in
+/-- Both the Z-separated and O-separated depletion routes use these twelve macros. -/
+theorem fDepletedWordSeedsSharedCore {n : Nat} (a x : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : MacroAt n ⟨.mFL,(.O,2)::(.W,0)::(.O,1)::(.W,x)::T,(.Z,0)::(.W,2*a+2)::R⟩) :
+    MacroAt (n+12) ⟨.mBR,(.O,2)::(.W,x+2)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*a+1)::R⟩ := by
+
+  have h1 : MacroAt (n+1) ⟨.mBR,(.O,4)::(.W,x)::T,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*a+2)::R⟩ := .next h (by core_step)
+  have h2 : MacroAt (n+2) ⟨.mAR,(.O,0)::(.W,0)::(.O,2)::(.W,x)::T,(.O,0)::(.Z,0)::(.W,2*a+2)::R⟩ := .next h1 (by core_step)
+  have h3 : MacroAt (n+3) ⟨.mFL,(.O,0)::(.W,0)::(.O,2)::(.W,x)::T,(.Z,1)::(.W,2*a+2)::R⟩ := .next h2 (by core_step)
+  have h4 : MacroAt (n+4) ⟨.mBR,(.O,5)::(.W,x)::T,(.O,0)::(.Z,1)::(.W,2*a+2)::R⟩ := .next h3 (by core_step)
+  have h5 : MacroAt (n+5) ⟨.mBR,(.O,1)::(.W,0)::(.O,3)::(.W,x)::T,(.W,2*a+2)::R⟩ := .next h4 (by core_step)
+  have h6 : MacroAt (n+6) ⟨.mCL,(.O,1)::(.W,0)::(.O,3)::(.W,x)::T,(.O,2)::(.W,2*a+1)::R⟩ := .next h5 (by core_step)
+  have h7 : MacroAt (n+7) ⟨.mEL,(.W,0)::(.O,3)::(.W,x)::T,(.W,0)::(.O,1)::(.W,2*a+1)::R⟩ := .next h6 (by core_step)
+  have h8 : MacroAt (n+8) ⟨.mEL,(.O,3)::(.W,x)::T,(.W,1)::(.O,1)::(.W,2*a+1)::R⟩ := .next h7 (by core_step)
+  have h9 : MacroAt (n+9) ⟨.mAR,(.O,0)::(.W,x+1)::T,(.W,1)::(.O,1)::(.W,2*a+1)::R⟩ := .next h8 (by core_step)
+  have h10 : MacroAt (n+10) ⟨.mAR,(.O,0)::(.W,x+3)::T,(.O,1)::(.W,2*a+1)::R⟩ := .next h9 (by core_step)
+  have h11 : MacroAt (n+11) ⟨.mFL,(.O,0)::(.W,x+3)::T,(.Z,0)::(.O,0)::(.W,2*a+1)::R⟩ := .next h10 (by core_step)
+  have h12 : MacroAt (n+12) ⟨.mBR,(.O,2)::(.W,x+2)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*a+1)::R⟩ := .next h11 (by core_step)
+  exact h12
+
+#print axioms fDepletedWordSeedsSharedCore
+
+set_option linter.unusedSimpArgs false in
+set_option maxHeartbeats 3500000 in
 theorem fThinWordSeedsSmallCore {n : Nat} (a : Nat) (R : List (TokR × Nat))
     (h : MacroAt n ⟨.mFL,(.O,2)::(.W,0)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::[],(.Z,0)::(.W,2*a+2)::R⟩) :
     MacroAt (n+12) ⟨.mBR,(.O,2)::(.W,2)::(.Z,0)::(.O,0)::[],(.O,0)::(.Z,0)::(.O,0)::(.W,2*a+1)::R⟩ := by
