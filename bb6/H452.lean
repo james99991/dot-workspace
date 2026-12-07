@@ -10892,4 +10892,273 @@ theorem zeroLeadingThroughBOddNeedsDoubleBirth {n : Nat} {s : Config} (h : Macro
     exact ⟨i,u,by omega,hu,hbirth⟩
 
 #print axioms zeroLeadingThroughBOddNeedsDoubleBirth
+
+/-- The suffix whose appearance under a single W is needed by either
+B/E writer of the longer zero-leading route. -/
+def ShortOddZeroWord (L : List (TokL × Nat)) : Prop :=
+  match L with
+  | (.Z,0)::(.W,t)::(.Z,1)::(.W,_)::_ => t % 2 = 0
+  | _ => False
+
+def HasNakedDouble : List (TokL × Nat) → Prop
+  | [] => False
+  | (.W,0)::T => ShortOddZeroWord T ∨ HasNakedDouble T
+  | _::T => HasNakedDouble T
+
+private theorem notNakedSingleWord (k : Nat) : ¬ HasNakedDouble [(.W,k)] := by
+  cases k <;> simp [HasNakedDouble, ShortOddZeroWord]
+
+private theorem ndInTail (x : TokL × Nat) (L : List (TokL × Nat)) :
+    HasNakedDouble L → HasNakedDouble (x::L) := by
+  rcases x with ⟨t,k⟩
+  cases t <;> cases k <;> simp [HasNakedDouble]
+  exact Or.inr
+
+private theorem ndPushO (d : Nat) (L : List (TokL × Nat)) :
+    HasNakedDouble (pushOL d L) ↔ HasNakedDouble L := by
+  cases d
+  · exact Iff.rfl
+  · cases L with
+    | nil => simp [pushOL,HasNakedDouble]
+    | cons h L =>
+      obtain ⟨t,k⟩ := h
+      cases t <;> simp [pushOL,HasNakedDouble]
+
+private theorem ndPushW (d : Nat) (L : List (TokL × Nat))
+    (h : HasNakedDouble (pushWL d L)) :
+    HasNakedDouble L ∨ d=1 ∧ ShortOddZeroWord L := by
+  cases d with
+  | zero => exact Or.inl h
+  | succ d =>
+    rcases L with _ | ⟨⟨t,k⟩,L⟩
+    · cases d <;> simp [pushWL,HasNakedDouble,ShortOddZeroWord] at h
+    cases t with
+    | W =>
+      exact Or.inl (ndInTail _ _ h)
+    | O =>
+      cases d with
+      | zero => exact h.elim (fun h => Or.inr ⟨rfl,h⟩) Or.inl
+      | succ _ => exact Or.inl h
+    | Z =>
+      cases d with
+      | zero => exact h.elim (fun h => Or.inr ⟨rfl,h⟩) Or.inl
+      | succ _ => exact Or.inl h
+
+private theorem ndTailW (d k : Nat) (L : List (TokL × Nat))
+    (h : HasNakedDouble (tailWL k L)) :
+    HasNakedDouble ((.W,d)::L) ∨ k=1 ∧ ShortOddZeroWord L := by
+  rcases k with _ | _ | k
+  · exact Or.inl (ndInTail _ _ h)
+  · exact h.elim (fun h => Or.inr ⟨rfl,h⟩) (fun h => Or.inl (ndInTail _ _ h))
+  · exact Or.inl (ndInTail _ _ h)
+
+private theorem ndTailZ (d k : Nat) (L : List (TokL × Nat)) :
+    HasNakedDouble (tailZL k L) → HasNakedDouble ((.Z,d)::L) := by
+  cases k <;> exact id
+
+private theorem ndPushZ1 (L : List (TokL × Nat))
+    (h : HasNakedDouble (pushZ1L L)) :
+    HasNakedDouble L ∨ ∃ T, L=(.O,1)::T ∧ ShortOddZeroWord T := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · exact h.elim
+  cases t with
+  | W => exact Or.inl h
+  | Z => exact Or.inl h
+  | O =>
+    rcases k with _ | _ | k
+    · exact Or.inl h
+    · rcases ndPushW 1 L h with h | ⟨_,h⟩
+      · exact Or.inl h
+      · exact Or.inr ⟨L,rfl,h⟩
+    · change ShortOddZeroWord ((.O,k)::L) ∨ HasNakedDouble L at h
+      exact h.elim (fun hh => hh.elim) Or.inl
+
+private theorem ndManyZeros (d : Nat) (L : List (TokL × Nat))
+    (hn : ¬ OTop L) (h : HasNakedDouble (pushZL (d+2) L)) :
+    HasNakedDouble L := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · exact h.elim
+  cases t with
+  | W => exact h
+  | Z => exact h
+  | O => exact (hn ⟨_,_,rfl⟩).elim
+
+private theorem ndPushWAfterW (k d : Nat) (L : List (TokL × Nat))
+    (h : HasNakedDouble (pushWL (k+1) ((.W,d)::L))) :
+    HasNakedDouble L := by
+  exact h
+
+private theorem ndPushAfterPushOne (k : Nat) (L : List (TokL × Nat))
+    (h : HasNakedDouble (pushWL (k+1) (pushWL 1 L))) :
+    HasNakedDouble L := by
+  rcases L with _ | ⟨⟨t,d⟩,L⟩
+  · exact h
+  cases t with
+  | W => exact ndInTail _ _ (ndPushWAfterW _ _ _ h)
+  | Z => exact ndPushWAfterW _ _ _ h
+  | O => exact ndPushWAfterW _ _ _ h
+
+private theorem ndAWithExtraWord (k : Nat) (L : List (TokL × Nat)) (ha : OTop L)
+    (h : HasNakedDouble (pushWL (k+1) (pushZ1L (pushOL 1 L)))) :
+    HasNakedDouble L := by
+  obtain ⟨d,T,rfl⟩ := ha
+  cases d with
+  | zero => exact ndPushAfterPushOne k T h
+  | succ d => exact ndPushWAfterW k 0 ((.O,d)::T) h
+
+inductive NakedDoubleBirth : Config → Prop
+  | aFold (L R) : ShortOddZeroWord L →
+      NakedDoubleBirth ⟨.mAR,(.O,0)::L,(.W,0)::R⟩
+  | bFold (L R) : ShortOddZeroWord L →
+      NakedDoubleBirth ⟨.mBR,(.O,1)::L,(.O,0)::R⟩
+  | cShrink (L R) : ShortOddZeroWord L →
+      NakedDoubleBirth ⟨.mCL,(.W,1)::L,R⟩
+  | eFold (L R) : ShortOddZeroWord L →
+      NakedDoubleBirth ⟨.mEL,(.O,3)::L,R⟩
+  | fShrink (d L R) : ShortOddZeroWord L →
+      NakedDoubleBirth ⟨.mFL,(.O,d)::(.W,1)::L,R⟩
+
+private theorem ndAOddWrite (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hd : d%2=0) (ha : OTop L)
+    (h : HasNakedDouble (pushWL (2*(d/2)) (pushZ1L (pushOL 1 L)))) :
+    HasNakedDouble L ∨ NakedDoubleBirth ⟨.mAR,L,(.W,d)::R⟩ := by
+  by_cases hz : d=0
+  · subst d
+    obtain ⟨a,T,rfl⟩ := ha
+    rcases ndPushZ1 _ h with hi | ⟨S,hs,hq⟩
+    · exact Or.inl ((ndPushO 1 _).mp hi)
+    · simp [pushOL] at hs
+      obtain ⟨rfl,rfl⟩ := hs
+      exact Or.inr (.aFold _ _ hq)
+  · have hh : 2*(d/2)=2*(d/2)-1+1 := by omega
+    rw [hh] at h
+    exact Or.inl (ndAWithExtraWord _ _ ha h)
+
+private theorem ndBWrite (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hb : ¬ BadBZeroWrite ⟨.mBR,L,(.O,d)::R⟩)
+    (h : HasNakedDouble (pushZL (d+1) L)) :
+    HasNakedDouble L ∨ NakedDoubleBirth ⟨.mBR,L,(.O,d)::R⟩ := by
+  cases d with
+  | zero =>
+    rcases ndPushZ1 _ h with hi | ⟨S,rfl,hq⟩
+    · exact Or.inl hi
+    · exact Or.inr (.bFold _ _ hq)
+  | succ d => exact Or.inl (ndManyZeros d L (fun ho => hb ⟨rfl,ho,_,_,rfl⟩) h)
+
+private theorem ndEWrite (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hv : validSideL ((.O,d+1)::L)=true)
+    (h : HasNakedDouble (pushZ1L (tailOL d L))) :
+    HasNakedDouble ((.O,d+1)::L) ∨ NakedDoubleBirth ⟨.mEL,(.O,d+1)::L,R⟩ := by
+  rcases ndPushZ1 _ h with hi | ⟨S,hs,hq⟩
+  · cases d <;> exact Or.inl hi
+  · cases d with
+    | zero =>
+      change L = (.O,1)::S at hs
+      subst L
+      simp [validSideL] at hv
+    | succ d =>
+      simp [tailOL] at hs
+      obtain ⟨rfl,rfl⟩ := hs
+      exact Or.inr (.eFold _ _ hq)
+
+theorem oneStepNakedDoubleBirth (s t : Config)
+    (ha : s.mode = .mAR → OTop s.L)
+    (hc : s.mode = .mCL → ¬ ZeroLeft s.L ∧ ¬ ThreeOrMore s.L)
+    (hb : ¬ BadBZeroWrite s)
+    (hv : validSideL s.L=true) (hs : stepMacro s = some t) (ht : HasNakedDouble t.L) :
+    HasNakedDouble s.L ∨ NakedDoubleBirth s := by
+  rcases s with ⟨m,L,R⟩
+  cases m with
+  | mAR =>
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact Or.inl ht
+      | exact Or.inl ((ndPushO 1 _).mp ht)
+      | (rename_i _ d Rt hp; exact ndAOddWrite d _ Rt (by simpa using hp) (ha rfl) ht)
+      | exact Or.inl (ndAWithExtraWord _ _ (ha rfl) ((ndPushO 1 _).mp ht))
+  | mBR =>
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact Or.inl ht
+      | exact ndBWrite _ _ _ hb ((ndPushO 1 _).mp ht)
+      | exact ndBWrite _ _ _ hb ((ndPushO 2 _).mp ht)
+      | exact (notNakedSingleWord _ ht).elim
+      | exact (notNakedSingleWord _ ((ndPushO 1 _).mp ht)).elim
+      | (simp [HasNakedDouble, ShortOddZeroWord] at ht; done)
+  | mCL =>
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact ((hc rfl).1 ⟨_,_,rfl⟩).elim
+      | exact ((hc rfl).2 ⟨_,_,rfl⟩).elim
+      | exact Or.inl (ndInTail _ _ ht)
+      | (rcases ndTailW _ _ _ ((ndPushO 3 _).mp ht) with hh|⟨rfl,hh⟩
+         · exact Or.inl hh
+         · exact Or.inr (.cShrink _ _ hh))
+      | (simp [HasNakedDouble, ShortOddZeroWord] at ht; done)
+  | mEL =>
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact Or.inl ht
+      | exact Or.inl (ndInTail _ _ ht)
+      | exact Or.inl (ndInTail _ _ (ndInTail _ _ ht))
+      | exact Or.inl (ndTailZ _ _ _ ((ndPushO 1 _).mp ht))
+      | exact Or.inl (ndInTail _ _ (ndTailZ _ _ _ ((ndPushO 1 _).mp ht)))
+      | exact ndEWrite _ _ _ hv ((ndPushO 1 _).mp ht)
+      | (simp [HasNakedDouble, ShortOddZeroWord] at ht; done)
+  | mFL =>
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact Or.inl (ndInTail _ _ ht)
+      | exact Or.inl (ndInTail _ _ (ndTailZ _ _ _ ((ndPushO 1 _).mp ht)))
+      | (rcases ndTailW _ _ _ ((ndPushO 3 _).mp ht) with hh|⟨rfl,hh⟩
+         · exact Or.inl (ndInTail _ _ hh)
+         · exact Or.inr (.fShrink _ _ _ hh))
+      | (simp [HasNakedDouble, ShortOddZeroWord] at ht; done)
+
+#print axioms oneStepNakedDoubleBirth
+
+theorem nakedDoubleNeedsEarlierBirth {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (hf : HasNakedDouble s.L) :
+    ∃ i < n, ∃ t, MacroAt i t ∧ NakedDoubleBirth t := by
+  induction h with
+  | root => exact hf.elim
+  | @next k u v hu hs ih =>
+    have hr := macroAtReach hu
+    rcases oneStepNakedDoubleBirth u v (aLeftFromRoot _ hr)
+      (fun hm => ⟨cNoZeroLeftFromRoot _ hr canonical guarded hm,cNoLongLeftFromRoot _ hr canonical guarded hm⟩)
+      (root_not_bad_b_zero_write _ hr canonical guarded) (canonical _ hr).1 hs hf with h | h
+    · obtain ⟨i,hi,t,ht,hb⟩ := ih h
+      exact ⟨i,by omega,t,ht,hb⟩
+    · exact ⟨k,by omega,u,hu,h⟩
+
+private theorem doubleWordTailImpliesNaked (L : List (TokL × Nat)) (h : DoubleWordTail L) :
+    HasNakedDouble L := by
+  unfold DoubleWordTail at h
+  split at h
+  · exact Or.inl h
+  · exact h.elim
+
+theorem oddDoubleBirthNeedsNaked (u : Config) (h : OddDoubleBirth u) : HasNakedDouble u.L := by
+  cases h with
+  | bInsert _ _ _ h => exact doubleWordTailImpliesNaked _ h
+  | eInsert _ _ h => exact ndInTail _ _ (doubleWordTailImpliesNaked _ h)
+
+theorem oddDoubleNeedsEarlierNakedBirth {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (hf : HasOddDouble s.L) :
+    ∃ i u, i+1 < n ∧ MacroAt i u ∧ NakedDoubleBirth u := by
+  obtain ⟨j,hj,t,ht,hb⟩ := oddDoubleNeedsEarlierBirth h canonical guarded hf
+  obtain ⟨i,hi,u,hu,hb'⟩ := nakedDoubleNeedsEarlierBirth ht canonical guarded (oddDoubleBirthNeedsNaked t hb)
+  exact ⟨i,u,by omega,hu,hb'⟩
+
+#print axioms nakedDoubleNeedsEarlierBirth
+#print axioms oddDoubleNeedsEarlierNakedBirth
 end BB6.H452

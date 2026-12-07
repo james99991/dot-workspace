@@ -520,3 +520,24 @@ for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++){
  doubleBirthChecks++;
 }
 console.log("H452: checked",doubleBirthChecks,"literal B/E births of the odd double-word factor");
+
+// The five classes that create W1 before a shorter odd zero-word suffix.
+let nakedBirthChecks=0;
+for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++){
+ const Q=[["Z",1],["W",t],["Z",2],["W",b]];
+ const wanted=[["W",1],...Q];
+ for(const [q,l,r,target,out] of [
+   [A,[["O",1],...Q],[["W",1]],B,wanted],
+   [B,[["O",2],...Q],[["O",1]],A,[["O",1],...wanted]],
+   [C,[["W",2],...Q],[["O",1]],A,[["O",3],...wanted]],
+   [E,[["O",4],...Q],[["W",1]],A,[["O",1],...wanted]],
+   [F,[["O",1],["W",2],...Q],[],B,[["O",3],...wanted]],
+   [F,[["O",3],["W",2],...Q],[],B,[["O",3],...wanted]]
+ ]){
+  const [v]=replayMacros(q,l,r,1);
+  assert.equal(v.q,target);
+  assert.deepEqual(v.l,out);
+  nakedBirthChecks++;
+ }
+}
+console.log("H452: checked",nakedBirthChecks,"literal first-W1 writes and decrements");

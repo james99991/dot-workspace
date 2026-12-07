@@ -311,6 +311,19 @@ theorem pinnedZeroLeadingThroughBOddNeedsDoubleBirth {n : Nat} {s : Config} (h :
 #print axioms pinnedOddDoubleNeedsEarlierBirth
 #print axioms pinnedZeroLeadingThroughBOddNeedsDoubleBirth
 
+theorem pinnedNakedDoubleNeedsEarlierBirth {n : Nat} {s : Config} (h : MacroAt n s)
+    (hf : HasNakedDouble s.L) :
+    ∃ i < n, ∃ t, MacroAt i t ∧ NakedDoubleBirth t :=
+  nakedDoubleNeedsEarlierBirth h macroReachCanonical macroReachGuarded hf
+
+theorem pinnedOddDoubleNeedsEarlierNakedBirth {n : Nat} {s : Config} (h : MacroAt n s)
+    (hf : HasOddDouble s.L) :
+    ∃ i u, i+1<n ∧ MacroAt i u ∧ NakedDoubleBirth u :=
+  oddDoubleNeedsEarlierNakedBirth h macroReachCanonical macroReachGuarded hf
+
+#print axioms pinnedNakedDoubleNeedsEarlierBirth
+#print axioms pinnedOddDoubleNeedsEarlierNakedBirth
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
