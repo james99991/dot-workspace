@@ -757,3 +757,26 @@ for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++){
  }
 }
 console.log("H452: checked",olderElevenClockChecks,"prepared eleven-step C routes through both bare E clock seeds");
+
+let olderThirteenClockChecks=0;
+for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++){
+ const T=[["W",t],["Z",2],["W",b]], X=[["Z",1],["W",1],["O",1]];
+ const eBody=[["O",1],["Z",1],["O",1],["W",b]];
+ const expected=[E,E,C,B,A,A,F,B,A,F,B,B,C];
+ for(const g of [1,2]){
+  if(t+1<=g)continue;
+  const right=g===1?[["O",3],...X]:[["O",1],["W",g-1],["O",2],...X];
+  const tr=replayMacros(C,[["O",2],["W",t+1-g],...eBody],right,13);
+  assert.deepEqual(tr.map(s=>s.q),expected);
+  assert.deepEqual(tr[1].l,eBody);
+  assert.deepEqual(tr[1].r,[["W",t+1],["O",2],...X]);
+  assert.deepEqual(tr[2].l,[["O",1],["W",b]]);
+  assert.deepEqual(tr[2].r,[["O",1],["Z",1],["W",t+1],["O",2],...X]);
+  assert.deepEqual(tr[3].l,[["W",b]]);
+  assert.deepEqual(tr[3].r,[["O",2],["Z",1],["W",t+1],["O",2],...X]);
+  assert.deepEqual(tr.at(-1).l,[["O",2],["W",1],["O",2],...T]);
+  assert.deepEqual(tr.at(-1).r,[["O",4]]);
+  olderThirteenClockChecks++;
+ }
+}
+console.log("H452: checked",olderThirteenClockChecks,"prepared thirteen-step C routes through the zero-left B writer");

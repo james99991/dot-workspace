@@ -13904,4 +13904,223 @@ theorem cNoResetClockNeedsEarlierWideClock {n : Nat} {s : Config} (h : MacroAt n
     exact ⟨l,_,11,d,S,by omega,hv,.wordC p g j U hp (by omega) (by omega) hRight,hR⟩
 
 #print axioms cNoResetClockNeedsEarlierWideClock
+
+private def zeroClockRightDfa (r : Fin 22) (d : Nat) : Fin 22 :=
+  dfaStepRec
+    (dfaStepRec
+      (dfaStepRec (dfaStepRec (dfaStepRec (dfaStepRec r .W d) .Z 0) .O 1) .W 1) .Z 0) .O 0
+
+private theorem zeroClockARejectsCore : ∀ l : Fin 8, ∀ r : Fin 22, ∀ d e : Bool,
+    accMode .mAR l (dfaStepRec (zeroClockRightDfa r (if d then 0 else 1)) .W (if e then 0 else 1)) = false := by
+  decide
+
+private theorem zeroClockARejects (L : List (TokL × Nat)) (e t d : Nat) (R : List (TokR × Nat)) :
+    accMode .mAR (dfaL L)
+      (dfaR ((.W,e)::(.O,0)::(.Z,0)::(.W,t+1)::(.O,1)::(.Z,0)::(.W,d)::R)) = false := by
+  cases d <;> cases e
+  · exact zeroClockARejectsCore _ _ true true
+  · exact zeroClockARejectsCore _ _ true false
+  · exact zeroClockARejectsCore _ _ false true
+  · exact zeroClockARejectsCore _ _ false false
+
+private theorem zeroClockEmptyBRejectsCore : ∀ r : Fin 22, ∀ d : Bool, ∀ c : Fin 4,
+    accMode .mBR 0
+      (dfaStepRec (dfaStepRec (zeroClockRightDfa r (if d then 0 else 1)) .W 1) .O c.val) = false := by
+  decide
+
+private theorem zeroClockEmptyBRejects (c e t d : Nat) (R : List (TokR × Nat)) :
+    accMode .mBR 0
+      (dfaR ((.O,c)::(.W,e+1)::(.O,0)::(.Z,0)::(.W,t+1)::(.O,1)::(.Z,0)::(.W,d)::R)) = false := by
+  have aux (x : Fin 22) (b : Bool) :
+      accMode .mBR 0 (dfaStepRec (dfaStepRec (zeroClockRightDfa x (if b then 0 else 1)) .W 1) .O c) = false := by
+    rcases c with _ | _ | c
+    · exact zeroClockEmptyBRejectsCore _ b 0
+    · exact zeroClockEmptyBRejectsCore _ b 1
+    · by_cases h : c%2 == 0
+      · simpa [dfaStepRec,h] using zeroClockEmptyBRejectsCore x b 2
+      · have hh : (c%2 == 0)=false := Bool.eq_false_iff.mpr h
+        simpa [dfaStepRec,hh] using zeroClockEmptyBRejectsCore x b 3
+  cases d
+  · exact aux _ true
+  · exact aux _ false
+
+private theorem pushRightTwoInv (S R : List (TokR × Nat))
+    (h : pushOR 1 S=(.O,1)::R) : S=(.O,0)::R := by
+  rcases S with _ | ⟨⟨t,k⟩,S⟩
+  · cases h
+  cases t with
+  | W => cases h
+  | Z => cases h
+  | O =>
+    cases k with
+    | zero => exact congrArg (fun T => (.O,0)::T) (List.cons.inj h).2
+    | succ k => cases h
+
+theorem bZeroWideClockNeedsEarlierC {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mBR) (t b d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.W,b)::L)
+    (hr : s.R=(.O,1)::(.Z,0)::(.W,t+1)::(.O,1)::(.Z,0)::(.W,d)::R) :
+    ∃ i, i+1=n ∧ MacroAt i ⟨.mCL,(.O,0)::(.W,b)::L,(.O,0)::(.Z,0)::(.W,t+1)::(.O,1)::(.Z,0)::(.W,d)::R⟩ := by
+  cases h with
+  | root => cases hl
+  | @next i p s hp hs =>
+    have hre := macroAtReach hp
+    have hg := guarded _ hre
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (ndNoWordOnPushO 0 _ _ _ hl).elim
+        | (have hS := pushRightTwoInv _ _ hr
+           rw [hS] at hg
+           rw [zeroClockARejects] at hg
+           contradiction)
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (ndNoWordOnPushO 1 _ _ _ hl).elim
+        | (have hS := pushRightTwoInv _ _ hr
+           rw [hS] at hg
+           have aux (c e : Nat) (he : ¬ (e % 2 == 0) = true)
+               (hg : accMode .mBR 0 (dfaR ((.O,c)::(.W,e)::(.O,0)::(.Z,0)::(.W,t+1)::(.O,1)::(.Z,0)::(.W,d)::R))=true) : False := by
+             cases e with
+             | zero => simp at he
+             | succ e => rw [zeroClockEmptyBRejects] at hg; contradiction
+           exact (aux _ _ (by assumption) hg).elim)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      have hS := pushRightTwoInv _ _ hr
+      dsimp only at hl
+      rw [hl,hS] at hp
+      exact ⟨i,rfl,hp⟩
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first | exact (ndNoWordOnPushO 0 _ _ _ hl).elim | exact (ndNoWordOnPushO 2 _ _ _ hl).elim | (simp at hl)
+
+#print axioms bZeroWideClockNeedsEarlierC
+
+private theorem pushRightThreeNotOne (S R : List (TokR × Nat)) :
+    pushOR 3 S ≠ (.O,0)::R := by
+  intro h
+  rcases S with _ | ⟨⟨t,k⟩,S⟩
+  · cases h
+  cases t <;> cases h
+
+theorem cZeroWideClockNeedsEarlierE {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mCL) (t b d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::(.W,b)::L)
+    (hr : s.R=(.O,0)::(.Z,0)::(.W,t+1)::(.O,1)::(.Z,0)::(.W,d)::R) :
+    ∃ i, i+1=n ∧ MacroAt i
+      ⟨.mEL,(.O,0)::(.Z,0)::(.O,0)::(.W,b)::L,(.W,t+1)::(.O,1)::(.Z,0)::(.W,d)::R⟩ := by
+  cases h with
+  | root => cases hm
+  | @next i p s hp hs =>
+    have hre := macroAtReach hp
+    have hAL := aLeftFromRoot _ hre
+    have hcno := cNoLongLeftFromRoot _ hre canonical guarded
+    have hEW := eRightFromRoot _ hre guarded
+    have hBZ := bRootRightNotZero _ hre canonical
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      have hT := pushOL1SingleExposes _ _ hl
+      exact (oNotWord _ (hAL rfl) ⟨b,L,hT⟩).elim
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hr; done)
+        | exact (hBZ rfl ⟨_,_,rfl⟩).elim
+        | exact (pushRightThreeNotOne _ _ hr).elim
+        | (obtain ⟨X,hX⟩ := twoAfterZero _ _
+           dsimp only at hl
+           rw [hX] at hl
+           simp at hl)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals exact (hcno rfl ⟨0,_,rfl⟩).elim
+    | mEL =>
+      obtain ⟨w,U,hU⟩ := hEW rfl
+      change S=(.W,w)::U at hU
+      subst S
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp [pushOR] at hr; done)
+        | (simp at hl; done)
+        | (dsimp only at hl
+           rw [hl] at hp
+           change (.O,0)::(.Z,0)::(.W,w)::U=_ at hr
+           have hR := (List.cons.inj (List.cons.inj hr).2).2
+           rw [hR] at hp
+           exact ⟨i,rfl,hp⟩)
+    | mFL => macro_cases hs into s <;> contradiction
+
+theorem bZeroWideClockNeedsThirdEarlierC {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mBR) (t b d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.W,b)::L)
+    (hr : s.R=(.O,1)::(.Z,0)::(.W,t+1)::(.O,1)::(.Z,0)::(.W,d)::R) :
+    ∃ i p g j, i+4=n ∧ MacroAt i p ∧ p.mode=.mCL ∧
+      p.L=(.O,1)::(.W,j)::(.O,0)::(.Z,0)::(.O,0)::(.W,b)::L ∧
+      CBeforeOlderBareEStrip g 1 ((.Z,0)::(.W,d)::R) p.R ∧ t+1=g+j+1 := by
+  obtain ⟨k,hk,hC⟩ := bZeroWideClockNeedsEarlierC h canonical guarded hm t b d L R hl hr
+  obtain ⟨l,hl',hE⟩ := cZeroWideClockNeedsEarlierE hC canonical guarded rfl t b d L R rfl rfl
+  obtain ⟨i,p,g,j,hi,hp,hC,hLeft,hRight,hSum⟩ :=
+    eOlderWordClockNeedsEarlierC hE canonical guarded rfl 0 (t+1) 1 _ ((.Z,0)::(.W,d)::R) rfl rfl
+  exact ⟨i,p,g,j,by omega,hp,hC,hLeft,hRight,hSum⟩
+
+inductive NoResetEarlierCBoundary (t b d : Nat) (L : List (TokL × Nat)) (S : List (TokR × Nat)) :
+    Nat → Config → Prop
+  | zeroBviaC (g j : Nat) (R : List (TokR × Nat)) : t+1=g+j+1 →
+      CBeforeOlderBareEStrip g 1 ((.Z,0)::(.W,d)::S) R →
+      NoResetEarlierCBoundary t b d L S 13
+        ⟨.mCL,(.O,1)::(.W,j)::(.O,0)::(.Z,0)::(.O,0)::(.W,b)::L,R⟩
+  | largeE : NoResetEarlierCBoundary t b d L S 9
+      ⟨.mEL,(.Z,0)::(.W,t+2)::(.Z,1)::(.W,b)::L,(.W,d)::S⟩
+  | zeroC (g j : Nat) (R : List (TokR × Nat)) : t+1=g+j+1 →
+      CBeforeOlderBareEStrip g 1 ((.Z,0)::(.W,d)::S) R →
+      NoResetEarlierCBoundary t b d L S 11
+        ⟨.mCL,(.O,1)::(.W,j)::(.O,1)::(.Z,0)::(.W,b)::L,R⟩
+  | wordC (p g j : Nat) (R : List (TokR × Nat)) : p%2=1 → (g+j+1)%2=1 →
+      t+2=p+1+(g+j+1+1) → CBeforeOlderBareEStrip g 1 ((.Z,0)::(.W,d)::S) R →
+      NoResetEarlierCBoundary t b d L S 11
+        ⟨.mCL,(.O,1)::(.W,j)::(.O,3)::tailWL p ((.Z,1)::(.W,b)::L),R⟩
+
+theorem cNoResetClockNeedsEarlierCBoundary {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    ∃ i u a d S, i+a=n ∧ MacroAt i u ∧ NoResetEarlierCBoundary t b d L S a u ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R := by
+  obtain ⟨i,u,a,d,S,hi,hu,hInput,hR⟩ :=
+    cNoResetClockNeedsEarlierWideClock h canonical guarded ho hwide hpair hm k t b L R ht hl hr
+  cases hInput with
+  | zeroB =>
+    obtain ⟨l,v,g,j,hl',hv,hC,hLeft,hRight,hSum⟩ :=
+      bZeroWideClockNeedsThirdEarlierC hu canonical guarded rfl t b d L S rfl rfl
+    rcases v with ⟨m,T,U⟩
+    change m=.mCL at hC
+    change T=_ at hLeft
+    subst m T
+    exact ⟨l,_,13,d,S,by omega,hv,.zeroBviaC g j U hSum hRight,hR⟩
+  | largeE => exact ⟨i,_,9,d,S,hi,hu,.largeE,hR⟩
+  | zeroC g j T hsum hRight =>
+    exact ⟨i,_,11,d,S,hi,hu,.zeroC g j T hsum hRight,hR⟩
+  | wordC p g j T hp hj hsum hRight =>
+    exact ⟨i,_,11,d,S,hi,hu,.wordC p g j T hp hj hsum hRight,hR⟩
+
+#print axioms cZeroWideClockNeedsEarlierE
+#print axioms cNoResetClockNeedsEarlierCBoundary
 end BB6.H452

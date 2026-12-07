@@ -465,6 +465,29 @@ theorem pinnedCNoResetClockNeedsEarlierWideClock {n : Nat} {s : Config} (h : Mac
 #print axioms pinnedCNoResetClockNeedsNineOlderInput
 #print axioms pinnedCNoResetClockNeedsEarlierWideClock
 
+theorem pinnedBZeroWideClockNeedsThirdEarlierC {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mBR) (t b d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.W,b)::L)
+    (hr : s.R=(.O,1)::(.Z,0)::(.W,t+1)::(.O,1)::(.Z,0)::(.W,d)::R) :
+    ∃ i p g j, i+4=n ∧ MacroAt i p ∧ p.mode=.mCL ∧
+      p.L=(.O,1)::(.W,j)::(.O,0)::(.Z,0)::(.O,0)::(.W,b)::L ∧
+      CBeforeOlderBareEStrip g 1 ((.Z,0)::(.W,d)::R) p.R ∧ t+1=g+j+1 :=
+  bZeroWideClockNeedsThirdEarlierC h macroReachCanonical macroReachGuarded hm t b d L R hl hr
+
+theorem pinnedCNoResetClockNeedsEarlierCBoundary {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    ∃ i u a d S, i+a=n ∧ MacroAt i u ∧ NoResetEarlierCBoundary t b d L S a u ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R :=
+  cNoResetClockNeedsEarlierCBoundary h macroReachCanonical macroReachGuarded ho hwide hpair hm k t b L R ht hl hr
+
+#print axioms pinnedBZeroWideClockNeedsThirdEarlierC
+#print axioms pinnedCNoResetClockNeedsEarlierCBoundary
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
