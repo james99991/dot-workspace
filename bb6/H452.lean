@@ -15653,4 +15653,728 @@ theorem aZeroKeyNeedsWordSweep {n : Nat} {s : Config} (h : MacroAt n s)
     | mFL => macro_cases hs into s <;> contradiction
 
 #print axioms aZeroKeyNeedsWordSweep
+
+private theorem emptyKeyRejectsLongOCore : ∀ r : Fin 22, ∀ e f o : Bool,
+    accMode .mBR 0
+      (dfaStepRec (dfaStepRec (dfaStepRec (rightThreeTokenKey r (if e then 0 else 1)) .Z 0)
+          .W (if f then 0 else 1)) .O (if o then 2 else 3))=false := by decide
+
+private theorem emptyKeyRejectsLongO (c v w : Nat) (R : List (TokR × Nat)) :
+    accMode .mBR 0 (dfaR ((.O,c+2)::(.W,v)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R))=false := by
+  have aux (r : Fin 22) (e f : Bool) :
+      accMode .mBR 0
+        (dfaStepRec (dfaStepRec (dfaStepRec (rightThreeTokenKey r (if e then 0 else 1)) .Z 0)
+            .W (if f then 0 else 1)) .O (c+2))=false := by
+    by_cases h : c%2 == 0
+    · simpa [dfaStepRec,h] using emptyKeyRejectsLongOCore r e f true
+    · have hh : (c%2 == 0)=false := Bool.eq_false_iff.mpr h
+      simpa [dfaStepRec,hh] using emptyKeyRejectsLongOCore r e f false
+  cases v <;> cases w
+  · exact aux _ true true
+  · exact aux _ false true
+  · exact aux _ true false
+  · exact aux _ false false
+
+theorem emptyBKeyHasTwoO {n : Nat} {s : Config} (h : MacroAt n s)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mBR) (hl : s.L=[]) (c v w : Nat) (R : List (TokR × Nat))
+    (hr : s.R=(.O,c)::(.W,v)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R) : c=1 := by
+  have hre := macroAtReach h
+  obtain ⟨k,T,hT⟩ := bEmptyRightLongFromRoot s hre guarded hm hl
+  have hc : c=k+1 := (Prod.mk.inj (List.cons.inj (hr.symm.trans hT)).1).2
+  subst c
+  cases k with
+  | zero => rfl
+  | succ k =>
+    have hg := guarded s hre
+    rw [hm,hl,hr] at hg
+    exact Bool.noConfusion ((emptyKeyRejectsLongO k v w R).symm.trans hg)
+
+#print axioms emptyBKeyHasTwoO
+theorem emptyBRightTwoNeedsC {n : Nat} {s : Config} (h : MacroAt n s)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (hm : s.mode=.mBR) (hl : s.L=[]) (R : List (TokR × Nat)) (hr : s.R=(.O,1)::R) :
+    ∃ i, i+1=n ∧ MacroAt i ⟨.mCL,[(.O,0)],(.O,0)::R⟩ := by
+  cases h with
+  | root => simp [macroRoot] at hl
+  | @next i p s hp hs =>
+    have hre := macroAtReach hp
+    have hAL := aLeftFromRoot p hre
+    have hg := guarded _ hre
+    rcases p with ⟨m,L,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (aWordSweepLeftNonempty _ _ (hAL rfl) hl).elim
+        | (obtain ⟨k,T,hT⟩ := oPushPositive 0 L
+           change pushOL 1 L = [] at hl
+           rw [hT] at hl
+           cases hl)
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (obtain ⟨k,T,hT⟩ := oPushPositive 1 _
+           rw [hT] at hl
+           cases hl)
+        | (simp at hl)
+    | mCL =>
+      obtain ⟨k,T,hT⟩ := cGuardRightO L S hg
+      change S=_ at hT
+      subst S
+      macro_cases hs into s <;> try contradiction
+      dsimp only at hl hr
+      have hh := List.cons.inj hr
+      obtain rfl : k=0 := by have := (Prod.mk.inj hh.1).2; omega
+      rw [hl,hh.2] at hp
+      exact ⟨i,rfl,hp⟩
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (obtain ⟨k,T,hT⟩ := oPushPositive 0 _
+           rw [hT] at hl
+           cases hl)
+        | (obtain ⟨k,T,hT⟩ := oPushPositive 2 _
+           rw [hT] at hl
+           cases hl)
+        | (simp at hl)
+
+#print axioms emptyBRightTwoNeedsC
+theorem singletonCOneWordNeedsBareE {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mCL) (hl : s.L=[(.O,0)]) (v : Nat) (R : List (TokR × Nat))
+    (hr : s.R=(.O,0)::(.W,v)::R) :
+    ∃ i, i+1=n ∧ MacroAt i ⟨.mEL,[(.Z,0),(.O,0)],(.W,v)::R⟩ := by
+  cases h with
+  | root => cases hm
+  | @next i p s hp hs =>
+    have hre := macroAtReach hp
+    have ha := aLeftFromRoot p hre
+    have hc := cNoLongLeftFromRoot p hre canonical guarded
+    have hBZ := bRootRightNotZero p hre canonical
+    have he := eRightFromRoot p hre guarded
+    rcases p with ⟨m,L,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      obtain ⟨k,T,hT⟩ := pushOneOnO_count _ (ha rfl)
+      dsimp only at hl
+      rw [hT] at hl
+      simp at hl
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hr; done)
+        | exact (hBZ rfl ⟨_,_,rfl⟩).elim
+        | exact (pushRightThreeNotOne _ _ hr).elim
+        | exact (twoAfterZeroNotSingle _ _ _ hl).elim
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals exact (hc rfl ⟨_,_,rfl⟩).elim
+    | mEL =>
+      obtain ⟨d,T,hT⟩ := he rfl
+      change S=(.W,d)::T at hT
+      subst S
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hl; done)
+        | (change (.O,0)::(.Z,0)::(.W,d)::T=_ at hr; cases hr)
+        | (dsimp only at hl
+           rw [hl] at hp
+           change (.O,0)::(.W,d)::T=_ at hr
+           rw [(List.cons.inj hr).2] at hp
+           exact ⟨i,rfl,hp⟩)
+    | mFL => macro_cases hs into s <;> contradiction
+
+#print axioms singletonCOneWordNeedsBareE
+theorem emptyBKeyNeedsBareE {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mBR) (hl : s.L=[]) (c v w : Nat) (R : List (TokR × Nat))
+    (hr : s.R=(.O,c)::(.W,v)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R) :
+    ∃ i, i+2=n ∧ MacroAt i
+      ⟨.mEL,[(.Z,0),(.O,0)],(.W,v)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R⟩ := by
+  obtain rfl := emptyBKeyHasTwoO h guarded hm hl c v w R hr
+  obtain ⟨i,hi,hC⟩ := emptyBRightTwoNeedsC h guarded hm hl _ hr
+  obtain ⟨j,hj,hE⟩ := singletonCOneWordNeedsBareE hC canonical guarded rfl rfl v _ rfl
+  exact ⟨j,by omega,hE⟩
+
+#print axioms emptyBKeyNeedsBareE
+inductive EKeyWordInput (v w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) : Config → Prop
+  | viaC (d : Nat) : v=d+1 →
+    EKeyWordInput v w L R ⟨.mCL,(.O,1)::L,(.O,0)::(.W,d)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R⟩
+  | viaBare (d g : Nat) : v=g+d+1 →
+    EKeyWordInput v w L R ⟨.mEL,(.W,d)::L,(.W,g)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R⟩
+  | viaReset :
+    EKeyWordInput v w L R ⟨.mEL,(.O,0)::(.W,v)::L,(.W,0)::(.Z,0)::(.W,w)::R⟩
+
+private theorem cWriteWordKeyRightInverse (S R : List (TokR × Nat)) (v w : Nat)
+    (hO : StartsO S) (hv : validSideR S=true)
+    (hr : pushZ1R (pushOR 1 S)=(.W,v)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R) :
+    (v=0 ∧ S=(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R) ∨
+    (∃ d, v=d+1 ∧ S=(.O,0)::(.W,d)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R) := by
+  obtain ⟨a,T,rfl⟩ := hO
+  cases a with
+  | zero =>
+    change pushWR 1 T=_ at hr
+    rcases T with _ | ⟨⟨t,c⟩,T⟩
+    · simp [pushWR] at hr
+    cases t with
+    | O => exact (adjacentR _ _ _ hv).elim
+    | Z =>
+      change (.W,0)::(.Z,c)::T=_ at hr
+      cases hr
+      exact Or.inl ⟨rfl,rfl⟩
+    | W =>
+      change (.W,c+1)::T=_ at hr
+      cases hr
+      exact Or.inr ⟨c,rfl,rfl⟩
+  | succ a => cases hr
+
+set_option maxHeartbeats 2600000 in
+theorem eKeyWordNeedsExactInput {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mEL) (v w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=L) (hr : s.R=(.W,v)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ EKeyWordInput v w L R p := by
+  cases h with
+  | root => cases hm
+  | @next i p s hp hs =>
+    have hre := macroAtReach hp
+    have hcno := cNoLongLeftFromRoot p hre canonical guarded
+    have hg := guarded _ hre
+    have hv := (canonical _ hre).2
+    have hEW := eRightFromRoot p hre guarded
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR => macro_cases hs into s <;> contradiction
+    | mBR => macro_cases hs into s <;> contradiction
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (hcno rfl ⟨0,_,rfl⟩).elim
+        | (have hS := cWriteWordKeyRightInverse _ _ _ _ (cGuardRightO _ _ hg) hv hr
+           dsimp only at hS hl
+           rw [hl] at hp
+           rcases hS with ⟨rfl,rfl⟩ | ⟨d,hD,rfl⟩
+           · exact (cTwoLeftCannotRightOneZeroWord hp canonical guarded rfl 0 L _ rfl rfl).elim
+           · exact ⟨i,_,rfl,hp,.viaC d hD⟩)
+    | mEL =>
+      obtain ⟨g,Rt,hR⟩ := hEW rfl
+      change S=(.W,g)::Rt at hR
+      subst S
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (rename_i _ d T
+           change (.W,g+d+1)::Rt=(.W,v)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R at hr
+           have hv := (Prod.mk.inj (List.cons.inj hr).1).2
+           have ht := (List.cons.inj hr).2
+           dsimp only at hl
+           rw [hl,ht] at hp
+           exact ⟨i,_,rfl,hp,.viaBare d g hv.symm⟩)
+        | (dsimp only at hl
+           rw [hl] at hp
+           change (.W,_)::(.Z,0)::(.W,g)::Rt=(.W,v)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R at hr
+           have h0 := (Prod.mk.inj (List.cons.inj hr).1).2
+           have htail := (List.cons.inj (List.cons.inj hr).2).2
+           cases htail
+           subst_vars
+           exact ⟨i,_,rfl,hp,.viaReset⟩)
+    | mFL => macro_cases hs into s <;> contradiction
+
+#print axioms eKeyWordNeedsExactInput
+theorem bareEKeyNeedsResetOrC {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mEL) (v w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=L) (hr : s.R=(.W,v)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R) :
+    (∃ i, i+1=n ∧ MacroAt i ⟨.mEL,(.O,0)::(.W,v)::L,(.W,0)::(.Z,0)::(.W,w)::R⟩) ∨
+    (∃ i d, i+1=n ∧ v=d+1 ∧ MacroAt i
+      ⟨.mCL,(.O,1)::L,(.O,0)::(.W,d)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R⟩) ∨
+    (∃ i k d, i+2=n ∧ v=d+k+2 ∧ MacroAt i
+      ⟨.mCL,(.O,1)::(.W,k)::L,(.O,0)::(.W,d)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R⟩) := by
+  obtain ⟨i,p,hi,hp,hP⟩ := eKeyWordNeedsExactInput h canonical guarded hm v w L R hl hr
+  cases hP with
+  | viaReset => exact Or.inl ⟨i,hi,hp⟩
+  | viaC d hd => exact Or.inr (Or.inl ⟨i,d,hi,hd,hp⟩)
+  | viaBare k g hk =>
+    obtain ⟨j,t,hj,ht,hT⟩ := eKeyWordNeedsExactInput hp canonical guarded rfl g w ((.W,k)::L) R rfl rfl
+    have hv := (canonical _ (macroAtReach ht)).1
+    cases hT with
+    | viaC d hd => exact Or.inr (Or.inr ⟨j,k,d,by omega,by omega,ht⟩)
+    | viaBare d b hB => exact (adjacentWordL _ _ _ hv).elim
+    | viaReset =>
+      have hv' : validSideL ((.W,g)::(.W,k)::L)=true := by
+        simpa [validSideL] using hv
+      exact (adjacentWordL _ _ _ hv').elim
+
+#print axioms bareEKeyNeedsResetOrC
+/-- Material after the zero run in the right key. Counts are stored minus one. -/
+def RightKeyBase : List (TokR × Nat) → Prop
+  | (.W,0)::(.Z,0)::(.W,_)::_ => True
+  | _ => False
+
+def RightKeyAtHead : List (TokR × Nat) → Prop
+  | (.Z,_)::R => RightKeyBase R
+  | _ => False
+
+def HasRightKey : List (TokR × Nat) → Prop
+  | [] => False
+  | a::R => RightKeyAtHead (a::R) ∨ HasRightKey R
+
+def ALongKeyWriter (s : Config) : Prop :=
+  s.mode=.mAR ∧ (∃ L, s.L=(.O,2)::L) ∧ ∃ R, s.R=(.O,0)::R ∧ RightKeyBase R
+
+inductive RightKeyScope : Config → Prop
+  | none (s : Config) : ¬ HasRightKey s.R → RightKeyScope s
+  | fHead (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      RightKeyBase R → ¬HasRightKey R → RightKeyScope ⟨.mFL,(.O,0)::L,(.Z,0)::R⟩
+  | bHead (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      RightKeyBase R → ¬HasRightKey R → RightKeyScope ⟨.mBR,L,(.O,0)::(.Z,0)::R⟩
+
+private theorem rightKeyTail (a : TokR × Nat) (R : List (TokR × Nat))
+    (h : ¬HasRightKey (a::R)) : ¬HasRightKey R :=
+  fun hr => h (Or.inr hr)
+
+private theorem rightKeyNoO (d : Nat) (R : List (TokR × Nat)) :
+    ¬HasRightKey ((.O,d)::R) ↔ ¬HasRightKey R := by
+  simp [HasRightKey,RightKeyAtHead]
+
+private theorem rightKeyNoW (d : Nat) (R : List (TokR × Nat)) :
+    ¬HasRightKey ((.W,d)::R) ↔ ¬HasRightKey R := by
+  simp [HasRightKey,RightKeyAtHead]
+
+private theorem rightKeyNoZ (d : Nat) (R : List (TokR × Nat)) :
+    ¬HasRightKey ((.Z,d)::R) ↔ ¬RightKeyBase R ∧ ¬HasRightKey R := by
+  simp [HasRightKey,RightKeyAtHead]
+
+private theorem rightKeyPushO (k : Nat) (R : List (TokR × Nat))
+    (h : ¬HasRightKey R) : ¬HasRightKey (pushOR k R) := by
+  cases k with
+  | zero => exact h
+  | succ k =>
+    rcases R with _ | ⟨⟨t,d⟩,R⟩
+    · simp [pushOR,HasRightKey,RightKeyAtHead]
+    cases t with
+    | O => exact (rightKeyNoO _ _).mpr (rightKeyTail _ _ h)
+    | Z => exact (rightKeyNoO _ _).mpr h
+    | W => exact (rightKeyNoO _ _).mpr h
+
+private theorem rightKeyPushW (k : Nat) (R : List (TokR × Nat))
+    (h : ¬HasRightKey R) : ¬HasRightKey (pushWR k R) := by
+  cases k with
+  | zero => exact h
+  | succ k =>
+    rcases R with _ | ⟨⟨t,d⟩,R⟩
+    · simp [pushWR,HasRightKey,RightKeyAtHead]
+    cases t with
+    | O => exact (rightKeyNoW _ _).mpr h
+    | Z => exact (rightKeyNoW _ _).mpr h
+    | W => exact (rightKeyNoW _ _).mpr (rightKeyTail _ _ h)
+
+private theorem rightKeyTailW (e : Nat) (R : List (TokR × Nat))
+    (h : ¬HasRightKey ((.W,e)::R)) : ¬HasRightKey (tailWR e R) := by
+  have hn := rightKeyTail _ _ h
+  cases e with
+  | zero => exact hn
+  | succ e => exact (rightKeyNoW _ _).mpr hn
+
+private theorem rightKeyTailZ (e k : Nat) (R : List (TokR × Nat))
+    (h : ¬HasRightKey ((.Z,k)::R)) : ¬HasRightKey (tailZR e R) := by
+  have hn := (rightKeyNoZ _ _).mp h
+  cases e with
+  | zero => exact hn.2
+  | succ e => exact (rightKeyNoZ _ _).mpr hn
+
+private theorem rightKeyPushZOnO (c : Nat) (R : List (TokR × Nat))
+    (h : ¬HasRightKey R) : ¬HasRightKey (pushZ1R ((.O,c)::R)) := by
+  rcases c with _ | _ | c
+  · exact (rightKeyNoZ _ _).mpr ⟨by simp [RightKeyBase],(rightKeyNoO _ _).mpr h⟩
+  · exact rightKeyPushW 1 _ h
+  · exact (rightKeyNoW _ _).mpr ((rightKeyNoO _ _).mpr h)
+
+private theorem rightKeyPushZAfterOne (k : Nat) (R : List (TokR × Nat))
+    (h : ¬HasRightKey R) : ¬HasRightKey (pushZ1R (pushOR (k+1) R)) := by
+  rcases R with _ | ⟨⟨t,d⟩,R⟩
+  · exact rightKeyPushZOnO _ _ h
+  cases t with
+  | O => exact rightKeyPushZOnO _ _ (rightKeyTail _ _ h)
+  | Z => exact rightKeyPushZOnO _ _ h
+  | W => exact rightKeyPushZOnO _ _ h
+
+private theorem rightKeyPushZ (R : List (TokR × Nat))
+    (h : ¬HasRightKey R) (hk : ¬RightKeyBase R) : ¬HasRightKey (pushZ1R R) := by
+  rcases R with _ | ⟨⟨t,d⟩,R⟩
+  · exact h
+  cases t with
+  | O => exact rightKeyPushZOnO _ _ (rightKeyTail _ _ h)
+  | Z => exact (rightKeyNoZ _ _).mpr ((rightKeyNoZ _ _).mp h)
+  | W => exact (rightKeyNoZ _ _).mpr ⟨hk,h⟩
+
+private theorem rightKeyNoInBaseShape (R : List (TokR × Nat)) (h : RightKeyBase R) :
+    ∃ w T, R=(.W,0)::(.Z,0)::(.W,w)::T := by
+  unfold RightKeyBase at h
+  split at h
+  · exact ⟨_,_,rfl⟩
+  · exact h.elim
+
+private theorem aWriteRightKeyStep (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hL : ShortLeftHead ⟨.mAR,L,(.O,d)::R⟩)
+    (hN : ¬ALongKeyWriter ⟨.mAR,L,(.O,d)::R⟩)
+    (h : ¬HasRightKey ((.O,d)::R)) :
+    RightKeyScope ⟨.mFL,L,pushZ1R (tailOR d R)⟩ := by
+  have hn := rightKeyTail _ _ h
+  cases d with
+  | succ d => exact .none _ (rightKeyPushZOnO _ _ hn)
+  | zero =>
+    by_cases hk : RightKeyBase R
+    · obtain ⟨k,T,hT,hk'⟩ := hL
+      change L=_ at hT
+      subst L
+      rcases hk' with rfl | rfl
+      · obtain ⟨w,U,rfl⟩ := rightKeyNoInBaseShape _ hk
+        exact .fHead _ _ hk hn
+      · exact (hN ⟨rfl,⟨T,rfl⟩,R,rfl,hk⟩).elim
+    · exact .none _ (rightKeyPushZ _ hn hk)
+
+#print axioms aWriteRightKeyStep
+private theorem keyScopeConsumeB (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (h : ¬HasRightKey R) (hs : stepMacro ⟨.mBR,L,(.O,0)::(.Z,0)::R⟩=some s) : RightKeyScope s := by
+  simp only [stepMacro,Option.some.injEq] at hs
+  subst s
+  exact .none _ h
+
+private theorem keyScopeConsumeF (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hb : RightKeyBase R) (h : ¬HasRightKey R)
+    (hs : stepMacro ⟨.mFL,(.O,0)::L,(.Z,0)::R⟩ = some s) : RightKeyScope s := by
+  obtain ⟨hm,hr⟩ := fRightProj 0 L ((.Z,0)::R) s rfl hs
+  rcases s with ⟨m,T,S⟩
+  change m=.mBR at hm
+  change S=(.O,0)::(.Z,0)::R at hr
+  subst m S
+  exact .bHead _ _ hb h
+
+private theorem fKeepsAbsentKey (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hS : ShortLeftHead ⟨.mFL,L,R⟩) (hO : startsOR R=false) (hK : ¬HasRightKey R)
+    (hs : stepMacro ⟨.mFL,L,R⟩=some s) : RightKeyScope s := by
+  obtain ⟨k,T,hT,hk⟩ := hS
+  change L=_ at hT
+  subst L
+  rcases hk with rfl | rfl
+  · obtain ⟨_,hr⟩ := fRightProj 0 T R s rfl hs
+    apply RightKeyScope.none
+    rw [hr]
+    exact rightKeyPushO _ _ hK
+  · obtain ⟨_,hr⟩ := fRightProj 2 T R s rfl hs
+    change s.R=pushOR 1 (push01PairsR 1 R) at hr
+    rw [fPairWrite _ hO] at hr
+    apply RightKeyScope.none
+    rw [hr]
+    exact (rightKeyNoO _ _).mpr ((rightKeyNoZ _ _).mpr
+      ⟨by simp [RightKeyBase],(rightKeyNoO _ _).mpr hK⟩)
+
+private theorem cWriteRightPreservesNoKey (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hC : ¬ ThreeOrMore L) (hK : ¬HasRightKey R)
+    (hs : stepMacro ⟨.mCL,L,R⟩=some s) : RightKeyScope s := by
+  macro_cases hs into s
+  all_goals first
+    | exact .none _ hK
+    | exact .none _ (rightKeyPushO 1 _ hK)
+    | exact .none _ (rightKeyPushZAfterOne 0 _ hK)
+    | exact (hC ⟨_,_,rfl⟩).elim
+
+private theorem aWriteRightPreservesKeyScope (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hS : ShortLeftHead ⟨.mAR,L,R⟩) (hN : ¬ALongKeyWriter ⟨.mAR,L,R⟩)
+    (hK : ¬HasRightKey R) (hs : stepMacro ⟨.mAR,L,R⟩=some s) : RightKeyScope s := by
+  macro_cases hs into s
+  all_goals first
+    | exact aWriteRightKeyStep _ _ _ hS hN hK
+    | (apply RightKeyScope.none
+       dsimp only
+       first
+         | exact rightKeyTail _ _ hK
+         | exact rightKeyPushO 1 _ (rightKeyTailZ _ _ _ hK)
+         | exact rightKeyPushO 1 _ (rightKeyTail _ _ hK)
+         | simp [HasRightKey])
+
+private theorem bWriteRightPreservesNoKey (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hK : ¬HasRightKey R) (hs : stepMacro ⟨.mBR,L,R⟩=some s) : RightKeyScope s := by
+  macro_cases hs into s
+  all_goals
+    apply RightKeyScope.none
+    dsimp only
+    first
+      | exact rightKeyPushO 1 _ (rightKeyTailZ _ _ _ hK)
+      | exact rightKeyPushO 3 _ (rightKeyTailW _ _ hK)
+      | exact rightKeyTail _ _ (rightKeyTail _ _ hK)
+      | exact rightKeyPushO 1 _ (rightKeyTailZ _ _ _ (rightKeyTail _ _ hK))
+      | exact rightKeyPushO 1 _ (rightKeyTail _ _ (rightKeyTail _ _ hK))
+      | exact rightKeyPushZAfterOne 0 _ (rightKeyTailW _ _ (rightKeyTail _ _ hK))
+      | simp [HasRightKey,RightKeyAtHead]
+
+def ERightKeyConflict (s : Config) : Prop :=
+  s.mode=.mEL ∧ (∃ L, s.L=(.O,0)::L) ∧ RightKeyBase s.R
+
+private theorem eWriteRightPreservesNoKey (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hN : ¬ERightKeyConflict ⟨.mEL,L,R⟩)
+    (hK : ¬HasRightKey R) (hs : stepMacro ⟨.mEL,L,R⟩=some s) : RightKeyScope s := by
+  macro_cases hs into s
+  all_goals
+    apply RightKeyScope.none
+    dsimp only
+    first
+      | exact hK
+      | exact rightKeyPushO 1 _ hK
+      | exact rightKeyPushW _ R hK
+      | exact rightKeyPushO 1 _ (rightKeyPushZ R hK (fun h => hN ⟨rfl,⟨_,rfl⟩,h⟩))
+      | exact rightKeyPushW _ (pushZ1R R) (rightKeyPushZ R hK (fun h => hN ⟨rfl,⟨_,rfl⟩,h⟩))
+
+#print axioms eWriteRightPreservesNoKey
+private theorem eRightKeyConflictFromEarlierOddWord (i : Nat) (s : Config) (h : MacroAt i s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (scope : ∀ j<i, ∀ p, MacroAt j p → OddWordScope p) :
+    ¬ERightKeyConflict s := by
+  rintro ⟨hm,⟨L,hL⟩,hK⟩
+  obtain ⟨w,R,hR⟩ := rightKeyNoInBaseShape _ hK
+  obtain ⟨j,hj,hE⟩ := eOneWordZeroNeedsReset h canonical guarded hm w _ R hL hR
+  have hn := scope j (by omega) _ hE
+  change OnlyHeadOddOneWord ((.O,0)::(.W,0)::(.O,0)::L) at hn
+  exact hn _ _ rfl (oddWordToRun _ (show WordOneOdd ((.W,0)::(.O,0)::L) from rfl))
+
+private theorem fNoORightForKey (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : accMode .mFL (dfaL L) (dfaR R)=true) : startsOR R=false := by
+  rcases R with _ | ⟨⟨t,d⟩,R⟩
+  · rfl
+  cases t with
+  | O => exact (fGuardNoRightO _ _ _ h).elim
+  | Z => rfl
+  | W => rfl
+
+theorem rightKeyScopeBeforeLongWriter {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hA : MacroPrefixAvoids n ALongKeyWriter) :
+    RightKeyScope s := by
+  induction h with
+  | root => exact .none _ (by simp [macroRoot,HasRightKey])
+  | @next k p s hp hs ih =>
+    have hre := macroAtReach hp
+    have hg := guarded _ hre
+    have hok : NoAShortObstructionBefore k := fun j hj u hu => ho j (by omega) u hu
+    have old := ih hok (fun j hj u hu => hpair j (by omega) u hu)
+      (fun j hj u hu => hwide j (by omega) u hu) (fun j hj u hu => hC j (by omega) u hu)
+      (fun j hj u hu => hA j (by omega) u hu)
+    cases old with
+    | fHead L R hB hK => exact keyScopeConsumeF L R s hB hK hs
+    | bHead L R hB hK => exact keyScopeConsumeB L R s hK hs
+    | none p hK =>
+      have hF (hm : p.mode=.mAR ∨ p.mode=.mFL) :=
+        shortAFBeforeObstruction hp canonical guarded hok hm
+      have hcl := cNoLongLeftFromRoot p hre canonical guarded
+      have hel := eRightKeyConflictFromEarlierOddWord k p hp canonical guarded (fun j hj u hu =>
+        oddWordScopeBeforeCWordFrontier hu canonical guarded (fun m hm q hq => ho m (by omega) q hq)
+          (fun m hm q hq => hpair m (by omega) q hq) (fun m hm q hq => hwide m (by omega) q hq)
+          (fun m hm q hq => hC m (by omega) q hq))
+      have hal := hA k (by omega) p hp
+      rcases p with ⟨m,L,R⟩
+      cases m with
+      | mAR => exact aWriteRightPreservesKeyScope L R s (hF (Or.inl rfl)) hal hK hs
+      | mBR => exact bWriteRightPreservesNoKey L R s hK hs
+      | mCL => exact cWriteRightPreservesNoKey L R s (hcl rfl) hK hs
+      | mEL => exact eWriteRightPreservesNoKey L R s hel hK hs
+      | mFL => exact fKeepsAbsentKey L R s (hF (Or.inr rfl)) (fNoORightForKey _ _ hg) hK hs
+
+theorem aCannotRightKeyUnderScope (s : Config) (hm : s.mode=.mAR) (h : RightKeyScope s) :
+    ¬HasRightKey s.R := by
+  cases h with
+  | none _ hn => exact hn
+  | fHead => cases hm
+  | bHead => cases hm
+
+theorem rightClockBAbsentBeforeLongWriter {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hA : MacroPrefixAvoids n ALongKeyWriter) : ¬RightClockBPrecursor s := by
+  intro hB
+  obtain ⟨i,p,hi,hp,hm,w,R,hR⟩ := rightClockBNeedsOneOfTwoAHeads h canonical guarded ho hB
+  have hs := rightKeyScopeBeforeLongWriter hp canonical guarded (fun j hj u hu => ho j (by omega) u hu)
+    (fun j hj u hu => hpair j (by omega) u hu) (fun j hj u hu => hwide j (by omega) u hu)
+    (fun j hj u hu => hC j (by omega) u hu) (fun j hj u hu => hA j (by omega) u hu)
+  have hn := aCannotRightKeyUnderScope p hm hs
+  rcases hR with hR | hR
+  · rw [hR] at hn
+    exact hn (Or.inl trivial)
+  · rw [hR] at hn
+    exact hn (Or.inr (Or.inl trivial))
+
+#print axioms rightKeyScopeBeforeLongWriter
+#print axioms rightClockBAbsentBeforeLongWriter
+theorem rightClockBNeedsLongKeyWriter {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hB : RightClockBPrecursor s) :
+    ∃ i p, i<n ∧ MacroAt i p ∧ ALongKeyWriter p := by
+  apply Classical.byContradiction
+  intro hn
+  have hA : MacroPrefixAvoids n ALongKeyWriter := fun i hi p hp ha => hn ⟨i,p,hi,hp,ha⟩
+  exact rightClockBAbsentBeforeLongWriter h canonical guarded ho hpair hwide hC hA hB
+
+theorem cNoResetClockNeedsLongAOrLargeE {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    (∃ i p, i<n ∧ MacroAt i p ∧ ALongKeyWriter p) ∨
+    (∃ i d S, i+9=n ∧ MacroAt i ⟨.mEL,(.Z,0)::(.W,t+2)::(.Z,1)::(.W,b)::L,(.W,d)::S⟩ ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R) := by
+  rcases cNoResetClockNeedsRightBOrLargeE h canonical guarded ho hwide hpair hm k t b L R ht hl hr with
+    ⟨i,p,hi,hp,hB⟩ | he
+  · obtain ⟨j,u,hj,hu,hA⟩ := rightClockBNeedsLongKeyWriter hp canonical guarded 
+      (fun z hz q hq => ho z (by omega) q hq) (fun z hz q hq => hpair z (by omega) q hq)
+      (fun z hz q hq => hwide z (by omega) q hq) (fun z hz q hq => hC z (by omega) q hq) hB
+    exact Or.inl ⟨j,u,by omega,hu,hA⟩
+  · exact Or.inr he
+
+#print axioms rightClockBNeedsLongKeyWriter
+#print axioms cNoResetClockNeedsLongAOrLargeE
+private theorem aLongKeyComesFromCWord (s t : Config) (L : List (TokL × Nat))
+    (hc : s.mode = .mCL → ¬ ZeroLeft s.L ∧ ¬ ThreeOrMore s.L)
+    (hv : validSideL s.L = true)
+    (hs : stepMacro s = some t) (hm : t.mode = .mAR)
+    (hl : t.L = (.O,2)::L) :
+    s.mode = .mCL ∧ WordLeft s.L ∧ s.R=t.R := by
+  rcases s with ⟨m,T,R⟩
+  cases m with
+  | mAR =>
+    obtain ⟨S,he⟩ := aToAOne T R t hm hs
+    rw [he] at hl
+    simp at hl
+  | mBR =>
+    obtain ⟨S,he⟩ := bToAOne T R t hm hs
+    rw [he] at hl
+    simp at hl
+  | mCL =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | exact ((hc rfl).1 ⟨_,_,rfl⟩).elim
+      | exact ((hc rfl).2 ⟨_,_,rfl⟩).elim
+      | exact ⟨rfl,⟨_,_,rfl⟩,rfl⟩
+      | (simp at hl)
+  | mEL =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | exact (eTailZCannotThree _ _ _ hv hl).elim
+      | exact (eTailZCannotThree _ _ _ (validAfterOZ _ _ _ hv) hl).elim
+      | exact (pushOneAfterZNotThree _ _ hl).elim
+  | mFL => macro_cases hs into t <;> contradiction
+
+set_option maxHeartbeats 2600000 in
+theorem cWordWithWordRightNeedsBareE {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mCL) (k b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.W,k)::L) (hr : s.R=(.O,0)::(.W,b)::R) :
+    ∃ i, i+1=n ∧ MacroAt i ⟨.mEL,(.Z,0)::(.W,k)::L,(.W,b)::R⟩ := by
+  cases h with
+  | root => cases hm
+  | @next i u s hu hs =>
+    have hre := macroAtReach hu
+    have hc := cNoLongLeftFromRoot u hre canonical guarded
+    have hb := bWordLeftFromRoot u hre
+    have he := eRightFromRoot u hre guarded
+    rcases u with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      exact (oNotWord _ (oPushPositive 0 _) ⟨_,_,hl⟩).elim
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (change pushOL 2 (pushZL (_+1) _) = _ at hl
+           obtain ⟨Lt',hLt⟩ := twoAfterZero _ _
+           rw [hLt] at hl
+           simp at hl)
+        | (obtain ⟨k,Rt,hRt⟩ := hb rfl ⟨_,_,hl⟩; cases hRt)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals exact (hc rfl ⟨0,_,rfl⟩).elim
+    | mEL =>
+      obtain ⟨z,U,hU⟩ := he rfl
+      change S=_ at hU
+      subst S
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hl; done)
+        | (change (.O,0)::(.Z,0)::(.W,z)::U=_ at hr; cases hr)
+        | (dsimp only at hl
+           rw [hl] at hu
+           change (.O,0)::(.W,z)::U=_ at hr
+           rw [(List.cons.inj hr).2] at hu
+           exact ⟨i,rfl,hu⟩)
+    | mFL => macro_cases hs into s <;> contradiction
+
+def ELongKeyLeftSource (s : Config) : Prop :=
+  s.mode=.mEL ∧ (∃ k L, s.L=(.O,0)::(.W,0)::(.Z,0)::(.W,k)::L)
+
+theorem aLongKeyWriterNeedsEReset {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hA : ALongKeyWriter s) :
+    ∃ i u, i+3=n ∧ MacroAt i u ∧ ELongKeyLeftSource u := by
+  obtain ⟨hm,⟨L,hL⟩,T,hT,hB⟩ := hA
+  obtain ⟨w,R,rfl⟩ := rightKeyNoInBaseShape T hB
+  cases h with
+  | root => cases hm
+  | @next j p s hp hs =>
+    have hre := macroAtReach hp
+    obtain ⟨hc,⟨k,LL,hLL⟩,hRR⟩ := aLongKeyComesFromCWord p s L
+      (fun hm => ⟨cNoZeroLeftFromRoot _ hre canonical guarded hm,cNoLongLeftFromRoot _ hre canonical guarded hm⟩)
+      (canonical _ hre).1 hs hm hL
+    have hRC := hRR.trans hT
+    obtain ⟨i,hi,hE⟩ := cWordWithWordRightNeedsBareE hp canonical guarded hc k 0 LL _ hLL hRC
+    obtain ⟨m,hmi,hpre⟩ := eOneWordZeroNeedsReset hE canonical guarded rfl w _ R rfl rfl
+    exact ⟨m,_,by omega,hpre,rfl,k,LL,rfl⟩
+
+#print axioms aLongKeyWriterNeedsEReset
+theorem cNoResetClockNeedsLeftResetOrLargeE {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    (∃ i p, i<n ∧ MacroAt i p ∧ ELongKeyLeftSource p) ∨
+    (∃ i d S, i+9=n ∧ MacroAt i ⟨.mEL,(.Z,0)::(.W,t+2)::(.Z,1)::(.W,b)::L,(.W,d)::S⟩ ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R) := by
+  rcases cNoResetClockNeedsLongAOrLargeE h canonical guarded ho hpair hwide hC hm k t b L R ht hl hr with
+    ⟨i,p,hi,hp,hA⟩ | he
+  · obtain ⟨j,u,hj,hu,hE⟩ := aLongKeyWriterNeedsEReset hp canonical guarded hA
+    exact Or.inl ⟨j,u,by omega,hu,hE⟩
+  · exact Or.inr he
+
+#print axioms cNoResetClockNeedsLeftResetOrLargeE
 end BB6.H452

@@ -906,3 +906,24 @@ for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
  }
 }
 console.log("H452: checked",aZeroKeyChecks,"prepared right-word sweeps to the Z1/W1/Z1/W A head");
+
+let longKeyWriterPrepared=0, emptyKeyPrepared=0;
+for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
+ const r=[["W",w],["O",d]], base=[["W",1],["Z",1],...r];
+ const bare=replayMacros(E,[["Z",1],["O",1]],[["W",2*d-1],["Z",1],...base],3);
+ assert.deepEqual(bare.map(x=>x.q),[C,B,A]);
+ assert.deepEqual(bare[1].l,[]);
+ assert.deepEqual(bare[2].r,[["Z",1],...base]);
+ emptyKeyPrepared++;
+ const route=replayMacros(E,[["O",1],["W",1],["Z",1],["W",d]],r,6);
+ assert.deepEqual(route.map(x=>x.q),[E,C,A,F,B,A]);
+ assert.equal(route[2].l[0][1],3);
+ assert.deepEqual(route[2].r,[["O",1],...base]);
+ assert.deepEqual(route[3].r,[["Z",1],...base]);
+ assert.deepEqual(route[4].r,[["O",1],["Z",1],["O",1],["Z",1],...base]);
+ assert.deepEqual(route[5].r,[["O",1],["Z",1],...base]);
+ longKeyWriterPrepared++;
+}
+console.log("H452: checked",longKeyWriterPrepared,"prepared long-key writer reset paths and",emptyKeyPrepared,"left-empty B paths from bare E");
+
+require("./h452-key-scope-grid.cjs");

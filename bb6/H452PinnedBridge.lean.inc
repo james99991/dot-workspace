@@ -585,6 +585,60 @@ theorem pinnedAZeroKeyNeedsWordSweep {n : Nat} {s : Config} (h : MacroAt n s)
 
 #print axioms pinnedAZeroKeyNeedsWordSweep
 
+theorem pinnedEmptyBKeyNeedsBareE {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mBR) (hl : s.L=[]) (c v w : Nat) (R : List (TokR × Nat))
+    (hr : s.R=(.O,c)::(.W,v)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R) :
+    ∃ i, i+2=n ∧ MacroAt i
+      ⟨.mEL,[(.Z,0),(.O,0)],(.W,v)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R⟩ :=
+  emptyBKeyNeedsBareE h macroReachCanonical macroReachGuarded hm hl c v w R hr
+
+#print axioms pinnedEmptyBKeyNeedsBareE
+
+theorem pinnedBareEKeyNeedsResetOrC {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mEL) (v w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=L) (hr : s.R=(.W,v)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R) :
+    (∃ i, i+1=n ∧ MacroAt i ⟨.mEL,(.O,0)::(.W,v)::L,(.W,0)::(.Z,0)::(.W,w)::R⟩) ∨
+    (∃ i d, i+1=n ∧ v=d+1 ∧ MacroAt i
+      ⟨.mCL,(.O,1)::L,(.O,0)::(.W,d)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R⟩) ∨
+    (∃ i k d, i+2=n ∧ v=d+k+2 ∧ MacroAt i
+      ⟨.mCL,(.O,1)::(.W,k)::L,(.O,0)::(.W,d)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R⟩) :=
+  bareEKeyNeedsResetOrC h macroReachCanonical macroReachGuarded hm v w L R hl hr
+
+#print axioms pinnedBareEKeyNeedsResetOrC
+
+theorem pinnedRightKeyScopeBeforeLongWriter {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hA : MacroPrefixAvoids n ALongKeyWriter) :
+    RightKeyScope s :=
+  rightKeyScopeBeforeLongWriter h macroReachCanonical macroReachGuarded ho hpair hwide hC hA
+
+#print axioms pinnedRightKeyScopeBeforeLongWriter
+
+theorem pinnedALongKeyWriterNeedsEReset {n : Nat} {s : Config} (h : MacroAt n s)
+    (hA : ALongKeyWriter s) :
+    ∃ i u, i+3=n ∧ MacroAt i u ∧ ELongKeyLeftSource u :=
+  aLongKeyWriterNeedsEReset h macroReachCanonical macroReachGuarded hA
+
+#print axioms pinnedALongKeyWriterNeedsEReset
+
+theorem pinnedCNoResetClockNeedsLeftResetOrLargeE {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    (∃ i p, i<n ∧ MacroAt i p ∧ ELongKeyLeftSource p) ∨
+    (∃ i d S, i+9=n ∧ MacroAt i ⟨.mEL,(.Z,0)::(.W,t+2)::(.Z,1)::(.W,b)::L,(.W,d)::S⟩ ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R) :=
+  cNoResetClockNeedsLeftResetOrLargeE h macroReachCanonical macroReachGuarded ho hpair hwide hC hm k t b L R ht hl hr
+
+#print axioms pinnedCNoResetClockNeedsLeftResetOrLargeE
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
