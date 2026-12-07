@@ -278,4 +278,153 @@ theorem cBlankLeftAndThreeOnesUnreachable {t : Int → Bool}
 #print axioms escapeBack
 #print axioms cBlankLeftAndThreeOnesUnreachable
 
+
+/- Exact finite-support certificates may stop in the already verified
+   Escape domain instead of unrolling its infinite backward orbit. -/
+structure ExactPat where
+  mode : Mode
+  ones : List Int
+  deriving DecidableEq, Repr
+
+def exactHolds (p : ExactPat) (s : Cfg) : Prop :=
+  s.mode = p.mode ∧ ∀ i : Int, s.tape i = decide (i ∈ p.ones)
+
+def exactShift (p : ExactPat) (d : Int) : List Int :=
+  p.ones.filterMap fun i => if i = -d then none else some (i+d)
+
+private theorem exactShiftMem (p : ExactPat) (d i : Int) :
+    i ∈ exactShift p d ↔ i ≠ 0 ∧ i-d ∈ p.ones := by
+  constructor
+  · intro hm
+    obtain ⟨x,hx,h⟩ := List.mem_filterMap.mp hm
+    by_cases hz : x = -d
+    · simp [hz] at h
+    · simp only [hz,ite_false,Option.some.injEq] at h
+      have hh : x = i-d := by omega
+      exact ⟨by omega,hh ▸ hx⟩
+  · rintro ⟨hi,hp⟩
+    refine List.mem_filterMap.mpr ⟨i-d,hp,?_⟩
+    have hh : i-d ≠ -d := by omega
+    simp [hh]
+
+def exactEntry (p : ExactPat) (q : Mode) (b : Bool) : Option ExactPat :=
+  match instruction q b with
+  | none => none
+  | some (w,d,v) =>
+    if v = p.mode ∧ w = decide (-d ∈ p.ones) then
+      some ⟨q,(if b then [0] else []) ++ exactShift p d⟩
+    else none
+
+def exactBack (p : ExactPat) : List ExactPat :=
+  allModes.flatMap fun q => [false,true].filterMap (exactEntry p q)
+
+theorem exactBackSound {s t : Cfg} {p : ExactPat}
+    (hs : step s = some t) (hm : exactHolds p t) :
+    ∃ r ∈ exactBack p, exactHolds r s := by
+  rcases s with ⟨q,T⟩
+  cases hi : instruction q (T 0) with
+  | none => simp [step,hi] at hs
+  | some v =>
+    obtain ⟨w,d,z⟩ := v
+    simp only [step,hi,Option.map_some,Option.some.injEq] at hs
+    subst t
+    have hz : z = p.mode := hm.1
+    have hw : w = decide (-d ∈ p.ones) := by
+      have hh := hm.2 (-d)
+      simpa [moved] using hh
+    let r : ExactPat := ⟨q,(if T 0 then [0] else []) ++ exactShift p d⟩
+    have hback : exactEntry p q (T 0) = some r := by
+      simp [exactEntry,hi,hz,hw,r]
+    refine ⟨r,?_,rfl,?_⟩
+    · apply List.mem_flatMap.mpr
+      refine ⟨q, ?_, ?_⟩
+      · cases q <;> simp [allModes]
+      · apply List.mem_filterMap.mpr
+        exact ⟨T 0, by cases T 0 <;> simp, hback⟩
+    · intro i
+      change T i = decide (i ∈ (if T 0 then [0] else []) ++ exactShift p d)
+      by_cases h0 : i = 0
+      · subst i
+        cases hb : T 0 <;> simp [hb,exactShiftMem]
+      · have hval : T i = decide (i-d ∈ p.ones) := by
+          have hh := hm.2 (i-d)
+          simpa [moved,h0] using hh
+        cases hb : T 0 <;> simp [hb,h0,exactShiftMem,hval]
+
+def exactEscape (p : ExactPat) : Bool :=
+  decide (p.mode = .C ∧ 0 ∈ p.ones ∧ 1 ∈ p.ones ∧ 2 ∈ p.ones) &&
+    p.ones.all fun i => decide (0 ≤ i)
+
+private theorem exactEscapeSound {p : ExactPat} {s : Cfg}
+    (he : exactEscape p = true) (hh : exactHolds p s) : Escape s := by
+  have he' : decide (p.mode = .C ∧ 0 ∈ p.ones ∧ 1 ∈ p.ones ∧ 2 ∈ p.ones) = true ∧
+      (p.ones.all fun i => decide (0 ≤ i)) = true := by
+    simpa only [exactEscape,Bool.and_eq_true] using he
+  obtain ⟨hq,h0,h1,h2⟩ := of_decide_eq_true he'.1
+  rcases s with ⟨q,T⟩
+  have hs : q = .C := hh.1.trans hq
+  subst q
+  refine ⟨?_,by simpa [h0] using hh.2 0,by simpa [h1] using hh.2 1,by simpa [h2] using hh.2 2⟩
+  intro i hi
+  have hn : i ∉ p.ones := by
+    intro hm
+    have hh' : 0 ≤ i := of_decide_eq_true (List.all_eq_true.mp he'.2 i hm)
+    omega
+  simpa [hn] using hh.2 i
+
+def exactBall : Nat → ExactPat → List ExactPat
+  | 0, p => [p]
+  | n+1, p => p :: if exactEscape p then [] else (exactBack p).flatMap (exactBall n)
+
+def exactCertOK (S : List ExactPat) : Bool :=
+  S.all fun p => decide (p.mode ≠ .A ∨ p.ones ≠ []) &&
+    (exactEscape p || (exactBack p).all fun r => decide (r ∈ S))
+
+theorem exactCertificateSound (S : List ExactPat) (hc : exactCertOK S = true)
+    {s : Cfg} (hr : Reach s) : ∀ p ∈ S, ¬ exactHolds p s := by
+  have hg (p : ExactPat) (hp : p ∈ S) :
+      decide (p.mode ≠ .A ∨ p.ones ≠ []) = true ∧
+        (exactEscape p || (exactBack p).all (fun r => decide (r ∈ S))) = true := by
+    have hh := List.all_eq_true.mp hc p hp
+    simpa only [Bool.and_eq_true] using hh
+  induction hr with
+  | initial =>
+    intro p hp hh
+    have hq : p.mode = .A := hh.1.symm
+    rcases (of_decide_eq_true (hg p hp).1 : p.mode ≠ .A ∨ p.ones ≠ []) with hq' | hw
+    · exact hq' hq
+    · cases hlist : p.ones with
+      | nil => exact hw hlist
+      | cons x xs =>
+        have hx : false = decide (x ∈ p.ones) := hh.2 x
+        simp [hlist] at hx
+  | next hs ht ih =>
+    intro p hp hm
+    by_cases he : exactEscape p = true
+    · exact escapeNotReachable (Reach.next hs ht) (exactEscapeSound he hm)
+    · obtain ⟨r,hback,hmr⟩ := exactBackSound ht hm
+      have hc' : (exactBack p).all (fun r => decide (r ∈ S)) = true := by
+        simpa [he] using (hg p hp).2
+      have hmem : r ∈ S := of_decide_eq_true (List.all_eq_true.mp hc' r hback)
+      exact ih r hmem hmr
+
+private theorem targetInExactBall (k : Nat) (p : ExactPat) : p ∈ exactBall k p := by
+  cases k <;> simp [exactBall]
+
+/-- The noninductive C-return fixture with right O1 W1 and no further
+tape support leads backward to the infinite Escape domain. -/
+def exactReturnFixture : ExactPat := ⟨.C,[-7,-5,-4,-2,-1,1,3,4]⟩
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem exactReturnFixtureCertificate : exactCertOK (exactBall 35 exactReturnFixture) = true := by
+  decide +kernel
+
+theorem exactReturnFixtureUnreachable {s : Cfg} (hr : Reach s) :
+    ¬ exactHolds exactReturnFixture s :=
+  exactCertificateSound _ exactReturnFixtureCertificate hr _ (targetInExactBall 35 _)
+
+#print axioms exactBackSound
+#print axioms exactReturnFixtureUnreachable
+
 end BB6.H452.Backward
