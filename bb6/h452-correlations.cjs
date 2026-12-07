@@ -688,3 +688,72 @@ for(let c=1;c<=6;c++)for(let b=1;b<=3;b++){
 }
 console.log("H452: checked",largeAnchorSourceChecks,"prepared A/C inputs to a large-odd writer");
 console.log("H452: checked",smallOddSweepChecks,"prepared B/E inputs to the exceptional t=1 odd sweep");
+
+let olderBExclusionChecks=0, olderAClockChecks=0;
+for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++)for(let d=1;d<=3;d++){
+ const Q=[["W",t],["Z",2],["W",b]], X=[["Z",1],["W",d]], wr=[["W",1]];
+ const startRight=[["O",1],...wr,["O",2],...X];
+ const tr=replayMacros(B,Q,startRight,4);
+ assert.deepEqual(tr.map(s=>s.q),[F,B,F,B]);
+ assert.deepEqual(tr[0].l,[["O",1],["Z",1],...Q]);
+ assert.deepEqual(tr[0].r,[...wr,["O",1],...X]);
+ assert.deepEqual(tr[1].l,[["O",1],...Q]);
+ assert.deepEqual(tr[1].r,[["O",1],...wr,["O",1],...X]);
+ assert.deepEqual(tr[2].l,[["O",1],["Z",1],["O",1],...Q]);
+ assert.deepEqual(tr[2].r,[...wr,...X]);
+ assert.deepEqual(tr[3].l,[["O",2],...Q]);
+ assert.deepEqual(tr[3].r,[["O",1],...wr,...X]);
+ olderBExclusionChecks++;
+}
+for(let a=0;a<=6;a+=2)for(let j=2;j<=8;j+=2)for(let b=1;b<=4;b++){
+ const Q=[["Z",2],["W",b]], r=[["O",2],["Z",1],["W",2]];
+ const [s]=replayMacros(A,[["O",1],...(a?[["W",a]]:[]),...Q],[["W",j],...r],1);
+ assert.equal(s.q,A);
+ assert.deepEqual(s.l,[["O",1],["W",a+j],...Q]);
+ assert.deepEqual(s.r,r);
+ olderAClockChecks++;
+}
+console.log("H452: checked",olderBExclusionChecks,"prepared routes from the word-headed B predecessor to the excluded older B");
+console.log("H452: checked",olderAClockChecks,"prepared even-word A self-sweeps retaining the older clock suffix");
+
+let olderNineClockChecks=0;
+for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++){
+ const Q=[["Z",2],["W",b]], T=[["W",t],...Q], r=[["W",1],["O",1]];
+ const sel=[["O",2],["Z",1],...r], rr=[["W",t+1],...sel];
+ const afterOldA=[F,B,A,F,B,B,C];
+ for(const [q,left,right,path] of [
+  [B,[["W",b]],[["O",2],["Z",1],...rr],[A,A,...afterOldA]],
+  [E,[["O",2],["Z",1],["W",b]],rr,[A,A,...afterOldA]],
+  ...(t>=3?[[E,[["O",4],["W",1],...Q],[["W",t-1],...sel],[A,A,...afterOldA]]]:[]),
+  [E,[["Z",1],["W",t+2],...Q],r,[C,A,F,B,A,F,B,B,C]]
+ ]){
+  assert.equal(path.length,9);
+  const tr=replayMacros(q,left,right,path.length);
+  assert.deepEqual(tr.map(s=>s.q),path);
+  assert.deepEqual(tr.at(-1).l,[["O",2],["W",1],["O",2],...T]);
+  assert.deepEqual(tr.at(-1).r,[["O",4]]);
+  olderNineClockChecks++;
+ }
+}
+console.log("H452: checked",olderNineClockChecks,"prepared surviving nine-step inputs to the no-reset C clock");
+
+let olderElevenClockChecks=0;
+for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++){
+ const Q=[["Z",2],["W",b]], T=[["W",t],...Q], r=[["W",1],["O",1]];
+ const res=[["Z",1],...r], resultLeft=[["O",2],["W",1],["O",2],...T];
+ for(const [w,eLeft] of [[t+1,[["O",2],["Z",1],["W",b]]],...(t>=3?[[t-1,[["O",4],["W",1],...Q]]]:[])]){
+  for(const g of [1,2]){
+   if(w<=g) continue;
+   const right=g===1?[["O",3],...res]:[["O",1],["W",g-1],["O",2],...res];
+   const startLeft=[["O",2],["W",w-g],...eLeft];
+   const tr=replayMacros(C,startLeft,right,11);
+   assert.deepEqual(tr.map(s=>s.q),[E,E,A,A,F,B,A,F,B,B,C]);
+   assert.deepEqual(tr[1].l,eLeft);
+   assert.deepEqual(tr[1].r,[["W",w],["O",2],...res]);
+   assert.deepEqual(tr.at(-1).l,resultLeft);
+   assert.deepEqual(tr.at(-1).r,[["O",4]]);
+   olderElevenClockChecks++;
+  }
+ }
+}
+console.log("H452: checked",olderElevenClockChecks,"prepared eleven-step C routes through both bare E clock seeds");

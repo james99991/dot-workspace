@@ -432,6 +432,39 @@ theorem pinnedANakedWTwoClockNeedsCoupledSupport {n : Nat} {s : Config} (h : Mac
 #print axioms pinnedLargeOddAnchorNeedsEarlierFrontier
 #print axioms pinnedANakedWTwoClockNeedsCoupledSupport
 
+theorem pinnedNoOlderBClockOnShortPrefix {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode=.mBR) (t b d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,0)::(.W,0)::(.Z,0)::(.W,d)::R) : False :=
+  noOlderBClockOnShortPrefix h macroReachCanonical macroReachGuarded ho hm t b d L R hl hr
+
+theorem pinnedCNoResetClockNeedsNineOlderInput {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    ∃ i u d S, i+9=n ∧ MacroAt i u ∧ NoResetNineOlderInput t b d L S u ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R :=
+  cNoResetClockNeedsNineOlderInput h macroReachCanonical macroReachGuarded ho hwide hpair hm k t b L R ht hl hr
+
+theorem pinnedCNoResetClockNeedsEarlierWideClock {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    ∃ i u a d S, i+a=n ∧ MacroAt i u ∧ NoResetEarlierWideClock t b d L S a u ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R :=
+  cNoResetClockNeedsEarlierWideClock h macroReachCanonical macroReachGuarded ho hwide hpair hm k t b L R ht hl hr
+
+#print axioms pinnedNoOlderBClockOnShortPrefix
+#print axioms pinnedCNoResetClockNeedsNineOlderInput
+#print axioms pinnedCNoResetClockNeedsEarlierWideClock
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
