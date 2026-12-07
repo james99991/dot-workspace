@@ -566,3 +566,42 @@ for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++){
  }
 }
 console.log("H452: checked",wordShrinkPrecursorChecks,"prepared earlier routes to short-F decrement");
+
+// Literal B/E ancestry of the A small clock, including both ways to
+// make a small E right head rather than assuming it always increments.
+let aSmallClockChecks=0;
+for(let a=0;a<=6;a+=2)for(let h=1;h<=5;h+=2)for(let s=1;s<=2;s++){
+ const Q=[["Z",2],["W",2]], Wt=[["W",a+h],...Q];
+ const wanted=[["O",1],["Z",1],...Wt], right=[["W",s],["O",2]];
+ const fromA=replayMacros(A,[["O",1],...(a?[["W",a]]:[]),...Q],
+   [["W",h],["Z",1],...right],2);
+ assert.deepEqual(fromA.map(x=>x.q),[B,A]);
+ assert.deepEqual(fromA[0].l,Wt);
+ assert.deepEqual(fromA.at(-1).l,wanted);assert.deepEqual(fromA.at(-1).r,right);
+ aSmallClockChecks++;
+ const er=replayMacros(E,[["O",1],["W",s],["O",2],...Wt],[["W",h]],2);
+ assert.deepEqual(er.map(x=>x.q),[E,A]);
+ assert.deepEqual(er[0].r,[["W",s],["Z",1],["W",h]]);
+ assert.deepEqual(er[1].l,wanted);
+ aSmallClockChecks++;
+ if(s===2){
+  const eb=replayMacros(E,[["W",1],["O",2],...Wt],[["W",1],["O",2]],2);
+  assert.deepEqual(eb.map(x=>x.q),[E,A]);
+  assert.deepEqual(eb[1].r,right);assert.deepEqual(eb[1].l,wanted);
+  aSmallClockChecks++;
+ }
+}
+console.log("H452: checked",aSmallClockChecks,"prepared B/E sources and small E clock strips");
+
+let noResetClockChecks=0;
+for(let t=1;t<=9;t+=2)for(let c=1;c<=6;c++){
+ const Q=[["W",t],["Z",2],["W",3]];
+ const right=c===1?[]:[["O",c-1]];
+ const tr=replayMacros(C,[["O",2],["W",1],["O",2],...Q],[["O",c]],3);
+ assert.deepEqual(tr.map(x=>x.q),[E,E,A]);
+ assert.deepEqual(tr[0].r,[["W",1],...right]);
+ assert.deepEqual(tr[1].r,[["W",2],...right]);
+ assert.deepEqual(tr[2].l,[["O",1],["Z",1],...Q]);
+ noResetClockChecks++;
+}
+console.log("H452: checked",noResetClockChecks,"prepared C starts of the no-reset W2 clock");

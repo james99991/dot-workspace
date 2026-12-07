@@ -11295,7 +11295,7 @@ private theorem ndBeforeEZeroToTwo (d : Nat) (L Q : List (TokL × Nat)) (hn : ¬
 
 inductive BeforeFOneWordTwo (Q : List (TokL × Nat)) : Config → Prop
   | prior (s) : HasNakedDouble s.L → BeforeFOneWordTwo Q s
-  | self (R) : BeforeFOneWordTwo Q ⟨.mAR,(.O,0)::Q,(.W,1)::R⟩
+  | self (R) : StartsO R → BeforeFOneWordTwo Q ⟨.mAR,(.O,0)::Q,(.W,1)::R⟩
   | bareE (R) : BeforeFOneWordTwo Q ⟨.mEL,(.Z,1)::(.W,1)::Q,R⟩
   | afterOneE (R) : BeforeFOneWordTwo Q ⟨.mEL,(.O,0)::(.Z,1)::(.W,1)::Q,R⟩
 
@@ -11309,7 +11309,7 @@ private theorem ndWordTwoHasEarlier {n : Nat} {s : Config} (h : MacroAt n s)
     (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
     (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
     (hm : s.mode=.mAR) (Q : List (TokL × Nat)) (hQ : ShortOddZeroWord Q)
-    (hl : s.L=(.O,0)::(.W,1)::Q) :
+    (hl : s.L=(.O,0)::(.W,1)::Q) (hr : StartsO s.R) :
     ∃ i u, i+1=n ∧ MacroAt i u ∧
       BeforeFOneWordTwo Q u := by
   have hn : ¬ WordLeft Q := by
@@ -11350,7 +11350,7 @@ private theorem ndWordTwoHasEarlier {n : Nat} {s : Config} (h : MacroAt n s)
         subst d v
         change T=Q at hT
         subst T
-        exact ⟨i,_,rfl,hu,.self Rt⟩
+        exact ⟨i,_,rfl,hu,.self Rt hr⟩
       | succ a =>
         obtain ⟨b,U,hS⟩ := hAO rfl ⟨a,T,he⟩
         cases hS
@@ -11409,7 +11409,7 @@ theorem fOneWordTwoNeedsEarlierAOrNaked {n : Nat} {s : Config} (h : MacroAt n s)
     cases m with
     | mAR =>
       macro_cases hs into s <;> try contradiction
-      obtain ⟨i,u,hi,hu,hh⟩ := ndWordTwoHasEarlier hp canonical guarded rfl Q hQ hl
+      obtain ⟨i,u,hi,hu,hh⟩ := ndWordTwoHasEarlier hp canonical guarded rfl Q hQ hl ⟨_,_,rfl⟩
       exact ⟨i,u,by omega,hu,hh⟩
     | mBR =>
       macro_cases hs into s <;> try contradiction
@@ -11491,7 +11491,7 @@ private theorem cWNeedsEarlierENakedSweep {n : Nat} {s : Config} (h : MacroAt n 
     exact ⟨i,u,by omega,hu,hC⟩
 
 inductive NakedSweepFrontier : Config → Prop
-  | aClock (w : Nat) (Q R) : w≤1 → ShortOddZeroWord Q →
+  | aClock (w : Nat) (Q R) : w≤1 → (w=0 ∨ StartsO R) → ShortOddZeroWord Q →
       NakedSweepFrontier ⟨.mAR,(.O,0)::Q,(.W,w)::R⟩
   | bFold (Q R) : ShortOddZeroWord Q →
       NakedSweepFrontier ⟨.mBR,(.O,1)::Q,(.O,0)::R⟩
@@ -11508,7 +11508,7 @@ theorem nakedDoubleNeedsSweepFrontier {n : Nat} {s : Config} (h : MacroAt n s)
     obtain ⟨j,hj,t,ht,hb⟩ := nakedDoubleNeedsEarlierBirth h canonical guarded hf
     have hoj : NoAShortObstructionBefore j := fun i hi u hu => ho i (by omega) u hu
     cases hb with
-    | aFold Q R hQ => exact ⟨j,_,hj,ht,.aClock 0 Q R (by decide) hQ⟩
+    | aFold Q R hQ => exact ⟨j,_,hj,ht,.aClock 0 Q R (by decide) (Or.inl rfl) hQ⟩
     | bFold Q R hQ => exact ⟨j,_,hj,ht,.bFold Q R hQ⟩
     | cShrink Q R hQ =>
       obtain ⟨i,u,hi,hu,hs⟩ := cWNeedsEarlierENakedSweep ht canonical guarded rfl 1 Q (Or.inl rfl) rfl
@@ -11529,7 +11529,7 @@ theorem nakedDoubleNeedsSweepFrontier {n : Nat} {s : Config} (h : MacroAt n s)
         | prior u hnow =>
           obtain ⟨k,v,hk,hv,hv'⟩ := ih i (by omega) hu (fun l hl v hv => ho l (by omega) v hv) hnow
           exact ⟨k,v,by omega,hv,hv'⟩
-        | self R => exact ⟨i,_,by omega,hu,.aClock 1 Q R (by decide) hQ⟩
+        | self R hr => exact ⟨i,_,by omega,hu,.aClock 1 Q R (by decide) (Or.inr hr) hQ⟩
         | bareE R =>
           obtain ⟨k,hk,v,hv,hs⟩ := eEndpointEarlierCSweep hu rfl
             (EPeelsTo.now (ENakedGrowthPayload.bareTwo (Q:=Q))) canonical guarded
@@ -11555,4 +11555,345 @@ theorem oddDoubleNeedsNakedSweepFrontier {n : Nat} {s : Config} (h : MacroAt n s
   exact ⟨i,u,by omega,hu,hs⟩
 
 #print axioms oddDoubleNeedsNakedSweepFrontier
+
+inductive ANakedClockInput (t b d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) : Config → Prop
+  | bInsert : ANakedClockInput t b d L R
+      ⟨.mBR,(.W,t)::(.Z,1)::(.W,b)::L,(.O,0)::(.Z,0)::(.W,d)::R⟩
+  | eInsert : ANakedClockInput t b d L R
+      ⟨.mEL,(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L,(.W,d)::R⟩
+
+private theorem nakedShortZeroWrite (d w : Nat) (L Q : List (TokL × Nat))
+    (hO : d=0 ∨ ¬OTop L)
+    (h : pushZL (d+1) L=(.Z,0)::(.W,w)::Q) :
+    d=0 ∧ L=(.W,w)::Q := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · cases d <;> cases h
+  cases t with
+  | W =>
+    cases d with
+    | zero => exact ⟨rfl,(List.cons.inj h).2⟩
+    | succ d => cases h
+  | Z =>
+    cases d <;> cases h
+  | O =>
+    have hd : d=0 := hO.elim id fun hn => (hn ⟨_,_,rfl⟩).elim
+    subst d
+    rcases k with _ | _ | k
+    · cases h
+    · obtain ⟨a,T,hT⟩ := wLeftPositive 0 L
+      change pushWL 1 L=_ at h
+      rw [hT] at h
+      cases h
+    · cases h
+
+private theorem eNakedShortWrite (d w : Nat) (L Q : List (TokL × Nat))
+    (h : pushZ1L (tailOL d L)=(.Z,0)::(.W,w)::Q) :
+    d=0 ∧ L=(.W,w)::Q := by
+  obtain ⟨_,hL⟩ := nakedShortZeroWrite 0 w (tailOL d L) Q (Or.inl rfl) h
+  cases d
+  · exact ⟨rfl,hL⟩
+  · cases hL
+
+theorem aNakedClockNeedsBE {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mAR) (t b d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::(.Z,0)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.W,d)::R) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ ANakedClockInput t b d L R p := by
+  obtain ⟨i,p,hi,hp,hmode,hs⟩ := aWordRightWithLeftTailComesFromBE h canonical guarded hm
+    ((.Z,1)::(.W,b)::L) (.Z,0) (.W,t) hl d R hr
+  have hre := macroAtReach hp
+  have hbad := root_not_bad_b_zero_write _ hre canonical guarded
+  rcases p with ⟨m,T,S⟩
+  rcases hmode with hmP | hmP
+  · change m=.mBR at hmP
+    subst m
+    macro_cases hs into s <;> try contradiction
+    all_goals first
+      | (simp at hr; done)
+      | (simp at hl; done)
+      | (dsimp only at hr
+         rw [hr] at hp hbad
+         have aux (w : Nat) (hb : ¬BadBZeroWrite ⟨.mBR,T,(.O,w)::(.Z,0)::(.W,d)::R⟩)
+             (hx : pushOL 1 (pushZL (w+1) T)=(.O,0)::(.Z,0)::(.W,t)::(.Z,1)::(.W,b)::L) :
+             w=0 ∧ T=(.W,t)::(.Z,1)::(.W,b)::L := by
+           have hO : w=0 ∨ ¬OTop T := by
+             cases w with
+             | zero => exact Or.inl rfl
+             | succ w => exact Or.inr fun ho => hb ⟨rfl,ho,_,_,rfl⟩
+           exact nakedShortZeroWrite _ _ _ _ hO (pushOL1SingleExposes _ _ hx)
+         obtain ⟨rfl,rfl⟩ := aux _ hbad hl
+         exact ⟨i,_,hi,hp,.bInsert⟩)
+  · change m=.mEL at hmP
+    subst m
+    macro_cases hs into s <;> try contradiction
+    all_goals first
+      | (obtain ⟨j,U,hU⟩ := startsO_pushOne _
+         dsimp only at hr
+         rw [hr] at hU
+         cases hU)
+      | (dsimp only at hr
+         rw [hr] at hp
+         obtain ⟨rfl,rfl⟩ := eNakedShortWrite _ _ _ _ (pushOL1SingleExposes _ _ hl)
+         exact ⟨i,_,hi,hp,.eInsert⟩)
+
+#print axioms aNakedClockNeedsBE
+
+private theorem ndPushOROne (S R : List (TokR × Nat)) (d : Nat)
+    (h : pushOR 1 S=(.O,0)::(.Z,0)::(.W,d)::R) :
+    S=(.Z,0)::(.W,d)::R := by
+  rcases S with _ | ⟨⟨t,k⟩,S⟩
+  · cases h
+  cases t with
+  | O => cases h
+  | Z => exact (List.cons.inj h).2
+  | W => exact (List.cons.inj h).2
+
+private theorem ndAddWord (j : Nat) (L : List (TokL × Nat)) :
+    pushWL j (pushWL 1 L)=pushWL (j+1) L := by
+  cases j with
+  | zero => rfl
+  | succ j =>
+    rcases L with _ | ⟨⟨t,k⟩,L⟩
+    · simp [pushWL]
+    cases t with
+    | W => simp [pushWL] <;> omega
+    | Z => simp [pushWL]
+    | O => simp [pushWL]
+
+private theorem ndNoWordOnPushO (d k : Nat) (L T : List (TokL × Nat))
+    (h : pushOL (d+1) L=(.W,k)::T) : False := by
+  obtain ⟨a,U,hU⟩ := oPushPositive d L
+  rw [hU] at h
+  cases h
+
+theorem bNakedClockNeedsAOddWord {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mBR) (t b d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.W,t)::(.Z,1)::(.W,b)::L) (hr : s.R=(.O,0)::(.Z,0)::(.W,d)::R) :
+    ∃ i p a j, i+1=n ∧ MacroAt i p ∧ p.mode=.mAR ∧
+      p.L=(.O,0)::tailWL a ((.Z,1)::(.W,b)::L) ∧ p.R=(.W,j)::(.Z,0)::(.W,d)::R ∧
+      j%2=0 ∧ t+1=a+(j+1) := by
+  cases h with
+  | root => cases hl
+  | @next i p s hp hs =>
+    have hre := macroAtReach hp
+    have hAO := aAtLeastTwoHasRightOFromRoot _ hre guarded
+    have hAL := aLeftFromRoot _ hre
+    have hG := guarded _ hre
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals try exact (ndNoWordOnPushO 0 _ _ _ hl).elim
+      rename_i _ j Rt hj
+      have hR := ndPushOROne _ _ _ hr
+      subst Rt
+      obtain ⟨a,U,hU⟩ := hAL rfl
+      cases a with
+      | zero =>
+        change T=(.O,0)::U at hU
+        subst T
+        have hje : j%2=0 := by simpa using hj
+        change pushWL (2*(j/2)) (pushWL 1 U)=(.W,t)::(.Z,1)::(.W,b)::L at hl
+        rw [ndAddWord] at hl
+        have he : 2*(j/2)+1=j+1 := by omega
+        rw [he] at hl
+        obtain ⟨a,ht,hU⟩ := pushMoreWordInverse (j+1) (t+1) U
+          ((.Z,1)::(.W,b)::L) (by omega) hl (by simp [WordLeft])
+        exact ⟨i,_,a,j,rfl,hp,rfl,congrArg (fun T => (.O,0)::T) hU,rfl,hje,ht⟩
+      | succ a =>
+        obtain ⟨b,U,hV⟩ := hAO rfl ⟨a,U,hU⟩
+        cases hV
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first | exact (ndNoWordOnPushO 1 _ _ _ hl).elim | (simp at hl)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      have hS := ndPushOROne _ _ _ hr
+      obtain ⟨a,T,hT⟩ := cGuardRightO _ _ hG
+      change S=(.O,a)::T at hT
+      rw [hT] at hS
+      cases hS
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first | exact (ndNoWordOnPushO 0 _ _ _ hl).elim | exact (ndNoWordOnPushO 2 _ _ _ hl).elim | (simp at hl)
+
+#print axioms bNakedClockNeedsAOddWord
+
+inductive ESmallClockInput (h : Nat) (Q : List (TokL × Nat)) (R : List (TokR × Nat)) : Config → Prop
+  | bare : h=1 → ESmallClockInput h Q R ⟨.mEL,(.W,0)::(.O,1)::Q,(.W,0)::R⟩
+  | reset (k : Nat) (Rt : List (TokR × Nat)) : R=(.Z,0)::(.W,k)::Rt →
+      ESmallClockInput h Q R ⟨.mEL,(.O,0)::(.W,h)::(.O,1)::Q,(.W,k)::Rt⟩
+
+theorem eNakedClockNeedsSmallStrip {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mEL) (hW : Nat) (Q : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hsmall : hW≤1) (hl : s.L=(.O,1)::Q) (hr : s.R=(.W,hW)::R) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ ESmallClockInput hW Q R p := by
+  cases h with
+  | root => cases hm
+  | @next i p s hp hs =>
+    have hre := macroAtReach hp
+    have hcno := cNoLongLeftFromRoot p hre canonical guarded
+    have hv := (canonical _ hre).1
+    have hEW := eRightFromRoot p hre guarded
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR => macro_cases hs into s <;> contradiction
+    | mBR => macro_cases hs into s <;> contradiction
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (hcno rfl ⟨_,_,rfl⟩).elim
+        | (dsimp only at hl
+           rw [hl] at hv
+           exact (adjacentL _ _ _ hv).elim)
+    | mEL =>
+      obtain ⟨k,Rt,hR⟩ := hEW rfl
+      change S=(.W,k)::Rt at hR
+      subst S
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (rename_i _ e LL
+           dsimp only at hl
+           rw [hl] at hp
+           change (.W,k+e+1)::Rt=(.W,hW)::R at hr
+           have hsum := (Prod.mk.inj (List.cons.inj hr).1).2
+           have htail := (List.cons.inj hr).2
+           have he : e=0 := by omega
+           have hk : k=0 := by omega
+           have hh : hW=1 := by omega
+           subst e k Rt
+           exact ⟨i,_,rfl,hp,.bare hh⟩)
+        | (dsimp only at hl
+           rw [hl] at hp
+           change (.W,_)::(.Z,0)::(.W,k)::Rt=(.W,hW)::R at hr
+           have hj := (Prod.mk.inj (List.cons.inj hr).1).2
+           have htail := (List.cons.inj hr).2
+           subst_vars
+           exact ⟨i,_,rfl,hp,.reset k Rt rfl⟩)
+    | mFL => macro_cases hs into s <;> contradiction
+
+#print axioms eNakedClockNeedsSmallStrip
+
+private theorem eSingletonWordNoResetNeedsC {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mEL) (Q : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hz : ¬ ZeroRight R) (hl : s.L=Q) (hr : s.R=(.W,0)::R) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ p.mode=.mCL ∧ p.L=(.O,1)::Q ∧
+      pushZ1R (pushOR 1 p.R)=(.W,0)::R := by
+  cases h with
+  | root => cases hm
+  | @next i p s hp hs =>
+    have hre := macroAtReach hp
+    have hcno := cNoLongLeftFromRoot p hre canonical guarded
+    have hEW := eRightFromRoot p hre guarded
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR => macro_cases hs into s <;> contradiction
+    | mBR => macro_cases hs into s <;> contradiction
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (hcno rfl ⟨_,_,rfl⟩).elim
+        | exact ⟨i,_,rfl,hp,rfl,congrArg (fun T => (.O,1)::T) hl,hr⟩
+    | mEL =>
+      obtain ⟨k,Rt,hR⟩ := hEW rfl
+      change S=(.W,k)::Rt at hR
+      subst S
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (change (.W,_+_+1)::Rt=(.W,0)::R at hr; cases hr)
+        | (change (.W,_)::(.Z,0)::(.W,k)::Rt=(.W,0)::R at hr
+           exact (hz ⟨0,_,(List.cons.inj hr).2.symm⟩).elim)
+    | mFL => macro_cases hs into s <;> contradiction
+
+theorem eNakedClockNoResetNeedsC {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mEL) (hW : Nat) (Q : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hsmall : hW≤1) (hz : ¬ZeroRight R) (hl : s.L=(.O,1)::Q) (hr : s.R=(.W,hW)::R) :
+    hW=1 ∧ ∃ i p, i+2=n ∧ MacroAt i p ∧ p.mode=.mCL ∧
+      p.L=(.O,1)::(.W,0)::(.O,1)::Q ∧ pushZ1R (pushOR 1 p.R)=(.W,0)::R := by
+  obtain ⟨j,u,hj,hu,hInput⟩ := eNakedClockNeedsSmallStrip h canonical guarded hm hW Q R hsmall hl hr
+  cases hInput with
+  | bare hh =>
+    obtain ⟨i,p,hi,hp,hc,hL,hR⟩ :=
+      eSingletonWordNoResetNeedsC hu canonical guarded rfl _ R hz rfl rfl
+    exact ⟨hh,i,p,by omega,hp,hc,hL,hR⟩
+  | reset k Rt hR => exact (hz ⟨0,_,hR⟩).elim
+
+#print axioms eNakedClockNoResetNeedsC
+
+private theorem cWOneORightInverse (S R : List (TokR × Nat)) (j : Nat)
+    (ho : StartsO S) (hv : validSideR S=true)
+    (h : pushZ1R (pushOR 1 S)=(.W,0)::(.O,j)::R) :
+    S=(.O,j+1)::R := by
+  obtain ⟨k,T,rfl⟩ := ho
+  cases k with
+  | zero =>
+    change pushWR 1 T=_ at h
+    rcases T with _ | ⟨⟨t,d⟩,T⟩
+    · cases h
+    cases t with
+    | O => exact (adjacentR 0 d T hv).elim
+    | W => cases h
+    | Z => cases h
+  | succ k =>
+    change (.W,0)::(.O,k)::T=(.W,0)::(.O,j)::R at h
+    cases h
+    rfl
+
+inductive ANakedWTwoClockPrior (t b j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) : Nat → Config → Prop
+  | oddSweep (a k : Nat) : k%2=0 → a%2=0 → t+1=a+(k+1) →
+      ANakedWTwoClockPrior t b j L R 2
+        ⟨.mAR,(.O,0)::tailWL a ((.Z,1)::(.W,b)::L),
+          (.W,k)::(.Z,0)::(.W,1)::(.O,j)::R⟩
+  | bareC : ANakedWTwoClockPrior t b j L R 3
+        ⟨.mCL,(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L,(.O,j+1)::R⟩
+
+theorem aNakedWTwoClockNeedsOddSweepOrC {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mAR) (t b j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,0)::(.Z,0)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.W,1)::(.O,j)::R) :
+    ∃ i p d, i+d=n ∧ MacroAt i p ∧ ANakedWTwoClockPrior t b j L R d p := by
+  obtain ⟨i,p,hi,hp,hP⟩ := aNakedClockNeedsBE h canonical guarded hm t b 1 L ((.O,j)::R) hl hr
+  cases hP with
+  | bInsert =>
+    obtain ⟨k,u,a,l,hk,hu,hm,hL,hR,hl',ha⟩ :=
+      bNakedClockNeedsAOddWord hp canonical guarded rfl t b 1 L ((.O,j)::R) rfl rfl
+    have he : a%2=0 := by omega
+    rcases u with ⟨m,T,S⟩
+    change m=.mAR at hm
+    change T=_ at hL
+    change S=_ at hR
+    subst m T S
+    exact ⟨k,_,2,by omega,hu,.oddSweep a l hl' he ha⟩
+  | eInsert =>
+    have hz : ¬ ZeroRight ((.O,j)::R) := by
+      rintro ⟨_,_,h⟩
+      cases h
+    obtain ⟨_,k,u,hk,hu,hm,hL,hR⟩ :=
+      eNakedClockNoResetNeedsC hp canonical guarded rfl 1 _ ((.O,j)::R) (by decide) hz rfl rfl
+    have hre := macroAtReach hu
+    have hG := guarded _ hre
+    rw [hm] at hG
+    have hO := cGuardRightO _ _ hG
+    have hS := cWOneORightInverse _ _ _ hO (canonical _ hre).2 hR
+    rcases u with ⟨m,T,S⟩
+    change m=.mCL at hm
+    change T=_ at hL
+    change S=_ at hS
+    subst m T S
+    exact ⟨k,_,3,by omega,hu,.bareC⟩
+
+#print axioms aNakedWTwoClockNeedsOddSweepOrC
 end BB6.H452

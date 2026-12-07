@@ -337,6 +337,48 @@ theorem pinnedOddDoubleNeedsNakedSweepFrontier {n : Nat} {s : Config} (h : Macro
 #print axioms pinnedNakedDoubleNeedsSweepFrontier
 #print axioms pinnedOddDoubleNeedsNakedSweepFrontier
 
+theorem pinnedANakedClockNeedsBE {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mAR) (t b d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::(.Z,0)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.W,d)::R) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ ANakedClockInput t b d L R p :=
+  aNakedClockNeedsBE h macroReachCanonical macroReachGuarded hm t b d L R hl hr
+
+theorem pinnedBNakedClockNeedsAOddWord {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mBR) (t b d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.W,t)::(.Z,1)::(.W,b)::L) (hr : s.R=(.O,0)::(.Z,0)::(.W,d)::R) :
+    ∃ i p a j, i+1=n ∧ MacroAt i p ∧ p.mode=.mAR ∧
+      p.L=(.O,0)::tailWL a ((.Z,1)::(.W,b)::L) ∧ p.R=(.W,j)::(.Z,0)::(.W,d)::R ∧
+      j%2=0 ∧ t+1=a+(j+1) :=
+  bNakedClockNeedsAOddWord h macroReachCanonical macroReachGuarded hm t b d L R hl hr
+
+theorem pinnedENakedClockNeedsSmallStrip {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mEL) (hW : Nat) (Q : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hsmall : hW≤1) (hl : s.L=(.O,1)::Q) (hr : s.R=(.W,hW)::R) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ ESmallClockInput hW Q R p :=
+  eNakedClockNeedsSmallStrip h macroReachCanonical macroReachGuarded hm hW Q R hsmall hl hr
+
+theorem pinnedENakedClockNoResetNeedsC {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mEL) (hW : Nat) (Q : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hsmall : hW≤1) (hz : ¬ZeroRight R) (hl : s.L=(.O,1)::Q) (hr : s.R=(.W,hW)::R) :
+    hW=1 ∧ ∃ i p, i+2=n ∧ MacroAt i p ∧ p.mode=.mCL ∧
+      p.L=(.O,1)::(.W,0)::(.O,1)::Q ∧ pushZ1R (pushOR 1 p.R)=(.W,0)::R :=
+  eNakedClockNoResetNeedsC h macroReachCanonical macroReachGuarded hm hW Q R hsmall hz hl hr
+
+#print axioms pinnedANakedClockNeedsBE
+#print axioms pinnedBNakedClockNeedsAOddWord
+#print axioms pinnedENakedClockNeedsSmallStrip
+#print axioms pinnedENakedClockNoResetNeedsC
+
+theorem pinnedANakedWTwoClockNeedsOddSweepOrC {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mAR) (t b j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,0)::(.Z,0)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.W,1)::(.O,j)::R) :
+    ∃ i p d, i+d=n ∧ MacroAt i p ∧ ANakedWTwoClockPrior t b j L R d p :=
+  aNakedWTwoClockNeedsOddSweepOrC h macroReachCanonical macroReachGuarded hm t b j L R ht hl hr
+
+#print axioms pinnedANakedWTwoClockNeedsOddSweepOrC
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
