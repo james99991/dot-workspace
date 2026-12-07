@@ -1013,11 +1013,11 @@ theorem aRightLanguage
         simp only [stepMacro,Option.some.injEq] at hs
         subst s'
         have hh : pureR ((.Z,n)::Rt) = true := by simpa using hp
-        exact .pure _ (pureRPushO _ _ (pureRTailZ _ _ hh))
+        exact .pure _ (pureRPushO 1 _ (pureRTailZ _ _ hh))
     | W =>
       by_cases hh : n % 2 == 0 <;>
-        simp only [stepMacro,hh,if_true,if_false,Option.some.injEq] at hs <;> subst s'
-      · exact .pure _ (pureRPushO _ _ (pureRTail _ _ hp))
+        simp only [stepMacro,hh,Bool.false_eq_true,ite_true,ite_false,Option.some.injEq] at hs <;> subst s'
+      · exact .pure _ (pureRPushO 1 _ (pureRTail _ _ hp))
       · exact .pure _ (pureRTail _ _ hp)
     | O =>
       simp only [stepMacro,Option.some.injEq] at hs
@@ -1044,11 +1044,11 @@ theorem bRightLanguage
     | Z =>
       simp only [stepMacro,Option.some.injEq] at hs
       subst s'
-      exact .pure _ (pureRPushO _ _ (pureRTailZ _ _ hp))
+      exact .pure _ (pureRPushO 1 _ (pureRTailZ _ _ hp))
     | W =>
       simp only [stepMacro,Option.some.injEq] at hs
       subst s'
-      exact .pure _ (pureRPushO _ _ (pureRTailW _ _ hp))
+      exact .pure _ (pureRPushO 3 _ (pureRTailW _ _ hp))
     | O =>
       have hr : pureR Rt = true := pureRTail _ _ hp
       rcases Rt with _ | ⟨⟨u,e⟩,Rt'⟩
@@ -1068,13 +1068,13 @@ theorem bRightLanguage
           · simp only [stepMacro,Option.some.injEq] at hs
             subst s'
             have hh : pureR ((.Z,e)::Rt') = true := by simpa using hr
-            exact .pure _ (pureRPushO _ _ (pureRTailZ _ _ hh))
+            exact .pure _ (pureRPushO 1 _ (pureRTailZ _ _ hh))
         | W =>
           rcases L with _ | ⟨l,Lt⟩
           · by_cases hh : e % 2 == 0 <;>
-              simp only [stepMacro,hh,if_true,if_false,Option.some.injEq] at hs <;> subst s'
+              simp only [stepMacro,hh,Bool.false_eq_true,ite_true,ite_false,Option.some.injEq] at hs <;> subst s'
             · exact .pure _ (pureRTail _ _ hr)
-            · exact .pure _ (pureRPushO _ _ (pureRTail _ _ hr))
+            · exact .pure _ (pureRPushO 1 _ (pureRTail _ _ hr))
           · simp only [stepMacro,Option.some.injEq] at hs
             subst s'
             have htail := pureRTailW _ _ hr
@@ -1095,5 +1095,232 @@ theorem bPairConsumed (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s' : Co
 #print axioms aRightLanguage
 #print axioms bRightLanguage
 #print axioms bPairConsumed
+
+
+private theorem pureROneThenZero (n : Nat) (R : List (TokR × Nat))
+    (h : pureR ((.O,n)::R) = true) :
+    pureR (pushZ1R (pushOR 1 ((.O,n)::R))) = true := by
+  apply pureRPushZeroUnlessOne
+  · exact pureRPushO 1 _ h
+  · cases n <;> rfl
+
+private theorem pureRTwoZeroAfterOne (n : Nat) (R : List (TokR × Nat))
+    (h : pureR ((.O,n)::R) = true) :
+    pureR (pushZ1R (pushZ1R (pushOR 1 ((.O,n)::R)))) = true := by
+  apply pureRPushZeroUnlessOne
+  · exact pureROneThenZero _ _ h
+  · cases n with
+    | succ n => rfl
+    | zero =>
+      rcases R with _ | ⟨⟨t,d⟩,Rt⟩
+      · rfl
+      · cases t <;> rfl
+
+theorem cRightLanguage
+    (L : List (TokL × Nat)) (n : Nat) (R : List (TokR × Nat)) (s' : Config)
+    (hp : pureR ((.O,n)::R) = true)
+    (hs : stepMacro ⟨.mCL,L,(.O,n)::R⟩ = some s') : RightLanguage s' := by
+  rcases L with _ | ⟨⟨t,k⟩,Lt⟩
+  · simp only [stepMacro,Option.some.injEq] at hs
+    subst s'
+    exact .pure _ hp
+  · cases t with
+    | Z =>
+      simp only [stepMacro,Option.some.injEq] at hs
+      subst s'
+      exact .pure _ hp
+    | W =>
+      simp only [stepMacro,Option.some.injEq] at hs
+      subst s'
+      exact .pure _ hp
+    | O =>
+      rcases k with _ | _ | _ | k
+      · simp only [stepMacro,Option.some.injEq] at hs
+        subst s'
+        exact .pure _ (pureRPushO 1 _ hp)
+      · simp only [stepMacro,Option.some.injEq] at hs
+        subst s'
+        exact .pure _ (pureROneThenZero _ _ hp)
+      · have hh := pureRTwoZeroAfterOne _ _ hp
+        rcases Lt with _ | ⟨⟨u,e⟩,Lt'⟩
+        · simp only [stepMacro,Option.some.injEq] at hs
+          subst s'
+          exact .pure _ (pureRPushO 1 _ hh)
+        · cases u with
+          | O => simp [stepMacro] at hs
+          | Z =>
+            cases e <;> simp only [stepMacro,Option.some.injEq] at hs <;> subst s' <;>
+              exact .pure _ (pureRPushO 1 _ hh)
+          | W =>
+            simp only [stepMacro,Option.some.injEq] at hs
+            subst s'
+            exact .pure _ (pureRPushW (e+1) _ hh)
+      · simp only [stepMacro,Option.some.injEq] at hs
+        subst s'
+        exact .pure _ (pureROneThenZero _ _ hp)
+
+theorem eRightLanguage
+    (L : List (TokL × Nat)) (n : Nat) (R : List (TokR × Nat)) (s' : Config)
+    (hp : pureR ((.W,n)::R) = true)
+    (hs : stepMacro ⟨.mEL,L,(.W,n)::R⟩ = some s') : RightLanguage s' := by
+  have hh : pureR (pushZ1R ((.W,n)::R)) = true := pureRPushZeroUnlessOne _ hp rfl
+  rcases L with _ | ⟨⟨t,k⟩,Lt⟩
+  · simp only [stepMacro,Option.some.injEq] at hs
+    subst s'
+    exact .pure _ (pureRPushO 1 _ hp)
+  · cases t with
+    | Z =>
+      cases k <;> simp only [stepMacro,Option.some.injEq] at hs <;> subst s' <;>
+        exact .pure _ (pureRPushO 1 _ hp)
+    | W =>
+      simp only [stepMacro,Option.some.injEq] at hs
+      subst s'
+      exact .pure _ (pureRPushW (k+1) _ hp)
+    | O =>
+      cases k with
+      | zero =>
+        rcases Lt with _ | ⟨⟨u,e⟩,Lt'⟩
+        · simp only [stepMacro,Option.some.injEq] at hs
+          subst s'
+          exact .pure _ (pureRPushO 1 _ hh)
+        · cases u with
+          | O => simp [stepMacro] at hs
+          | Z =>
+            cases e <;> simp only [stepMacro,Option.some.injEq] at hs <;> subst s' <;>
+              exact .pure _ (pureRPushO 1 _ hh)
+          | W =>
+            simp only [stepMacro,Option.some.injEq] at hs
+            subst s'
+            exact .pure _ (pureRPushW (e+1) _ hh)
+      | succ k =>
+        simp only [stepMacro,Option.some.injEq] at hs
+        subst s'
+        exact .pure _ hp
+
+private theorem fPairWrite (R : List (TokR × Nat)) (h : startsOR R = false) :
+    pushOR 1 (push01PairsR 1 R) = (.O,0)::(.Z,0)::(.O,0)::R := by
+  rcases R with _ | ⟨⟨t,n⟩,Rt⟩
+  · rfl
+  · cases t with
+    | O => simp [startsOR] at h
+    | Z => rfl
+    | W => rfl
+
+private theorem fRightProj (n : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (s' : Config) (hn : n % 2 = 0)
+    (hs : stepMacro ⟨.mFL,(.O,n)::L,R⟩ = some s') :
+    s'.mode = .mBR ∧ s'.R = pushOR 1 (push01PairsR (n/2) R) := by
+  rcases L with _ | ⟨⟨t,k⟩,Lt⟩
+  · simp [stepMacro,hn] at hs
+    subst s'
+    exact ⟨rfl,rfl⟩
+  · cases t with
+    | O => simp [stepMacro,hn] at hs
+    | Z =>
+      simp [stepMacro,hn] at hs
+      subst s'
+      exact ⟨rfl,rfl⟩
+    | W =>
+      simp [stepMacro,hn] at hs
+      subst s'
+      exact ⟨rfl,rfl⟩
+
+private theorem bPairOf (s' : Config) (R : List (TokR × Nat))
+    (hm : s'.mode = .mBR) (hr : s'.R = (.O,0)::(.Z,0)::(.O,0)::R)
+    (hp : pureR R = true) : RightLanguage s' := by
+  rcases s' with ⟨mode,L,R'⟩
+  cases hm
+  cases hr
+  exact .bPair _ _ hp
+
+theorem fRightLanguage
+    (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s' : Config)
+    (hp : pureR R = true) (hn : startsOR R = false)
+    (hl : ∃ n Lt, L = (.O,n)::Lt ∧ (n = 0 ∨ n = 2))
+    (hs : stepMacro ⟨.mFL,L,R⟩ = some s') : RightLanguage s' := by
+  obtain ⟨n,Lt,rfl,hl⟩ := hl
+  rcases hl with rfl | rfl
+  · obtain ⟨_,hr⟩ := fRightProj 0 Lt R s' rfl hs
+    exact .pure _ (by rw [hr]; exact pureRPushO 1 _ hp)
+  · obtain ⟨hm,hr⟩ := fRightProj 2 Lt R s' rfl hs
+    apply bPairOf s' R hm _ hp
+    rw [hr]
+    exact fPairWrite _ hn
+
+theorem fPairCarried (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s' : Config)
+    (hp : pureR R = true)
+    (hs : stepMacro ⟨.mFL,(.O,0)::L,(.Z,0)::(.O,0)::R⟩ = some s') :
+    RightLanguage s' := by
+  obtain ⟨hm,hr⟩ := fRightProj 0 L _ s' rfl hs
+  exact bPairOf s' R hm hr hp
+
+#print axioms cRightLanguage
+#print axioms eRightLanguage
+#print axioms fRightLanguage
+#print axioms fPairCarried
+
+
+/-- The arithmetic head restriction needed for the A/F right-language
+argument. Multiplicities are one greater than the stored fields. -/
+def ShortLeftHead (s : Config) : Prop :=
+  ∃ n L, s.L = (.O,n)::L ∧ (n = 0 ∨ n = 2)
+
+def RightLanguageContext (s : Config) : Prop :=
+    validSideR s.R = true ∧
+    accMode s.mode (dfaL s.L) (dfaR s.R) = true ∧
+    ((s.mode = .mAR ∨ s.mode = .mFL) → ShortLeftHead s) ∧
+    (s.mode = .mEL → ∃ n R, s.R = (.W,n)::R)
+
+theorem rightLanguageStep (s s' : Config)
+    (h : RightLanguage s) (hc : RightLanguageContext s)
+    (hs : stepMacro s = some s') : RightLanguage s' := by
+  rcases hc with ⟨hv,ha,hl,he⟩
+  cases h with
+  | pure s hp =>
+    rcases s with ⟨m,L,R⟩
+    cases m with
+    | mAR => exact aRightLanguage L R s' hp hv (hl (Or.inl rfl)) ha hs
+    | mBR => exact bRightLanguage L R s' hp hs
+    | mCL =>
+      obtain ⟨n,Rt,rfl⟩ := cGuardRightO L R ha
+      exact cRightLanguage L n Rt s' hp hs
+    | mEL =>
+      obtain ⟨n,Rt,rfl⟩ := he rfl
+      exact eRightLanguage L n Rt s' hp hs
+    | mFL =>
+      have hn : startsOR R = false := by
+        rcases R with _ | ⟨⟨t,n⟩,Rt⟩
+        · rfl
+        · cases t with
+          | O => exact (fGuardNoRightO L n Rt ha).elim
+          | Z => rfl
+          | W => rfl
+      exact fRightLanguage L R s' hp hn (hl (Or.inr rfl)) hs
+  | bPair L R hp => exact bPairConsumed L R s' hp hs
+  | fPair L R hp => exact fPairCarried L R s' hp hs
+
+theorem rightLanguageRun (n : Nat) (s t : Config)
+    (h0 : RightLanguage s)
+    (hc : ∀ i < n, ∀ u, runMacro i s = some u → RightLanguageContext u)
+    (hs : runMacro n s = some t) : RightLanguage t := by
+  induction n generalizing s t with
+  | zero =>
+    simp only [runMacro, Option.some.injEq] at hs
+    cases hs
+    exact h0
+  | succ n ih =>
+    cases hstep : stepMacro s with
+    | none => simp [runMacro,hstep] at hs
+    | some u =>
+      have hcu := hc 0 (Nat.zero_lt_succ n) s rfl
+      have hlang := rightLanguageStep s u h0 hcu hstep
+      apply ih u t hlang
+      · intro i hi v hv
+        apply hc (i+1) (Nat.succ_lt_succ hi) v
+        simpa [runMacro,hstep] using hv
+      · simpa [runMacro,hstep] using hs
+
+#print axioms rightLanguageStep
+#print axioms rightLanguageRun
 
 end BB6.H452
