@@ -93,3 +93,45 @@ for(const right of [[["O",1]],[["O",1],["W",2]]]) {
   checked++;
 }
 console.log("H452: all four C-sweep hazard forms halt in",checked,"prepared literal replays");
+
+// Cross-check the five earliest-factor templates. The counted model predicts
+// the boundaries but each boundary is compared to the literal machine.
+const { step: macroStep } = require("./h452-frontier.cjs");
+function physical({q,l,r}) {
+  const x = encode(l), y = encode(r), out = [];
+  const split = q===A || q===B ? 1 : 0;
+  for(let i=0;i<x.length;i++) if(x[i]==="1") out.push(0-(i+split));
+  for(let i=0;i<y.length;i++) if(y[i]==="1") out.push(i+1-split);
+  return out.sort((a,b)=>a-b);
+}
+const is = (L,i,t,n) => L[i]?.[0]===t && (n===undefined||L[i][1]===n);
+const xTop = (L,i) => is(L,i,"Z",1) && is(L,i+1,"O",1);
+function obstruction(l,word) {
+  return l.some(([t,n],i)=>t==="Z" && (word
+    ? is(l,i+1,"W",1) && is(l,i+2,"O") && l[i+2][1]%2===1
+    : is(l,i+1,"O",1) && (n>=2 || xTop(l,i+2))));
+}
+let birthChecks=0;
+for(let odd=1;odd<=19;odd+=2) for(let rw=1;rw<=8;rw++) {
+  const x=[["Z",1],["O",1]], u=[["W",1],["O",odd]];
+  for(const [l,word,steps] of [
+    [[["O",2],...x],false,1], [[["O",3],...x],false,1],
+    [[["O",2],...u],true,1], [[...x,...u],true,3],
+    [[["O",1],...x,...u],true,3],
+  ]) {
+    let m={q:E,l,r:[["W",rw]]}, ticks=0;
+    const init=physical(m);
+    assert(!obstruction(l,word));
+    for(let i=0;i<steps;i++){
+      m=macroStep(m); assert(m!==null);
+      ticks+=m.k;
+      const lit=exec(E,init,ticks);
+      assert.equal(lit.q,m.q);
+      assert.equal(lit.t,ticks);
+      assert.deepEqual(lit.ones,physical(m));
+    }
+    assert(obstruction(m.l,word));
+    birthChecks++;
+  }
+}
+console.log("H452: five first-creation templates agree with literal replay in",birthChecks,"prepared instances");

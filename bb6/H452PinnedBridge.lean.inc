@@ -81,6 +81,28 @@ theorem literalHaltIffReachableCSweep :
     (haltIffReachableFive macroReachCanonical macroReachGuarded).symm).trans
       (haltIffReachableCSweep macroReachCanonical macroReachGuarded)
 
+/-- Exact, root-scoped characterization of a first pair obstruction. -/
+theorem pinnedPairBirth :
+    (∃ s, MacroReach s ∧ HasPairObstruction s.L) ↔ (∃ s, MacroReach s ∧ EPairBirth s) :=
+  reachablePairIffBirth macroReachCanonical macroReachGuarded
+
+/-- Exact root characterization of a Z/W1/odd-O factor anywhere on the left. -/
+theorem pinnedWordBirth :
+    (∃ s, MacroReach s ∧ HasZeroWord s.L) ↔ (∃ s, MacroReach s ∧ EWordBirth s) :=
+  reachableZeroWordIffBirth macroReachCanonical macroReachGuarded
+
+/-- A halt needs a birth sweep in addition to the exact terminal sweep.
+This gives a sufficient nonhalting proof target, not a verdict. -/
+theorem literalHaltImpliesCSweepBirth (h : IsHalt target_tm) :
+    ∃ s, MacroReach s ∧ CSweepBirth s :=
+  haltImpliesReachableCSweepBirth macroReachCanonical macroReachGuarded
+    ((haltIffReachableFive macroReachCanonical macroReachGuarded).mpr
+      (literalHaltIffReachableFive.mp h))
+
+#print axioms pinnedPairBirth
+#print axioms pinnedWordBirth
+#print axioms literalHaltImpliesCSweepBirth
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
