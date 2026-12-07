@@ -1126,3 +1126,42 @@ require("./h452-right-three-grid.cjs");
  }
  console.log("H452: checked",checked,"prepared excessive-tall E clock paths through the earlier buried E");
 }
+
+{
+ // Both exact older sources and the copied-word predecessor, using the
+ // primitive sparse-tape simulator at each independently transcribed boundary.
+ const L=[["W",3],["Z",2],["W",2]], tail=[["O",2],["W",4]];
+ const outL=[["O",3],...L], outR=[["W",2],["O",2],["W",4],...tail];
+ const variants=[
+    [B,[["O",1],...L],[["O",1],["W",1],["O",2],["Z",1],["W",5],...tail],13,29],
+    [E,[["Z",1],["W",2],["O",1],...L],[["W",5],...tail],11,21],
+    [C,[["O",2],["W",4],["Z",1],["W",2],["O",1],...L],[["O",3],["W",4]],13,35],
+ ];
+ for(const [q,l,r,n,t] of variants){
+   const trail=replayMacros(q,l,r,n);
+   assert.equal(trail.reduce((s,c)=>s+c.k,0),t);
+   assert.equal(trail.at(-1).q,E);
+   assert.deepEqual(trail.at(-1).l,outL);
+   assert.deepEqual(trail.at(-1).r,outR);
+ }
+ // The B/O1/Z2 carry reproduces its exact C state, without choosing its own history.
+ for(const j of [0,1,7])for(const w of [1,3]){
+   const left=[["Z",1],["W",2],["O",1],...L];
+   const p=replayMacros(B,[["O",2],...(j?[["W",j]]:[]),...left],[["O",1],["Z",2],["W",w+1],...tail],2);
+   assert.equal(p[1].q,C);
+   assert.deepEqual(p[1].l,[["O",2],["W",j+1],...left]);
+   assert.deepEqual(p[1].r,[["O",3],["W",w],...tail]);
+ }
+ console.log("H452: independently replayed both tall-donor sources, word copying, and six preceding B carries");
+}
+
+{
+ const L=[["W",3],["Z",2],["W",2]], tail=[["O",2],["W",4]];
+ const el=[["Z",1],["W",1],["Z",1],["W",3],["Z",1],["W",2],["O",1],...L];
+ const er=[["W",5],...tail];
+ const t=replayMacros(E,el,er,22);
+ assert.equal(t.at(-1).q,E);
+ assert.deepEqual(t.at(-1).l,[["O",3],...L]);
+ assert.deepEqual(t.at(-1).r,[["W",2],["O",2],["W",4],["O",2],["W",4],...tail]);
+ console.log("H452: literal 22-boundary replay confirms the deep bare-E copy");
+}

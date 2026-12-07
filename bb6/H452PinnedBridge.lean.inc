@@ -864,6 +864,28 @@ theorem pinnedETallClockExcessNeedsEarlierBuriedE {n : Nat} {s : Config} (h : Ma
 
 #print axioms pinnedETallClockExcessNeedsEarlierBuriedE
 
+theorem pinnedELevelThreeClockNeedsDeepBareEOrAlternative {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hF : MacroPrefixAvoids n FUnpairedOddKeyWriter) (hm : s.mode=.mEL)
+    (k b w d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,2)::(.W,k)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.W,1)::(.O,1)::(.W,w+1)::(.O,1)::(.W,d)::R) :
+    (∃ i j p, i+13=n ∧ w+1=p+1+j ∧
+       MacroAt i ⟨.mCL,(.O,1)::(.W,j)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,
+         (.O,0)::(.W,p)::(.O,1)::(.W,d)::R⟩) ∨
+    (∃ i, i+15=n ∧
+      MacroAt i ⟨.mAR,(.O,0)::(.W,w+1)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,
+         (.Z,0)::(.W,d+1)::R⟩) ∨
+    (∃ i, i+22=n ∧
+      MacroAt i ⟨.mEL,(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,
+         (.W,d+1)::R⟩) :=
+  eLevelThreeClockNeedsDeepBareEOrAlternative h macroReachCanonical macroReachGuarded ho hpair hwide hC hF hm k b w d L R hl hr
+
+#print axioms pinnedELevelThreeClockNeedsDeepBareEOrAlternative
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
