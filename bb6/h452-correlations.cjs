@@ -825,3 +825,17 @@ for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
  rightClockLiteralChecks+=4;
 }
 console.log("H452: checked",rightClockLiteralChecks,"prepared literal transitions of the two wide right clocks");
+
+let rightBTwoAInputChecks=0;
+for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
+ const left=[["O",1],["W",2],["Z",2],["W",d]], key=[["W",1],["Z",1],["W",w],["O",d]];
+ const [short]=replayMacros(A,left,[["Z",1],...key],1);
+ assert.equal(short.q,B); assert.deepEqual(short.r,key);
+ const long=replayMacros(A,left,[["O",1],["Z",1],...key],3);
+ assert.deepEqual(long.map(s=>s.q),[F,B,B]);
+ assert.deepEqual(long[0].r,[["Z",2],...key]);
+ assert.deepEqual(long[1].r,[["O",1],["Z",2],...key]);
+ assert.deepEqual(long[2].r,key);
+ rightBTwoAInputChecks+=2;
+}
+console.log("H452: checked",rightBTwoAInputChecks,"prepared routes from the two A right heads to the shared B precursor");

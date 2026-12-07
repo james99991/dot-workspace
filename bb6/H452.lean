@@ -15003,4 +15003,157 @@ theorem rightClockBNeedsInput {n : Nat} {s : Config} (h : MacroAt n s) (hB : Rig
       all_goals exact (ndRightPushOneNotWord _ _ _ hr).elim
 
 #print axioms rightClockBNeedsInput
+
+private def rightThreeTokenKey (r : Fin 22) (d : Nat) : Fin 22 :=
+  dfaStepRec (dfaStepRec (dfaStepRec r .W d) .Z 0) .W 0
+
+private def rightLongZeroKey (r : Fin 22) (d : Nat) : Fin 22 :=
+  dfaStepRec (rightThreeTokenKey r d) .Z 1
+
+private theorem rightLongZeroKeyBNeedsOneCore : ∀ l : Fin 8, ∀ r : Fin 22, ∀ d : Bool, ∀ c : Fin 3,
+    accMode .mBR l (dfaStepRec (rightLongZeroKey r (if d then 0 else 1)) .O (c.val+1))=false := by decide
+
+private theorem rightLongZeroKeyBNeedsOne (L : List (TokL × Nat)) (c d : Nat) (R : List (TokR × Nat))
+    (h : accMode .mBR (dfaL L) (dfaR ((.O,c)::(.Z,1)::(.W,0)::(.Z,0)::(.W,d)::R))=true) : c=0 := by
+  have aux (c : Nat) (r : Fin 22) (d : Bool) :
+      accMode .mBR (dfaL L) (dfaStepRec (rightLongZeroKey r (if d then 0 else 1)) .O (c+1))=false := by
+    rcases c with _ | _ | c
+    · exact rightLongZeroKeyBNeedsOneCore _ r d 0
+    · exact rightLongZeroKeyBNeedsOneCore _ r d 1
+    · by_cases hc : (c+1)%2 == 0
+      · simpa [dfaStepRec,hc] using rightLongZeroKeyBNeedsOneCore (dfaL L) r d 1
+      · have hh : ((c+1)%2 == 0)=false := Bool.eq_false_iff.mpr hc
+        simpa [dfaStepRec,hh] using rightLongZeroKeyBNeedsOneCore (dfaL L) r d 2
+  cases c with
+  | zero => rfl
+  | succ c =>
+    have h' : accMode .mBR (dfaL L) (dfaR ((.O,c+1)::(.Z,1)::(.W,0)::(.Z,0)::(.W,d)::R))=false := by
+      cases d
+      · exact aux c _ true
+      · exact aux c _ false
+    rw [h'] at h
+    contradiction
+
+private theorem rightLongZeroKeyABlockedCore : ∀ l : Fin 8, ∀ r : Fin 22, ∀ d e : Bool,
+    accMode .mAR l (dfaStepRec (rightLongZeroKey r (if d then 0 else 1)) .W (if e then 0 else 1))=false := by decide
+
+private theorem rightLongZeroKeyABlocked (L : List (TokL × Nat)) (d e : Nat) (R : List (TokR × Nat)) :
+    accMode .mAR (dfaL L) (dfaR ((.W,e)::(.Z,1)::(.W,0)::(.Z,0)::(.W,d)::R))=false := by
+  cases d <;> cases e
+  · exact rightLongZeroKeyABlockedCore _ _ true true
+  · exact rightLongZeroKeyABlockedCore _ _ true false
+  · exact rightLongZeroKeyABlockedCore _ _ false true
+  · exact rightLongZeroKeyABlockedCore _ _ false false
+
+private theorem rightLongZeroKeyEmptyBBlockedCore : ∀ r : Fin 22, ∀ d : Bool, ∀ c : Fin 4,
+    accMode .mBR 0 (dfaStepRec (dfaStepRec (rightLongZeroKey r (if d then 0 else 1)) .W 1) .O c.val)=false := by decide
+
+private theorem rightLongZeroKeyEmptyBBlocked (c e d : Nat) (R : List (TokR × Nat)) :
+    accMode .mBR 0 (dfaR ((.O,c)::(.W,e+1)::(.Z,1)::(.W,0)::(.Z,0)::(.W,d)::R))=false := by
+  have aux (r : Fin 22) (d : Bool) :
+      accMode .mBR 0 (dfaStepRec (dfaStepRec (rightLongZeroKey r (if d then 0 else 1)) .W 1) .O c)=false := by
+    rcases c with _ | _ | c
+    · exact rightLongZeroKeyEmptyBBlockedCore r d 0
+    · exact rightLongZeroKeyEmptyBBlockedCore r d 1
+    · by_cases h : c%2 == 0
+      · simpa [dfaStepRec,h] using rightLongZeroKeyEmptyBBlockedCore r d 2
+      · have hh : (c%2 == 0)=false := Bool.eq_false_iff.mpr h
+        simpa [dfaStepRec,hh] using rightLongZeroKeyEmptyBBlockedCore r d 3
+  cases d
+  · exact aux _ true
+  · exact aux _ false
+
+set_option maxHeartbeats 2400000 in
+theorem rightClockLongZeroBNeedsEarlierA {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode=.mBR) (c w : Nat) (R : List (TokR × Nat))
+    (hr : s.R=(.O,c)::(.Z,1)::(.W,0)::(.Z,0)::(.W,w)::R) :
+    ∃ i p, i+2=n ∧ MacroAt i p ∧ p.mode=.mAR ∧ p.R=(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R := by
+  have hCurrentGuard := guarded _ (macroAtReach h)
+  rw [hm,hr] at hCurrentGuard
+  have hc := rightLongZeroKeyBNeedsOne _ c w R hCurrentGuard
+  subst c
+  cases h with
+  | root => cases hr
+  | @next k p s hp hs =>
+    have hprefix : NoAShortObstructionBefore k := fun i hi u hu => ho i (by omega) u hu
+    have hreach := macroAtReach hp
+    have hRV := rightLanguageBeforeObstruction hp canonical guarded hprefix
+    have hg := guarded _ hreach
+    rcases p with ⟨m,L,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hr; done)
+        | (dsimp only at hr
+           rw [hr] at hRV
+           exact (badZORightAtA _ _ _ _ hRV).elim)
+        | (have hS := pushRightOneInv _ _ hr
+           rw [hS] at hg
+           rw [rightLongZeroKeyABlocked] at hg
+           contradiction)
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (dsimp only at hr
+           rw [hr] at hRV
+           exact (badSecondZORightAtB _ _ _ _ _ hRV).elim)
+        | (have hS := pushRightOneInv _ _ hr
+           rw [hS] at hg
+           have aux (c e : Nat) (hne : ¬ (e%2 == 0)=true)
+               (hg : accMode .mBR 0 (dfaR ((.O,c)::(.W,e)::(.Z,1)::(.W,0)::(.Z,0)::(.W,w)::R))=true) : False := by
+             cases e with
+             | zero => simp at hne
+             | succ e => rw [rightLongZeroKeyEmptyBBlocked] at hg; contradiction
+           exact (aux _ _ (by assumption) hg).elim)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      have hS := pushRightOneInv _ _ hr
+      have hc := cGuardRightO _ _ hg
+      obtain ⟨a,T,ha⟩ := hc
+      change S=_ at ha
+      rw [hS] at ha
+      cases ha
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      obtain ⟨a,L',hL,ha⟩ := shortAFBeforeObstruction hp canonical guarded hprefix (Or.inr rfl)
+      change L = _ at hL
+      subst L
+      have hn : startsOR S=false := by
+        rcases S with _ | ⟨⟨t,j⟩,Rt⟩
+        · rfl
+        cases t with
+        | Z => rfl
+        | W => rfl
+        | O => exact (fGuardNoRightO _ _ _ hg).elim
+      rcases ha with rfl | rfl
+      · obtain ⟨_,hproj⟩ := fRightProj 0 L' S s rfl hs
+        have hS := pushOneOnNonOInv S _ hn (hproj.symm.trans hr)
+        obtain ⟨i,hi,hA⟩ := fLongRightZeroNeedsA hp canonical guarded hprefix rfl _ 0 _ rfl hS
+        exact ⟨i,_,by omega,hA,rfl,rfl⟩
+      · obtain ⟨_,hproj⟩ := fRightProj 2 L' S s rfl hs
+        change s.R=pushOR 1 (push01PairsR 1 S) at hproj
+        rw [fPairWrite _ hn,hr] at hproj
+        simp at hproj
+
+theorem rightClockBNeedsOneOfTwoAHeads {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n) (hB : RightClockBPrecursor s) :
+    ∃ i p, i<n ∧ MacroAt i p ∧ p.mode=.mAR ∧
+      ∃ w R, p.R=(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R ∨
+             p.R=(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R := by
+  obtain ⟨i,p,hi,hp,h⟩ := rightClockBNeedsInput h hB
+  cases h with
+  | viaA w L R => exact ⟨i,_,by omega,hp,rfl,w,R,Or.inl rfl⟩
+  | viaB c w L R =>
+    have hoi : NoAShortObstructionBefore i := fun j hj u hu => ho j (by omega) u hu
+    obtain ⟨j,u,hj,hu,hm,hR⟩ := rightClockLongZeroBNeedsEarlierA hp canonical guarded hoi rfl c w R rfl
+    exact ⟨j,u,by omega,hu,hm,w,R,Or.inr hR⟩
+
+#print axioms rightClockLongZeroBNeedsEarlierA
+#print axioms rightClockBNeedsOneOfTwoAHeads
 end BB6.H452

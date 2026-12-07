@@ -530,6 +530,15 @@ theorem pinnedRightClockBNeedsInput {n : Nat} {s : Config} (h : MacroAt n s) (hB
 #print axioms pinnedCNoResetClockNeedsRightBOrLargeE
 #print axioms pinnedRightClockBNeedsInput
 
+theorem pinnedRightClockBNeedsOneOfTwoAHeads {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n) (hB : RightClockBPrecursor s) :
+    ∃ i p, i<n ∧ MacroAt i p ∧ p.mode=.mAR ∧
+      ∃ w R, p.R=(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R ∨
+             p.R=(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R :=
+  rightClockBNeedsOneOfTwoAHeads h macroReachCanonical macroReachGuarded ho hB
+
+#print axioms pinnedRightClockBNeedsOneOfTwoAHeads
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
