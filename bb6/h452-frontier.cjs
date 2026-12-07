@@ -134,7 +134,46 @@ function checkPrepared(s) {
   ones.clear(); head=0; q=0; ticks=0;
 }
 
+function checkExactCEHazards() {
+  const canonical=xs=>tag(xs.at(-1))!=="Z"&&xs.every(([t,d],i)=>
+    !i||t!==tag(xs[i-1])&&!(t==="O"&&d>1&&tag(xs[i-1])==="Z"));
+  const tokens=["O","Z","W"].flatMap(t=>Array.from({length:5},(_,i)=>[t,i+1]));
+  let frontier=[[]]; const lists=[[]];
+  for(let i=0;i<3;i++){
+    frontier=frontier.flatMap(xs=>tokens.map(t=>[t,...xs])).filter(canonical);
+    lists.push(...frontier);
+  }
+  const row=s=>{
+    const [x,y,z]=s.l, eq=(p,t,k)=>tag(p)===t&&n(p)===k;
+    if(s.q===C){
+      if(eq(x,"Z",1)&&eq(y,"O",1))return 1;
+      if(eq(x,"W",1)&&tag(y)==="O"&&n(y)%2===1)return 2;
+      if(eq(x,"O",3)&&eq(y,"Z",2)&&eq(z,"O",1))return 3;
+    }
+    if(s.q===E){
+      if(eq(x,"Z",2)&&eq(y,"O",1))return 4;
+      if(eq(x,"O",1)&&eq(y,"Z",2)&&eq(z,"O",1))return 5;
+    }
+    return 0;
+  };
+  const trigger=s=>s?.q===A&&tag(s.l[0])==="O"&&n(s.l[0])%2===0&&tag(s.r[0])==="O";
+  let tested=0; const hits=[0,0,0,0,0,0];
+  for(const mode of [A,B,C,E,F])for(const l of lists)for(const r of lists.filter(xs=>xs.length<=2)){
+    if(mode===C&&tag(r[0])!=="O")continue; // the proven C guard consequence
+    const s=S(mode,l,r), next=step(s), j=row(s);
+    assert.equal(Boolean(trigger(next)),j>0,JSON.stringify(s));
+    if(j){
+      const a=step(next),b=step(a);
+      assert.equal(a.q,F); assert.equal(b.q,F); assert.equal(step(b),null);
+    }
+    hits[j]++; tested++;
+  }
+  assert(hits.slice(1).every(Boolean));
+  console.log("Exact C/E trigger grid (prepared stacks, not a root verdict):",{tested,hits:hits.slice(1)});
+}
+
 if(require.main===module) {
+  checkExactCEHazards();
   // At C with a left O run of length >=4 and right O1, the source
   // DFA pair is (7,1), which the pinned guard accepts. These independent
   // literal cases cover the branch that the early blank replay misses.
