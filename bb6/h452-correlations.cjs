@@ -978,3 +978,11 @@ for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
  longSelectorChecks++;
 }
 console.log("H452: checked",pairedEvenCycleChecks,"prepared buried-odd/even paths and",longSelectorChecks,"prepared longer A selectors");
+
+{
+ const [c]=replayMacros(B,[["O",2],["W",1]],[["W",1],["O",2]],1);
+ assert.equal(c.q,C);
+ assert.deepEqual(c.r,[["O",5]]);
+ console.log("H452: prepared B right W1/O2 would make C right O5; the root proof is needed");
+}
+require("./h452-right-three-grid.cjs");
