@@ -44,6 +44,37 @@ function certificate(start,budget=1000){
     for(const q of predecessors(p))assert(seen.has(key(q)));
   return {patterns:seen.size,widths};
 }
+
+function exactBack(p){
+  return incoming[p.q].flatMap(a=>{
+    if(p.ones.includes(a.old)!==Boolean(a.write))return [];
+    return [{q:a.control,ones:[...(a.read?[0]:[]),
+      ...p.ones.filter(i=>i!==a.old).map(i=>i-a.old)]}];
+  });
+}
+function escape(p){
+  return p.q===2&&p.ones.every(i=>i>=0)&&[0,1,2].every(i=>p.ones.includes(i));
+}
+function exactFixtureCertificate(){
+  const target={q:2,ones:[-7,-5,-4,-2,-1,1,3,4]};
+  const ekey=p=>JSON.stringify([p.q,p.ones.slice().sort((a,b)=>a-b)]);
+  const seen=new Map([[ekey(target),target]]);
+  const queue=[target], cut=[];
+  for(let j=0;j<queue.length;j++){
+    const p=queue[j];
+    assert(p.q!==0||p.ones.length>0);
+    if(escape(p)){cut.push(p);continue;}
+    for(const n of exactBack(p)){
+      const k=ekey(n);
+      if(!seen.has(k)){seen.set(k,n);queue.push(n);}
+      assert(seen.size<=122,"unexpectedly unclosed exact preimage");
+    }
+  }
+  assert.equal(seen.size,122);
+  assert.deepEqual(cut,[{q:2,ones:[0,1,2,4,6,9,10]}]);
+  console.log("Exact C-return fixture: 122 predecessors including the cut in the unbounded escape domain");
+}
+
 if(require.main===module){
   const C=2, pattern=xs=>({q:C,cells:new Map(xs)});
   const certs=[
@@ -61,5 +92,6 @@ if(require.main===module){
   [...left].forEach((b,j)=>physical.set(-j,Number(b)));
   [...right].forEach((b,j)=>physical.set(j+1,Number(b)));
   for(const [i,b] of certs[0][0].cells)assert.equal(physical.get(i)??0,b);
+  exactFixtureCertificate();
 }
 module.exports={predecessors,certificate};
