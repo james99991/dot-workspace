@@ -58,5 +58,7 @@ jobs:
         run: node bb6/h452-backward.cjs
       - name: Replay H452 batched A returns on the literal machine
         run: node bb6/h452-aloop-replay.cjs
+      - name: Check H452 donor passes at tight budgets
+        run: node bb6/h452-dtwo-first-pass.cjs
       - name: Replay H452 splice and C-sweep witnesses
         run: node bb6/h452-correlations.cjs

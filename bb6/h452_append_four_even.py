@@ -18,6 +18,7 @@ def four_even_source():
         "H452FourEvenALongLoop.lean.inc",
         "H452FourEvenCTwoSeed.lean.inc",
         "H452FourEvenPeelPlan.lean.inc",
+        "H452FourEvenFirstPass.lean.inc",
     ])
 
 
