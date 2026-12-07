@@ -191,3 +191,28 @@ const reconstructed=pack(4,authSlack.map((s,j)=>60n*4n**BigInt(7-j)+2n*s+(j===0?
   [2n,2n*N-26n,98n,16n*N-30n,130n]);
 assert.deepEqual([seed.q,seed.l,seed.r],[reconstructed.q,reconstructed.l,reconstructed.r]);
 console.log("H452: the saved D4 checkpoint satisfies the complete W12 theorem's exact input shape");
+for(const h of [7,8,10,14,24]){
+ const N=4n**BigInt(h+1);
+ const ps=Array.from({length:h-1},(_,j)=>4n**BigInt(h-j-2));
+ const ws=ps.map((v,j)=>56n*v+2n*BigInt(j)+(j===0?1n:2n)).concat(2n);
+ const base=pack(4,ws,[2n,2n*N-26n,98n,16n*N-30n,130n]);
+ const t=2952n*N+30n*BigInt(h)+3639928n, out=reach(base,t).s;
+ const B=bPack([64n*N+185578n,48n*N-46392n,4n*N-3862n,11n*N-318n,3n*N/4n-24n,
+   ...ws.map((w,j)=>w-(j===h-1?0n:20n*ps[j])+(j===0?3n:0n))]);
+ assert.deepEqual([out.q,out.l,out.r],[B.q,B.l,B.r]);
+}
+console.log("H452: checked exact fifth ordinary resets at five geometries");
+for(const N of [16384n,65536n,1048576n,67108864n]){
+ const p=9n,b=7n,a=12n,xs=[13n,59n,119n];
+ const J=(122n*N-767210n)/6n,u=p+J+4n;
+ const source={q:5,l:[O(1n),W(4n),Z(1n),W(2n*u+2n*(N-8700n)+1n),Z(1n),W(2n*b+128n),O(2n),W(1n),
+  ...[a,...xs].flatMap(a=>[Z(1n),W(2n*a+1n),Z(1n),W(1n)]),Z(1n),O(1n)],
+  r:[Z(1n),O(1n),W(8n*N-43810n),O(2n),W(24n*N-208776n),O(2n),W(224n*N-1577150n),O(2n),W(256n*N+11133340n)]};
+ const t=7344n*N-58316033n,F=reach(source,t).s;
+ assert.deepEqual(F.r,[W(122n*N-767204n),O(2n),W(664n*N+7893560n)]);
+ assert.equal(F.q,0);
+ const end=reach(F,8784n*N-55239120n+767n+18n*BigInt(xs.length)).s;
+ const expected=bPack([1152n*N+4824760n,2n*p+4n,2n*b+126n,2n*a+2n,...xs.map(x=>2n*x+2n),2n]);
+ assert.deepEqual([end.q,end.l,end.r],[expected.q,expected.l,expected.r]);
+}
+console.log("H452: checked the entire affine recharge suffix at four scales");
