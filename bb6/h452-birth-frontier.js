@@ -1,5 +1,6 @@
 // Finite discrimination only: find prepared failures and authentic head examples.
 // Tables below are the 8/22-state pinned H452 guards from H452.lean.
+const prefixCorrelations=process.argv.includes("--prefix-correlations");
 const {step,start}=require("./h452-frontier.cjs");
 const LT=[[0,1],[2,3],[4,6],[5,7],[4,6],[4,6],[5,7],[5,7]],RT=[[0,1],[2,3],[4,5],[6,7],[4,4],[4,4],[8,9],[2,10],[11,12],[2,13],[14,7],[15,16],[17,13],[6,7],[18,19],[4,20],[17,4],[15,16],[11,21],[2,13],[4,4],[17,13]];
 function dfa(side,left){
@@ -36,6 +37,14 @@ function candidate(s){
  if((q===0||q===5)&&n>3)return false;
  const xo = r.flatMap(([t,k],j)=>t==="Z"&&is(r,j+1,"O")?[j]:[]);
  if(xo.length>1||xo.some(j=>!X(r,j)||!((q===5&&j===0&&n===1)||(q===1&&j===1&&is(r,0,"O",1)))))return false;
+ // Derived under the first-obstruction prefix hypotheses; used here only
+ // to discriminate candidate inductions, not to assert an all-time bound.
+ if(prefixCorrelations){
+  if(q===1&&is(l,0,"O",1)&&is(l,1,"W",1)&&is(l,2,"O"))return false;
+  if(q===1&&is(l,0,"O",2)&&X(l,1)&&ro)return false;
+  const prefixWord=is(l,0,"O",1)&&X(l,1)&&is(l,3,"W",1)&&is(l,4,"O");
+  if(prefixWord&&(q===0&&!is(r,0,"W")||q===5))return false;
+ }
  return guard(s);
 }
 function sides(depth,top=[]){
@@ -70,9 +79,9 @@ for(const l of L)for(const r of R)for(const q of [0,1,2,4,5]){
   if(!keys.has(key)){keys.add(key);console.log(JSON.stringify({s,t,f}));}
  }
 }
-console.log({tested,hit});
+console.log({prefixCorrelations,tested,hit});
 
-const sample=Number(process.argv[2]??200000);
+const sample=Number(process.argv.slice(2).find(x=>!x.startsWith("--"))??200000);
 if(!Number.isSafeInteger(sample)||sample<1)throw Error("positive safe-integer sample required");
 let s=start(),ticks=1;const freq={},topByMode={},firstBuried=[];
 let maxBLeft=0;

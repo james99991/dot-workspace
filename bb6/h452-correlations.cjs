@@ -167,3 +167,29 @@ for(let tail=1;tail<=12;tail++)for(let rw=1;rw<=3;rw++)for(const opt of [false,t
  }
 }
 console.log("H452: nonshort-A characterization agrees at",shortChecks,"prepared endpoints; even tails can continue through F");
+
+// Both deeper E origins of the short F-to-B O2/U exception. Check all
+// four boundaries, the right transport, and the final consuming B write.
+let deepChecks=0;
+for(let tail=1;tail<=12;tail++)for(let rw=1;rw<=3;rw++)for(const opt of [false,true]){
+ const u=[["W",1],["O",tail]];
+ const l=opt?[["O",1]]:[];
+ l.push(["Z",1],["W",1],["Z",1],["O",1],...u);
+ let m={q:E,l,r:[["W",rw]]}, ticks=0;
+ const init=physical(m);
+ for(let i=0;i<5;i++){
+  m=macroStep(m);assert(m!==null);ticks+=m.k;
+  const lit=exec(E,init,ticks);
+  assert.equal(lit.q,m.q);assert.equal(lit.t,ticks);
+  assert.deepEqual(lit.ones,physical(m));
+  if(i===3){
+   assert.equal(m.q,B);
+   assert.deepEqual(m.l,[["O",2],...u]);
+   assert.deepEqual(m.r.slice(0,3),[["O",1],["Z",1],["O",1]]);
+  }
+ }
+ assert.equal(m.q,A);
+ assert.deepEqual(m.l,[["O",1],["W",2],["O",tail]]);
+ deepChecks++;
+}
+console.log("H452: deeper E-to-B provenance and consuming write agree in",deepChecks,"prepared literal replays");

@@ -51,4 +51,5 @@ jobs:
           grep -F 'literalHaltImpliesCSweepBirth' bridge-audit.log
           grep -F 'pinnedRightLanguageBeforeObstruction' bridge-audit.log
           grep -F 'literalNonhaltOfNoWideBirth' bridge-audit.log
+          grep -F 'bTwoWordORightConsumesPayload' bridge-audit.log
           ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' bridge-audit.log
