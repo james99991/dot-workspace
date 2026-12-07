@@ -1,0 +1,49 @@
+name: H452 pinned literal bridge
+on:
+  push:
+    paths:
+      - 'bb6/H452PinnedBridge.lean.inc'
+      - 'bb6/h452_bind_pinned.py'
+      - '.github/workflows/h452-pinned-bridge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: google-deepmind/cryptids
+          ref: ab67d842db2f8a93efec9419fcdcb9ed19f495df
+          path: pinned-cryptids
+          persist-credentials: false
+      - name: Install original pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Match original definitions and generate bridge
+        run: python3 bb6/h452_bind_pinned.py pinned-cryptids
+      - name: Compile Cryptids foundations
+        working-directory: pinned-cryptids
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.35.0-rc4"
+          lean --version
+          lake exe cache get Mathlib.Computability.TuringMachine.PostTuringMachine Mathlib.Tactic.Ring Mathlib.Data.List.Basic Mathlib.Data.Nat.Basic
+          lake build BusyBeaver.Defs BusyBeaver.Basic BusyBeaver.Stack BusyBeaver.Calculi.Counter
+      - name: Check literal equivalence and axioms
+        working-directory: pinned-cryptids
+        run: |
+          set -euo pipefail
+          machine=M_1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_HHH1LA
+          lake env lean "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/$machine/PriorGuarded.lean" | tee bridge-audit.log
+          grep -F 'literalHaltIffReachableFive' bridge-audit.log
+          ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' bridge-audit.log
