@@ -225,7 +225,8 @@ private theorem pastLeftBlank {T : Int → Bool} {w : Bool}
 theorem escapeBack {s t : Cfg} (hs : step s = some t) (h : Escape t) : Escape s := by
   rcases s with ⟨q,T⟩
   cases q <;> cases hb : T 0 <;>
-    simp only [step,hb,instruction,Option.map_some,Option.some.injEq,Option.map_none,Option.none_ne_some] at hs
+    simp only [step,hb,instruction,Option.map_some,Option.some.injEq,Option.map_none] at hs
+  case F.false => cases hs
   all_goals subst t
   case A.false =>
     rcases h with hp | hp
