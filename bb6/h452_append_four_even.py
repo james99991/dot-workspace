@@ -1,20 +1,16 @@
 #!/usr/bin/env python3
-"""Assemble the compressed recovery proof and the older four-word ancestry."""
+"""Assemble the compressed recovery and ancestry proofs."""
 from pathlib import Path
-import subprocess
 
 HERE = Path(__file__).resolve().parent
 
 
 def four_even_source():
-    ancestry = subprocess.check_output(
-        ["node", str(HERE / "h452-four-ancestor-generator.cjs")], text=True
-    )
-    return "\n".join([
-        (HERE / "H452FourEvenRecursive.lean.inc").read_text(),
-        (HERE / "H452FourEvenFinish.lean.inc").read_text(),
-        ancestry,
-        (HERE / "H452FourEvenAncestorFinish.lean.inc").read_text(),
+    return "\n".join((HERE / name).read_text() for name in [
+        "H452FourEvenRecursive.lean.inc",
+        "H452FourEvenFinish.lean.inc",
+        "H452FourEvenRecursiveAncestry.lean.inc",
+        "H452FourEvenAncestorFinish.lean.inc",
     ])
 
 

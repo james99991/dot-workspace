@@ -835,6 +835,19 @@ theorem pinnedEvenLongClockConsumesX {n : Nat} (a b k : Nat) (Q : List (TokL × 
 
 #print axioms pinnedEvenLongClockConsumesX
 
+theorem pinnedCArbitraryPacketThroughRecovery {n : Nat} (v a b k : Nat) (R : List Nat)
+    (T : List (TokL × Nat)) (hb : ClockBudget 40 (b::R))
+    (h : MacroAt n ⟨.mCL,(.W,2*v+4)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::T,
+      (.O,0)::(.W,2*a+12)::(.O,1)::(.W,b)::corePack R⟩) :
+    ∃ d S, clockSweep 40 (b::R)=d::S ∧
+      MacroAt (n+packetRecoveryCount R.length)
+        ⟨.mAR,(.O,0)::(.W,k+1)::T,
+          (.O,0)::(.Z,0)::(.W,2*v+2)::(.O,1)::(.W,2*a+1)::(.O,1)::(.W,d)::corePack S⟩ ∧
+      ClockQuiet ((.W,k)::T) (n+packetDonorCount R.length) (fullClockCount (R.length+1)) :=
+  cArbitraryPacketThroughRecovery v a b k R T hb h
+
+#print axioms pinnedCArbitraryPacketThroughRecovery
+
 theorem pinnedArbitraryEvenClockConsumesX {n : Nat} (a b k : Nat)
     (R : List Nat) (T : List (TokL × Nat))
     (hR : ClockBudget 8 (b::R))

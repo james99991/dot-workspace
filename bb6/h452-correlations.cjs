@@ -1338,3 +1338,40 @@ require("./h452-four-ancestor-replay.cjs");
  }
  console.log("H452: recursive two- through five-word recovery agrees with independent literal replay");
 }
+
+{
+ // Start before the donor, with a shorter C right clock. Use literal
+ // execution and compare every intermediate boundary to the macro map.
+ for (const [v,x,input] of [[3,12,[2]],[3,12,[42,2]],[5,14,[42,162,2]]]) {
+   const T=[["Z",2],["W",2],["O",2]], tagged=[["W",7],...T];
+   const expand=ws=>ws.flatMap(w=>[["O",2],["W",w]]);
+   const sweep=(ws,k)=>ws.map((w,j)=>w+(j===ws.length-1?1:-1)*k*4**j);
+   const hazard1=[["Z",1],["O",1],...tagged];
+   const hazard2=[["O",1],...hazard1];
+   let s={q:C,l:[["W",v+2],["Z",1],["W",2],["O",1],...tagged],
+     r:[["O",1],["W",x+1],...expand(input)]};
+   let literal={q:C,ones:physical(s)};
+   const n=input.length-1, donor=144*4**n+15, end=720*4**n+3;
+   for(let i=1;i<=end;i++){
+     s=macroStep(s);assert(s);
+     literal=exec(literal.q,literal.ones,s.k);
+     assert.equal(literal.q,s.q);
+     assert.equal(literal.t,s.k);
+     assert(!literal.halted);
+     assert.deepEqual(literal.ones,physical(s));
+     if(i===donor){
+       assert.equal(s.q,E);
+       assert.deepEqual(s.l,[["O",3],...tagged]);
+       assert.deepEqual(s.r,[["W",2],...expand([v+1,x-2,...sweep(input,8)])]);
+     }
+     if(i>=donor&&s.q===E){
+       assert.notDeepEqual(s.l,hazard1);
+       assert.notDeepEqual(s.l,hazard2);
+     }
+   }
+   assert.equal(s.q,A);
+   assert.deepEqual(s.l,[["O",1],["W",8],...T]);
+   assert.deepEqual(s.r,[["O",1],["Z",1],["W",v],...expand([x-10,...sweep(input,40)])]);
+ }
+ console.log("H452: recursive ancestry and recovery agree literally for three-, four-, and five-word donors");
+}
