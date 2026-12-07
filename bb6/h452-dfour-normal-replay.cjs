@@ -144,3 +144,21 @@ for(const h of [6,7,10,14,24]){
  assert.deepEqual([out.q,out.l,out.r],[expected.q,expected.l,expected.r]);
 }
 console.log("H452: checked both initial D4 sweeps with tight two-pass budgets");
+for(const h of [6,7,8,10,14,24]){
+ const N=4n**BigInt(h+1);
+ // The theorem's f=22 supplies the larger reserve needed by
+ // the independent affine stencils in the third ordinary sweep.
+ const ps=Array.from({length:h-1},(_,j)=>4n**BigInt(h-j-2));
+ const ws=ps.map((v,j)=>48n*v+2n*BigInt(j)+(j===0?1n:2n)).concat(2n);
+ const base=pack(4,ws,[2n,2n*N-26n,98n,16n*N-30n,130n]);
+ const t3=648n*N+18n*BigInt(h)+299404n,t4=1800n*N+24n*BigInt(h)+299482n;
+ const a=reach(base,t3).s, b=reach(a,t4-t3).s;
+ const debt=(w,j,k)=>w-(j===h-1?0n:BigInt(4*k)*ps[j])+(j===0?3n:0n);
+ const A=bPack([16n*N+15466n,12n*N-3864n,13n*N-318n,5n*N/4n-24n,
+   ...ws.map((w,j)=>debt(w,j,3))]);
+ const B=bPack([64n*N+2n,15466n,8n*N-3864n,12n*N-318n,N-24n,
+   ...ws.map((w,j)=>debt(w,j,4))]);
+ assert.deepEqual([a.q,a.l,a.r],[A.q,A.l,A.r]);
+ assert.deepEqual([b.q,b.l,b.r],[B.q,B.l,B.r]);
+}
+console.log("H452: checked exact third and fourth ordinary resets at six geometries");

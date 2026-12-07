@@ -23,6 +23,7 @@ def four_even_source():
         "H452FourEvenFirstArc.lean.inc",
         "H452FourEvenRestart.lean.inc",
         "H452FourEvenSecondArc.lean.inc",
+        "H452FourEvenThirdFourth.lean.inc",
         "H452FourEvenW12Rollover.lean.inc",
     ])
 
