@@ -12797,4 +12797,122 @@ theorem cNoResetClockNeedsThreeOlderInputs {n : Nat} {s : Config} (h : MacroAt n
   exact ⟨i,u,a,d,S,by omega,hu,hinput,hR⟩
 
 #print axioms cNoResetClockNeedsThreeOlderInputs
+
+inductive LargeOddWriterAC : Config → Prop
+  | viaA (a j b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      a%2=0 → j%2=0 → 3≤a+j+1 →
+      LargeOddWriterAC ⟨.mAR,(.O,0)::tailWL a ((.Z,1)::(.W,b)::L),(.W,j)::R⟩
+  | viaC (t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      t%2=0 → 2≤t →
+      LargeOddWriterAC ⟨.mCL,(.O,0)::(.W,t)::(.Z,1)::(.W,b)::L,R⟩
+
+theorem largeOddBWriterNeedsAC {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mBR) (t b : Nat) (L : List (TokL × Nat)) (ht : t%2=0) (hlarge : 2≤t)
+    (hl : s.L=(.W,t)::(.Z,1)::(.W,b)::L) :
+    ∃ i u, i+1=n ∧ MacroAt i u ∧ LargeOddWriterAC u := by
+  cases h with
+  | root => cases hl
+  | @next i p s hp hs =>
+    have hre := macroAtReach hp
+    have hAO := aAtLeastTwoHasRightOFromRoot _ hre guarded
+    have hAL := aLeftFromRoot _ hre
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals try exact (ndNoWordOnPushO 0 _ _ _ hl).elim
+      rename_i _ j Rt hj
+      obtain ⟨a,U,hU⟩ := hAL rfl
+      cases a with
+      | zero =>
+        change T=(.O,0)::U at hU
+        subst T
+        have hje : j%2=0 := by simpa using hj
+        change pushWL (2*(j/2)) (pushWL 1 U)=(.W,t)::(.Z,1)::(.W,b)::L at hl
+        rw [ndAddWord] at hl
+        have he : 2*(j/2)+1=j+1 := by omega
+        rw [he] at hl
+        obtain ⟨a,hsum,hU⟩ := pushMoreWordInverse (j+1) (t+1) U
+          ((.Z,1)::(.W,b)::L) (by omega) hl (by simp [WordLeft])
+        subst U
+        exact ⟨i,_,rfl,hp,.viaA a j b L Rt (by omega) hje (by omega)⟩
+      | succ a =>
+        obtain ⟨b,U,hV⟩ := hAO rfl ⟨a,U,hU⟩
+        cases hV
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first | exact (ndNoWordOnPushO 1 _ _ _ hl).elim | (simp at hl)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      dsimp only at hl
+      rw [hl] at hp
+      exact ⟨i,_,rfl,hp,.viaC t b L S ht hlarge⟩
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first | exact (ndNoWordOnPushO 0 _ _ _ hl).elim | exact (ndNoWordOnPushO 2 _ _ _ hl).elim | (simp at hl)
+
+def EBigOddAnchorPayload (L : List (TokL × Nat)) : Prop :=
+  ∃ T, L=(.O,1)::T ∧ LargeOddWordTail T
+
+inductive LargeOddAnchorFrontier : Config → Prop
+  | bInput (s : Config) : LargeOddWriterAC s → LargeOddAnchorFrontier s
+  | eSweep (s : Config) : CSweepTo EBigOddAnchorPayload s → LargeOddAnchorFrontier s
+
+private theorem largeOddWordTailShape (L : List (TokL × Nat)) (h : LargeOddWordTail L) :
+    ∃ t b T, L=(.W,t)::(.Z,1)::(.W,b)::T ∧ t%2=0 ∧ 2≤t := by
+  unfold LargeOddWordTail at h
+  split at h
+  · exact ⟨_,_,_,rfl,h.1,h.2⟩
+  · exact h.elim
+
+theorem largeOddAnchorNeedsEarlierFrontier {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hf : HasLargeOddEWord s.L) :
+    ∃ i u, i+1<n ∧ MacroAt i u ∧ LargeOddAnchorFrontier u := by
+  obtain ⟨j,hj,p,hp,hB⟩ := largeOddEWordNeedsEarlierBirth h canonical guarded hf
+  cases hB with
+  | bInsert d L R hL =>
+    obtain ⟨t,b,T,he,ht,hlarge⟩ := largeOddWordTailShape L hL
+    obtain ⟨i,u,hi,hu,hAC⟩ := largeOddBWriterNeedsAC hp canonical guarded rfl t b T ht hlarge he
+    exact ⟨i,u,by omega,hu,.bInput _ hAC⟩
+  | eInsert L R hL =>
+    obtain ⟨i,hi,u,hu,hC⟩ := eEndpointEarlierCSweep hp rfl
+      (EPeelsTo.now (show EBigOddAnchorPayload _ from ⟨L,rfl,hL⟩)) canonical guarded
+    exact ⟨i,u,by omega,hu,.eSweep _ hC⟩
+
+#print axioms largeOddAnchorNeedsEarlierFrontier
+
+inductive ANakedWTwoClockSupport (t b j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) : Config → Prop
+  | large (s : Config) : LargeOddWriterAC s → ANakedWTwoClockSupport t b j L R s
+  | small (s : Config) : t=0 → WordSelfRouteInput 0 0 1 b L ((.O,j)::R) s →
+      ANakedWTwoClockSupport t b j L R s
+  | noReset : ANakedWTwoClockSupport t b j L R
+      ⟨.mCL,(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L,(.O,j+1)::R⟩
+
+theorem aNakedWTwoClockNeedsCoupledSupport {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mAR) (t b j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,0)::(.Z,0)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.W,1)::(.O,j)::R) :
+    ∃ i u, i<n ∧ MacroAt i u ∧ ANakedWTwoClockSupport t b j L R u := by
+  obtain ⟨i,u,d,hi,hu,hInput⟩ := aNakedWTwoClockNeedsOddSweepOrC h canonical guarded hm t b j L R ht hl hr
+  cases hInput with
+  | bareC => exact ⟨i,_,by omega,hu,.noReset⟩
+  | oddSweep a k hk ha hsum =>
+    by_cases hz : t=0
+    · have ha' : a=0 := by omega
+      have hk' : k=0 := by omega
+      subst a k
+      obtain ⟨l,p,hl',hp,hP⟩ := aSelfSweepRouteNeedsWordInput hu canonical guarded rfl 0 0 1 b L
+        ((.O,j)::R) rfl rfl
+      exact ⟨l,p,by omega,hp,.small _ hz hP⟩
+    · have hlarge : 3≤a+k+1 := by omega
+      exact ⟨i,_,by omega,hu,.large _ (.viaA a k b L ((.Z,0)::(.W,1)::(.O,j)::R) ha hk hlarge)⟩
+
+#print axioms aNakedWTwoClockNeedsCoupledSupport
 end BB6.H452

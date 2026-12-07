@@ -417,6 +417,21 @@ theorem pinnedLargeOddEWordNeedsEarlierBirth {n : Nat} {s : Config} (h : MacroAt
 #print axioms pinnedCNoResetClockNeedsThreeOlderInputs
 #print axioms pinnedLargeOddEWordNeedsEarlierBirth
 
+theorem pinnedLargeOddAnchorNeedsEarlierFrontier {n : Nat} {s : Config} (h : MacroAt n s)
+    (hf : HasLargeOddEWord s.L) :
+    ∃ i u, i+1<n ∧ MacroAt i u ∧ LargeOddAnchorFrontier u :=
+  largeOddAnchorNeedsEarlierFrontier h macroReachCanonical macroReachGuarded hf
+
+theorem pinnedANakedWTwoClockNeedsCoupledSupport {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mAR) (t b j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,0)::(.Z,0)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.W,1)::(.O,j)::R) :
+    ∃ i u, i<n ∧ MacroAt i u ∧ ANakedWTwoClockSupport t b j L R u :=
+  aNakedWTwoClockNeedsCoupledSupport h macroReachCanonical macroReachGuarded hm t b j L R ht hl hr
+
+#print axioms pinnedLargeOddAnchorNeedsEarlierFrontier
+#print axioms pinnedANakedWTwoClockNeedsCoupledSupport
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

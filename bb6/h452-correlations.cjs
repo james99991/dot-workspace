@@ -661,3 +661,30 @@ for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++){
 }
 console.log("H452: checked",olderClockChecks,"prepared older clock routes through creation of the naked word");
 console.log("H452: checked",largeWordWriteChecks,"prepared B/E births of the large-odd anchor");
+
+let largeAnchorSourceChecks=0, smallOddSweepChecks=0;
+for(let a=0;a<=6;a+=2)for(let h=1;h<=5;h+=2)for(let b=1;b<=2;b++){
+ if(a+h<3)continue;
+ const tail=[["Z",2],["W",b]], T=[["W",a+h],...tail];
+ const trA=replayMacros(A,[["O",1],...(a?[["W",a]]:[]),...tail],[["W",h]],2);
+ assert.deepEqual(trA.map(s=>s.q),[B,A]);
+ assert.deepEqual(trA[0].l,T);assert.deepEqual(trA[1].l,[["O",1],["Z",1],...T]);
+ const trC=replayMacros(C,[["O",1],...T],[["O",1]],2);
+ assert.deepEqual(trC.map(s=>s.q),[B,A]);
+ assert.deepEqual(trC[0].l,T);assert.deepEqual(trC[1].l,[["O",1],["Z",2],...T]);
+ largeAnchorSourceChecks+=2;
+}
+for(let c=1;c<=6;c++)for(let b=1;b<=3;b++){
+ const head=[["W",b]],right=[["W",1],["Z",1],["W",2],["O",c]];
+ for(const [q,left,r] of [[B,head,[["O",2],["Z",1],...right]],[E,[["O",2],["Z",1],...head],right]]){
+  const tr=replayMacros(q,left,r,3);
+  assert.deepEqual(tr.map(s=>s.q),[A,B,A]);
+  assert.deepEqual(tr[0].l,[["O",1],["Z",2],...head]);
+  assert.deepEqual(tr[0].r,right);
+  assert.deepEqual(tr[2].l,[["O",1],["Z",1],["W",1],["Z",2],...head]);
+  assert.deepEqual(tr[2].r,[["W",2],["O",c]]);
+  smallOddSweepChecks++;
+ }
+}
+console.log("H452: checked",largeAnchorSourceChecks,"prepared A/C inputs to a large-odd writer");
+console.log("H452: checked",smallOddSweepChecks,"prepared B/E inputs to the exceptional t=1 odd sweep");
