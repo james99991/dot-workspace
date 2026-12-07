@@ -348,9 +348,14 @@ for(const h of [6,8,10,14,24])for(const offset of [2n,101n]){
  assert.deepEqual([got.q,got.l,got.r],[provePacket.q,provePacket.l,provePacket.r]);
  const end=reach(got,16128n*N+18n*BigInt(k)+88025330n).s;
  const expected=bPack([1152n*N+4824760n,2n*pt+4n,2n*b0+126n,2n*a0+4n,...T.map(x=>2n*x+4n),2n]);
- assert.deepEqual([end.q,end.l,end.r],[expected.q,expected.l,expected.r]);seventhGuard++;
+ assert.deepEqual([end.q,end.l,end.r],[expected.q,expected.l,expected.r]);const X=pt+1n-N/16n;
+ assert(X>=0n);
+ const donor=reach(end,90n*N+12n*BigInt(k)+358n).s;
+ const tailWidths=expected.l.filter(x=>x[0]==="W").slice(2,-1).map((w,j,all)=>w[1]-8n*4n**BigInt(all.length-1-j));
+ const exact=pack(4,[2303n*N/2n+4824759n,2n*X+2n,...tailWidths,2n],[2n,4n*N,10n]);
+ assert.deepEqual([donor.q,donor.l,donor.r],[exact.q,exact.l,exact.r]);seventhGuard++;
 }
-console.log("H452: checked seventh-restart charge and exact W8-lane input on "+seventhGuard+" geometric packets");
+console.log("H452: checked seventh-restart charge, exact W8-lane input, and D2 return on "+seventhGuard+" geometric packets");
 let sharedSplit=0,terminalSeal=0;
 for(const x of [1n,2n,6n,20n])for(const u of [3n,9n,23n])
  for(const T of [[],[Z(1n),O(1n)],[O(2n),W(5n)],[Z(2n),W(2n),O(2n)]]){

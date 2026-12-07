@@ -548,3 +548,333 @@ theorem p7GeoLeftMatchesThin (V p0 m p q s t : Nat) (A T : List Nat)
   rfl
 
 #print axioms p7GeoLeftMatchesThin
+private theorem p7GeoInsertBudget (f x g l : Nat) (U : List Nat)
+    (HP : 16≤arcPow U) (HF : 16≤f) :
+    let P := arcPow U
+    P6InsertBudget (122880*P-440626) (14336*P-17402) (p7GeoPeel P f x g l U) := by
+  let P := arcPow U
+  let L := geoArgs f ((x::U.reverse)++[g,l])
+  obtain ⟨a,b,R,E⟩ : ∃ a b R, L=a::b::R := by
+    cases U with
+    | nil => exact ⟨_,_,_,rfl⟩
+    | cons h U =>
+      have Q : ∃ i I, (h::U).reverse++[g,l]=i::I := by
+        cases C : (h::U).reverse++[g,l] with
+        | nil =>
+          have G := (List.append_eq_nil_iff.mp C).2
+          simp at G
+        | cons i I => exact ⟨i,I,rfl⟩
+      obtain ⟨i,I,F⟩ := Q
+      have K : L=geoArgs f (x::i::I) := by dsimp [L]; simp only [List.cons_append,F]
+      exact ⟨_,_,_,K⟩
+  have Bl := geoArgs_budget f ((x::U.reverse)++[g,l]) (by omega)
+  change peelArgsBudget L at Bl
+  rw [E] at Bl
+  have B := peelInsertImpliesP6 a b R (peelBudget_of_args a b R Bl)
+  have L0 : L.length=U.length+3 := by
+    simp [L,Nat.add_comm,Nat.add_left_comm,Nat.add_assoc]
+  have LR : R.length=U.length+1 := by rw [E] at L0; simp only [List.length_cons] at L0; omega
+  change P6InsertBudget _ _ ((4608*P-160)::(128*P-14)::L)
+  rw [E]
+  refine ⟨?_,?_,?_,?_,B⟩
+  all_goals
+    simp only [List.length_cons,LR,peelCharge_formula,Nat.pow_add,←Nat.mul_assoc]
+    have F : 4^U.length=P := rfl
+    simp only [F,←Nat.mul_assoc]
+    omega
+
+private theorem p7GeoClock (P k : Nat) (h : k+1≤P) (m : Nat) (hm : m=k+5) :
+    (3456*(1024*P)+38-m)+7+(72*4^7*(P-1)-11*k)+
+      (16128*(1024*P)+18*k+88025330)=20736*(1024*P)+6*k+86845722 := by
+  rw [show 72*4^7=1179648 by decide,←Nat.mul_assoc 3456,←Nat.mul_assoc 16128,←Nat.mul_assoc 20736]
+  omega
+
+set_option maxRecDepth 32768 in
+/-- The guarded geometric restart of sweep eight: both sides of
+    the later W40 handoff are generated from the reset-seven widths.
+    The oldest width's reserve is the remaining numerical guard. -/
+theorem bP7RestartGeo {n : Nat} (f x g l s t : Nat) (A : List Nat)
+    (HF : 16≤f)
+    (HR : let P := arcPow (A++[s,t]); let N := 1024*P
+      (122*N-767210)/6+N≤(16*f-32)*P+x+1433)
+    (HM : (1024*arcPow (A++[s,t]))%6=4)
+    (h : let U := A++[s,t]; let P := arcPow U
+      MacroAt n ⟨.mBR,(.W,2*(32768*P+1391619)+3)::(.Z,1)::
+        (.W,2*(122880*P-440626)+3)::(.Z,1)::(.W,2*(14336*P-17402)+3)::
+        peelLeft [(.Z,1),(.W,1),(.O,1)] (p7GeoPeel P f x g l U),[(.O,0)]⟩) :
+    let U := A++[s,t]
+    let P := arcPow U
+    let N := 1024*P
+    let m := 16*f-32
+    let p0 := m*P+x+1433-(122*N-767210)/6-N
+    let b0 := 4*(m*4^A.length)+t-62
+    let a0 := m*4^A.length+s-1
+    let xs := (((p7AffineHeads m A).map (·-1)).reverse++[4*f+g-9,f-1+l-2]).map (·+1)
+    MacroAt (n+(20736*N+6*U.length+86845722))
+      ⟨.mBR,passWidthStack ([1152*N+4824759,2*p0+3,2*b0+125,2*a0+3]++
+        xs.map (fun v => 2*v+1)) passBase,[(.O,0)]⟩ := by
+  let U := A++[s,t]
+  let P := arcPow U
+  let N := 1024*P
+  let m := 16*f-32
+  let V := 256*P-4096
+  let p0 := m*P+x+1433-(122*N-767210)/6-N
+  let b0 := 4*(m*4^A.length)+t-62
+  let a0 := m*4^A.length+s-1
+  let j := 4*f+g-8
+  let q0 := f-1+l-2
+  let xs := (((p7AffineHeads m A).map (·-1)).reverse++[j-1,q0]).map (·+1)
+  let a := 32768*P+1391619
+  let p := 122880*P-440626
+  let q := 14336*P-17402
+  let ws := p7GeoPeel P f x g l U
+  let D := p6GeoFeedPrefix (16*f-24) U
+  let R := p7GeoSurvivors P (16*f-24) x
+  have UL : U.length=A.length+2 := by simp [U]
+  have HP : 16≤P := by
+    change 16≤4^U.length
+    rw [UL,Nat.pow_add,show 4^2=16 by decide]
+    have Q : 1≤4^A.length := Nat.one_le_pow _ _ (by decide)
+    exact Nat.le_trans (by decide : 16≤1*16) (Nat.mul_le_mul_right _ Q)
+  have LA : D.length=U.length := p6GeoFeedPrefix_length _ _
+  have LR : R.length=7 := rfl
+  have LW : ws.length=U.length+5 := by simp [ws,p7GeoPeel,Nat.add_comm,Nat.add_left_comm,Nat.add_assoc]
+  have LN : arcPow ws=N := p7GeoPow U f x g l
+  obtain ⟨G,Y⟩ := p7GeoSeedRight f x g l U HP HF
+  change peelEnd p q ws=(4*f-1+g,f-1+l) at G
+  have X : ((2*(peelEnd p q ws).1+1)-10)::
+      (debitPrefix 46 (peelDonors p q ws).reverse ++ clockSweep (48*arcPow ws-2) [2*a+1,9]) =
+      (2*j+5)::(D++R) := by
+    rw [Y,G]
+    have K : 2*(4*f-1+g)+1-10=2*j+5 := by dsimp [j]; omega
+    rw [K]
+  have B0 : ClockBudget (peelCharge 46 ws.length) [2*a+1,9] := by
+    rw [peelCharge_formula]
+    change ClockBudget (48*arcPow ws-2) [2*a+1,9]
+    rw [LN]
+    refine ⟨by omega,?_,by change 9%2=1; decide⟩
+    dsimp [a,N]
+    omega
+  have M0 : 16*f-24=m+8 := by dsimp [m]; omega
+  have M1 : 16*f-24-8=m := by dsimp [m]; omega
+  have Hm : 62≤4*(m*4^A.length)+t := by
+    have Q : 1≤4^A.length := Nat.one_le_pow _ _ (by decide)
+    have U0 := Nat.mul_le_mul_left m Q
+    simp only [Nat.mul_one] at U0
+    have B : 224≤m := by dsimp [m]; omega
+    omega
+  have ml := p7GeoLeftMatchesThin V p0 m j q0 s t A [] (by dsimp [j]; omega) (by dsimp [m]; omega) Hm
+  have LL : p6TallChainLeft D.length j (2*(peelEnd p q ws).2-2) (phase6OddSuffix []) D =
+      (phase7GeometricThin V p0 b0 a0 xs).L := by
+    rw [LA,G,show 2*(f-1+l)-2=2*q0+2 by dsimp [q0]; omega]
+    simpa only [D,M0,List.append_nil,U,b0,a0,xs] using ml
+  obtain ⟨C,Z⟩ := p7GeoSurvivorCertificate P (16*f-24) x (by omega) (by omega)
+  have CH : p6TriadCharge D.length=16*(P-1) := by rw [LA]; rfl
+  have CH0 : ClockBudget (p6TriadCharge D.length) R := by rwa [CH]
+  have Nv : 16384+4*V=N := by dsimp [V,N]; omega
+  have RR : oddRelayFeed (clockSweep (p6TriadCharge D.length) R)=(phase7GeometricThin V p0 b0 a0 xs).R := by
+    rw [CH]
+    change _ = (phase7GeometricThin V p0 b0 a0 xs).R
+    rw [show clockSweep (16*(P-1)) R=p7GeoSpent P (16*f-24) x from Z]
+    have U0 := p7GeoRightMatchesThin P (16*f-24) x b0 a0 xs HP (by simpa only [M1] using HR)
+    simpa only [M1] using U0
+  have QW : 1≤(peelEnd p q ws).2 := by rw [G]; omega
+  have Mod : (16384+4*V)%6=4 := by rw [Nv]; exact HM
+  have H2 := bP7RestartToB a p q j V p0 b0 a0 ws D R xs
+    (p7GeoInsertBudget f x g l U HP HF) B0 (by rw [LR]; decide)
+    (p6PrefixBudgetMono 16 88 D (by decide) (p6GeoFeedPrefixBudget (16*f-24) U (by omega)))
+    CH0 QW X LL RR Mod h
+  have XA := p7AffineHeads_length m A
+  have Xt : xs.length=U.length := by simp [xs,XA,UL]
+  have T := p7GeoClock P U.length (p6PowLinear U.length) ws.length LW
+  rw [LN,LA,LR,Nv,Xt] at H2
+  change MacroAt (n+((3456*(1024*P)+38-ws.length)+7+(72*4^7*(P-1)-11*U.length)+
+      (16128*(1024*P)+18*U.length+88025330))) _ at H2
+  rw [T] at H2
+  simpa only [xs,j,show 4*f+g-8-1=4*f+g-9 by omega] using H2
+
+#print axioms bP7RestartGeo
+private theorem p7HeadsRecovered (m : Nat) (A : List Nat) (H : 1≤m) :
+    (((p7AffineHeads m A).map (·-1)).reverse.map (·+1)).map (fun v => 2*v+1) =
+      (p6GeoFeedPrefix m A).reverse := by
+  induction A generalizing m with
+  | nil => rfl
+  | cons s A ih =>
+    simp only [p7AffineHeads,p6GeoFeedPrefix,List.map_cons,List.reverse_cons,List.map_append,List.map_nil]
+    rw [ih (4*m) (by omega),show m+s-1+1=m+s by omega]
+
+/-- The non-leading words of reset eight have exactly one further
+    geometric debit, in the same left-to-right order as reset seven. -/
+theorem p7GeoTailWidths (f s t g l : Nat) (A : List Nat) (HF : 16≤f) :
+    let m := 16*f-32
+    let a0 := m*4^A.length+s-1
+    let b0 := 4*(m*4^A.length)+t-62
+    let xs := (((p7AffineHeads m A).map (·-1)).reverse++[4*f+g-9,f-1+l-2]).map (·+1)
+    (2*b0+125)::(2*a0+3)::xs.map (fun v => 2*v+1) =
+       geoWidths (2*f-4) ((t::s::A.reverse)++[g,l]) := by
+  let m := 16*f-32
+  let P := 4^A.length
+  let x := m*P+s
+  let y := 4*(m*P)+t
+  have P0 : 1≤P := Nat.one_le_pow _ _ (by decide)
+  have HM : 224≤m := by dsimp [m]; omega
+  have MM : m≤m*P := by simpa using Nat.mul_le_mul_left m P0
+  have B : 2*(y-62)+125=2*y+1 := by dsimp [y]; omega
+  have C : 2*(x-1)+3=2*x+1 := by dsimp [x]; omega
+  have L1 : 2*(4*f+g-9+1)+1=(2*f-4)*4+2*g+1 := by omega
+  have L2 : 2*(f-1+l-2+1)+1=(2*f-4)+2*l+1 := by omega
+  change (2*(y-62)+125)::(2*(x-1)+3)::
+      ((((p7AffineHeads m A).map (·-1)).reverse++[4*f+g-9,f-1+l-2]).map (·+1)).map (fun v => 2*v+1) =_
+  rw [B,C]
+  simp only [List.map_append,List.map_cons,List.map_nil,p7HeadsRecovered m A (by omega),L1,L2,p6GeoFeedReverse]
+  have Q := p6GeoWidthsAppend (2*f-4) (t::s::A.reverse) [g,l]
+  have J : (2*f-4)*4^([g,l].length)=2*m := by
+    change (2*f-4)*4^2=2*m
+    rw [show (4:Nat)^2=16 by decide]
+    dsimp [m]
+    omega
+  rw [J] at Q
+  rw [Q]
+  have E1 : 4^(A.reverse.length+1)=P*4 := by rw [List.length_reverse,Nat.pow_succ]
+  have E2 : 4^A.reverse.length=P := by rw [List.length_reverse]
+  simp only [geoWidths,List.length_cons,List.length_nil,Nat.pow_zero,Nat.mul_one,Nat.zero_add,
+    List.cons_append,E1,E2,show (4:Nat)^1=4 by decide]
+  have J1 : 2*y+1=2*m*(P*4)+2*t+1 := by
+    dsimp only [y]
+    rw [Nat.mul_add]
+    have K : 2*(4*(m*P))=2*m*(P*4) := by ac_rfl
+    rw [K]
+  have J2 : 2*x+1=2*m*P+2*s+1 := by dsimp [x]; rw [Nat.mul_add,←Nat.mul_assoc]
+  rw [J1,J2]
+
+#print axioms p7GeoTailWidths
+/-- Exact ordinary reset-seven frame, with the inherited geometric reserve. -/
+def phase7Restart (f x g l s t : Nat) (A : List Nat) : Config :=
+  let U := A++[s,t]
+  let P := arcPow U
+  ⟨.mBR,(.W,2*(32768*P+1391619)+3)::(.Z,1)::
+        (.W,2*(122880*P-440626)+3)::(.Z,1)::(.W,2*(14336*P-17402)+3)::
+        peelLeft [(.Z,1),(.W,1),(.O,1)] (p7GeoPeel P f x g l U),[(.O,0)]⟩
+
+set_option maxRecDepth 32768 in
+/-- Finish the ordinary D4 return from reset seven, including the
+    W40/W8 connector, both F recharge periods, and the closing sweeps.
+    The oldest width must fund the ordinary recharge. -/
+theorem bP7RestartGeoToD2 {n : Nat} (f x g l s t : Nat) (A : List Nat)
+    (HF : 16≤f)
+    (HR : let P := arcPow (A++[s,t]); let N := 1024*P
+      64*P+(122*N-767210)/6+N≤(16*f-32)*P+x+1434)
+    (HM : (1024*arcPow (A++[s,t]))%6=4)
+    (h : MacroAt n (phase7Restart f x g l s t A)) :
+    let U := A++[s,t]
+    let P := arcPow U
+    let N := 1024*P
+    let m := 16*f-32
+    let p0 := m*P+x+1433-(122*N-767210)/6-N
+    let X := p0+1-64*P
+    MacroAt (n+(20826*N+18*U.length+86846080))
+      ⟨.mEL,(.O,2)::(.W,1179136*P+4824758)::(.Z,1)::
+        passWidthStack ((2*X+1)::geoWidths (2*(f-6)) ((t::s::A.reverse)++[g,l])) passBase,
+      [(.W,1),(.O,1),(.W,4096*P-1),(.O,1),(.W,9)]⟩ := by
+  let U := A++[s,t]
+  let P := arcPow U
+  let N := 1024*P
+  let m := 16*f-32
+  let J := (122*N-767210)/6
+  let p0 := m*P+x+1433-J-N
+  let X := p0+1-64*P
+  let R := A.reverse++[g,l]
+  let S := geoSlack (f-6) R
+  let y := (f-6)*4^(R.length+1)+t
+  let z := (f-6)*4^R.length+s
+  have Ppos : 1≤P := Nat.one_le_pow _ _ (by decide)
+  have B : J+N≤m*P+x+1433 := by
+    change 64*P+J+N≤m*P+x+1434 at HR
+    omega
+  have H := bP7RestartGeo f x g l s t A HF B HM h
+  have PP : p0+J+N=m*P+x+1433 := by
+    change (m*P+x+1433-J-N)+J+N=_
+    have Q := Nat.sub_add_cancel B
+    omega
+  have E : 2*p0+3=128*P+2*X+1 := by
+    change 64*P+J+N≤m*P+x+1434 at HR
+    dsimp only [X]
+    omega
+  have G := p7GeoTailWidths f s t g l A HF
+  have LR : R.length=U.length := by simp [R,U]
+  have LS : S.length=U.length := (geoSlack_length _ _).trans LR
+  have PS : arcPow S=P := by unfold arcPow P; rw [LS]; rfl
+  have LY : geoSlack (f-6) ((t::s::A.reverse)++[g,l])=y::z::S := rfl
+  have F0 : geoWidths 8 (y::z::S)=geoWidths (2*f-4) ((t::s::A.reverse)++[g,l]) := by
+    rw [←LY,geoWidths_slack,show 8+2*(f-6)=2*f-4 by omega]
+  have F1 : geoWidths 0 (y::z::S)=geoWidths (2*(f-6)) ((t::s::A.reverse)++[g,l]) := by
+    rw [←LY,geoWidths_slack,Nat.zero_add]
+  have H0 : MacroAt (n+(20736*N+6*U.length+86845722))
+      ⟨.mBR,passWidthStack
+        ((1179648*arcPow S+4824759)::(128*arcPow S+2*X+1)::geoWidths 8 (y::z::S))
+        passBase,[(.O,0)]⟩ := by
+    rw [PS,F0,←E,←G,show 1179648*P=1152*N by dsimp [N]; rw [←Nat.mul_assoc]]
+    exact H
+  have H1 := bDFourRechargeToD2 X y z S H0
+  rw [PS,LS,F1] at H1
+  have T : n+(20736*N+6*U.length+86845722)+(92160*P+12*U.length+358)=
+      n+(20826*N+18*U.length+86846080) := by
+    dsimp [N]
+    rw [←Nat.mul_assoc 20736,←Nat.mul_assoc 20826]
+    omega
+  rwa [T] at H1
+
+#print axioms bP7RestartGeoToD2
+/-- Stored form of the modeled reset-seven packet; the visible
+    widths are one greater than these stored clock coordinates. -/
+theorem phase7Restart_stack (f x g l s t : Nat) (A : List Nat) (hf : 16≤f) :
+    let U := A++[s,t]
+    let P := arcPow U
+    phase7Restart f x g l s t A =
+      ⟨.mBR,passWidthStack
+        ([65536*P+2783241,245760*P-881249,28672*P-34801,9216*P-317,256*P-25]++
+          geoWidths (2*f) ((x::U.reverse)++[g,l])) passBase,[(.O,0)]⟩ := by
+  let U := A++[s,t]
+  let P := arcPow U
+  have H : 16≤P := by
+    change 16≤4^U.length
+    have L : U.length=A.length+2 := by simp [U]
+    rw [L,Nat.pow_add,show 4^2=16 by decide]
+    exact Nat.le_trans (by decide : 16≤1*16)
+      (Nat.mul_le_mul_right _ (Nat.one_le_pow _ _ (by decide)))
+  have K := geoWidths_peelLeft f ((x::U.reverse)++[g,l]) passBase (by omega)
+  have J1 : 2*(32768*P+1391619)+3=65536*P+2783241 := by omega
+  have J2 : 2*(122880*P-440626)+3=245760*P-881249 := by
+    rw [←show 2*122880=245760 by decide,Nat.mul_assoc]
+    exact p6HalfNormalize (122880*P) 440626 881249
+      (Nat.le_trans (by decide : 440626≤122880*16) (Nat.mul_le_mul_left _ H)) (by decide)
+  have J3 : 2*(14336*P-17402)+3=28672*P-34801 := by
+    rw [←show 2*14336=28672 by decide,Nat.mul_assoc]
+    exact p6HalfNormalize (14336*P) 17402 34801
+      (Nat.le_trans (by decide : 17402≤14336*16) (Nat.mul_le_mul_left _ H)) (by decide)
+  have J4 : 2*(4608*P-160)+3=9216*P-317 := by omega
+  have J5 : 2*(128*P-14)+3=256*P-25 := by omega
+  have K0 : peelLeft [(.Z,1),(.W,1),(.O,1)] (geoArgs f ((x::U.reverse)++[g,l])) =
+      (.Z,1)::passWidthStack (geoWidths (2*f) ((x::U.reverse)++[g,l])) passBase := K.symm
+  change (⟨.mBR,(.W,2*(32768*P+1391619)+3)::(.Z,1)::
+      (.W,2*(122880*P-440626)+3)::(.Z,1)::(.W,2*(14336*P-17402)+3)::
+      peelLeft [(.Z,1),(.W,1),(.O,1)] (p7GeoPeel P f x g l U),[(.O,0)]⟩ : Config) = _
+  simp only [p7GeoPeel,peelLeft,J1,J2,J3,J4,J5]
+  rw [K0]
+  rfl
+
+#print axioms phase7Restart_stack
+private theorem p7PowFourMod (k : Nat) : 4^(k+1)%6=4 := by
+  induction k with
+  | zero => decide
+  | succ k ih => rw [Nat.pow_succ,Nat.mul_mod,ih]
+
+/-- All seventh-restart scales at the stated depth are admissible
+    for the integer recharge subdivision. -/
+theorem p7RestartScaleMod (s t : Nat) (A : List Nat) :
+    (1024*arcPow (A++[s,t]))%6=4 := by
+  have E : (A++[s,t]).length=(A.length+1)+1 := by simp [Nat.add_assoc]
+  unfold arcPow
+  rw [E,Nat.mul_mod,p7PowFourMod]
+
+#print axioms p7RestartScaleMod
