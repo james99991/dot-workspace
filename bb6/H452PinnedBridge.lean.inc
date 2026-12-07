@@ -844,6 +844,16 @@ theorem pinnedFourEvenClockConsumesX {n : Nat} (a b c d k : Nat) (Q : List (TokL
 
 #print axioms pinnedFourEvenClockConsumesX
 
+theorem pinnedETallClockNeedsSevenEarlierB {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L)) (hm : s.mode=.mEL)
+    (j w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,j+2)::L) (hr : s.R=(.W,1)::(.O,1)::(.W,w)::R) :
+    ∃ i, i+7=n ∧ MacroAt i ⟨.mBR,(.O,j+3)::L,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,w+1)::R⟩ :=
+  eTallClockNeedsSevenEarlierB h macroReachCanonical macroReachGuarded ho hwide hm j w L R hl hr
+
+#print axioms pinnedETallClockNeedsSevenEarlierB
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

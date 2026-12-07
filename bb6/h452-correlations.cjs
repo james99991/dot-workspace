@@ -1101,3 +1101,16 @@ require("./h452-right-three-grid.cjs");
  assert.deepEqual(prepared.at(-1).l,[["Z",1],["O",1],...original]);
  console.log("H452: literal four-block blank recovery confirms 8552059→9184507; the smaller prepared clock exposes X at 14713");
 }
+
+{
+ let checked=0;
+ for(const j of [0,1,2,4])for(const w of [1,2,5,12]){
+  const L=[["W",39],["Z",2],["W",2],["O",2]], R=[["O",2],["W",3]];
+  const p=replayMacros(B,[["O",j+4],...L],[["O",1],["Z",1],["O",1],["Z",1],["W",w+1],...R],7);
+  assert.deepEqual(p.map(s=>s.q),[A,F,B,B,C,E,E]);
+  assert.deepEqual(p.at(-1).l,[["O",j+3],...L]);
+  assert.deepEqual(p.at(-1).r,[["W",2],["O",2],["W",w],...R]);
+  checked++;
+ }
+ console.log("H452: checked",checked,"prepared exact seven-step tall E clock paths");
+}

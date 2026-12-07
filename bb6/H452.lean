@@ -22206,4 +22206,268 @@ theorem evenLongClockConsumesX {n : Nat} (a b k : Nat) (Q : List (TokL × Nat))
 
 #print axioms evenLongClockRecoversX
 #print axioms evenLongClockConsumesX
+theorem eTallOnTwoWordClockNeedsC {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mEL) (j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,j+2)::L) (hr : s.R=(.W,1)::(.O,1)::R) :
+    ∃ i, i+2=n ∧ MacroAt i ⟨.mCL,(.O,1)::(.W,0)::(.O,j+2)::L,(.O,2)::R⟩ := by
+  obtain ⟨i,p,g,b,hi,hp,hE,hL,hR,hsum⟩ :=
+    eNonresetOHeadNeedsBareWord h canonical guarded hm (j+2) 1 1 L R hl hr
+  obtain rfl : g=0 := by omega
+  obtain rfl : b=0 := by omega
+  have hn : ¬ZeroRight ((.O,1)::R) := by rintro ⟨_,_,hh⟩; cases hh
+  obtain ⟨k,q,hk,hq,hc,hQL,hQR⟩ :=
+    eSingletonWordNoResetNeedsC hp canonical guarded hE _ _ hn hL hR
+  have hre := macroAtReach hq
+  have hQ := cWOneORightInverse q.R R 1 (by
+    have hg := guarded _ hre
+    rw [hc] at hg
+    exact cGuardRightO _ _ hg) (canonical _ hre).2 hQR
+  rcases q with ⟨m,T,S⟩
+  change m=.mCL at hc
+  change T=_ at hQL
+  change S=_ at hQ
+  subst m T S
+  exact ⟨k,by omega,hq⟩
+
+private theorem tallZeroToWordOne (U L : List (TokL × Nat)) (j : Nat)
+    (hv : validSideL U=true)
+    (h : pushZ1L U=(.W,0)::(.O,j+2)::L) : U=(.O,j+4)::L := by
+  rcases U with _ | ⟨⟨t,c⟩,U⟩
+  · cases h
+  cases t with
+  | W => cases h
+  | Z => cases h
+  | O =>
+    rcases c with _ | _ | c
+    · cases h
+    · have hU := pushOneWordExactTail 0 U _ h
+      change U=(.O,j+2)::L at hU
+      subst U
+      exact (adjacentL 1 (j+2) _ hv).elim
+    · change (.W,0)::(.O,c)::U=_ at h
+      have hh := (List.cons.inj h).2
+      cases hh
+      rfl
+
+set_option maxHeartbeats 2600000 in
+theorem bTwoWordTallNeedsBLongZero {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n) (hm : s.mode=.mBR)
+    (j : Nat) (L : List (TokL × Nat)) (d : Nat) (R : List (TokR × Nat))
+    (hl : s.L=(.O,1)::(.W,0)::(.O,j+2)::L) (hr : s.R=(.W,d)::R) :
+    ∃ i, i+1=n ∧ MacroAt i ⟨.mBR,(.O,j+4)::L,(.O,0)::(.Z,1)::(.W,d)::R⟩ := by
+  cases h with
+  | root => cases hr
+  | @next i p s hp hs =>
+    have hre := macroAtReach hp
+    have hv := (canonical _ hre).1
+    have hS (hm : p.mode=.mAR ∨ p.mode=.mFL) :=
+      shortAFBeforeObstruction hp canonical guarded (fun j hj u hu => ho j (by omega) u hu) hm
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hr; done)
+        | exact (ndRightPushOneNotWord _ _ _ hr).elim
+        | (obtain ⟨a,U,hU,ha⟩ := hS (Or.inl rfl)
+           change T=_ at hU
+           subst T
+           rcases ha with rfl | rfl
+           · change (.O,1)::U=_ at hl
+             have hU := (List.cons.inj hl).2
+             subst U
+             obtain ⟨k,Q,hQ⟩ := aZRightWordBelowOneIsLong hp canonical guarded rfl _ _ _ rfl _ _ rfl
+             cases hQ
+           · cases hl)
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (ndRightPushOneNotWord _ _ _ hr).elim
+        | (have hZ := pushTwoExactTail _ _ hl
+           have aux (c : Nat) (U V : List (TokL × Nat))
+               (hv : validSideL U=true)
+               (hZ : pushZL (c+1) U=(.W,0)::(.O,j+2)::V) :
+               c=0 ∧ U=(.O,j+4)::V := by
+             cases c with
+             | zero => exact ⟨rfl,tallZeroToWordOne _ _ j hv hZ⟩
+             | succ c => exact (selectorMultiZeroNotW c U ⟨_,_,hZ⟩).elim
+           obtain ⟨rfl,rfl⟩ := aux _ _ _ hv hZ
+           dsimp only at hr
+           rw [hr] at hp
+           exact ⟨i,rfl,hp⟩)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      exact (ndRightPushOneNotWord _ _ _ hr).elim
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      obtain ⟨a,U,hU,ha⟩ := hS (Or.inr rfl)
+      change T=_ at hU
+      subst T
+      rcases ha with rfl | rfl
+      · obtain ⟨_,hproj⟩ := fRightProj 0 U S s rfl hs
+        exact (ndRightPushOneNotWord _ _ _ (hproj.symm.trans hr)).elim
+      · obtain ⟨_,hproj⟩ := fRightProj 2 U S s rfl hs
+        exact (ndRightPushOneNotWord _ _ _ (hproj.symm.trans hr)).elim
+
+private theorem tallPushORThreeInv (S R : List (TokR × Nat)) :
+    pushOR 3 S=(.O,2)::R → S=R := by
+  intro h
+  rcases S with _ | ⟨⟨t,j⟩,S⟩
+  · exact (List.cons.inj h).2
+  cases t with
+  | O => simp [pushOR] at h
+  | W => exact (List.cons.inj h).2
+  | Z => exact (List.cons.inj h).2
+
+private theorem tallTailWRInv (d r : Nat) (S R : List (TokR × Nat))
+    (hv : validSideR ((.W,d)::S)=true)
+    (h : tailWR d S=(.W,r)::R) : d=r+1 ∧ S=R := by
+  cases d with
+  | zero =>
+    change S=_ at h
+    subst S
+    exact (adjacentWordR 0 r _ hv).elim
+  | succ d =>
+    change (.W,d)::S=_ at h
+    cases h
+    exact ⟨rfl,rfl⟩
+
+theorem eTallClockNeedsFourEarlierB {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n) (hm : s.mode=.mEL)
+    (j w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,j+2)::L) (hr : s.R=(.W,1)::(.O,1)::(.W,w)::R) :
+    ∃ i, i+4=n ∧ MacroAt i ⟨.mBR,(.O,j+4)::L,(.O,0)::(.Z,1)::(.W,w+1)::R⟩ := by
+  obtain ⟨i,hi,hC⟩ := eTallOnTwoWordClockNeedsC h canonical guarded hm j L ((.W,w)::R) hl hr
+  obtain ⟨k,d,S,hk,hB⟩ := cTwoWithRightThreeNeedsBWord hC canonical guarded
+    (fun z hz u hu => ho z (by omega) u hu) rfl _ _ rfl rfl
+  have hs := macroAtStepTo hB (hk.symm ▸ hC)
+  simp only [stepMacro,Option.some.injEq] at hs
+  have hR : pushOR 3 (tailWR d S)=(.O,2)::(.W,w)::R :=
+    congrArg GLCState.R hs
+  obtain ⟨hd,hS⟩ := tallTailWRInv d w S R (canonical _ (macroAtReach hB)).2 (tallPushORThreeInv _ _ hR)
+  subst d S
+  obtain ⟨a,ha,hA⟩ := bTwoWordTallNeedsBLongZero hB canonical guarded
+    (fun z hz u hu => ho z (by omega) u hu) rfl j L _ R rfl rfl
+  exact ⟨a,by omega,hA⟩
+
+#print axioms eTallClockNeedsFourEarlierB
+
+private theorem fTallLeftComesFromWordOne (j : Nat) (L T : List (TokL × Nat)) (R : List (TokR × Nat))
+    (s : Config) (hv : validSideL ((.O,0)::L)=true)
+    (hs : stepMacro ⟨.mFL,(.O,0)::L,R⟩=some s) (hl : s.L=(.O,j+4)::T) :
+    L=(.W,0)::(.O,j+1)::T := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · simp [stepMacro] at hs
+    subst s
+    simp at hl
+  cases t with
+  | O => simp [stepMacro] at hs
+  | W =>
+    simp [stepMacro] at hs
+    subst s
+    cases k with
+    | succ k => simp [tailWL,pushOL] at hl
+    | zero =>
+      rcases L with _ | ⟨⟨t,k⟩,L⟩
+      · simp [tailWL,pushOL] at hl
+      cases t with
+      | W => simp [tailWL,pushOL] at hl
+      | Z => simp [tailWL,pushOL] at hl
+      | O =>
+        simp [tailWL,pushOL] at hl
+        obtain ⟨hk,rfl⟩ := hl
+        have h0 : k=j+1 := by omega
+        simp [h0]
+  | Z =>
+    simp [stepMacro] at hs
+    subst s
+    cases k with
+    | succ k => simp [tailZL,pushOL] at hl
+    | zero =>
+      rcases L with _ | ⟨⟨t,k⟩,L⟩
+      · simp [tailZL,pushOL] at hl
+      cases t with
+      | W => simp [tailZL,pushOL] at hl
+      | Z => simp [tailZL,pushOL] at hl
+      | O =>
+        simp [tailZL,pushOL] at hl
+        obtain ⟨hk,rfl⟩ := hl
+        have hk' : k=j+3 := by omega
+        subst k
+        simp [validSideL] at hv
+
+private theorem tallZeroToHeadPair (U L : List (TokL × Nat)) (j : Nat)
+    (hv : validSideL U=true)
+    (h : pushZ1L U=(.W,0)::(.O,j+1)::L) : U=(.O,j+3)::L := by
+  rcases U with _ | ⟨⟨t,c⟩,U⟩
+  · cases h
+  cases t with
+  | W => cases h
+  | Z => cases h
+  | O =>
+    rcases c with _ | _ | c
+    · cases h
+    · have hU := pushOneWordExactTail 0 U _ h
+      change U=(.O,j+1)::L at hU
+      subst U
+      exact (adjacentL 1 (j+1) _ hv).elim
+    · change (.W,0)::(.O,c)::U=_ at h
+      have hh := (List.cons.inj h).2
+      cases hh
+      rfl
+
+theorem aTallWordOneNeedsEarlierBPair {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L)) (hm : s.mode=.mAR)
+    (j w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::(.W,0)::(.O,j+1)::L) (hr : s.R=(.O,0)::(.Z,0)::(.W,w)::R) :
+    ∃ i, i+1=n ∧ MacroAt i ⟨.mBR,(.O,j+3)::L,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,w)::R⟩ := by
+  obtain ⟨i,p,hi,hp,hP⟩ := aOneOneNeedsPairedBOrLongE h canonical guarded ho hm _ _ hl (by simp) hr
+  have hre := macroAtReach hp
+  have hstep := macroAtStepTo hp (hi.symm ▸ h)
+  cases hP with
+  | paired T S hT =>
+    have hT' := tallZeroToHeadPair T L j (canonical _ hre).1 hT
+    subst T
+    simp only [stepMacro,Option.some.injEq] at hstep
+    have hh := (congrArg GLCState.R hstep).trans hr
+    change (.O,0)::S=_ at hh
+    obtain rfl := (List.cons.inj hh).2
+    exact ⟨i,hi,hp⟩
+  | bareE d T S hT =>
+    obtain ⟨rfl,rfl⟩ := ndTailZToWord _ _ _ _ hT
+    exact (hwide i (by omega) _ hp (Or.inl trivial)).elim
+  | oneE d T S hT =>
+    obtain ⟨rfl,rfl⟩ := ndTailZToWord _ _ _ _ hT
+    exact (hwide i (by omega) _ hp (Or.inr (Or.inl trivial))).elim
+
+theorem eTallClockNeedsSevenEarlierB {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L)) (hm : s.mode=.mEL)
+    (j w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,j+2)::L) (hr : s.R=(.W,1)::(.O,1)::(.W,w)::R) :
+    ∃ i, i+7=n ∧ MacroAt i ⟨.mBR,(.O,j+3)::L,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,w+1)::R⟩ := by
+  obtain ⟨i,hi,hB⟩ := eTallClockNeedsFourEarlierB h canonical guarded ho hm j w L R hl hr
+  obtain ⟨k,T,hk,hF,hs⟩ := bOHeadLongRightZeroNeedsFOne hB canonical guarded
+    (fun z hz u hu => ho z (by omega) u hu) rfl ⟨j+4,L,rfl⟩ 0 _ rfl
+  have hT := fTallLeftComesFromWordOne j T L _ _ (canonical _ (macroAtReach hF)).1 hs rfl
+  subst T
+  obtain ⟨a,ha,hA⟩ := fLongRightZeroNeedsA hF canonical guarded
+    (fun z hz u hu => ho z (by omega) u hu) rfl _ 0 _ rfl rfl
+  obtain ⟨m,hm',hB'⟩ := aTallWordOneNeedsEarlierBPair hA canonical guarded
+    (fun z hz u hu => ho z (by omega) u hu) (fun z hz u hu => hwide z (by omega) u hu)
+    rfl j (w+1) L R rfl rfl
+  exact ⟨m,by omega,hB'⟩
+
+#print axioms eTallClockNeedsSevenEarlierB
 end BB6.H452
