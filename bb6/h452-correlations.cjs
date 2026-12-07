@@ -487,3 +487,20 @@ for(let t=1;t<=8;t++)for(let b=1;b<=5;b++){
  deeperZeroRoutes++;
 }
 console.log("H452: checked",deeperZeroRoutes,"bare E returns through the longer zero-leading route");
+
+// Immediate left inverse of the A self-sweep route. The predecessor
+// must insert Z2 at t=0, or add exactly one word to reach positive t.
+let selfInputChecks=0;
+for(let t=0;t<=6;t++)for(let h=2;h<=8;h+=2)for(let b=1;b<=3;b++){
+ const T=[["W",2],["O",2]], Q=[["Z",2],...T], rhs=[["W",h],["Z",1],["W",b]];
+ const wanted=[["O",1],...(t?[["W",t]]:[]),...Q];
+ const tail=t>=2?[["W",t-1],...Q]:Q;
+ const lb=t?[["O",2],...tail]:T;
+ const le=t?[["O",4],...tail]:[["O",2],["Z",1],...T];
+ for(const [q,l,r] of [[B,lb,[["O",t?1:2],["Z",1],...rhs]],[E,le,rhs]]){
+  const [a]=replayMacros(q,l,r,1);
+  assert.equal(a.q,A);assert.deepEqual(a.l,wanted);assert.deepEqual(a.r,rhs);
+  selfInputChecks++;
+ }
+}
+console.log("H452: checked",selfInputChecks,"prepared B/E inputs to the A self-sweep route");

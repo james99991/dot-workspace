@@ -285,6 +285,15 @@ theorem pinnedOddEWordBirthNeedsRefinedFrontier {n : Nat} {s : Config} (h : Macr
 #print axioms pinnedZeroLeadingThroughBOddNeedsEarlierCSweep
 #print axioms pinnedOddEWordBirthNeedsRefinedFrontier
 
+theorem pinnedASelfSweepRouteNeedsWordInput {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mAR) (t hW b w : Nat) (Q : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::tailWL t ((.Z,1)::(.W,w)::Q))
+    (hr : s.R=(.W,hW)::(.Z,0)::(.W,b)::R) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ WordSelfRouteInput t hW b w Q R p :=
+  aSelfSweepRouteNeedsWordInput h macroReachCanonical macroReachGuarded hm t hW b w Q R hl hr
+
+#print axioms pinnedASelfSweepRouteNeedsWordInput
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

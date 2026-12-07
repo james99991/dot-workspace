@@ -10532,4 +10532,156 @@ theorem oddEWordBirthNeedsRefinedFrontier {n : Nat} {s : Config} (h : MacroAt n 
   exact hc i hi u hu hC
 
 #print axioms oddEWordBirthNeedsRefinedFrontier
+
+/-- A nonempty long tail together with a W-headed right cannot be left by
+A's self-sweep (adjacent W records), C, or F. -/
+theorem aWordRightWithLeftTailComesFromBE {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mAR) (L : List (TokL × Nat)) (a b : TokL × Nat)
+    (hl : s.L=(.O,0)::a::b::L)
+    (d : Nat) (R : List (TokR × Nat)) (hr : s.R=(.W,d)::R) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ (p.mode=.mBR ∨ p.mode=.mEL) ∧ stepMacro p=some s := by
+  cases h with
+  | root => cases hm
+  | @next k p s hp hs =>
+    have hreach := macroAtReach hp
+    have hv := (canonical _ hreach).2
+    have hcno := cNoLongLeftFromRoot p hreach canonical guarded
+    have hzno := cNoZeroLeftFromRoot p hreach canonical guarded
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      dsimp only at hr
+      rw [hr] at hv
+      exact (adjacentWordR _ _ _ hv).elim
+    | mBR => exact ⟨k,_,rfl,hp,Or.inl rfl,hs⟩
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (hcno rfl ⟨_,_,rfl⟩).elim
+        | exact (hzno rfl ⟨_,_,rfl⟩).elim
+        | exact (pushOL3NotSingle _ _ hl).elim
+        | (simp at hl)
+    | mEL => exact ⟨k,_,rfl,hp,Or.inr rfl,hs⟩
+    | mFL => macro_cases hs into s <;> contradiction
+
+inductive WordSelfRouteInput (t h b w : Nat) (Q : List (TokL × Nat)) (R : List (TokR × Nat)) : Config → Prop
+  | bInsertZero : t=0 →
+      WordSelfRouteInput t h b w Q R ⟨.mBR,(.W,w)::Q,(.O,1)::(.Z,0)::(.W,h)::(.Z,0)::(.W,b)::R⟩
+  | bAddWord (p : Nat) : t=p+1 →
+      WordSelfRouteInput t h b w Q R ⟨.mBR,(.O,1)::tailWL p ((.Z,1)::(.W,w)::Q),(.O,0)::(.Z,0)::(.W,h)::(.Z,0)::(.W,b)::R⟩
+  | eInsertZero : t=0 →
+      WordSelfRouteInput t h b w Q R ⟨.mEL,(.O,1)::(.Z,0)::(.W,w)::Q,(.W,h)::(.Z,0)::(.W,b)::R⟩
+  | eAddWord (p : Nat) : t=p+1 →
+      WordSelfRouteInput t h b w Q R ⟨.mEL,(.O,3)::tailWL p ((.Z,1)::(.W,w)::Q),(.W,h)::(.Z,0)::(.W,b)::R⟩
+
+private theorem bWriteSelfRouteInverse (d t w : Nat) (L Q : List (TokL × Nat))
+    (hO : d=0 ∨ ¬OTop L)
+    (hZ : d=0 → ¬ZeroLeft L)
+    (hl : pushOL 1 (pushZL (d+1) L)=(.O,0)::tailWL t ((.Z,1)::(.W,w)::Q)) :
+    (t=0 ∧ d=1 ∧ L=(.W,w)::Q) ∨ ∃ p, t=p+1 ∧ d=0 ∧ L=(.O,1)::tailWL p ((.Z,1)::(.W,w)::Q) := by
+  have he := pushOL1SingleExposes _ _ hl
+  cases t with
+  | zero =>
+    change pushZL (d+1) L=(.Z,1)::(.W,w)::Q at he
+    rcases zeroTwoWordSource d w L Q hO he with ⟨rfl,h⟩ | ⟨rfl,h⟩
+    · exact (hZ rfl ⟨0,_,h⟩).elim
+    · exact Or.inl ⟨rfl,rfl,h⟩
+  | succ p =>
+    change pushZL (d+1) L=(.W,p)::(.Z,1)::(.W,w)::Q at he
+    obtain ⟨rfl,h⟩ := writeWordOverZTwoInverse d p L ((.W,w)::Q) he
+    exact Or.inr ⟨p,rfl,rfl,h⟩
+
+private theorem eWriteSelfRouteInverse (d t w : Nat) (L Q : List (TokL × Nat))
+    (hv : validSideL ((.O,d+1)::L)=true)
+    (hl : pushOL 1 (pushZ1L (tailOL d L))=(.O,0)::tailWL t ((.Z,1)::(.W,w)::Q)) :
+    (t=0 ∧ d=0 ∧ L=(.Z,0)::(.W,w)::Q) ∨
+      ∃ p, t=p+1 ∧ d=2 ∧ L=tailWL p ((.Z,1)::(.W,w)::Q) := by
+  have he := pushOL1SingleExposes _ _ hl
+  cases t with
+  | zero =>
+    change pushZ1L (tailOL d L)=(.Z,1)::(.W,w)::Q at he
+    cases d with
+    | zero =>
+      obtain hh | hh := zeroTwoWordSource 0 w L Q (Or.inl rfl) he
+      · exact Or.inl ⟨rfl,rfl,hh.2⟩
+      · omega
+    | succ d =>
+      change pushZ1L ((.O,d)::L)=_ at he
+      rcases d with _ | _ | d
+      · simp [pushZ1L] at he
+      · obtain ⟨k,T,hT⟩ := wLeftPositive 0 L
+        change pushWL 1 L=_ at he
+        rw [hT] at he
+        simp at he
+      · simp [pushZ1L] at he
+  | succ p =>
+    change pushZ1L (tailOL d L)=(.W,p)::(.Z,1)::(.W,w)::Q at he
+    obtain ⟨_,hd⟩ := writeWordOverZTwoInverse 0 p (tailOL d L) ((.W,w)::Q) he
+    obtain ⟨rfl,rfl⟩ := tailOToTwoWord d L _ hv hd
+    exact Or.inr ⟨p,rfl,rfl,rfl⟩
+
+theorem aSelfSweepRouteNeedsWordInput {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mAR) (t hW b w : Nat) (Q : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::tailWL t ((.Z,1)::(.W,w)::Q))
+    (hr : s.R=(.W,hW)::(.Z,0)::(.W,b)::R) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ WordSelfRouteInput t hW b w Q R p := by
+  obtain ⟨a,c,T,hT⟩ := zeroWordHasTwoEntries t w Q
+  have hL : s.L=(.O,0)::a::c::T := hl.trans (congrArg (fun T => (.O,0)::T) hT)
+  obtain ⟨i,p,hi,hp,hmode,hs⟩ := aWordRightWithLeftTailComesFromBE h canonical guarded hm T a c hL hW _ hr
+  have hreach := macroAtReach hp
+  have hbad := root_not_bad_b_zero_write _ hreach canonical guarded
+  have hz := bZeroLeftFromRoot _ hreach guarded
+  have he := eRightFromRoot _ hreach guarded
+  have hv := (canonical _ hreach).1
+  rcases p with ⟨m,L,S⟩
+  rcases hmode with hmP | hmP
+  · change m=.mBR at hmP
+    subst m
+    macro_cases hs into s <;> try contradiction
+    all_goals first
+      | (simp at hr; done)
+      | (rw [hT] at hl
+         simp at hl
+         done)
+      | (dsimp only at hr
+         rw [hr] at hp hbad hz
+         have hAux (d : Nat)
+             (hb : ¬BadBZeroWrite ⟨.mBR,L,(.O,d)::(.Z,0)::(.W,hW)::(.Z,0)::(.W,b)::R⟩)
+             (hz : (.mBR : ListCounterMode)=.mBR → ZeroLeft L →
+                ∃ n Rt, (.O,d)::(.Z,0)::(.W,hW)::(.Z,0)::(.W,b)::R = (.O,n+1)::Rt)
+             (hl : pushOL 1 (pushZL (d+1) L) = (.O,0)::tailWL t ((.Z,1)::(.W,w)::Q)) :
+             (t=0 ∧ d=1 ∧ L=(.W,w)::Q) ∨ ∃ p, t=p+1 ∧ d=0 ∧ L=(.O,1)::tailWL p ((.Z,1)::(.W,w)::Q) := by
+           have hO : d=0 ∨ ¬OTop L := by
+             cases d with
+             | zero => exact Or.inl rfl
+             | succ d => exact Or.inr fun ho => hb ⟨rfl,ho,_,_,rfl⟩
+           have hZ : d=0 → ¬ZeroLeft L := by
+             rintro rfl h
+             obtain ⟨n,S,hS⟩ := hz rfl h
+             simp at hS
+           exact bWriteSelfRouteInverse d t w L Q hO hZ hl
+         rcases hAux _ hbad hz hl with ⟨ht,rfl,rfl⟩ | ⟨p,ht,rfl,rfl⟩
+         · exact ⟨i,_,hi,hp,.bInsertZero ht⟩
+         · exact ⟨i,_,hi,hp,.bAddWord p ht⟩)
+  · change m=.mEL at hmP
+    subst m
+    macro_cases hs into s <;> try contradiction
+    all_goals first
+      | exact (pushOneNeverRightZero _ _ _ hr).elim
+      | (obtain ⟨j,U,hU⟩ := startsO_pushOne _
+         dsimp only at hr
+         rw [hr] at hU
+         cases hU)
+      | (dsimp only at hr
+         rw [hr] at hp
+         rcases eWriteSelfRouteInverse _ t w _ Q hv hl with ⟨ht,rfl,rfl⟩ | ⟨p,ht,rfl,rfl⟩
+         · exact ⟨i,_,hi,hp,.eInsertZero ht⟩
+         · exact ⟨i,_,hi,hp,.eAddWord p ht⟩)
+
+#print axioms aSelfSweepRouteNeedsWordInput
 end BB6.H452
