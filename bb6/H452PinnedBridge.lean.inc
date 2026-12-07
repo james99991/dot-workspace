@@ -219,6 +219,27 @@ theorem pinnedAPreparatoryEarlierOddBOrE {n : Nat} {s : Config} (h : MacroAt n s
 
 #print axioms pinnedAPreparatoryEarlierOddBOrE
 
+theorem pinnedNoAlternatingBClock {n m : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n) : ¬ AlternatingBClock m s :=
+  noAlternatingBClock h macroReachCanonical macroReachGuarded ho
+
+theorem pinnedShortFWordOneOddNeedsEarlierC {n : Nat} {s t : Config}
+    (h : MacroAt n s) (hs : stepMacro s = some t)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : ∀ i < n, ∀ u, MacroAt i u → ¬ HasPairObstruction u.L)
+    (hword : ∀ i < n, ∀ u, MacroAt i u → ¬ HasWideZeroWord u.L)
+    (he : ∀ i < n, ∀ u, MacroAt i u → u.mode = .mEL →
+      ∀ a L, u.L = a::L → ¬ HasWordRunMatch OneOddSelector L)
+    (hm : s.mode = .mFL)
+    (hscope : ∀ a b L, s.L = a::b::L → ¬ HasWordRunMatch OneOddSelector L)
+    (hfound : HasWordRunMatch OneOddSelector t.L) :
+    ∃ i u, i<n ∧ MacroAt i u ∧ CWordSupportFrontier u :=
+  shortFWordOneOddNeedsEarlierC h hs macroReachCanonical macroReachGuarded
+    ho hpair hword he hm hscope hfound
+
+#print axioms pinnedNoAlternatingBClock
+#print axioms pinnedShortFWordOneOddNeedsEarlierC
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

@@ -7368,7 +7368,7 @@ private theorem ePushOneOrZeroCannotLong (R T : List (TokR × Nat)) (j : Nat)
   obtain ⟨k,S,rfl⟩ := hw
   constructor <;> simp [pushOR,pushZ1R]
 
-/-- A left left-tail selected by the F-pair inverse cannot coexist with a
+/-- A left tail selected by the F-pair inverse cannot coexist with a
 long right O at A. The right-only property is used on the earlier prefix. -/
 theorem aCriticalFPairNoLongRight {n : Nat} {s : Config} (h : MacroAt n s)
     (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
@@ -7646,4 +7646,983 @@ theorem criticalBPairSourceHasOddOneHead {n : Nat} {s : Config} (h : MacroAt n s
       exact hW.elim
 
 #print axioms criticalBPairSourceHasOddOneHead
+
+private theorem pushWNonempty (k : Nat) (L : List (TokL × Nat)) (h : L ≠ []) :
+    pushWL k L ≠ [] := by
+  cases k with
+  | zero => exact h
+  | succ k => obtain ⟨j,T,he⟩ := wLeftPositive k L; rw [he]; simp
+
+private theorem aWordSweepLeftNonempty (k : Nat) (L : List (TokL × Nat)) (h : OTop L) :
+    pushWL k (pushZ1L (pushOL 1 L)) ≠ [] := by
+  obtain ⟨j,T,rfl⟩ := h
+  apply pushWNonempty
+  cases j with
+  | zero => obtain ⟨v,S,h⟩ := wLeftPositive 0 T; change pushWL 1 T ≠ []; rw [h]; simp
+  | succ j => simp [pushOL,pushZ1L]
+
+/-- At every blank-reachable B with empty left, the right begins at least
+two ones. Such a B can only have just popped the last left one from C. -/
+theorem bEmptyRightLongFromRoot (s : Config) (h : MacroReach s)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (hm : s.mode = .mBR) (hl : s.L=[]) : ∃ c R, s.R=(.O,c+1)::R := by
+  cases h with
+  | root => simp [macroRoot] at hl
+  | @next p s hp hs =>
+    have hAL := aLeftFromRoot p hp
+    have hg := guarded _ hp
+    rcases p with ⟨m,L,R⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (aWordSweepLeftNonempty _ _ (hAL rfl) hl).elim
+        | (obtain ⟨k,T,hT⟩ := oPushPositive 0 L
+           change pushOL 1 L = [] at hl
+           rw [hT] at hl
+           cases hl)
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (obtain ⟨k,T,hT⟩ := oPushPositive 1 _
+           rw [hT] at hl
+           cases hl)
+        | (simp at hl)
+    | mCL =>
+      obtain ⟨k,T,rfl⟩ := cGuardRightO L R hg
+      macro_cases hs into s <;> try contradiction
+      exact ⟨k,T,rfl⟩
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (obtain ⟨k,T,hT⟩ := oPushPositive 0 _
+           rw [hT] at hl
+           cases hl)
+        | (obtain ⟨k,T,hT⟩ := oPushPositive 2 _
+           rw [hT] at hl
+           cases hl)
+        | (simp at hl)
+
+private theorem pushAnyOneOnEWord (R : List (TokR × Nat)) (h : WTop R) :
+    (∃ T, pushOR 1 R=(.O,0)::T) ∧ (∃ T, pushOR 1 (pushZ1R R)=(.O,0)::T) := by
+  obtain ⟨k,T,rfl⟩ := h
+  exact ⟨⟨_,rfl⟩,⟨_,rfl⟩⟩
+
+/-- At a blank-reachable C with empty left, the right begins exactly
+one one. This has no short A/F premise. -/
+theorem cEmptyRightOneFromRoot (s : Config) (h : MacroReach s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (hm : s.mode = .mCL) (hl : s.L=[]) : ∃ R, s.R=(.O,0)::R := by
+  cases h with
+  | root => cases hm
+  | @next p s hp hs =>
+    have hcno := cNoLongLeftFromRoot p hp canonical guarded
+    have hb := bEmptyRightLongFromRoot p hp guarded
+    have hw := eRightFromRoot p hp guarded
+    rcases p with ⟨m,L,R⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      obtain ⟨k,T,hT⟩ := oPushPositive 0 L
+      change pushOL 1 L = [] at hl
+      rw [hT] at hl
+      cases hl
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (change L = [] at hl
+           obtain ⟨c,T,hT⟩ := hb rfl hl
+           cases hT)
+        | (obtain ⟨k,T,hT⟩ := oPushPositive 1 _
+           rw [hT] at hl
+           cases hl)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals exact (hcno rfl ⟨0,_,rfl⟩).elim
+    | mEL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (pushAnyOneOnEWord _ (hw rfl)).1
+        | exact (pushAnyOneOnEWord _ (hw rfl)).2
+    | mFL => macro_cases hs into s <;> contradiction
+
+#print axioms bEmptyRightLongFromRoot
+#print axioms cEmptyRightOneFromRoot
+
+private theorem threeMiddleOnesCore : ∀ r : Fin 22, ∀ a b : Bool,
+    (let x := dfaStep r 1
+     let w := if a then dfaStepW x else dfaStepW (dfaStepW x)
+     let y := dfaStep (dfaStep (dfaStep w 1) 1) 1
+     let z := if b then dfaStepW y else dfaStepW (dfaStepW y)
+     z=2 ∨ z=4) := by decide
+
+private theorem threeMiddleOnesStates (R : List (TokR × Nat)) (k d j : Nat) :
+    dfaR ((.W,k)::(.O,2)::(.W,d)::(.O,j)::R)=2 ∨
+    dfaR ((.W,k)::(.O,2)::(.W,d)::(.O,j)::R)=4 := by
+  obtain ⟨r,hr⟩ := rightRunIsOne j R
+  let f (z : Fin 22) :=
+    dfaStepRec (dfaStep (dfaStep (dfaStep (dfaStepRec z TokR.W d) 1) 1) 1) TokR.W k
+  change f (dfaR ((.O,j)::R)) = 2 ∨ f (dfaR ((.O,j)::R)) = 4
+  rw [hr]
+  cases k <;> cases d
+  · exact threeMiddleOnesCore r true true
+  · exact threeMiddleOnesCore r false true
+  · exact threeMiddleOnesCore r true false
+  · exact threeMiddleOnesCore r false false
+
+private theorem aRejectsStatesTwoFour : ∀ l : Fin 8, ∀ r : Fin 22, (r=2 ∨ r=4) →
+    accMode .mAR l r=false := by decide
+
+theorem aGuardNoWordOverThreeWord (L : List (TokL × Nat)) (R : List (TokR × Nat)) (k d j : Nat) :
+    accMode .mAR (dfaL L) (dfaR ((.W,k)::(.O,2)::(.W,d)::(.O,j)::R))=false :=
+  aRejectsStatesTwoFour _ _ (threeMiddleOnesStates R k d j)
+
+private theorem bEmptyRejectsOverThreeWords (R : List (TokR × Nat)) (c k d j : Nat) :
+    accMode .mBR (dfaL []) (dfaR ((.O,c)::(.W,k)::(.O,2)::(.W,d)::(.O,j)::R))=false := by
+  have hr := threeMiddleOnesStates R k d j
+  let r := dfaR ((.W,k)::(.O,2)::(.W,d)::(.O,j)::R)
+  change accMode .mBR 0 (dfaStepRec r .O c) = false
+  rcases c with _ | _ | c
+  · exact bEmptyRejectsOverTwoWordsCore r 0 hr
+  · exact bEmptyRejectsOverTwoWordsCore r 1 hr
+  · by_cases hp : c%2 == 0
+    · simpa [dfaStepRec,hp] using bEmptyRejectsOverTwoWordsCore r 2 hr
+    · simpa [dfaStepRec,hp] using bEmptyRejectsOverTwoWordsCore r 3 hr
+
+/-- On the short prefix, the A right precursor that could manufacture
+an even W/O at F cannot occur with a single O on the left. -/
+theorem aOneNoRightThreeWord {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode = .mAR) (L : List (TokL × Nat)) (d v : Nat) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::L) (hr : s.R=(.O,2)::(.W,d)::(.O,v)::R) : False := by
+  cases h with
+  | root => cases hm
+  | @next k p s hp hs =>
+    have hreach := macroAtReach hp
+    have hcno := cNoLongLeftFromRoot p hreach canonical guarded
+    have hzno := cNoZeroLeftFromRoot p hreach canonical guarded
+    have hCE := cEmptyRightOneFromRoot p hreach canonical guarded
+    have hEW := eRightFromRoot p hreach guarded
+    have hRV := rightLanguageBeforeObstruction hp canonical guarded (fun i hi u hu => ho i (by omega) u hu)
+    have hG := guarded _ hreach
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      dsimp only at hr
+      rw [hr] at hG
+      rw [aGuardNoWordOverThreeWord] at hG
+      contradiction
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hr; done)
+        | (dsimp only at hr
+           rw [hr] at hRV
+           exact bZThenLongOImpossible _ _ _ _ hRV)
+        | (dsimp only at hr
+           rw [hr] at hG
+           rw [bEmptyRejectsOverThreeWords] at hG
+           contradiction)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (hcno rfl ⟨_,_,rfl⟩).elim
+        | exact (hzno rfl ⟨_,_,rfl⟩).elim
+        | exact (pushOL3NotSingle _ _ hl).elim
+        | (obtain ⟨U,hU⟩ := hCE rfl rfl
+           dsimp only at hU hr
+           rw [hU] at hr
+           simp at hr)
+    | mEL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (ePushOneOrZeroCannotLong _ _ _ (hEW rfl)).1 hr
+        | exact (ePushOneOrZeroCannotLong _ _ _ (hEW rfl)).2 hr
+        | (obtain ⟨w,T,hT⟩ := hEW rfl
+           change S = _ at hT
+           subst S
+           simp at hr)
+    | mFL => macro_cases hs into s <;> contradiction
+
+#print axioms aOneNoRightThreeWord
+
+private theorem pushOneWordLongInverse (d v : Nat) (R Rt : List (TokR × Nat))
+    (h : pushWR 1 R=(.W,d+1)::(.O,v)::Rt) : R=(.W,d)::(.O,v)::Rt := by
+  rcases R with _ | ⟨⟨t,k⟩,R⟩
+  · simp [pushWR] at h
+  cases t with
+  | O => simp [pushWR] at h
+  | Z => simp [pushWR] at h
+  | W =>
+    simp [pushWR] at h
+    obtain ⟨rfl,rfl⟩ := h
+    rfl
+
+private theorem aWriteEvenRightWord (c d v : Nat) (R Rt : List (TokR × Nat))
+    (hv : validSideR ((.O,c)::R)=true)
+    (h : pushZ1R (tailOR c R)=(.W,d+1)::(.O,v)::Rt) :
+    c=2 ∧ R=(.W,d)::(.O,v)::Rt := by
+  rcases c with _ | _ | _ | c
+  · exact (writeZeroOnNonOneIsNoW R (notOAfterO 0 R hv) ⟨d+1,_,h⟩).elim
+  · simp [pushZ1R,tailOR] at h
+  · exact ⟨rfl,pushOneWordLongInverse d v R Rt h⟩
+  · change (TokR.W,0)::(.O,c)::R = _ at h
+    simp at h
+
+private theorem bWriteEvenRightWord (e d v : Nat) (R Rt : List (TokR × Nat))
+    (h : pushZ1R (pushOR 1 (tailWR e R))=(.W,d+1)::(.O,v)::Rt) :
+    e=0 ∧ R=(.O,0)::(.W,d)::(.O,v)::Rt := by
+  cases e with
+  | succ e => simp [tailWR,pushOR,pushZ1R] at h
+  | zero =>
+    change pushZ1R (pushOR 1 R)=_ at h
+    rcases R with _ | ⟨⟨t,k⟩,R⟩
+    · simp [pushOR,pushZ1R] at h
+    cases t with
+    | Z => simp [pushOR,pushZ1R] at h
+    | W => simp [pushOR,pushZ1R] at h
+    | O =>
+      cases k with
+      | zero => exact ⟨rfl,congrArg (fun T => (.O,0)::T) (pushOneWordLongInverse d v R Rt h)⟩
+      | succ k =>
+        change (TokR.W,0)::(.O,k)::R = _ at h
+        simp at h
+
+private theorem bRejectsFour : ∀ l : Fin 8, accMode .mBR l 4=false := by decide
+
+private theorem twoOnesOverTwoFourCore : ∀ r : Fin 22, ∀ k : Fin 3,
+    (r=2 ∨ r=4) →
+    (match k.val with
+    | 0 => dfaStep (dfaStep r 1) 1
+    | 1 => dfaStep (dfaStep (dfaStep r 1) 1) 1
+    | _ => dfaStep (dfaStep (dfaStep (dfaStep r 1) 1) 1) 1) = 4 := by decide
+
+private theorem bGuardOneOverOneWord (L : List (TokL × Nat)) (R : List (TokR × Nat)) (c d v : Nat)
+    (h : accMode .mBR (dfaL L) (dfaR ((.O,c)::(.W,0)::(.O,0)::(.W,d)::(.O,v)::R))=true) :
+    c=0 := by
+  have hr := twoWordRightStates R 0 d v
+  let r := dfaR ((.W,0)::(.O,0)::(.W,d)::(.O,v)::R)
+  change accMode .mBR (dfaL L) (dfaStepRec r .O c)=true at h
+  cases c with
+  | zero => rfl
+  | succ c =>
+    have he : dfaStepRec r .O (c+1)=4 := by
+      cases c with
+      | zero => exact twoOnesOverTwoFourCore r 0 hr
+      | succ c =>
+        by_cases hp : c%2 == 0
+        · simpa [dfaStepRec,hp] using twoOnesOverTwoFourCore r 1 hr
+        · simpa [dfaStepRec,hp] using twoOnesOverTwoFourCore r 2 hr
+    rw [he,bRejectsFour] at h
+    contradiction
+
+
+inductive BEvenWordRBody (d v : Nat) (R : List (TokR × Nat)) : Config → Prop
+  | start (L : List (TokL × Nat)) :
+      BEvenWordRBody d v R ⟨.mBR,L,(.O,0)::(.W,0)::(.O,0)::(.W,d)::(.O,v)::R⟩
+
+/-- Only B can produce the even right word of an F with left O1 on the
+short prefix. Its right clock reads O1/W1/O1 and a remaining W/O suffix. -/
+theorem fOneEvenRightWordNeedsB {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode = .mFL) (L : List (TokL × Nat)) (d v : Nat) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::L) (hr : s.R=(.W,d+1)::(.O,v)::R) :
+    ∃ i t, i+1=n ∧ MacroAt i t ∧ BEvenWordRBody d v R t ∧ stepMacro t = some s := by
+  cases h with
+  | root => cases hm
+  | @next k p s hp hs =>
+    have hprefix : NoAShortObstructionBefore k := fun i hi u hu => ho i (by omega) u hu
+    have hre := macroAtReach hp
+    have hv := (canonical _ hre).2
+    have hg := guarded _ hre
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      obtain ⟨rfl,rfl⟩ := aWriteEvenRightWord _ d v _ R hv hr
+      exact (aOneNoRightThreeWord hp canonical guarded hprefix rfl L d v R hl rfl).elim
+    | mBR =>
+      have hstep := hs
+      macro_cases hs into s <;> try contradiction
+      have hAux (c e : Nat) (Tl : List (TokL × Nat)) (Rt : List (TokR × Nat))
+          (hg : accMode .mBR (dfaL Tl) (dfaR ((.O,c)::(.W,e)::Rt))=true)
+          (hr : pushZ1R (pushOR 1 (tailWR e Rt))=(.W,d+1)::(.O,v)::R) :
+          e=0 ∧ Rt=(.O,0)::(.W,d)::(.O,v)::R ∧ c=0 := by
+        obtain ⟨rfl,rfl⟩ := bWriteEvenRightWord e d v Rt R hr
+        exact ⟨rfl,rfl,bGuardOneOverOneWord _ _ _ _ _ hg⟩
+      obtain ⟨he,hR,hc⟩ := hAux _ _ _ _ hg hr
+      subst_vars
+      exact ⟨k,_,rfl,hp,.start _,hstep⟩
+    | mCL => macro_cases hs into s <;> contradiction
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      obtain ⟨a,T',hL,ha⟩ := shortAFBeforeObstruction hp canonical guarded hprefix (Or.inr rfl)
+      change T = _ at hL
+      subst T
+      rcases ha with rfl | rfl <;> macro_cases hs into s <;> contradiction
+
+#print axioms fOneEvenRightWordNeedsB
+
+private theorem bNonOnesOverWordPairCore : ∀ l : Fin 8, ∀ r : Fin 22, (r=2 ∨ r=4) →
+    accMode .mBR 0 (dfaStep r 1)=false ∧
+    accMode .mBR (rStepW l) (dfaStep r 1)=false ∧
+    accMode .mBR (rPush l 0) (dfaStep r 1)=false ∧
+    accMode .mBR (rPush (rPush l 0) 0) (dfaStep r 1)=false := by decide
+
+private theorem bEvenWordBodyNeedsO (d v : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : accMode .mBR (dfaL L) (dfaR ((.O,0)::(.W,0)::(.O,0)::(.W,d)::(.O,v)::R))=true) :
+    OTop L := by
+  let r := dfaR ((.W,0)::(.O,0)::(.W,d)::(.O,v)::R)
+  have hr := twoWordRightStates R 0 d v
+  change accMode .mBR (dfaL L) (dfaStep r 1)=true at h
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · change accMode .mBR 0 (dfaStep r 1)=true at h
+    rw [(bNonOnesOverWordPairCore 0 r hr).1] at h; contradiction
+  have hh := bNonOnesOverWordPairCore (dfaL L) r hr
+  cases t with
+  | O => exact ⟨k,L,rfl⟩
+  | W =>
+    change accMode .mBR (rStepW (dfaL L)) (dfaStep r 1)=true at h
+    rw [hh.2.1] at h
+    contradiction
+  | Z =>
+    cases k with
+    | zero =>
+      change accMode .mBR (rPush (dfaL L) 0) (dfaStep r 1)=true at h
+      rw [hh.2.2.1] at h
+      contradiction
+    | succ k =>
+      change accMode .mBR (rPush (rPush (dfaL L) 0) 0) (dfaStep r 1)=true at h
+      rw [hh.2.2.2] at h
+      contradiction
+
+def EvenOTop (L : List (TokL × Nat)) : Prop :=
+  ∃ k T, L=(.O,k+1)::T ∧ k%2=0
+
+private theorem oddOTopOfO (k : Nat) (L : List (TokL × Nat))
+    (h : OddOTop ((.O,k)::L)) : k%2=0 := by
+  obtain ⟨j,T,he,hj⟩ := h
+  have hh := (Prod.mk.inj (List.cons.inj he).1).2
+  exact hh.symm ▸ hj
+
+/-- On this B/F/B return the original B must have an even O head
+if the later B has an odd O head. The pinned guard forces an O head
+at the original B, independently of any induction hypothesis. -/
+theorem bEvenWordBodyLeftParity (d v : Nat) (s f t : Config) (R : List (TokR × Nat))
+    (hb : BEvenWordRBody d v R s)
+    (hg : accMode s.mode (dfaL s.L) (dfaR s.R)=true)
+    (hs : stepMacro s=some f) (hf : stepMacro f=some t) (ht : OddOTop t.L) :
+    EvenOTop s.L := by
+  cases hb with
+  | start L =>
+    obtain ⟨k,T,rfl⟩ := bEvenWordBodyNeedsO d v L R hg
+    cases k with
+    | zero =>
+      have he : f=⟨.mFL,(.O,0)::(.Z,0)::(.O,0)::T,(.W,d+1)::(.O,v)::R⟩ :=
+        (Option.some.inj hs).symm
+      subst f
+      have ht' : t=⟨.mBR,(.O,1)::T,(.O,0)::(.W,d+1)::(.O,v)::R⟩ :=
+        (Option.some.inj hf).symm
+      subst t
+      have hbad := oddOTopOfO 1 T ht
+      omega
+    | succ k =>
+      cases k with
+      | zero => exact ⟨0,T,rfl,rfl⟩
+      | succ k =>
+        have he : f=⟨.mFL,(.O,0)::(.W,0)::(.O,k)::T,(.W,d+1)::(.O,v)::R⟩ :=
+          (Option.some.inj hs).symm
+        subst f
+        have ht' : t=⟨.mBR,(.O,k+3)::T,(.O,0)::(.W,d+1)::(.O,v)::R⟩ :=
+          (Option.some.inj hf).symm
+        subst t
+        have hparity := oddOTopOfO (k+3) T ht
+        exact ⟨k+1,T,rfl,by omega⟩
+
+theorem aPreparatoryEarlierEvenBOrE {n : Nat} {s : Config} (h : MacroAt n s) (ha : ABuildsBothOddSweep s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n) :
+    ∃ i t, MacroAt i t ∧ ((i+1=n ∧ EBeforeAPreparesBothOdd t) ∨ (i+5=n ∧
+      ∃ d v R, d%2=0 ∧ BEvenWordRBody d v R t ∧ EvenOTop t.L)) := by
+  obtain ⟨i,t,ht,hb | he⟩ := aPreparatoryEarlierCriticalBOrE h ha canonical guarded ho
+  · exact ⟨i,t,ht,Or.inl hb⟩
+  · obtain ⟨hi,hcrit⟩ := he
+    have hoi : NoAShortObstructionBefore i := fun j hj u hu => ho j (by omega) u hu
+    have hodd := criticalBPairSourceHasOddOneHead ht hcrit canonical guarded hoi
+    cases hcrit with
+    | source d v L R hd hL =>
+      obtain ⟨k,T,hk,hF,hFB⟩ := bRightWordMustComeFromFOne ht canonical guarded hoi rfl (d+1) _ rfl
+      have hok : NoAShortObstructionBefore k := fun j hj u hu => ho j (by omega) u hu
+      obtain ⟨j,p,hj,hp,hB,hBF⟩ := fOneEvenRightWordNeedsB hF canonical guarded hok rfl T d v R rfl rfl
+      exact ⟨j,p,hp,Or.inr ⟨by omega,d,v,R,hd,hB,bEvenWordBodyLeftParity d v p _ _ R
+        hB (guarded _ (macroAtReach hp)) hBF hFB hodd⟩⟩
+
+#print axioms aPreparatoryEarlierEvenBOrE
+
+private theorem longOddMiddleStates (R : List (TokR × Nat)) (k q d v : Nat) (hq : q%2=0) :
+    dfaR ((.W,k)::(.O,q+2)::(.W,d)::(.O,v)::R)=2 ∨
+    dfaR ((.W,k)::(.O,q+2)::(.W,d)::(.O,v)::R)=4 := by
+  have he : dfaStepRec (dfaR ((.W,d)::(.O,v)::R)) .O (q+2) =
+      dfaStepRec (dfaR ((.W,d)::(.O,v)::R)) .O 2 := by simp [dfaStepRec,hq]
+  change dfaStepRec (dfaStepRec _ .O (q+2)) .W k=2 ∨
+    dfaStepRec (dfaStepRec _ .O (q+2)) .W k=4
+  rw [he]
+  exact threeMiddleOnesStates R k d v
+
+private theorem aGuardNoWordOverLongOddWord (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (k q d v : Nat) (hq : q%2=0) :
+    accMode .mAR (dfaL L) (dfaR ((.W,k)::(.O,q+2)::(.W,d)::(.O,v)::R))=false :=
+  aRejectsStatesTwoFour _ _ (longOddMiddleStates R k q d v hq)
+
+private theorem bEmptyRejectsOverLongOddWords (R : List (TokR × Nat))
+    (c k q d v : Nat) (hq : q%2=0) :
+    accMode .mBR (dfaL []) (dfaR ((.O,c)::(.W,k)::(.O,q+2)::(.W,d)::(.O,v)::R))=false := by
+  have hr := longOddMiddleStates R k q d v hq
+  let r := dfaR ((.W,k)::(.O,q+2)::(.W,d)::(.O,v)::R)
+  change accMode .mBR 0 (dfaStepRec r .O c) = false
+  rcases c with _ | _ | c
+  · exact bEmptyRejectsOverTwoWordsCore r 0 hr
+  · exact bEmptyRejectsOverTwoWordsCore r 1 hr
+  · by_cases hp : c%2 == 0
+    · simpa [dfaStepRec,hp] using bEmptyRejectsOverTwoWordsCore r 2 hr
+    · simpa [dfaStepRec,hp] using bEmptyRejectsOverTwoWordsCore r 3 hr
+
+theorem aOneNoRightLongOddWord {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode = .mAR) (L : List (TokL × Nat)) (q d v : Nat) (R : List (TokR × Nat)) (hq : q%2=0)
+    (hl : s.L=(.O,0)::L) (hr : s.R=(.O,q+2)::(.W,d)::(.O,v)::R) : False := by
+  cases h with
+  | root => cases hm
+  | @next k p s hp hs =>
+    have hreach := macroAtReach hp
+    have hcno := cNoLongLeftFromRoot p hreach canonical guarded
+    have hzno := cNoZeroLeftFromRoot p hreach canonical guarded
+    have hCE := cEmptyRightOneFromRoot p hreach canonical guarded
+    have hEW := eRightFromRoot p hreach guarded
+    have hRV := rightLanguageBeforeObstruction hp canonical guarded (fun i hi u hu => ho i (by omega) u hu)
+    have hG := guarded _ hreach
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      dsimp only at hr
+      rw [hr] at hG
+      rw [aGuardNoWordOverLongOddWord _ _ _ _ _ _ hq] at hG
+      contradiction
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hr; done)
+        | (dsimp only at hr
+           rw [hr] at hRV
+           exact bZThenLongOImpossible _ _ _ _ hRV)
+        | (dsimp only at hr
+           rw [hr] at hG
+           rw [bEmptyRejectsOverLongOddWords _ _ _ _ _ _ hq] at hG
+           contradiction)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (hcno rfl ⟨_,_,rfl⟩).elim
+        | exact (hzno rfl ⟨_,_,rfl⟩).elim
+        | exact (pushOL3NotSingle _ _ hl).elim
+        | (obtain ⟨U,hU⟩ := hCE rfl rfl
+           dsimp only at hU hr
+           rw [hU] at hr
+           simp at hr)
+    | mEL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (ePushOneOrZeroCannotLong _ _ _ (hEW rfl)).1 hr
+        | exact (ePushOneOrZeroCannotLong _ _ _ (hEW rfl)).2 hr
+        | (obtain ⟨w,T,hT⟩ := hEW rfl
+           change S = _ at hT
+           subst S
+           simp at hr)
+    | mFL => macro_cases hs into s <;> contradiction
+
+
+private theorem pushWOneBeforeOInverse (m d v : Nat) (R Rt : List (TokR × Nat))
+    (h : pushWR 1 R=(.W,0)::(.O,m)::(.W,d)::(.O,v)::Rt) :
+    R=(.O,m)::(.W,d)::(.O,v)::Rt := by
+  rcases R with _ | ⟨⟨t,k⟩,R⟩
+  · simp [pushWR] at h
+  cases t with
+  | W => simp [pushWR] at h
+  | Z => simp [pushWR] at h
+  | O => exact (List.cons.inj h).2
+
+private theorem aWriteWordOverClockInverse (c m d v : Nat) (R Rt : List (TokR × Nat))
+    (hv : validSideR ((.O,c)::R)=true)
+    (h : pushZ1R (tailOR c R)=(.W,0)::(.O,m)::(.W,d)::(.O,v)::Rt) :
+    c=m+3 ∧ R=(.W,d)::(.O,v)::Rt := by
+  rcases c with _ | _ | _ | c
+  · exact (writeZeroOnNonOneIsNoW R (notOAfterO 0 R hv) ⟨0,_,h⟩).elim
+  · simp [pushZ1R,tailOR] at h
+  · have he := pushWOneBeforeOInverse m d v R Rt h
+    subst R
+    exact (adjacentR _ _ _ hv).elim
+  · change (TokR.W,0)::(.O,c)::R = _ at h
+    have hh := (Prod.mk.inj (List.cons.inj (List.cons.inj h).2).1).2
+    exact ⟨by omega,(List.cons.inj (List.cons.inj h).2).2⟩
+
+private theorem bWriteWordOverClockInverse (e m d v : Nat) (R Rt : List (TokR × Nat))
+    (hv : validSideR ((.W,e)::R)=true)
+    (h : pushZ1R (pushOR 1 (tailWR e R))=(.W,0)::(.O,m)::(.W,d)::(.O,v)::Rt) :
+    e=0 ∧ R=(.O,m+1)::(.W,d)::(.O,v)::Rt := by
+  cases e with
+  | succ e => simp [tailWR,pushOR,pushZ1R] at h
+  | zero =>
+    change pushZ1R (pushOR 1 R)=_ at h
+    rcases R with _ | ⟨⟨t,k⟩,R⟩
+    · simp [pushOR,pushZ1R] at h
+    cases t with
+    | Z => simp [pushOR,pushZ1R] at h
+    | W => simp [pushOR,pushZ1R] at h
+    | O =>
+      cases k with
+      | zero =>
+        have he := pushWOneBeforeOInverse m d v R Rt h
+        subst R
+        simp [validSideR] at hv
+      | succ k =>
+        change (TokR.W,0)::(.O,k)::R = _ at h
+        have hh := (Prod.mk.inj (List.cons.inj (List.cons.inj h).2).1).2
+        subst k
+        exact ⟨rfl,congrArg (fun T => (.O,m+1)::T) (List.cons.inj (List.cons.inj h).2).2⟩
+
+inductive EvenClockFTail : List (TokL × Nat) → Prop
+  | x (L : List (TokL × Nat)) : EvenClockFTail ((.Z,0)::(.O,0)::L)
+  | oneWord (j : Nat) (L : List (TokL × Nat)) : j%2=0 →
+      EvenClockFTail ((.W,0)::(.O,j)::L)
+
+private theorem evenClockFTailToCritical (L : List (TokL × Nat)) (h : EvenClockFTail L) :
+    CriticalFPairTail L := by
+  cases h with
+  | x L => exact .x L
+  | oneWord j L hj => exact .oneWord j L hj
+
+private theorem fPairCanMakeEvenOOnlyCritical (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (s : Config) (hv : validSideL ((.O,0)::L)=true)
+    (hs : stepMacro ⟨.mFL,(.O,0)::L,R⟩=some s) (h : EvenOTop s.L) :
+    EvenClockFTail L := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · simp [stepMacro] at hs
+    subst s
+    obtain ⟨j,T,he,_⟩ := h
+    simp at he
+  cases t with
+  | O => simp [stepMacro] at hs
+  | Z =>
+    simp [stepMacro] at hs
+    subst s
+    have hv' := validAfterOZ 0 k L hv
+    obtain ⟨j,T,he,hj⟩ := h
+    cases k with
+    | succ k => simp [tailZL,pushOL] at he
+    | zero =>
+      rcases L with _ | ⟨⟨t,d⟩,L⟩
+      · simp [tailZL,pushOL] at he
+      cases t with
+      | Z => simp [tailZL,pushOL] at he
+      | W => simp [tailZL,pushOL] at he
+      | O =>
+        cases d with
+        | zero => exact .x _
+        | succ d => simp [validSideL] at hv'
+  | W =>
+    simp [stepMacro] at hs
+    subst s
+    obtain ⟨j,T,he,hj⟩ := h
+    cases k with
+    | succ k => simp [tailWL,pushOL] at he; omega
+    | zero =>
+      rcases L with _ | ⟨⟨t,d⟩,L⟩
+      · simp [tailWL,pushOL] at he; omega
+      cases t with
+      | Z => simp [tailWL,pushOL] at he; omega
+      | W => simp [tailWL,pushOL] at he; omega
+      | O =>
+        change (TokL.O,d+3)::L = (TokL.O,j+1)::T at he
+        have hd := (Prod.mk.inj (List.cons.inj he).1).2
+        exact .oneWord d L (by omega)
+
+#print axioms fPairCanMakeEvenOOnlyCritical
+
+private theorem bOnlyOAtEvenMiddleOddResult (d v m : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hm : m%2=1)
+    (h : accMode .mBR (dfaL L) (dfaR ((.O,0)::(.W,0)::(.O,m+1)::(.W,d)::(.O,v)::R))=true) :
+    OTop L := by
+  rcases m with _ | m
+  · omega
+  · have hm' : m%2=0 := by omega
+    let r := dfaR ((.W,0)::(.O,m+2)::(.W,d)::(.O,v)::R)
+    have hr : r=2 ∨ r=4 := longOddMiddleStates R 0 m d v hm'
+    change accMode .mBR (dfaL L) (dfaStep r 1)=true at h
+    rcases L with _ | ⟨⟨t,k⟩,L⟩
+    · change accMode .mBR 0 (dfaStep r 1)=true at h
+      rw [(bNonOnesOverWordPairCore 0 r hr).1] at h; contradiction
+    have hh := bNonOnesOverWordPairCore (dfaL L) r hr
+    cases t with
+    | O => exact ⟨k,L,rfl⟩
+    | W =>
+      change accMode .mBR (rStepW (dfaL L)) (dfaStep r 1)=true at h
+      rw [hh.2.1] at h
+      contradiction
+    | Z =>
+      cases k with
+      | zero =>
+        change accMode .mBR (rPush (dfaL L) 0) (dfaStep r 1)=true at h
+        rw [hh.2.2.1] at h
+        contradiction
+      | succ k =>
+        change accMode .mBR (rPush (rPush (dfaL L) 0) 0) (dfaStep r 1)=true at h
+        rw [hh.2.2.2] at h
+        contradiction
+
+private theorem bOnlyOneAtEvenMiddleOddResult (c d v m : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hm : m%2=1)
+    (h : accMode .mBR (dfaL L) (dfaR ((.O,c)::(.W,0)::(.O,m+1)::(.W,d)::(.O,v)::R))=true) : c=0 := by
+  rcases m with _ | m
+  · omega
+  · have hm' : m%2=0 := by omega
+    let r := dfaR ((.W,0)::(.O,m+2)::(.W,d)::(.O,v)::R)
+    have hr : r=2 ∨ r=4 := longOddMiddleStates R 0 m d v hm'
+    change accMode .mBR (dfaL L) (dfaStepRec r .O c)=true at h
+    cases c with
+    | zero => rfl
+    | succ c =>
+      have he : dfaStepRec r .O (c+1)=4 := by
+        cases c with
+        | zero => exact twoOnesOverTwoFourCore r 0 hr
+        | succ c =>
+          by_cases hp : c%2 == 0
+          · simpa [dfaStepRec,hp] using twoOnesOverTwoFourCore r 1 hr
+          · simpa [dfaStepRec,hp] using twoOnesOverTwoFourCore r 2 hr
+      rw [he,bRejectsFour] at h
+      contradiction
+
+private theorem bClockEarlierUsesOneAndO (c : Nat) (L T : List (TokL × Nat))
+    (hb : c=0 ∨ ¬OTop L) (hl : pushOL 1 (pushZL (c+1) L)=(.O,0)::T)
+    (hT : EvenClockFTail T) : c=0 ∧ OTop L := by
+  have he := pushOL1SingleExposes _ _ hl
+  have hcrit := evenClockFTailToCritical _ hT
+  cases c with
+  | zero =>
+    refine ⟨rfl,?_⟩
+    change pushZ1L L = T at he
+    have h : EvenClockFTail (pushZ1L L) := he.symm ▸ hT
+    rcases L with _ | ⟨⟨t,j⟩,L⟩
+    · cases h
+    cases t with
+    | O => exact ⟨j,L,rfl⟩
+    | Z =>
+      change EvenClockFTail ((.Z,j+1)::L) at h
+      cases h
+    | W =>
+      change EvenClockFTail ((.Z,0)::(.W,j)::L) at h
+      cases h
+  | succ c =>
+    exact (criticalPairFromManyZeros c _ (hb.resolve_left (by omega)) (he.symm ▸ hcrit)).elim
+
+private theorem clockFlipFromB (k m d v : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (f t : Config)
+    (hv : validSideL ((.O,k)::L)=true)
+    (hs : stepMacro ⟨.mBR,(.O,k)::L,(.O,0)::(.W,0)::(.O,m+1)::(.W,d)::(.O,v)::R⟩=some f)
+    (hf : stepMacro f=some t) :
+    ∃ T, t.L=(.O,k+1)::T := by
+  let rightF : List (TokR × Nat) := (.W,0)::(.O,m)::(.W,d)::(.O,v)::R
+  cases k with
+  | zero =>
+    have he : f=⟨.mFL,(.O,0)::(.Z,0)::(.O,0)::L,rightF⟩ := (Option.some.inj hs).symm
+    subst f
+    exact ⟨L,(congrArg GLCState.L (Option.some.inj hf)).symm⟩
+  | succ k =>
+    cases k with
+    | zero =>
+      have he : f=⟨.mFL,pushOL 1 (pushWL 1 L),rightF⟩ := (Option.some.inj hs).symm
+      have hh : pushOL 1 (pushWL 1 L) = (.O,0)::pushWL 1 L := by
+        obtain ⟨c,T,hT⟩ := wLeftPositive 0 L
+        rw [hT]
+        rfl
+      rw [hh] at he
+      subst f
+      rcases L with _ | ⟨⟨t,j⟩,L⟩
+      · exact ⟨[],(congrArg GLCState.L (Option.some.inj hf)).symm⟩
+      cases t with
+      | O => exact (adjacentL _ _ _ hv).elim
+      | Z => exact ⟨_,(congrArg GLCState.L (Option.some.inj hf)).symm⟩
+      | W => exact ⟨_,(congrArg GLCState.L (Option.some.inj hf)).symm⟩
+    | succ k =>
+      have he : f=⟨.mFL,(.O,0)::(.W,0)::(.O,k)::L,rightF⟩ := (Option.some.inj hs).symm
+      subst f
+      exact ⟨L,(congrArg GLCState.L (Option.some.inj hf)).symm⟩
+
+#print axioms clockFlipFromB
+
+private theorem clockFSource {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode = .mFL) (L : List (TokL × Nat)) (m d v : Nat) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::L) (hr : s.R=(.W,0)::(.O,m)::(.W,d)::(.O,v)::R)
+    (hcrit : m%2=0 → EvenClockFTail L) :
+    ∃ i T, i+1=n ∧ MacroAt i ⟨.mBR,T,(.O,0)::(.W,0)::(.O,m+1)::(.W,d)::(.O,v)::R⟩ ∧
+      OTop T ∧ stepMacro ⟨.mBR,T,(.O,0)::(.W,0)::(.O,m+1)::(.W,d)::(.O,v)::R⟩=some s := by
+  cases h with
+  | root => cases hm
+  | @next k p s hp hs =>
+    have hprefix : NoAShortObstructionBefore k := fun i hi u hu => ho i (by omega) u hu
+    have hreach := macroAtReach hp
+    have hv := (canonical _ hreach).2
+    have hg := guarded _ hreach
+    have hno := root_not_bad_b_zero_write _ hreach canonical guarded
+    rcases p with ⟨phase,T,S⟩
+    cases phase with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      obtain ⟨rfl,rfl⟩ := aWriteWordOverClockInverse _ m d v _ R hv hr
+      by_cases hpar : m%2=0
+      · exact (aCriticalFPairNoLongRight hp canonical guarded hprefix rfl L (m+2) _ hl
+          (evenClockFTailToCritical _ (hcrit hpar)) rfl).elim
+      · exact (aOneNoRightLongOddWord hp canonical guarded hprefix rfl L (m+1) d v R
+          (by omega) hl rfl).elim
+    | mBR =>
+      have hstep := hs
+      macro_cases hs into s <;> try contradiction
+      have hAux (c e : Nat) (T : List (TokL × Nat)) (Rt : List (TokR × Nat))
+          (hg : accMode .mBR (dfaL T) (dfaR ((.O,c)::(.W,e)::Rt))=true)
+          (hv : validSideR ((.O,c)::(.W,e)::Rt)=true)
+          (hno : ¬ BadBZeroWrite ⟨.mBR,T,(.O,c)::(.W,e)::Rt⟩)
+          (hr : pushZ1R (pushOR 1 (tailWR e Rt))=(.W,0)::(.O,m)::(.W,d)::(.O,v)::R)
+          (hl : pushOL 1 (pushZL (c+1) T)=(.O,0)::L) :
+          e=0 ∧ Rt=(.O,m+1)::(.W,d)::(.O,v)::R ∧ c=0 ∧ OTop T := by
+        have hv' : validSideR ((.W,e)::Rt)=true := by simpa [validSideR] using hv
+        obtain ⟨rfl,rfl⟩ := bWriteWordOverClockInverse e m d v Rt R hv' hr
+        have hout : c=0 ∧ OTop T := by
+          by_cases hpar : m%2=0
+          · have hc : c=0 ∨ ¬OTop T := by
+              cases c with
+              | zero => exact Or.inl rfl
+              | succ c => exact Or.inr fun hT => hno ⟨rfl,hT,_,_,rfl⟩
+            exact bClockEarlierUsesOneAndO c T L hc hl (hcrit hpar)
+          · have hm : m%2=1 := by omega
+            have hc := bOnlyOneAtEvenMiddleOddResult c d v m T R hm hg
+            subst c
+            exact ⟨rfl,bOnlyOAtEvenMiddleOddResult d v m T R hm hg⟩
+        exact ⟨rfl,rfl,hout.1,hout.2⟩
+      obtain ⟨he,hR,hc,hT⟩ := hAux _ _ _ _ hg hv hno hr hl
+      subst_vars
+      exact ⟨k,_,rfl,hp,hT,hstep⟩
+    | mCL => macro_cases hs into s <;> contradiction
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      obtain ⟨a,T',hL,ha⟩ := shortAFBeforeObstruction hp canonical guarded hprefix (Or.inr rfl)
+      change T = _ at hL
+      subst T
+      rcases ha with rfl | rfl <;> macro_cases hs into s <;> contradiction
+
+/-- A forbidden B clock carries opposite parities on the left O head and
+on the middle right O. The inductive statement keeps the entire suffix. -/
+inductive AlternatingBClock : Nat → Config → Prop
+  | shape (m k d v : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      k%2=(m+1)%2 →
+      AlternatingBClock m ⟨.mBR,(.O,k)::L,(.O,0)::(.W,0)::(.O,m)::(.W,d)::(.O,v)::R⟩
+
+private theorem earlierAlternatingBClock {n m : Nat} {s : Config} (h : MacroAt n s)
+    (hc : AlternatingBClock m s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n) :
+    ∃ i t, i+2=n ∧ MacroAt i t ∧ AlternatingBClock (m+1) t := by
+  cases hc with
+  | shape k d v L R hpar =>
+    obtain ⟨i,T,hi,hF,hFB⟩ := bRightWordMustComeFromFOne h canonical guarded ho rfl 0 _ rfl
+    let f : Config := ⟨.mFL,(.O,0)::T,(.W,0)::(.O,m)::(.W,d)::(.O,v)::R⟩
+    change MacroAt i f at hF
+    have hcrit (hm : m%2=0) : EvenClockFTail T := by
+      have hk : k%2=1 := by omega
+      have hEven : EvenOTop ((.O,k)::L) := by
+        cases k with
+        | zero => omega
+        | succ k => exact ⟨k,L,rfl,by omega⟩
+      exact fPairCanMakeEvenOOnlyCritical T f.R _ (canonical _ (macroAtReach hF)).1 hFB hEven
+    have hoi : NoAShortObstructionBefore i := fun j hj u hu => ho j (by omega) u hu
+    obtain ⟨j,U,hj,hB,hO,hBF⟩ := clockFSource hF canonical guarded hoi rfl T m d v R rfl rfl hcrit
+    obtain ⟨a,V,rfl⟩ := hO
+    obtain ⟨W,hW⟩ := clockFlipFromB a m d v V R f _ (canonical _ (macroAtReach hB)).1 hBF hFB
+    have ha := (Prod.mk.inj (List.cons.inj hW).1).2
+    exact ⟨j,_,by omega,hB,.shape (m+1) a d v V R (by omega)⟩
+
+/-- The synchronized wrong parity is impossible: both the middle count and
+the pair clock are allowed to vary. Pulling back two steps flips both counts'
+parities, so induction on macro time rules out the whole infinite family. -/
+theorem noAlternatingBClock {n m : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n) : ¬ AlternatingBClock m s := by
+  induction n using Nat.strongRecOn generalizing m s with
+  | ind n ih =>
+    intro hc
+    obtain ⟨i,t,hi,ht,hc'⟩ := earlierAlternatingBClock h hc canonical guarded ho
+    exact ih i (by omega) ht (fun j hj u hu => ho j (by omega) u hu) hc'
+
+/-- The preparatory A branch no longer needs a B-origin assumption.
+Its only surviving source in the short prefix is the earlier bare E row. -/
+theorem aPreparatoryEarlierEBare {n : Nat} {s : Config} (h : MacroAt n s) (ha : ABuildsBothOddSweep s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n) :
+    ∃ i t, i+1=n ∧ MacroAt i t ∧ EBeforeAPreparesBothOdd t := by
+  obtain ⟨i,t,ht,he | hb⟩ := aPreparatoryEarlierEvenBOrE h ha canonical guarded ho
+  · exact ⟨i,t,he.1,ht,he.2⟩
+  · obtain ⟨hi,d,v,R,hd,hB,hL⟩ := hb
+    have hoi : NoAShortObstructionBefore i := fun j hj u hu => ho j (by omega) u hu
+    cases hB with
+    | start L =>
+      obtain ⟨j,T,rfl,hj⟩ := hL
+      exact (noAlternatingBClock ht canonical guarded hoi (.shape 0 (j+1) d v T R (by omega))).elim
+
+#print axioms noAlternatingBClock
+#print axioms aPreparatoryEarlierEBare
+
+/-- Right parity after adding exactly a words to the initial E right clock. -/
+def CWordClockAfter (a : Nat) (R : List (TokR × Nat)) : Prop :=
+  (∃ n Rt, R=(.O,n+1)::Rt ∧ a%2=0) ∨
+    (∃ d v Rt, R=(.O,0)::(.W,d)::(.O,v)::Rt ∧ (d+a)%2=1)
+
+private theorem cWordClockInverse (a d v : Nat) (R Rt : List (TokR × Nat))
+    (ho : StartsO R) (hv : validSideR R=true)
+    (hr : pushZ1R (pushOR 1 R)=(.W,d)::(.O,v)::Rt) (he : (d+a)%2=0) :
+    CWordClockAfter a R := by
+  obtain ⟨k,S,rfl⟩ := ho
+  cases k with
+  | zero =>
+    change pushWR 1 S = _ at hr
+    rcases S with _ | ⟨⟨t,c⟩,S⟩
+    · simp [pushWR] at hr
+    cases t with
+    | O => exact (adjacentR _ _ _ hv).elim
+    | Z => simp [pushWR] at hr
+    | W =>
+      change (TokR.W,c+1)::S = _ at hr
+      have hd := (Prod.mk.inj (List.cons.inj hr).1).2
+      have hs := (List.cons.inj hr).2
+      subst S
+      exact Or.inr ⟨c,v,Rt,rfl,by omega⟩
+  | succ k =>
+    change (TokR.W,0)::(.O,k)::S = _ at hr
+    have hd := (Prod.mk.inj (List.cons.inj hr).1).2
+    exact Or.inl ⟨k,S,rfl,by omega⟩
+
+inductive CInitialOrBareWordClock (L : List (TokL × Nat)) : Config → Prop
+  | direct (R : List (TokR × Nat)) : CWordClockAfter 0 R →
+      CInitialOrBareWordClock L ⟨.mCL,(.O,1)::L,R⟩
+  | strip (k : Nat) (R : List (TokR × Nat)) : CWordClockAfter (k+1) R →
+      CInitialOrBareWordClock L ⟨.mCL,(.O,1)::(.W,k)::L,R⟩
+
+/-- Odd W/O at an E boundary hasn't passed any reset and can have come
+through at most one bare word record since the C entry. -/
+theorem eOddWordRightNeedsCEntry {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (hm : s.mode = .mEL) (w v : Nat) (Rt : List (TokR × Nat))
+    (hr : s.R=(.W,w)::(.O,v)::Rt) (hw : w%2=0) :
+    ∃ i t, i<n ∧ MacroAt i t ∧ CInitialOrBareWordClock s.L t := by
+  cases h with
+  | root => cases hm
+  | @next k p s hp hs =>
+    have hreach := macroAtReach hp
+    have hcno := cNoLongLeftFromRoot p hreach canonical guarded
+    have hg := guarded _ hreach
+    have hv := (canonical _ hreach).2
+    have hW := eRightFromRoot p hreach guarded
+    rcases p with ⟨phase,L,R⟩
+    cases phase with
+    | mAR => macro_cases hs into s <;> contradiction
+    | mBR => macro_cases hs into s <;> contradiction
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (hcno rfl ⟨0,_,rfl⟩).elim
+        | exact ⟨k,_,by omega,hp,.direct R (cWordClockInverse 0 w v R Rt (cGuardRightO _ _ hg) hv hr (by omega))⟩
+    | mEL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (eResetNotWordOverOne _ _ _ _ _ (hW rfl) hr).elim
+        | (rename_i _ e T
+           obtain ⟨d,hR,hd⟩ := eBareWRightInverse e w v R Rt (hW rfl) hr
+           subst R
+           obtain ⟨i,S,hi,hC,hS⟩ := eWordOverWordComesFromC hp canonical guarded
+           have hreachC := macroAtReach hC
+           exact ⟨i,_,by omega,hC,.strip e S (cWordClockInverse (e+1) d v S Rt
+              (cGuardRightO _ _ (guarded _ hreachC)) (canonical _ hreachC).2 hS (by omega))⟩)
+    | mFL => macro_cases hs into s <;> contradiction
+
+def CZBeforePreparatory (s : Config) : Prop :=
+  ∃ k L, (k>0 ∨ ¬OddOTop L) ∧ CInitialOrBareWordClock ((.Z,1)::(.W,k)::L) s
+
+/-- On a pair-free short prefix the aligned A hazard reduces entirely to C:
+the one-strip C case, or a zero-leading endpoint with the same right clock. -/
+theorem bothOddSweepNeedsEarlierC {n : Nat} {s : Config} (h : MacroAt n s) (ha : ABothOddSweep s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : ∀ i < n, ∀ u, MacroAt i u → ¬ HasPairObstruction u.L) :
+    ∃ i t, i<n ∧ MacroAt i t ∧ (CBuildsBothOddSweep t ∨ CZBeforePreparatory t) := by
+  obtain ⟨i,u,hi,hu,hA | hC⟩ := reachableBothOddSweepNeedsAOrC h ha canonical guarded ho
+  · have hoi : NoAShortObstructionBefore i := fun j hj v hv => ho j (by omega) v hv
+    obtain ⟨j,e,hj,he,hE⟩ := aPreparatoryEarlierEBare hu hA canonical guarded hoi
+    cases hE with
+    | pair d v L R hd hL =>
+      have hbad : HasPairObstruction ((.Z,2)::(.O,0)::L) := Or.inl (Or.inl (by decide))
+      exact (hpair j (by omega) _ he hbad).elim
+    | word d v w L R hd hL =>
+      obtain ⟨k,t,hk,ht,hclock⟩ := eOddWordRightNeedsCEntry he canonical guarded rfl d v R rfl hd
+      exact ⟨k,t,by omega,ht,Or.inr ⟨w,L,hL,hclock⟩⟩
+  · exact ⟨i,u,by omega,hu,Or.inl hC⟩
+
+#print axioms eOddWordRightNeedsCEntry
+#print axioms bothOddSweepNeedsEarlierC
+
+def CWordSupportFrontier (t : Config) : Prop :=
+  CBuildsBothOddSweep t ∨ CZBeforePreparatory t ∨ CSweepTo EEvenWordGrowth t ∨ CSweepTo EThreeOddPayload t
+
+/-- On the established scope/short prefix, the short F word creation can
+only be caused by an earlier C boundary, including the two right-clock cases. -/
+theorem shortFWordOneOddNeedsEarlierC {n : Nat} {s t : Config}
+    (h : MacroAt n s) (hs : stepMacro s = some t)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : ∀ i < n, ∀ u, MacroAt i u → ¬ HasPairObstruction u.L)
+    (hword : ∀ i < n, ∀ u, MacroAt i u → ¬ HasWideZeroWord u.L)
+    (he : ∀ i < n, ∀ u, MacroAt i u → u.mode = .mEL →
+      ∀ a L, u.L = a::L → ¬ HasWordRunMatch OneOddSelector L)
+    (hm : s.mode = .mFL)
+    (hscope : ∀ a b L, s.L = a::b::L → ¬ HasWordRunMatch OneOddSelector L)
+    (hfound : HasWordRunMatch OneOddSelector t.L) :
+    ∃ i u, i<n ∧ MacroAt i u ∧ CWordSupportFrontier u := by
+  obtain ⟨i,hi,u,hu,hF⟩ :=
+    shortFWordOneOddNeedsEarlierFrontier h hs canonical guarded ho hpair hword he hm hscope hfound
+  rcases hF with hA | hG | h3
+  · have hoi : NoAShortObstructionBefore i := fun j hj v hv => ho j (by omega) v hv
+    obtain ⟨j,p,hj,hp,hC | hZ⟩ := bothOddSweepNeedsEarlierC hu hA canonical guarded hoi
+      (fun j hj v hv => hpair j (by omega) v hv)
+    · exact ⟨j,p,by omega,hp,Or.inl hC⟩
+    · exact ⟨j,p,by omega,hp,Or.inr (Or.inl hZ)⟩
+  · exact ⟨i,u,hi,hu,Or.inr (Or.inr (Or.inl hG))⟩
+  · exact ⟨i,u,hi,hu,Or.inr (Or.inr (Or.inr h3))⟩
+
+#print axioms shortFWordOneOddNeedsEarlierC
 end BB6.H452

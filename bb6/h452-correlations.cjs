@@ -382,3 +382,44 @@ for(const l of smallTails){
  if(found)pairLeftHits++;
 }
 console.log("H452: checked",pairLeftInverses,"left-selector pair transports, including",pairLeftHits,"matching prepared cases");
+
+// Literal check of the coupled B clock with arbitrary test counts. On
+// the B/F/B return the left O grows by one and the middle right O shrinks
+// by one; the wrong-parity family is therefore preserved by pullback.
+let clockParityChecks=0, clockWrongChecks=0;
+for(let a=1;a<=8;a++)for(let m=2;m<=9;m++)for(let d=1;d<=7;d+=2){
+ const r=[["O",1],["W",1],["O",m],["W",d],["O",2]];
+ const [f,b]=replayMacros(B,[["O",a]],r,2);
+ assert.equal(f.q,F);assert.equal(b.q,B);
+ assert.deepEqual(f.r,[["W",1],["O",m-1],["W",d],["O",2]]);
+ assert.deepEqual(b.r,[["O",1],...f.r]);
+ assert.equal(b.l[0][1],a+1);
+ assert.equal((a+m)%2,(b.l[0][1]+b.r[2][1])%2);
+ clockParityChecks++;
+ if((a+m)%2)clockWrongChecks++;
+}
+console.log("H452: checked",clockParityChecks,"prepared B-clock transports, including",clockWrongChecks,"opposite-parity cases");
+
+// Zero-leading endpoint with the same right-word clock. Test both direct
+// and one-strip entries, and both source patterns for the right clock.
+let zeroClockChecks=0, zeroClockMatches=0;
+for(let a=0;a<=5;a++)for(let d=1;d<=6;d++)for(let shape=0;shape<2;shape++){
+ const left=[["O",2],...(a?[["W",a]]:[]),["Z",2],["W",2],["O",2]];
+ const right=shape?[["O",1],["W",d],["O",2]]:[["O",d+1]];
+ const count=shape?d+1+a:1+a;
+ const trace=replayMacros(C,left,right,a?3:2);
+ const e=trace.at(-2),prep=trace.at(-1);
+ assert.equal(e.q,E);assert.equal(prep.q,A);
+ assert.deepEqual(e.l,[["Z",2],["W",2],["O",2]]);
+ assert.deepEqual(prep.l,[["O",1],["W",2],["O",2]]);
+ assert.deepEqual(e.r,[["W",count],["O",shape?2:d]]);
+ assert.deepEqual(prep.r,[["O",1],...e.r]);
+ zeroClockChecks++;
+ if(count%2===1){
+  const t=replayMacros(C,left,right,a?8:7).at(-1);
+  assert(t.l.some(([token,n],i)=>token==="Z"&&n>=2&&is(t.l,i+1,"W")&&
+    t.l[i+1][1]%2===0&&is(t.l,i+2,"O",1)));
+  zeroClockMatches++;
+ }
+}
+console.log("H452: checked",zeroClockChecks,"zero-leading C clock routes,",zeroClockMatches,"through even-word growth");

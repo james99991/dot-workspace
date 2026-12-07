@@ -6,7 +6,35 @@ const sample = Number(process.argv[2] ?? 1000000);
 if (!Number.isSafeInteger(sample) || sample < 1) throw Error("positive safe-integer sample required");
 const is = (xs,i,t,n) => xs[i]?.[0]===t && (n===undefined||xs[i][1]===n);
 const U = (xs,i) => is(xs,i,"W") && xs[i][1]%2===0 && is(xs,i+1,"O") && xs[i+1][1]%2===1;
-const out = { selector:{}, earlier:{}, cLeft:{}, examples:{} };
+const out = { selector:{}, earlier:{}, cLeft:{}, cZeroLeft:{}, cClockFrontier:{}, examples:{} };
+const wordClock=(r,k)=>is(r,0,"O")&&(r[0][1]>=2&&k%2===0||
+  r[0][1]===1&&is(r,1,"W")&&is(r,2,"O")&&(k+r[1][1])%2===0);
+const X=(l,i)=>is(l,i,"Z",1)&&is(l,i+1,"O",1);
+function cFrontier(s) {
+  const {q,l,r}=s;
+  if (q!==2 || !is(l,0,"O",2)) return [];
+  const found=[];
+  if(is(l,1,"W")&&is(l,2,"O")&&
+      (l[2][1]===4&&U(l,3)||l[2][1]>=5&&l[2][1]%2===1)&&wordClock(r,l[1][1]))
+    found.push("one-strip odd build");
+  const z = is(l,1,"W")?2:1, k=z===2?l[1][1]:0;
+  if (is(l,z,"Z",2)&&is(l,z+1,"W")&&
+      (l[z+1][1]>1||!is(l,z+2,"O")||l[z+2][1]%2===0)) {
+    if(wordClock(r,k)) found.push("zero-leading preparation");
+    else found.push("zero-leading wrong right clock");
+  }
+  for (let i=1;i<l.length;){
+    if(is(l,i,"O",2)&&is(l,i+1,"Z",1)&&U(l,i+2))found.push("sweep even growth");
+    let j=i;
+    if(is(l,j,"O",1))j++;
+    if(X(l,j)&&(U(l,j+2)||is(l,j+2,"Z",1)&&U(l,j+3)))found.push("sweep even growth");
+    if(is(l,j,"Z",1)&&is(l,j+1,"W",3)&&is(l,j+2,"O")&&l[j+2][1]%2===1)found.push("sweep W3");
+    if(is(l,i,"W"))i++;
+    else if(is(l,i,"O",1)&&is(l,i+1,"W"))i+=2;
+    else break;
+  }
+  return [...new Set(found)];
+}
 let state=start(), ticks=1, history=[];
 function record(kind,key,i,s,at=ticks){
   const k=kind+"/"+key;
@@ -15,6 +43,12 @@ function record(kind,key,i,s,at=ticks){
 }
 for(let i=0;i<sample;i++){
   const {q,l,r}=state;
+  for(const name of cFrontier(state)){
+    if(name==="zero-leading wrong right clock"){
+      const k=is(l,1,"W")?l[1][1]:0;
+      record("cZeroLeft",`strip ${k%2?"odd":"even"}; right ${r[0]?.join("")}`,i,state);
+    }else record("cClockFrontier",name,i,state);
+  }
   if(q===0&&is(l,0,"O",1)&&is(r,0,"O",1)&&is(r,1,"W")&&r[1][1]%2===1&&is(r,2,"O")){
     const kind=is(l,1,"W",1)&&is(l,2,"O",1)?"W1 O1":is(l,1,"Z",1)&&is(l,2,"O",1)&&is(l,3,"Z",2)?"X Z2":l.length===1?"empty":"other";
     record("selector",kind,i,state);
