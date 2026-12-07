@@ -835,6 +835,19 @@ theorem pinnedEvenLongClockConsumesX {n : Nat} (a b k : Nat) (Q : List (TokL × 
 
 #print axioms pinnedEvenLongClockConsumesX
 
+theorem pinnedArbitraryEvenClockConsumesX {n : Nat} (a b k : Nat)
+    (R : List Nat) (T : List (TokL × Nat))
+    (hR : ClockBudget 8 (b::R))
+    (h : MacroAt n ⟨.mEL,(.O,2)::(.W,k)::T,
+      (.W,1)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,b)::corePack R⟩) :
+    ∃ d S, clockSweep 8 (b::R)=d::S ∧
+      MacroAt (n+fullClockCount R.length) ⟨.mAR,(.O,0)::(.W,k+1)::T,
+        (.O,0)::(.Z,0)::(.W,2*a+2)::(.O,1)::(.W,d)::corePack S⟩ ∧
+      ClockQuiet ((.W,k)::T) n (fullClockCount R.length) :=
+  arbitraryEvenClockConsumesX a b k R T hR h
+
+#print axioms pinnedArbitraryEvenClockConsumesX
+
 theorem pinnedFourEvenClockConsumesX {n : Nat} (a b c d k : Nat) (Q : List (TokL × Nat))
     (h : MacroAt n ⟨.mEL,(.O,2)::(.W,k)::Q,[(.W,1),(.O,1),(.W,2*a+3),(.O,1),(.W,2*b+17),(.O,1),(.W,2*c+33),(.O,1),(.W,2*d+3)]⟩) :
     MacroAt (n+2292) ⟨.mAR,(.O,0)::(.W,k+1)::Q,

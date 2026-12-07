@@ -1305,3 +1305,36 @@ require("./h452-four-ancestor-replay.cjs");
  assert.deepEqual(path[31].r,[["O",1],["W",15],["O",2],["W",10],["O",2],["W",6],["O",2],["W",6],["O",2],["W",4]]);
  console.log("H452: literal three-word relay chain agrees across all 32 boundaries");
 }
+
+{
+ // The recursive proof covers odd as well as even numbers of blocks.
+ // Literal tape steps are advanced independently at every boundary.
+ for (const widths of [[4,2],[4,10,2],[6,14,10],[4,10,34,2],[4,10,34,130,2]]) {
+   const Q=[["Z",2],["W",2],["O",2]], tagged=[["W",7],...Q];
+   const expand=ws=>ws.flatMap(w=>[["O",2],["W",w]]);
+   const hazard1=[["Z",1],["O",1],...tagged];
+   const hazard2=[["O",1],...hazard1];
+   const mk=q=>({q,l:[["O",3],...tagged],r:[["W",2],...expand(widths)]});
+   let s=mk(E), ticks=0, literal={q:E,ones:physical(s)};
+   const n=144*4**(widths.length-2)-12;
+   for(let i=1;i<=n;i++) {
+     s=macroStep(s);assert(s);
+     literal=exec(literal.q,literal.ones,s.k);
+     assert.equal(literal.q,s.q);
+     assert.equal(literal.t,s.k);
+     assert(!literal.halted);
+     assert.deepEqual(literal.ones,physical(s));
+     ticks+=s.k;
+     if(s.q===E) {
+       assert.notDeepEqual(s.l,hazard1);
+       assert.notDeepEqual(s.l,hazard2);
+     }
+   }
+   const rest=widths.slice(1).map((w,j)=>w+(j===widths.length-2?1:-1)*8*4**j);
+   assert.equal(s.q,A);
+   assert.deepEqual(s.l,[["O",1],["W",8],...Q]);
+   assert.deepEqual(s.r,[["O",1],["Z",1],["W",widths[0]-1],...expand(rest)]);
+   assert(Number.isSafeInteger(ticks));
+ }
+ console.log("H452: recursive two- through five-word recovery agrees with independent literal replay");
+}
