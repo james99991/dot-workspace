@@ -12,6 +12,7 @@ def four_even_source():
         "H452FourEvenRecursiveAncestry.lean.inc",
         "H452FourEvenAncestorFinish.lean.inc",
         "H452FourEvenRelayBudget.lean.inc",
+        "H452FourEvenFLoop.lean.inc",
     ])
 
 

@@ -27,7 +27,7 @@ while(i<limit){
   console.log(ser({event:ok?"donor":"uncovered",i,k,l,r}));
   if(!ok)break;
  }
- let j=skip(s);
+ let j=skip(s,limit-i);
  if(j&&i+j.ms<=limit){s=j;i+=j.ms;k+=j.k;saved+=j.ms-1n;}
  else{
   const v=step(s);

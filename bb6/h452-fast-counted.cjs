@@ -8,8 +8,38 @@ const ser=x=>JSON.stringify(x,(_,v)=>typeof v==="bigint"?v.toString():v);
 // Exact macro entry and output shape from CorePlan.run/corePlanOfBudget.
 // The optional weighted time is arithmetic for the executable model;
 // it is not a kernel-certified primitive-step count.
-function skip(s){
+// fFourRepeat: one batch spends 6 per loop at the first interior
+// right word, with the charge quadrupling deeper in the list.
+function skipFFour(s,rem=null){
  const {q,l,r}=s;
+ if(q!==5||!is(l,0,"O",1n)||!is(l,1,"W",4n)||!is(l,2,"Z",1n)||
+    !is(l,3,"W")||l[3][1]<3n||l[3][1]%2n===0n||
+    !is(r,0,"Z",1n)||!is(r,1,"O",1n)||r.length<5||r.length%2!==1)return null;
+ const n=(r.length-1)/2, stride=27n*4n**BigInt(n);
+ const ws=[];
+ let times=(l[3][1]-1n)/2n, charge=6n, weighted=0n,delta=0n;
+ if(rem!==null&&rem/stride<times)times=rem/stride;
+ for(let i=2;i<r.length;i+=2){
+    if(!is(r,i,"W")||(i+1<r.length&&!is(r,i+1,"O",2n)))return null;
+    const w=r[i][1], end=i===r.length-1?1n:-1n;
+    if(w%2n!==0n||w<2n)return null;
+    if(end<0n&&(w-2n)/charge<times)times=(w-2n)/charge;
+    const weight=11n*charge;
+    ws.push([w,end*charge]);weighted+=weight*w;delta+=weight*end*charge;
+    charge*=4n;
+ }
+ if(times===0n)return null;
+ const power=4n**BigInt(n-2);
+ weighted+=(44352n*power*power+12840n*power+618n)/15n;
+ const out=ws.map(([w,x])=>w+times*x);
+ return {ms:stride*times,k:times*weighted+delta*times*(times-1n)/2n,q:5,mw:n,ffour:true,
+   l:[...l.slice(0,3),["W",l[3][1]-2n*times],...l.slice(4)],
+   r:[["Z",1n],["O",1n],["W",out[0]],...expand(out.slice(1))]};
+}
+
+function skip(s,rem=null,allowF4=true){
+ const {q,l,r}=s;
+ if(q===5)return allowF4?skipFFour(s,rem):null;
  if(q!==1||!is(l,0,"O",3n)||!is(l,1,"W")||
     !is(r,0,"O",1n)||!is(r,1,"Z",1n)||!is(r,2,"O",1n)||r.length%2!==0)return null;
  const tall=l[1][1]>=3n;
@@ -36,21 +66,21 @@ function skip(s){
 function pureShort(l){return is(l,1,"W",1n)&&is(l,2,"Z",1n)&&is(l,3,"W");}
 function hash(s){return crypto.createHash('sha256').update(ser([s.q,s.l,s.r])).digest('hex');}
 function run(limit,use,msBudget=Infinity,checkpoint=null){
- let s=checkpoint?.s??start(),i=checkpoint?.i??0n,nSkip=0,
+ let s=checkpoint?.s??start(),i=checkpoint?.i??0n,nSkip=0,fourBatches=0,
      saved=0n,maxSkip=0n,maxWords=0,clock=checkpoint?.clock??1n,iterations=0;
  const t0=Date.now();
  for(;i<limit;){
-   const jump=use?skip(s):null;
-   if(jump&&jump.ms<=limit-i){i+=jump.ms;s=jump;nSkip++;saved+=jump.ms-1n;if(jump.ms>maxSkip)maxSkip=jump.ms;maxWords=Math.max(maxWords,(jump.r.length+1)/2);}
+   const jump=use?skip(s,limit-i,use!=="cores"):null;
+   if(jump&&jump.ms<=limit-i){i+=jump.ms;s=jump;nSkip++;if(jump.ffour)fourBatches++;saved+=jump.ms-1n;if(jump.ms>maxSkip)maxSkip=jump.ms;maxWords=Math.max(maxWords,jump.mw??((jump.r.length+1)/2));}
    else{
      const u=step(s);
-     if(!u)return {i,stopped:true,iterations,nSkip,saved,maxSkip,maxWords,clock,s};
+     if(!u)return {i,stopped:true,iterations,nSkip,fourBatches,saved,maxSkip,maxWords,clock,s};
      s=u;i++;
    }
    clock+=s.k;
    if((++iterations%65536===0)&&Date.now()-t0>=msBudget)break;
  }
- return {i,stopped:false,iterations,nSkip,saved,maxSkip,maxWords,clock,hash:hash(s),s};
+ return {i,stopped:false,iterations,nSkip,fourBatches,saved,maxSkip,maxWords,clock,hash:hash(s),s};
 }
 function crosscheck(n){
  const exact=run(n,false),fast=run(n,true);

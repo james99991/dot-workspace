@@ -1389,3 +1389,26 @@ require("./h452-four-ancestor-replay.cjs");
  assert(path.every(s=>s.q!==E || !s.l.length || s.l[0][0]!=="O" || s.l[0][1]!==3));
  console.log("H452: literal 563-step short core agrees and contains no E/O3 boundary");
 }
+
+{
+ // Prepared F/O1-W4 periods, with sufficient charge for every repeat.
+ for(const [p,reps,ws] of [[5,2,[14,6]],[7,3,[20,74,2]]]){
+   const T=[["Z",1],["W",5],["O",2]];
+   const pack=w=>w.flatMap((v,i)=>[...(i?[["O",2]]:[]),["W",v]]);
+   let s={q:F,l:[["O",1],["W",4],["Z",1],["W",p],...T],r:[["Z",1],["O",1],...pack(ws)]};
+   let literal={q:F,ones:physical(s)};
+   const n=reps*27*4**ws.length;
+   for(let i=1;i<=n;i++){
+     s=macroStep(s);assert(s);
+     literal=exec(literal.q,literal.ones,s.k);
+     assert.equal(literal.q,s.q);assert.equal(literal.t,s.k);assert(!literal.halted);
+     assert.deepEqual(literal.ones,physical(s));
+     assert(s.q!==E||s.l[0]?.[0]!=="O"||s.l[0][1]!==3);
+   }
+   const out=ws.map((w,i)=>w+(i===ws.length-1?1:-1)*reps*6*4**i);
+   assert.equal(s.q,F);
+   assert.deepEqual(s.l,[["O",1],["W",4],["Z",1],["W",p-2*reps],...T]);
+   assert.deepEqual(s.r,[["Z",1],["O",1],...pack(out)]);
+ }
+ console.log("H452: batched F/O1-W4 cycles match literal execution and contain no E/O3 checkpoint");
+}
