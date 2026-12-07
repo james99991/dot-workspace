@@ -33,3 +33,7 @@ Read [the H452 proof target](H452.md) before resuming. The independent replay an
 ## F321 congruence obstruction
 
 [The F321 residue analysis](F321.md) rules out any fixed congruence-only large-counter invariant and shows that every anchor residue contains arbitrarily large genuine prepared terminal High blocks. The dyadic tail obstruction and exact prepared blocks are kernel-checked; the all-modulus extension is a constructive paper argument with an independent BigInt implementation. This closes a proof strategy, not the blank-tape problem: prioritize size/guard correlations or genuine reset ancestry.
+
+## F368 independent verification
+
+[The F368 checkpoint](F368.md) documents exact literal replay at the initial 300 boundaries, the 457-state abstract cap closure, and two distinct prepared tapes: one halts at the sharp cap and another exceeds it but completes the excursion. The pinned Lean source audit is separate. Neither prepared run decides the blank machine; the authentic clean-boundary valuation remains the proof target.
