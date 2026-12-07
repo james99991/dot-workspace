@@ -945,3 +945,17 @@ for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
 }
 console.log("H452: checked",unpairedOddPrepared,"prepared unpaired F routes to an odd left carrier");
 require("./h452-odd-left-key-grid.cjs");
+
+{
+ const input=[["O",1],["W",2],["Z",1],["W",1]], r=[["O",1],["Z",2],["W",3]];
+ const path=replayMacros(A,input,r,8), elapsed=[];
+ for(const x of path)elapsed.push((elapsed.at(-1)??0)+x.k);
+ assert.equal(path[4].q,E);
+ assert.deepEqual(path[4].l,[["O",1],["W",1],["Z",1],["W",1]]);
+ assert.equal(elapsed[4],12);
+ assert.equal(path[7].q,A);
+ assert.equal(path[7].l[0][1],3);
+ assert.equal(elapsed[7],18);
+ console.log("H452: guard-valid prepared W2 selector hits the E reset at literal tick 12 and A/O3 at tick 18");
+}
+require("./h452-right-word-one-grid.cjs");

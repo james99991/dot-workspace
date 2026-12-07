@@ -667,6 +667,53 @@ theorem pinnedCNoResetClockNeedsUnpairedFOrLargeE {n : Nat} {s : Config} (h : Ma
 
 #print axioms pinnedCNoResetClockNeedsUnpairedFOrLargeE
 
+theorem pinnedUnpairedOddWriterNeedsAOne {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hw : FUnpairedOddKeyWriter s) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ AOneBeforeOddKeyWriter p :=
+  unpairedOddWriterNeedsAOne h macroReachCanonical macroReachGuarded ho hw
+
+#print axioms pinnedUnpairedOddWriterNeedsAOne
+
+theorem pinnedAOneZeroRawKeyNeedsEarlierE {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode=.mAR) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::(.Z,0)::L) (hb : LeftKeyBase L) (hr : s.R=(.O,0)::R) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ ELongZeroBeforeRawKey p :=
+  aOneZeroRawKeyNeedsEarlierE h macroReachCanonical macroReachGuarded ho hm L R hl hb hr
+
+#print axioms pinnedAOneZeroRawKeyNeedsEarlierE
+
+theorem pinnedRightWordOneScopeBeforeShort {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n) : RightWordOneScope s :=
+  rightWordOneScopeBeforeShort h macroReachCanonical macroReachGuarded ho
+
+#print axioms pinnedRightWordOneScopeBeforeShort
+
+theorem pinnedAOneOneNeedsPairedBOrLongE {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode=.mAR) (T : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::T) (hne : T≠[]) (hr : s.R=(.O,0)::R) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ AOneOneInput T p :=
+  aOneOneNeedsPairedBOrLongE h macroReachCanonical macroReachGuarded ho hm T R hl hne hr
+
+#print axioms pinnedAOneOneNeedsPairedBOrLongE
+
+theorem pinnedCNoResetClockNeedsEvenBOrE {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    (∃ i p, i<n ∧ MacroAt i p ∧ (BPairedEvenRawKey p ∨ (p.mode=.mEL ∧ ELongASelectorLeft p.L))) ∨
+    (∃ i d S, i+9=n ∧ MacroAt i ⟨.mEL,(.Z,0)::(.W,t+2)::(.Z,1)::(.W,b)::L,(.W,d)::S⟩ ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R) :=
+  cNoResetClockNeedsEvenBOrE h macroReachCanonical macroReachGuarded ho hpair hwide hC hm k t b L R ht hl hr
+
+#print axioms pinnedCNoResetClockNeedsEvenBOrE
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

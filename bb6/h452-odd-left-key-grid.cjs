@@ -11,7 +11,7 @@ const scope=({q,l,r})=>{
  const k=keyn(l);
  if(k===0)return true;
  if(k!==1)return false;
- if(q===1)return key(l,0)&&bpair(r);
+ if(q===1)return key(l,0)&&(bpair(r)||t(r,0,"O",1)&&t(r,1,"W"));
  if(q===0||q===5) {
   if(key(l,0))return true;
   return t(l,0,"O",1)&&(t(l,1,"W",1)||t(l,1,"Z",1))&&key(l,2)&&(q===5||t(r,0,"O",1));
@@ -37,7 +37,7 @@ for(const prefix of [...L])for(const x of keys){
  if(canonical(l))L.push(l);
 }
 R.push([["O",1],["Z",1],["O",1],["Z",1],["W",1]]);
-const newUnpaired=(s,u)=>s.q===5&&t(s.l,0,"O",1)&&!fpair(s.r)&&keyn(s.l)===0&&keyn(u.l)>0;
+const newUnpaired=(s,u)=>s.q===5&&t(s.l,0,"O",1)&&!fpair(s.r)&&!t(s.r,0,"W")&&keyn(s.l)===0&&keyn(u.l)>0;
 const shape=L=>t(L,0,"O",1)&&(
    t(L,1,"Z",1)&&base(L,2)||
    t(L,1,"W",2)&&t(L,2,"Z",1)&&t(L,3,"W")||
