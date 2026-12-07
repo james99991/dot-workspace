@@ -3033,7 +3033,7 @@ private theorem pushWPair (n : Nat) (L : List (TokL × Nat)) :
     · simp [pushWL,HasPairObstruction,PairTop]
     · cases t <;> simp [pushWL,wHasPair]
 
-private def OneX (L : List (TokL × Nat)) : Prop := ∃ Lt, L = (.O,0)::Lt ∧ XTop Lt
+def OneX (L : List (TokL × Nat)) : Prop := ∃ Lt, L = (.O,0)::Lt ∧ XTop Lt
 
 private theorem pushZOverZPair (k n : Nat) (L : List (TokL × Nat)) :
     HasPairObstruction ((.Z,n+k+1)::L) →
@@ -3585,4 +3585,97 @@ theorem haltImpliesReachableCSweepBirth
 
 #print axioms reachableBirthIffCSweepBirth
 #print axioms haltImpliesReachableCSweepBirth
+
+private theorem aPureRightOfLanguage (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : RightLanguage ⟨.mAR,L,R⟩) : pureR R = true := by
+  cases h with | pure _ hp => exact hp
+
+private theorem pureZTailNoO (n : Nat) (R : List (TokR × Nat))
+    (h : pureR ((.Z,n)::R) = true) : ¬ StartsO R := by
+  rintro ⟨k,Rt,rfl⟩
+  simp [startsOR] at h
+
+private theorem bZ2TailNoO (L : List (TokL × Nat)) (n : Nat) (R : List (TokR × Nat))
+    (h : RightLanguage ⟨.mBR,L,(.O,n)::(.Z,1)::R⟩) : ¬ StartsO R := by
+  cases h with
+  | pure _ hp => exact pureZTailNoO 1 _ (pureRTail _ _ hp)
+
+private theorem pushOL1TwoExposes (L Lt : List (TokL × Nat))
+    (h : pushOL 1 L = (.O,1)::Lt) : L = (.O,0)::Lt := by
+  rcases L with _ | ⟨⟨t,n⟩,L⟩
+  · simp [pushOL] at h
+  · cases t with
+    | W => simp [pushOL] at h
+    | Z => simp [pushOL] at h
+    | O =>
+      have hh := List.cons.inj h
+      have hk := (Prod.mk.inj hh.1).2
+      have hn : n = 0 := by omega
+      subst n
+      rw [hh.2]
+
+private theorem pushOL3NotTwo (L Lt : List (TokL × Nat)) :
+    pushOL 3 L ≠ (.O,1)::Lt := by
+  intro h
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · simp [pushOL] at h
+  · cases t <;> simp [pushOL] at h
+
+private theorem fTwoAboveXNeedsPair (n : Nat) (L Lt : List (TokL × Nat))
+    (hx : XTop Lt) (he : pushOL 1 (tailZL n L) = (.O,1)::Lt) :
+    HasPairObstruction ((.Z,n)::L) := by
+  have hh := pushOL1TwoExposes _ _ he
+  cases n with
+  | zero =>
+    change L = _ at hh
+    subst L
+    exact Or.inl (Or.inr hx)
+  | succ n => simp [tailZL] at hh
+
+/-- The authentic head O2 X on B cannot be buried by a B O-right write
+while the preceding pair obstruction is absent and the right language holds. -/
+theorem bTwoXNeedsNonORight (s t : Config) (Lt : List (TokL × Nat))
+    (hc : validSideL s.L = true) (hr : RightLanguage s) (hn : ¬ HasPairObstruction s.L)
+    (hs : stepMacro s = some t) (hm : t.mode = .mBR)
+    (hl : t.L = (.O,1)::Lt) (hx : XTop Lt) : ¬ StartsO t.R := by
+  rcases s with ⟨m,L,R⟩
+  cases m with
+  | mAR =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | (simp [StartsO]; done)
+      | exact pureZTailNoO 0 _ (aPureRightOfLanguage _ _ hr)
+      | exact (aWordLeftNonO _ _ ⟨1,Lt,hl⟩).elim
+  | mBR =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | exact bZ2TailNoO _ _ _ hr
+      | (simp at hl)
+  | mCL =>
+    macro_cases hs into t <;> try contradiction
+    dsimp only at hl
+    rw [hl] at hc
+    simp [validSideL] at hc
+  | mEL => macro_cases hs into t <;> contradiction
+  | mFL =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | exact (pushOL3NotTwo _ _ hl).elim
+      | exact (hn (pairInTail _ _ (fTwoAboveXNeedsPair _ _ _ hx hl))).elim
+      | (simp at hl)
+
+#print axioms bTwoXNeedsNonORight
+theorem bRootTwoXNonO (s : Config) (Lt : List (TokL × Nat)) (hr : MacroReach s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (right : ∀ u, MacroReach u → RightLanguage u)
+    (noPair : ∀ u, MacroReach u → ¬ HasPairObstruction u.L)
+    (hm : s.mode = .mBR) (hl : s.L = (.O,1)::Lt) (hx : XTop Lt) :
+    ¬ StartsO s.R := by
+  cases hr with
+  | root => simp [macroRoot] at hl
+  | next hp hs =>
+    exact bTwoXNeedsNonORight _ _ Lt (canonical _ hp).1 (right _ hp) (noPair _ hp)
+      hs hm hl hx
+
+#print axioms bRootTwoXNonO
 end BB6.H452
