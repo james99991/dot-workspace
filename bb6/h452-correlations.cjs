@@ -810,3 +810,18 @@ for(const q of [1,2,4])for(let d=1;d<=3;d++){
 }
 console.log("H452: checked",seedSweepInputs,"prepared even-sweep inputs to the two C seed clocks");
 console.log("H452: checked",seedWriteInputs,"prepared single-zero writes to the two C seed clocks");
+
+let rightClockLiteralChecks=0;
+for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
+ const anchor=[["Z",1],["W",w],["O",d]];
+ const [b]=replayMacros(B,[["O",2],["W",1]],[["W",1],...anchor],1);
+ assert.equal(b.q,C);assert.deepEqual(b.r,[["O",3],...anchor]);
+ const [a]=replayMacros(A,[["O",1]],[["O",5],...anchor],1);
+ assert.equal(a.q,F);assert.deepEqual(a.r,[["W",1],["O",2],...anchor]);
+ const [e]=replayMacros(C,[["O",2],["W",1]],[["O",3],...anchor],1);
+ assert.equal(e.q,E);assert.deepEqual(e.r,[["W",1],["O",2],...anchor]);
+ const [c]=replayMacros(B,[["O",2],["W",1]],[["W",1],["O",2],...anchor],1);
+ assert.equal(c.q,C);assert.deepEqual(c.r,[["O",5],...anchor]);
+ rightClockLiteralChecks+=4;
+}
+console.log("H452: checked",rightClockLiteralChecks,"prepared literal transitions of the two wide right clocks");

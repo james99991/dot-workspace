@@ -505,6 +505,31 @@ theorem pinnedCShortOlderSeedNeedsSweepOrWrite {n : Nat} {s : Config} (h : Macro
 #print axioms pinnedCLongOlderSeedNeedsSweepOrWrite
 #print axioms pinnedCShortOlderSeedNeedsSweepOrWrite
 
+theorem pinnedRightWideClockNeedsEarlierB {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n) (hW : RightWideClock s.R) :
+    ∃ i p, i<n ∧ MacroAt i p ∧ RightClockBPrecursor p :=
+  rightWideClockNeedsEarlierB h macroReachCanonical macroReachGuarded ho hW
+
+theorem pinnedCNoResetClockNeedsRightBOrLargeE {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    (∃ i p, i<n ∧ MacroAt i p ∧ RightClockBPrecursor p) ∨
+    (∃ i d S, i+9=n ∧ MacroAt i ⟨.mEL,(.Z,0)::(.W,t+2)::(.Z,1)::(.W,b)::L,(.W,d)::S⟩ ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R) :=
+  cNoResetClockNeedsRightBOrLargeE h macroReachCanonical macroReachGuarded ho hwide hpair hm k t b L R ht hl hr
+
+theorem pinnedRightClockBNeedsInput {n : Nat} {s : Config} (h : MacroAt n s) (hB : RightClockBPrecursor s) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ RightClockBInput p :=
+  rightClockBNeedsInput h hB
+
+#print axioms pinnedRightWideClockNeedsEarlierB
+#print axioms pinnedCNoResetClockNeedsRightBOrLargeE
+#print axioms pinnedRightClockBNeedsInput
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

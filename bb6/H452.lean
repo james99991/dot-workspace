@@ -14384,4 +14384,623 @@ theorem cShortOlderSeedNeedsSweepOrWrite {n : Nat} {s : Config} (h : MacroAt n s
     · exact ⟨i,_,1,hi,hu,.bAdd p hp⟩
 
 #print axioms cShortOlderSeedNeedsSweepOrWrite
+
+private theorem ndRightPushThreeNotTwo (S R : List (TokR × Nat)) :
+    pushOR 3 S ≠ (.O,1)::R := by
+  intro h
+  rcases S with _ | ⟨⟨t,k⟩,S⟩
+  · cases h
+  cases t <;> cases h
+
+theorem cNoRightTwoBeforeShortObstruction {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode=.mCL) (R : List (TokR × Nat)) (hr : s.R=(.O,1)::R) : False := by
+  cases h with
+  | root => cases hm
+  | @next i p s hp hs =>
+    have hre := macroAtReach hp
+    have hcno := cNoLongLeftFromRoot p hre canonical guarded
+    have hEW := eRightFromRoot p hre guarded
+    have hBZ := bRootRightNotZero p hre canonical
+    have hRV := rightLanguageBeforeObstruction hp canonical guarded (fun j hj u hu => ho j (by omega) u hu)
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      exact ndNoLongOneAfterZ _ _ 0 _ _ (pureAList _ _ hRV) hr
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hr; done)
+        | exact (hBZ rfl ⟨_,_,rfl⟩).elim
+        | exact ndRightPushThreeNotTwo _ _ hr
+        | exact ndNoLongOneAfterZ _ _ 0 _ _ (ndBLongZPure _ _ _ _ hRV) hr
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals exact (hcno rfl ⟨0,_,rfl⟩).elim
+    | mEL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (ePushOneOrZeroCannotLong _ _ 0 (hEW rfl)).1 hr
+        | exact (ePushOneOrZeroCannotLong _ _ 0 (hEW rfl)).2 hr
+    | mFL => macro_cases hs into s <;> contradiction
+
+#print axioms cNoRightTwoBeforeShortObstruction
+
+def ZeroWordR (R : List (TokR × Nat)) : Prop :=
+  match R with
+  | (.Z,0)::(.W,_)::_ => True
+  | _ => False
+
+def RightClockLong (R : List (TokR × Nat)) : Prop :=
+  match R with
+  | (.O,_+2)::T => ZeroWordR T
+  | _ => False
+
+def RightClockAtLeastTwo (R : List (TokR × Nat)) : Prop :=
+  match R with
+  | (.O,_+1)::T => ZeroWordR T
+  | _ => False
+
+def RightClockBehindTop (R : List (TokR × Nat)) : Prop :=
+  match R with
+  | (.W,_)::T => RightClockAtLeastTwo T
+  | _ => False
+
+def RightClockBehind : List (TokR × Nat) → Prop
+  | [] => False
+  | x::T => RightClockBehindTop (x::T) ∨ RightClockBehind T
+
+def RightWideClock (R : List (TokR × Nat)) : Prop :=
+  RightClockLong R ∨ RightClockBehind R
+
+private theorem rightClockInTail (x : TokR × Nat) (R : List (TokR × Nat)) :
+    RightClockBehind R → RightClockBehind (x::R) := Or.inr
+
+@[simp] private theorem rightClockBehindO (k : Nat) (R : List (TokR × Nat)) :
+    RightClockBehind ((.O,k)::R) ↔ RightClockBehind R := by
+  change (False ∨ _) ↔ _
+  simp
+
+@[simp] private theorem rightClockBehindZ (k : Nat) (R : List (TokR × Nat)) :
+    RightClockBehind ((.Z,k)::R) ↔ RightClockBehind R := by
+  change (False ∨ _) ↔ _
+  simp
+
+private theorem rightClockBehindW (k : Nat) (R : List (TokR × Nat)) :
+    RightClockBehind ((.W,k)::R) ↔ RightClockAtLeastTwo R ∨ RightClockBehind R := Iff.rfl
+
+private theorem rightClockLongAtLeastTwo (R : List (TokR × Nat)) :
+    RightClockLong R → RightClockAtLeastTwo R := by
+  rcases R with _ | ⟨⟨t,k⟩,R⟩
+  · exact id
+  cases t <;> try exact id
+  rcases k with _ | _ | k
+  · exact id
+  · exact False.elim
+  · exact id
+
+private theorem rightClockPushOBehind (d : Nat) (R : List (TokR × Nat)) :
+    RightClockBehind (pushOR d R) ↔ RightClockBehind R := by
+  cases d
+  · exact Iff.rfl
+  · rcases R with _ | ⟨⟨t,k⟩,R⟩
+    · simp [pushOR,RightClockBehind,RightClockBehindTop]
+    · cases t <;> simp [pushOR]
+
+private theorem rightClockPushWBehind (d : Nat) (R : List (TokR × Nat))
+    (h : RightClockBehind (pushWR d R)) :
+    RightClockBehind R ∨ RightClockAtLeastTwo R := by
+  cases d with
+  | zero => exact Or.inl h
+  | succ d =>
+    rcases R with _ | ⟨⟨t,k⟩,R⟩
+    · exact (h.elim id id).elim
+    cases t with
+    | W => exact Or.inl h
+    | O => exact h.elim Or.inr Or.inl
+    | Z => exact Or.inl (h.elim False.elim id)
+
+private theorem rightClockBehindPushExistingW (d k : Nat) (R : List (TokR × Nat)) :
+    RightClockBehind (pushWR d ((.W,k)::R)) ↔ RightClockBehind ((.W,k)::R) := by
+  cases d <;> exact Iff.rfl
+
+private theorem rightClockPushZNoLong (S : List (TokR × Nat)) : ¬ RightClockLong (pushZ1R S) := by
+  rcases S with _ | ⟨⟨t,k⟩,S⟩
+  · exact id
+  cases t with
+  | W => exact id
+  | Z => exact id
+  | O =>
+    rcases k with _ | _ | k
+    · exact id
+    · obtain ⟨w,T,hT⟩ := wPushPositive 0 S
+      change ¬ RightClockLong (pushWR 1 S)
+      rw [hT]
+      exact id
+    · exact id
+
+private theorem rightClockPushZBehind (S : List (TokR × Nat))
+    (hv : validSideR S=true) (h : RightClockBehind (pushZ1R S)) : RightWideClock S := by
+  rcases S with _ | ⟨⟨t,k⟩,S⟩
+  · exact Or.inr h
+  cases t with
+  | W => exact Or.inr ((rightClockBehindZ _ _).mp h)
+  | Z => exact Or.inr h
+  | O =>
+    rcases k with _ | _ | _ | k
+    · exact Or.inr ((rightClockBehindZ _ _).mp h)
+    · change RightClockBehind (pushWR 1 S) at h
+      rcases rightClockPushWBehind 1 S h with hs | hs
+      · exact Or.inr (rightClockInTail _ _ hs)
+      · exfalso
+        rcases S with _ | ⟨⟨t,k⟩,S⟩
+        · exact hs.elim
+        cases t with
+        | W => exact hs.elim
+        | Z => exact hs.elim
+        | O => exact (adjacentR 1 k _ hv).elim
+    · have h' : RightClockAtLeastTwo ((.O,0)::S) ∨ RightClockBehind ((.O,0)::S) := h
+      exact Or.inr (h'.elim False.elim fun hv => (rightClockBehindO _ _).mpr ((rightClockBehindO _ _).mp hv))
+    · have h' : RightClockAtLeastTwo ((.O,k+1)::S) ∨ RightClockBehind ((.O,k+1)::S) := h
+      exact h'.elim Or.inl (fun hv => Or.inr ((rightClockBehindO _ _).mpr ((rightClockBehindO _ _).mp hv)))
+
+private theorem rightClockPushZeroAfterOneBehind (S : List (TokR × Nat))
+    (hv : validSideR S=true)
+    (h : RightClockBehind (pushZ1R (pushOR 1 S))) : RightWideClock S := by
+  rcases S with _ | ⟨⟨t,k⟩,S⟩
+  · exact Or.inr ((rightClockBehindO _ _).mp ((rightClockBehindZ _ _).mp h))
+  cases t with
+  | W => exact Or.inr ((rightClockBehindO _ _).mp ((rightClockBehindZ _ _).mp h))
+  | Z => exact Or.inr ((rightClockBehindO _ _).mp ((rightClockBehindZ _ _).mp h))
+  | O =>
+    rcases k with _ | _ | k
+    · change RightClockBehind (pushWR 1 S) at h
+      rcases rightClockPushWBehind 1 S h with hs | hs
+      · exact Or.inr (rightClockInTail _ _ hs)
+      · exfalso
+        rcases S with _ | ⟨⟨t,k⟩,S⟩
+        · exact hs.elim
+        cases t with
+        | W => exact hs.elim
+        | Z => exact hs.elim
+        | O => exact (adjacentR 0 k _ hv).elim
+    · have h' : RightClockAtLeastTwo ((.O,0)::S) ∨ RightClockBehind ((.O,0)::S) := h
+      exact Or.inr (h'.elim False.elim fun hv => (rightClockBehindO _ _).mpr ((rightClockBehindO _ _).mp hv))
+    · have h' : RightClockAtLeastTwo ((.O,k+1)::S) ∨ RightClockBehind ((.O,k+1)::S) := h
+      exact h'.elim Or.inl (fun hv => Or.inr ((rightClockBehindO _ _).mpr ((rightClockBehindO _ _).mp hv)))
+
+private theorem rightClockOverWPushOne (d : Nat) (R : List (TokR × Nat))
+    (h : RightWideClock (pushOR 1 R)) : RightClockBehind ((.W,d)::R) := by
+  rcases h with h | h
+  · have hs : RightClockAtLeastTwo R := by
+      rcases R with _ | ⟨⟨t,k⟩,R⟩
+      · exact h.elim
+      cases t with
+      | W => exact h.elim
+      | Z => exact h.elim
+      | O =>
+        cases k with
+        | zero => exact h.elim
+        | succ k => exact h
+    exact Or.inl hs
+  · exact Or.inr ((rightClockPushOBehind _ _).mp h)
+
+private theorem rightClockOverWExpose (d : Nat) (R : List (TokR × Nat))
+    (h : RightWideClock R) : RightClockBehind ((.W,d)::R) := by
+  rcases h with h | h
+  · exact Or.inl (rightClockLongAtLeastTwo _ h)
+  · exact Or.inr h
+
+private theorem rightClockOverZExpose (d : Nat) (R : List (TokR × Nat))
+    (hP : pureR ((.Z,d)::R)=true) (h : RightWideClock R) :
+    RightClockBehind ((.Z,d)::R) := by
+  rcases h with h | h
+  · rcases R with _ | ⟨⟨t,k⟩,R⟩
+    · exact h.elim
+    cases t with
+    | W => exact h.elim
+    | Z => exact h.elim
+    | O => simp [startsOR] at hP
+  · exact Or.inr h
+
+private theorem rightClockZTailPushOne (d k : Nat) (R : List (TokR × Nat))
+    (hP : pureR ((.Z,k)::R)=true) (h : RightWideClock (pushOR 1 (tailZR d R))) :
+    RightClockBehind ((.Z,k)::R) := by
+  rcases h with h | h
+  · cases d with
+    | succ d => exact h.elim
+    | zero =>
+      rcases R with _ | ⟨⟨t,n⟩,R⟩
+      · exact h.elim
+      cases t with
+      | W => exact h.elim
+      | Z => exact h.elim
+      | O => simp [startsOR] at hP
+  · have h' := (rightClockPushOBehind _ _).mp h
+    cases d with
+    | zero => exact Or.inr h'
+    | succ d => exact Or.inr ((rightClockBehindZ _ _).mp h')
+
+private theorem rightClockATailWrite (d : Nat) (R : List (TokR × Nat))
+    (hv : validSideR ((.O,d)::R)=true) (h : RightWideClock (pushZ1R (tailOR d R))) :
+    RightWideClock ((.O,d)::R) := by
+  rcases h with h | h
+  · exact (rightClockPushZNoLong _ h).elim
+  · cases d with
+    | zero =>
+      have hR : validSideR R=true := by
+        cases R
+        · rfl
+        · rcases ‹TokR × Nat› with ⟨t,d⟩
+          cases t <;> simp_all [validSideR]
+      rcases rightClockPushZBehind R hR h with h | h
+      · rcases R with _ | ⟨⟨t,k⟩,R⟩
+        · exact h.elim
+        cases t with
+        | W => exact h.elim
+        | Z => exact h.elim
+        | O => exact (adjacentR 0 k _ hv).elim
+      · exact Or.inr ((rightClockBehindO _ _).mpr h)
+    | succ d =>
+      have hR : validSideR ((.O,d)::R)=true := by
+        rcases R with _ | ⟨⟨t,k⟩,R⟩
+        · rfl
+        cases t <;> simp_all [validSideR]
+      rcases rightClockPushZBehind _ hR h with h | h
+      · rcases d with _ | _ | d
+        · exact h.elim
+        · exact h.elim
+        · exact Or.inl h
+      · exact Or.inr h
+
+#print axioms rightClockATailWrite
+
+private theorem rightClockValidTail (x : TokR × Nat) (R : List (TokR × Nat))
+    (hv : validSideR (x::R)=true) : validSideR R=true := by
+  rcases x with ⟨t,k⟩
+  rcases R with _ | ⟨⟨u,j⟩,R⟩
+  · rfl
+  cases t <;> cases u <;> cases j <;> simp_all [validSideR]
+
+private theorem rightClockValidTailW (e : Nat) (R : List (TokR × Nat))
+    (hv : validSideR ((.W,e)::R)=true) : validSideR (tailWR e R)=true := by
+  cases e with
+  | zero => exact rightClockValidTail _ _ hv
+  | succ e =>
+    rcases R with _ | ⟨⟨t,k⟩,R⟩
+    · rfl
+    cases t <;> simpa [tailWR,validSideR] using hv
+
+private theorem rightClockTailWBehind (e : Nat) (R : List (TokR × Nat))
+    (h : RightWideClock (tailWR e R)) :
+    RightClockBehind ((.W,e)::R) := by
+  cases e with
+  | zero => exact rightClockOverWExpose _ _ h
+  | succ e => exact h.elim False.elim id
+
+private theorem rightClockPushOneOnW (k : Nat) (R : List (TokR × Nat))
+    (h : RightWideClock (pushOR 1 ((.W,k)::R))) : RightClockBehind ((.W,k)::R) :=
+  h.elim False.elim (rightClockBehindO _ _).mp
+
+private theorem rightClockPushOneOnZ (k : Nat) (R : List (TokR × Nat))
+    (h : RightWideClock (pushOR 1 ((.Z,k)::R))) : RightClockBehind ((.Z,k)::R) :=
+  h.elim False.elim (rightClockBehindO _ _).mp
+
+private theorem rightClockPushOneOnNonO (S : List (TokR × Nat)) (hn : startsOR S=false)
+    (h : RightWideClock (pushOR 1 S)) : RightClockBehind S := by
+  rcases S with _ | ⟨⟨t,k⟩,S⟩
+  · exact h.elim False.elim ((rightClockBehindO _ _).mp)
+  cases t with
+  | O => cases hn
+  | W => exact rightClockPushOneOnW k S h
+  | Z => exact rightClockPushOneOnZ k S h
+
+private theorem rightClockCAddingOne (S : List (TokR × Nat)) (hS : ∀ R, S≠(.O,1)::R)
+    (h : RightWideClock (pushOR 1 S)) : RightWideClock S := by
+  rcases h with h | h
+  · left
+    rcases S with _ | ⟨⟨t,k⟩,S⟩
+    · exact h.elim
+    cases t with
+    | W => exact h.elim
+    | Z => exact h.elim
+    | O =>
+      rcases k with _ | _ | k
+      · exact h.elim
+      · exact (hS _ rfl).elim
+      · exact h
+  · exact Or.inr ((rightClockPushOBehind _ _).mp h)
+
+private theorem rightClockBGuardNoWordOneOneCore : ∀ l : Fin 8, ∀ r : Fin 22, ∀ d : Bool,
+    accMode .mBR l (dfaStepRec (dfaStepRec (dfaStepRec (dfaStepRec r .W (if d then 0 else 1))
+      .Z 0) .O 0) .W 0)=false := by decide
+
+private theorem rightClockBGuardNoWordOneOne (L : List (TokL × Nat)) (d : Nat) (R : List (TokR × Nat)) :
+    accMode .mBR (dfaL L) (dfaR ((.W,0)::(.O,0)::(.Z,0)::(.W,d)::R))=false := by
+  cases d
+  · exact rightClockBGuardNoWordOneOneCore _ _ true
+  · exact rightClockBGuardNoWordOneOneCore _ _ false
+
+def RightClockBPrecursor (s : Config) : Prop :=
+  s.mode=.mBR ∧ ∃ w R, s.R=(.W,0)::(.Z,0)::(.W,w)::R
+
+private theorem zeroWordRShape (R : List (TokR × Nat)) (h : ZeroWordR R) :
+    ∃ w T, R=(.Z,0)::(.W,w)::T := by
+  unfold ZeroWordR at h
+  split at h
+  · exact ⟨_,_,rfl⟩
+  · exact h.elim
+
+private theorem rightClockBReadWord (L : List (TokL × Nat)) (d : Nat) (R : List (TokR × Nat))
+    (hg : accMode .mBR (dfaL L) (dfaR ((.W,d)::R))=true)
+    (h : RightWideClock (pushOR 3 (tailWR d R))) :
+    RightClockBehind ((.W,d)::R) ∨ ∃ w T, d=0 ∧ R=(.Z,0)::(.W,w)::T := by
+  rcases h with h | h
+  · cases d with
+    | succ d => exact h.elim
+    | zero =>
+      rcases R with _ | ⟨⟨t,k⟩,R⟩
+      · exact h.elim
+      cases t with
+      | W => exact h.elim
+      | Z =>
+        obtain ⟨w,T,he⟩ := zeroWordRShape _ h
+        exact Or.inr ⟨w,T,rfl,he⟩
+      | O =>
+        cases k with
+        | zero =>
+          obtain ⟨w,T,rfl⟩ := zeroWordRShape R h
+          rw [rightClockBGuardNoWordOneOne] at hg
+          contradiction
+        | succ k => exact Or.inl (Or.inl h)
+  · have hh := (rightClockPushOBehind _ _).mp h
+    cases d with
+    | zero => exact Or.inl (Or.inr hh)
+    | succ d => exact Or.inl hh
+
+private theorem rightClockBOZOneExpose (c : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hRL : RightLanguage ⟨.mBR,L,(.O,c)::(.Z,0)::R⟩) (h : RightWideClock R) :
+    RightClockBehind ((.O,c)::(.Z,0)::R) := by
+  rcases h with h | h
+  · rcases R with _ | ⟨⟨t,k⟩,R⟩
+    · exact h.elim
+    cases t with
+    | Z => exact h.elim
+    | W => exact h.elim
+    | O =>
+      rcases k with _ | _ | k
+      · exact h.elim
+      · exact h.elim
+      · exact (bZThenLongOImpossible c (k+1) L R hRL).elim
+  · exact rightClockInTail _ _ (rightClockInTail _ _ h)
+
+private theorem rightClockBWriteWord (e : Nat) (Rt : List (TokR × Nat))
+    (hv : validSideR ((.W,e)::Rt)=true) (h : RightWideClock (pushZ1R (pushOR 1 (tailWR e Rt)))) :
+    RightClockBehind ((.W,e)::Rt) := by
+  rcases h with h | h
+  · exact (rightClockPushZNoLong _ h).elim
+  · have h' := rightClockPushZeroAfterOneBehind (tailWR e Rt) (rightClockValidTailW e Rt hv) h
+    exact rightClockTailWBehind _ _ h'
+
+private theorem rightClockEReset (e w : Nat) (Rt : List (TokR × Nat))
+    (h : RightWideClock (pushWR (e+1) (pushZ1R ((.W,w)::Rt)))) :
+    RightClockBehind ((.W,w)::Rt) := by
+  rcases h with h | h
+  · exact h.elim
+  · change RightClockBehind ((.W,e)::(.Z,0)::(.W,w)::Rt) at h
+    exact h.elim False.elim (rightClockBehindZ _ _).mp
+
+private theorem rightClockFSweepPair (S : List (TokR × Nat)) (hn : startsOR S=false)
+    (h : RightWideClock (pushOR 1 (push01PairsR 1 S))) :
+    RightClockBehind S := by
+  rw [fPairWrite _ hn] at h
+  rcases h with h | h
+  · exact h.elim
+  · simpa only [rightClockBehindO,rightClockBehindZ] using h
+
+#print axioms rightClockBReadWord
+
+private theorem rightClockBLongZExpose (c z : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hRL : RightLanguage ⟨.mBR,L,(.O,c)::(.Z,z+1)::R⟩) (h : RightWideClock R) :
+    RightClockBehind ((.O,c)::(.Z,z+1)::R) := by
+  cases hRL with
+  | pure _ hp =>
+    exact rightClockInTail _ _ (rightClockOverZExpose _ _ hp h)
+
+private theorem rightClockBAfterLongZ (c z : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hRL : RightLanguage ⟨.mBR,L,(.O,c)::(.Z,z+2)::R⟩)
+    (h : RightWideClock (pushOR 1 (tailZR z R))) : RightClockBehind ((.O,c)::(.Z,z+2)::R) :=
+  rightClockInTail _ _ (rightClockZTailPushOne _ _ _ (ndBLongZPure _ _ _ _ hRL) h)
+
+private theorem rightClockCPushZeroAfterOne (S : List (TokR × Nat))
+    (hv : validSideR S=true) (h : RightWideClock (pushZ1R (pushOR 1 S))) :
+    RightWideClock S :=
+  h.elim (fun h => (rightClockPushZNoLong _ h).elim) (rightClockPushZeroAfterOneBehind _ hv)
+
+set_option maxHeartbeats 4000000 in
+theorem oneStepRightWideClockNeedsOldOrB (s t : Config)
+    (canonical : validSideR s.R=true)
+    (guarded : accMode s.mode (dfaL s.L) (dfaR s.R)=true)
+    (hRL : RightLanguage s)
+    (hC : s.mode=.mCL → ¬ ThreeOrMore s.L)
+    (hC2 : s.mode=.mCL → ∀ R, s.R≠(.O,1)::R)
+    (hE : s.mode=.mEL → WTop s.R)
+    (hB : s.mode=.mBR → ¬ ZeroRight s.R)
+    (hF : s.mode=.mFL → ∃ a L, s.L=(.O,a)::L ∧ (a=0 ∨ a=2))
+    (hs : stepMacro s=some t) (h : RightWideClock t.R) :
+    RightWideClock s.R ∨ RightClockBPrecursor s := by
+  rcases s with ⟨m,L,S⟩
+  cases m with
+  | mAR =>
+    left
+    macro_cases hs into t
+    all_goals dsimp only at h ⊢
+    all_goals first
+      | exact h.elim False.elim False.elim
+      | exact Or.inr (rightClockOverZExpose _ _ (pureAList _ _ hRL) h)
+      | exact Or.inr (rightClockZTailPushOne _ _ _ (pureAList _ _ hRL) h)
+      | exact rightClockATailWrite _ _ canonical h
+      | exact Or.inr (rightClockOverWPushOne _ _ h)
+      | exact Or.inr (rightClockOverWExpose _ _ h)
+  | mBR =>
+    macro_cases hs into t
+    all_goals dsimp only at h ⊢
+    all_goals first
+      | (simp [RightWideClock,RightClockLong,RightClockBehind,RightClockBehindTop] at h; done)
+      | exact (hB rfl ⟨_,_,rfl⟩).elim
+      | (rcases rightClockBReadWord _ _ _ guarded h with hh | ⟨w,T,rfl,rfl⟩
+         · exact Or.inl (Or.inr hh)
+         · exact Or.inr ⟨rfl,w,T,rfl⟩)
+      | exact Or.inl (Or.inr (rightClockBOZOneExpose _ _ _ hRL h))
+      | exact Or.inl (Or.inr (rightClockBLongZExpose _ _ _ _ hRL h))
+      | exact Or.inl (Or.inr (rightClockBAfterLongZ _ _ _ _ hRL h))
+      | exact Or.inl (Or.inr (rightClockInTail _ _ (rightClockOverWExpose _ _ h)))
+      | exact Or.inl (Or.inr (rightClockInTail _ _ (rightClockOverWPushOne _ _ h)))
+      | (have hv := rightClockValidTail _ _ canonical
+         exact Or.inl (Or.inr (rightClockInTail _ _ (rightClockBWriteWord _ _ hv h))))
+  | mCL =>
+    left
+    macro_cases hs into t
+    all_goals dsimp only at h ⊢
+    all_goals first
+      | exact (hC rfl ⟨_,_,rfl⟩).elim
+      | exact h
+      | exact rightClockCAddingOne _ (hC2 rfl) h
+      | exact rightClockCPushZeroAfterOne _ canonical h
+  | mEL =>
+    left
+    obtain ⟨w,R,hR⟩ := hE rfl
+    change S=(.W,w)::R at hR
+    subst S
+    macro_cases hs into t
+    all_goals dsimp only at h ⊢
+    all_goals first
+      | exact h
+      | exact Or.inr (rightClockPushOneOnW _ _ h)
+      | exact Or.inr ((rightClockBehindPushExistingW _ _ _).mp (h.elim False.elim id))
+      | exact Or.inr ((rightClockBehindZ _ _).mp (rightClockPushOneOnZ _ _ h))
+      | exact Or.inr (rightClockEReset _ _ _ h)
+  | mFL =>
+    left
+    obtain ⟨a,T,hL,ha⟩ := hF rfl
+    change L=_ at hL
+    subst L
+    have hn : startsOR S=false := by
+      rcases S with _ | ⟨⟨t,j⟩,Rt⟩
+      · rfl
+      cases t with
+      | Z => rfl
+      | W => rfl
+      | O => exact (fGuardNoRightO _ _ _ guarded).elim
+    rcases ha with rfl | rfl
+    · obtain ⟨_,hr⟩ := fRightProj 0 T S _ rfl hs
+      rw [hr] at h
+      exact Or.inr (rightClockPushOneOnNonO _ hn h)
+    · obtain ⟨_,hr⟩ := fRightProj 2 T S _ rfl hs
+      rw [hr] at h
+      exact Or.inr (rightClockFSweepPair _ hn h)
+
+theorem rightWideClockNeedsEarlierB {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hW : RightWideClock s.R) :
+    ∃ i p, i<n ∧ MacroAt i p ∧ RightClockBPrecursor p := by
+  induction h with
+  | root => exact hW.elim False.elim False.elim
+  | @next k u v hu hs ih =>
+    have hre := macroAtReach hu
+    have hok : NoAShortObstructionBefore k := fun i hi p hp => ho i (by omega) p hp
+    have hRL := rightLanguageBeforeObstruction hu canonical guarded hok
+    have hC := cNoLongLeftFromRoot u hre canonical guarded
+    have hC2 (hm : u.mode=.mCL) (R : List (TokR × Nat)) (hr : u.R=(.O,1)::R) :=
+      cNoRightTwoBeforeShortObstruction hu canonical guarded hok hm R hr
+    have hE := eRightFromRoot u hre guarded
+    have hB := bRootRightNotZero u hre canonical
+    have hF (hm : u.mode=.mFL) :=
+      shortAFBeforeObstruction hu canonical guarded hok (Or.inr hm)
+    rcases oneStepRightWideClockNeedsOldOrB u v (canonical _ hre).2 (guarded _ hre) hRL hC hC2 hE hB hF hs hW with h | h
+    · obtain ⟨i,p,hi,hp,hB⟩ := ih hok h
+      exact ⟨i,p,by omega,hp,hB⟩
+    · exact ⟨k,u,by omega,hu,h⟩
+
+#print axioms rightWideClockNeedsEarlierB
+
+private theorem cBeforeOlderBareEStripWide (g w : Nat) (R S : List (TokR × Nat))
+    (h : CBeforeOlderBareEStrip g 1 ((.Z,0)::(.W,w)::R) S) :
+    RightWideClock S := by
+  cases h with
+  | longO hg => exact Or.inl trivial
+  | word w hw => exact Or.inr (Or.inr (Or.inl trivial))
+
+/-- The non-bare-E cases of the no-reset C branch share a right-side
+ancestor. This implication does not exclude that ancestor from blank. -/
+theorem cNoResetClockNeedsRightBOrLargeE {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    (∃ i p, i<n ∧ MacroAt i p ∧ RightClockBPrecursor p) ∨
+    (∃ i d S, i+9=n ∧ MacroAt i ⟨.mEL,(.Z,0)::(.W,t+2)::(.Z,1)::(.W,b)::L,(.W,d)::S⟩ ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R) := by
+  obtain ⟨i,u,a,d,S,hi,hu,hInput,hR⟩ :=
+    cNoResetClockNeedsEarlierCBoundary h canonical guarded ho hwide hpair hm k t b L R ht hl hr
+  have hoi : NoAShortObstructionBefore i := fun j hj p hp => ho j (by
+    cases hInput <;> omega) p hp
+  have early (hi' : i<n) (hw : RightWideClock u.R) :
+      ∃ j p, j<n ∧ MacroAt j p ∧ RightClockBPrecursor p := by
+    obtain ⟨j,p,hj,hp,hB⟩ := rightWideClockNeedsEarlierB hu canonical guarded hoi hw
+    exact ⟨j,p,by omega,hp,hB⟩
+  cases hInput with
+  | largeE => exact Or.inr ⟨i,d,S,hi,hu,hR⟩
+  | zeroBviaC g j T hs hw =>
+    exact Or.inl (early (by omega) (cBeforeOlderBareEStripWide g d S T hw))
+  | zeroC g j T hs hw =>
+    exact Or.inl (early (by omega) (cBeforeOlderBareEStripWide g d S T hw))
+  | wordC p g j T hp hj hs hw =>
+    exact Or.inl (early (by omega) (cBeforeOlderBareEStripWide g d S T hw))
+
+#print axioms cNoResetClockNeedsRightBOrLargeE
+
+inductive RightClockBInput : Config → Prop
+  | viaA (w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      RightClockBInput ⟨.mAR,L,(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R⟩
+  | viaB (c w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      RightClockBInput ⟨.mBR,L,(.O,c)::(.Z,1)::(.W,0)::(.Z,0)::(.W,w)::R⟩
+
+theorem rightClockBNeedsInput {n : Nat} {s : Config} (h : MacroAt n s) (hB : RightClockBPrecursor s) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ RightClockBInput p := by
+  obtain ⟨hm,w,R,hr⟩ := hB
+  cases h with
+  | root => cases hr
+  | @next i p s hp hs =>
+    rcases p with ⟨m,L,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hr; done)
+        | exact (ndRightPushOneNotWord _ _ _ hr).elim
+        | (dsimp only at hr; rw [hr] at hp; exact ⟨i,_,rfl,hp,.viaA _ _ _⟩)
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (ndRightPushOneNotWord _ _ _ hr).elim
+        | (dsimp only at hr; rw [hr] at hp; exact ⟨i,_,rfl,hp,.viaB _ _ _ _⟩)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      exact (ndRightPushOneNotWord _ _ _ hr).elim
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals exact (ndRightPushOneNotWord _ _ _ hr).elim
+
+#print axioms rightClockBNeedsInput
 end BB6.H452
