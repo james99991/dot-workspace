@@ -1053,3 +1053,31 @@ require("./h452-right-three-grid.cjs");
  assert.deepEqual(recovery.at(-1).l,[["O",1],["W",54],...q.slice(1)]);
  console.log("H452: prepared W2/O2 shield can reopen at tick 279; zero-shield recovery consumes X in nine literal steps");
 }
+
+{
+ const {execFileSync}=require("node:child_process");
+ const path=require("node:path");
+ const result=execFileSync(process.execPath,[path.join(__dirname,"h452-even-clock-generator.cjs"),"--verify"],{encoding:"utf8"});
+ console.log(result.trim());
+ const q=[["W",53],["Z",2],["W",2],["O",2]];
+ for(const [a,b] of [[4,4],[6,10],[8,16],[64,10]]){
+   const trace=replayMacros(E,[["O",3],...q],[["W",2],["O",2],["W",a],["O",2],["W",b]],132);
+   for(const s of trace){
+     if(s.q===E){
+       assert.notDeepEqual(s.l,[["Z",1],["O",1],...q]);
+       assert.notDeepEqual(s.l,[["O",1],["Z",1],["O",1],...q]);
+     }
+   }
+   assert.deepEqual(trace.at(-1).l,[["O",1],["W",54],...q.slice(1)]);
+   assert.deepEqual(trace.at(-1).r,[["O",1],["Z",1],["W",a-1],["O",2],["W",b+8]]);
+ }
+ // A third even block is not covered by the two-block certificate.
+ const q2=[["W",39],["Z",2],["W",2],["O",2]];
+ const bad=replayMacros(E,[["O",3],...q2],[["W",2],["O",2],["W",4],["O",2],["W",4],["O",2],["W",4]],353);
+ assert.equal(bad.slice(0,350).reduce((s,c)=>s+c.k,0),3935);
+ assert.equal(bad[349].q,E);
+ assert.deepEqual(bad[349].l,[["Z",1],["O",1],...q2]);
+ assert.equal(bad[352].q,F);
+ assert.deepEqual(bad[352].l.slice(0,3),[["O",1],["Z",2],["W",39]]);
+ console.log("H452: four literal even-clock recoveries; three even tail blocks instead expose X at tick 3935");
+}

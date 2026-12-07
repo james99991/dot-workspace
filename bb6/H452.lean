@@ -21753,4 +21753,457 @@ theorem cNoResetClockNeedsRefinedDonorFrontiers {n : Nat} {s : Config} (h : Macr
   · exact Or.inr ⟨i,d,S,hi,he,hR,j,p,hj,hp,Or.inr hE⟩
 
 #print axioms cNoResetClockNeedsRefinedDonorFrontiers
+macro "clock_step" : tactic =>
+  `(tactic| first
+    | rfl
+    | (simp [stepMacro,pushOL,pushWL,pushZ1L,pushZL,pushOR,pushZ1R,pushWR,
+        push01PairsR,tailOL,tailWL,tailZL,tailOR,tailZR,tailWR,
+        Nat.add_mod,Nat.mul_mod,Nat.add_assoc] <;> omega))
+
+def ClockHidden (Q : List (TokL × Nat)) (s : Config) : Prop :=
+  s.mode≠.mEL ∨ (s.L≠(.Z,0)::(.O,0)::Q ∧ s.L≠(.O,0)::(.Z,0)::(.O,0)::Q)
+
+def ClockQuiet (Q : List (TokL × Nat)) (n k : Nat) : Prop :=
+  ∀ i≤k, ∀ s, MacroAt (n+i) s → ClockHidden Q s
+
+private theorem clockQuietRoot {Q : List (TokL × Nat)} {n : Nat} {s : Config}
+    (h : MacroAt n s) (hQ : ClockHidden Q s) : ClockQuiet Q n 0 := by
+  intro i hi u hu
+  obtain rfl : i=0 := by omega
+  have he := macroAtUnique h hu
+  exact he ▸ hQ
+
+private theorem clockQuietExtend {Q : List (TokL × Nat)} {n k : Nat} {s : Config}
+    (h : MacroAt (n+(k+1)) s) (hQ : ClockHidden Q s) (old : ClockQuiet Q n k) :
+    ClockQuiet Q n (k+1) := by
+  intro i hi u hu
+  by_cases hk : i≤k
+  · exact old i hk u hu
+  · obtain rfl : i=k+1 := by omega
+    exact (macroAtUnique h hu) ▸ hQ
+
+macro "clock_hidden" : tactic =>
+  `(tactic| first
+    | (left; intro h; cases h; done)
+    | (right
+       constructor <;> intro hh
+       all_goals first
+         | (cases hh;done)
+         | (have hlen := congrArg List.length hh
+            dsimp only at hlen
+            simp only [List.length_cons] at hlen
+            omega)))
+-- BEGIN GENERATED EVEN CLOCK
+set_option maxHeartbeats 6000000 in
+theorem evenLongClockRecoversX {n : Nat} (a b : Nat) (Q : List (TokL × Nat))
+    (h : MacroAt n ⟨.mEL,(.O,2)::Q,(.W,1)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,2*b+3)::[]⟩) :
+    MacroAt (n+131) ⟨.mBR,(.O,1)::Q,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*a+2)::(.O,1)::(.W,2*b+11)::[]⟩ ∧ ClockQuiet Q n 131 := by
+  have q0 : ClockQuiet Q n 0 := clockQuietRoot h (by clock_hidden)
+  have h1 : MacroAt (n+1) ⟨.mAR,(.O,0)::(.Z,0)::(.O,0)::Q,(.W,1)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,2*b+3)::[]⟩ := .next h (by
+    clock_step)
+  have q1 : ClockQuiet Q n 1 := clockQuietExtend (k := 0) h1 (by clock_hidden) q0
+  have h2 : MacroAt (n+2) ⟨.mAR,(.O,0)::(.W,1)::(.Z,0)::(.O,0)::Q,(.O,1)::(.W,2*a+3)::(.O,1)::(.W,2*b+3)::[]⟩ := .next h1 (by
+    clock_step)
+  have q2 : ClockQuiet Q n 2 := clockQuietExtend (k := 1) h2 (by clock_hidden) q1
+  have h3 : MacroAt (n+3) ⟨.mFL,(.O,0)::(.W,1)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.O,0)::(.W,2*a+3)::(.O,1)::(.W,2*b+3)::[]⟩ := .next h2 (by
+    clock_step)
+  have q3 : ClockQuiet Q n 3 := clockQuietExtend (k := 2) h3 (by clock_hidden) q2
+  have h4 : MacroAt (n+4) ⟨.mBR,(.O,2)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.O,0)::(.W,2*a+3)::(.O,1)::(.W,2*b+3)::[]⟩ := .next h3 (by
+    clock_step)
+  have q4 : ClockQuiet Q n 4 := clockQuietExtend (k := 3) h4 (by clock_hidden) q3
+  have h5 : MacroAt (n+5) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*a+3)::(.O,1)::(.W,2*b+3)::[]⟩ := .next h4 (by
+    clock_step)
+  have q5 : ClockQuiet Q n 5 := clockQuietExtend (k := 4) h5 (by clock_hidden) q4
+  have h6 : MacroAt (n+6) ⟨.mFL,(.O,0)::(.W,0)::(.O,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.W,2*a+3)::(.O,1)::(.W,2*b+3)::[]⟩ := .next h5 (by
+    clock_step)
+  have q6 : ClockQuiet Q n 6 := clockQuietExtend (k := 5) h6 (by clock_hidden) q5
+  have h7 : MacroAt (n+7) ⟨.mBR,(.O,3)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.W,2*a+3)::(.O,1)::(.W,2*b+3)::[]⟩ := .next h6 (by
+    clock_step)
+  have q7 : ClockQuiet Q n 7 := clockQuietExtend (k := 6) h7 (by clock_hidden) q6
+  have h8 : MacroAt (n+8) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*a+3)::(.O,1)::(.W,2*b+3)::[]⟩ := .next h7 (by
+    clock_step)
+  have q8 : ClockQuiet Q n 8 := clockQuietExtend (k := 7) h8 (by clock_hidden) q7
+  have h9 : MacroAt (n+9) ⟨.mAR,(.O,0)::(.W,2*a+4)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,1)::(.W,2*b+3)::[]⟩ := .next h8 (by
+    clock_step)
+  have q9 : ClockQuiet Q n 9 := clockQuietExtend (k := 8) h9 (by clock_hidden) q8
+  have h10 : MacroAt (n+10) ⟨.mFL,(.O,0)::(.W,2*a+4)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.O,0)::(.W,2*b+3)::[]⟩ := .next h9 (by
+    clock_step)
+  have q10 : ClockQuiet Q n 10 := clockQuietExtend (k := 9) h10 (by clock_hidden) q9
+  have h11 : MacroAt (n+11) ⟨.mBR,(.O,2)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.O,0)::(.W,2*b+3)::[]⟩ := .next h10 (by
+    clock_step)
+  have q11 : ClockQuiet Q n 11 := clockQuietExtend (k := 10) h11 (by clock_hidden) q10
+  have h12 : MacroAt (n+12) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*b+3)::[]⟩ := .next h11 (by
+    clock_step)
+  have q12 : ClockQuiet Q n 12 := clockQuietExtend (k := 11) h12 (by clock_hidden) q11
+  have h13 : MacroAt (n+13) ⟨.mFL,(.O,0)::(.W,0)::(.O,0)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.W,2*b+3)::[]⟩ := .next h12 (by
+    clock_step)
+  have q13 : ClockQuiet Q n 13 := clockQuietExtend (k := 12) h13 (by clock_hidden) q12
+  have h14 : MacroAt (n+14) ⟨.mBR,(.O,3)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.W,2*b+3)::[]⟩ := .next h13 (by
+    clock_step)
+  have q14 : ClockQuiet Q n 14 := clockQuietExtend (k := 13) h14 (by clock_hidden) q13
+  have h15 : MacroAt (n+15) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+3)::[]⟩ := .next h14 (by
+    clock_step)
+  have q15 : ClockQuiet Q n 15 := clockQuietExtend (k := 14) h15 (by clock_hidden) q14
+  have h16 : MacroAt (n+16) ⟨.mAR,(.O,0)::(.W,2*b+4)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h15 (by
+    clock_step)
+  have q16 : ClockQuiet Q n 16 := clockQuietExtend (k := 15) h16 (by clock_hidden) q15
+  have h17 : MacroAt (n+17) ⟨.mBR,(.O,1)::(.W,2*b+4)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h16 (by
+    clock_step)
+  have q17 : ClockQuiet Q n 17 := clockQuietExtend (k := 16) h17 (by clock_hidden) q16
+  have h18 : MacroAt (n+18) ⟨.mCL,(.O,1)::(.W,2*b+4)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::[]⟩ := .next h17 (by
+    clock_step)
+  have q18 : ClockQuiet Q n 18 := clockQuietExtend (k := 17) h18 (by clock_hidden) q17
+  have h19 : MacroAt (n+19) ⟨.mEL,(.W,2*b+4)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,0)::[]⟩ := .next h18 (by
+    clock_step)
+  have q19 : ClockQuiet Q n 19 := clockQuietExtend (k := 18) h19 (by clock_hidden) q18
+  have h20 : MacroAt (n+20) ⟨.mEL,(.O,1)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+5)::[]⟩ := .next h19 (by
+    clock_step)
+  have q20 : ClockQuiet Q n 20 := clockQuietExtend (k := 19) h20 (by clock_hidden) q19
+  have h21 : MacroAt (n+21) ⟨.mAR,(.O,0)::(.Z,0)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+5)::[]⟩ := .next h20 (by
+    clock_step)
+  have q21 : ClockQuiet Q n 21 := clockQuietExtend (k := 20) h21 (by clock_hidden) q20
+  have h22 : MacroAt (n+22) ⟨.mAR,(.O,0)::(.W,2*b+5)::(.Z,0)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h21 (by
+    clock_step)
+  have q22 : ClockQuiet Q n 22 := clockQuietExtend (k := 21) h22 (by clock_hidden) q21
+  have h23 : MacroAt (n+23) ⟨.mBR,(.O,1)::(.W,2*b+5)::(.Z,0)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h22 (by
+    clock_step)
+  have q23 : ClockQuiet Q n 23 := clockQuietExtend (k := 22) h23 (by clock_hidden) q22
+  have h24 : MacroAt (n+24) ⟨.mCL,(.O,1)::(.W,2*b+5)::(.Z,0)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::[]⟩ := .next h23 (by
+    clock_step)
+  have q24 : ClockQuiet Q n 24 := clockQuietExtend (k := 23) h24 (by clock_hidden) q23
+  have h25 : MacroAt (n+25) ⟨.mEL,(.W,2*b+5)::(.Z,0)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,0)::[]⟩ := .next h24 (by
+    clock_step)
+  have q25 : ClockQuiet Q n 25 := clockQuietExtend (k := 24) h25 (by clock_hidden) q24
+  have h26 : MacroAt (n+26) ⟨.mEL,(.Z,0)::(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+6)::[]⟩ := .next h25 (by
+    clock_step)
+  have q26 : ClockQuiet Q n 26 := clockQuietExtend (k := 25) h26 (by clock_hidden) q25
+  have h27 : MacroAt (n+27) ⟨.mCL,(.W,2*a+3)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*b+6)::[]⟩ := .next h26 (by
+    clock_step)
+  have q27 : ClockQuiet Q n 27 := clockQuietExtend (k := 26) h27 (by clock_hidden) q26
+  have h28 : MacroAt (n+28) ⟨.mAR,(.O,2)::(.W,2*a+2)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*b+6)::[]⟩ := .next h27 (by
+    clock_step)
+  have q28 : ClockQuiet Q n 28 := clockQuietExtend (k := 27) h28 (by clock_hidden) q27
+  have h29 : MacroAt (n+29) ⟨.mFL,(.O,2)::(.W,2*a+2)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.W,2*b+6)::[]⟩ := .next h28 (by
+    clock_step)
+  have q29 : ClockQuiet Q n 29 := clockQuietExtend (k := 28) h29 (by clock_hidden) q28
+  have h30 : MacroAt (n+30) ⟨.mBR,(.O,2)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*b+6)::[]⟩ := .next h29 (by
+    clock_step)
+  have q30 : ClockQuiet Q n 30 := clockQuietExtend (k := 29) h30 (by clock_hidden) q29
+  have h31 : MacroAt (n+31) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.W,2*b+6)::[]⟩ := .next h30 (by
+    clock_step)
+  have q31 : ClockQuiet Q n 31 := clockQuietExtend (k := 30) h31 (by clock_hidden) q30
+  have h32 : MacroAt (n+32) ⟨.mFL,(.O,0)::(.W,0)::(.O,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,1)::(.W,2*b+6)::[]⟩ := .next h31 (by
+    clock_step)
+  have q32 : ClockQuiet Q n 32 := clockQuietExtend (k := 31) h32 (by clock_hidden) q31
+  have h33 : MacroAt (n+33) ⟨.mBR,(.O,3)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,1)::(.W,2*b+6)::[]⟩ := .next h32 (by
+    clock_step)
+  have q33 : ClockQuiet Q n 33 := clockQuietExtend (k := 32) h33 (by clock_hidden) q32
+  have h34 : MacroAt (n+34) ⟨.mBR,(.O,1)::(.W,0)::(.O,1)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+6)::[]⟩ := .next h33 (by
+    clock_step)
+  have q34 : ClockQuiet Q n 34 := clockQuietExtend (k := 33) h34 (by clock_hidden) q33
+  have h35 : MacroAt (n+35) ⟨.mCL,(.O,1)::(.W,0)::(.O,1)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,2)::(.W,2*b+5)::[]⟩ := .next h34 (by
+    clock_step)
+  have q35 : ClockQuiet Q n 35 := clockQuietExtend (k := 34) h35 (by clock_hidden) q34
+  have h36 : MacroAt (n+36) ⟨.mEL,(.W,0)::(.O,1)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,0)::(.O,1)::(.W,2*b+5)::[]⟩ := .next h35 (by
+    clock_step)
+  have q36 : ClockQuiet Q n 36 := clockQuietExtend (k := 35) h36 (by clock_hidden) q35
+  have h37 : MacroAt (n+37) ⟨.mEL,(.O,1)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,1)::(.O,1)::(.W,2*b+5)::[]⟩ := .next h36 (by
+    clock_step)
+  have q37 : ClockQuiet Q n 37 := clockQuietExtend (k := 36) h37 (by clock_hidden) q36
+  have h38 : MacroAt (n+38) ⟨.mAR,(.O,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,1)::(.O,1)::(.W,2*b+5)::[]⟩ := .next h37 (by
+    clock_step)
+  have q38 : ClockQuiet Q n 38 := clockQuietExtend (k := 37) h38 (by clock_hidden) q37
+  have h39 : MacroAt (n+39) ⟨.mAR,(.O,0)::(.W,1)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,1)::(.W,2*b+5)::[]⟩ := .next h38 (by
+    clock_step)
+  have q39 : ClockQuiet Q n 39 := clockQuietExtend (k := 38) h39 (by clock_hidden) q38
+  have h40 : MacroAt (n+40) ⟨.mFL,(.O,0)::(.W,1)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.O,0)::(.W,2*b+5)::[]⟩ := .next h39 (by
+    clock_step)
+  have q40 : ClockQuiet Q n 40 := clockQuietExtend (k := 39) h40 (by clock_hidden) q39
+  have h41 : MacroAt (n+41) ⟨.mBR,(.O,2)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.O,0)::(.W,2*b+5)::[]⟩ := .next h40 (by
+    clock_step)
+  have q41 : ClockQuiet Q n 41 := clockQuietExtend (k := 40) h41 (by clock_hidden) q40
+  have h42 : MacroAt (n+42) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*b+5)::[]⟩ := .next h41 (by
+    clock_step)
+  have q42 : ClockQuiet Q n 42 := clockQuietExtend (k := 41) h42 (by clock_hidden) q41
+  have h43 : MacroAt (n+43) ⟨.mFL,(.O,0)::(.W,0)::(.O,0)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.W,2*b+5)::[]⟩ := .next h42 (by
+    clock_step)
+  have q43 : ClockQuiet Q n 43 := clockQuietExtend (k := 42) h43 (by clock_hidden) q42
+  have h44 : MacroAt (n+44) ⟨.mBR,(.O,3)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.W,2*b+5)::[]⟩ := .next h43 (by
+    clock_step)
+  have q44 : ClockQuiet Q n 44 := clockQuietExtend (k := 43) h44 (by clock_hidden) q43
+  have h45 : MacroAt (n+45) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+5)::[]⟩ := .next h44 (by
+    clock_step)
+  have q45 : ClockQuiet Q n 45 := clockQuietExtend (k := 44) h45 (by clock_hidden) q44
+  have h46 : MacroAt (n+46) ⟨.mAR,(.O,0)::(.W,2*b+6)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h45 (by
+    clock_step)
+  have q46 : ClockQuiet Q n 46 := clockQuietExtend (k := 45) h46 (by clock_hidden) q45
+  have h47 : MacroAt (n+47) ⟨.mBR,(.O,1)::(.W,2*b+6)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h46 (by
+    clock_step)
+  have q47 : ClockQuiet Q n 47 := clockQuietExtend (k := 46) h47 (by clock_hidden) q46
+  have h48 : MacroAt (n+48) ⟨.mCL,(.O,1)::(.W,2*b+6)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::[]⟩ := .next h47 (by
+    clock_step)
+  have q48 : ClockQuiet Q n 48 := clockQuietExtend (k := 47) h48 (by clock_hidden) q47
+  have h49 : MacroAt (n+49) ⟨.mEL,(.W,2*b+6)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,0)::[]⟩ := .next h48 (by
+    clock_step)
+  have q49 : ClockQuiet Q n 49 := clockQuietExtend (k := 48) h49 (by clock_hidden) q48
+  have h50 : MacroAt (n+50) ⟨.mEL,(.O,1)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+7)::[]⟩ := .next h49 (by
+    clock_step)
+  have q50 : ClockQuiet Q n 50 := clockQuietExtend (k := 49) h50 (by clock_hidden) q49
+  have h51 : MacroAt (n+51) ⟨.mAR,(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+7)::[]⟩ := .next h50 (by
+    clock_step)
+  have q51 : ClockQuiet Q n 51 := clockQuietExtend (k := 50) h51 (by clock_hidden) q50
+  have h52 : MacroAt (n+52) ⟨.mAR,(.O,0)::(.W,2*b+7)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h51 (by
+    clock_step)
+  have q52 : ClockQuiet Q n 52 := clockQuietExtend (k := 51) h52 (by clock_hidden) q51
+  have h53 : MacroAt (n+53) ⟨.mBR,(.O,1)::(.W,2*b+7)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h52 (by
+    clock_step)
+  have q53 : ClockQuiet Q n 53 := clockQuietExtend (k := 52) h53 (by clock_hidden) q52
+  have h54 : MacroAt (n+54) ⟨.mCL,(.O,1)::(.W,2*b+7)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::[]⟩ := .next h53 (by
+    clock_step)
+  have q54 : ClockQuiet Q n 54 := clockQuietExtend (k := 53) h54 (by clock_hidden) q53
+  have h55 : MacroAt (n+55) ⟨.mEL,(.W,2*b+7)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,0)::[]⟩ := .next h54 (by
+    clock_step)
+  have q55 : ClockQuiet Q n 55 := clockQuietExtend (k := 54) h55 (by clock_hidden) q54
+  have h56 : MacroAt (n+56) ⟨.mEL,(.Z,0)::(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+8)::[]⟩ := .next h55 (by
+    clock_step)
+  have q56 : ClockQuiet Q n 56 := clockQuietExtend (k := 55) h56 (by clock_hidden) q55
+  have h57 : MacroAt (n+57) ⟨.mCL,(.W,0)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*b+8)::[]⟩ := .next h56 (by
+    clock_step)
+  have q57 : ClockQuiet Q n 57 := clockQuietExtend (k := 56) h57 (by clock_hidden) q56
+  have h58 : MacroAt (n+58) ⟨.mAR,(.O,2)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*b+8)::[]⟩ := .next h57 (by
+    clock_step)
+  have q58 : ClockQuiet Q n 58 := clockQuietExtend (k := 57) h58 (by clock_hidden) q57
+  have h59 : MacroAt (n+59) ⟨.mFL,(.O,2)::(.Z,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.W,2*b+8)::[]⟩ := .next h58 (by
+    clock_step)
+  have q59 : ClockQuiet Q n 59 := clockQuietExtend (k := 58) h59 (by clock_hidden) q58
+  have h60 : MacroAt (n+60) ⟨.mBR,(.O,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*b+8)::[]⟩ := .next h59 (by
+    clock_step)
+  have q60 : ClockQuiet Q n 60 := clockQuietExtend (k := 59) h60 (by clock_hidden) q59
+  have h61 : MacroAt (n+61) ⟨.mAR,(.O,0)::(.Z,0)::(.O,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.W,2*b+8)::[]⟩ := .next h60 (by
+    clock_step)
+  have q61 : ClockQuiet Q n 61 := clockQuietExtend (k := 60) h61 (by clock_hidden) q60
+  have h62 : MacroAt (n+62) ⟨.mFL,(.O,0)::(.Z,0)::(.O,0)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,1)::(.W,2*b+8)::[]⟩ := .next h61 (by
+    clock_step)
+  have q62 : ClockQuiet Q n 62 := clockQuietExtend (k := 61) h62 (by clock_hidden) q61
+  have h63 : MacroAt (n+63) ⟨.mBR,(.O,1)::(.W,2*a+1)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,1)::(.W,2*b+8)::[]⟩ := .next h62 (by
+    clock_step)
+  have q63 : ClockQuiet Q n 63 := clockQuietExtend (k := 62) h63 (by clock_hidden) q62
+  have h64 : MacroAt (n+64) ⟨.mBR,(.O,1)::(.W,2*a+2)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+8)::[]⟩ := .next h63 (by
+    clock_step)
+  have q64 : ClockQuiet Q n 64 := clockQuietExtend (k := 63) h64 (by clock_hidden) q63
+  have h65 : MacroAt (n+65) ⟨.mCL,(.O,1)::(.W,2*a+2)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,2)::(.W,2*b+7)::[]⟩ := .next h64 (by
+    clock_step)
+  have q65 : ClockQuiet Q n 65 := clockQuietExtend (k := 64) h65 (by clock_hidden) q64
+  have h66 : MacroAt (n+66) ⟨.mEL,(.W,2*a+2)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,0)::(.O,1)::(.W,2*b+7)::[]⟩ := .next h65 (by
+    clock_step)
+  have q66 : ClockQuiet Q n 66 := clockQuietExtend (k := 65) h66 (by clock_hidden) q65
+  have h67 : MacroAt (n+67) ⟨.mEL,(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*a+3)::(.O,1)::(.W,2*b+7)::[]⟩ := .next h66 (by
+    clock_step)
+  have q67 : ClockQuiet Q n 67 := clockQuietExtend (k := 66) h67 (by clock_hidden) q66
+  have h68 : MacroAt (n+68) ⟨.mAR,(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*a+3)::(.O,1)::(.W,2*b+7)::[]⟩ := .next h67 (by
+    clock_step)
+  have q68 : ClockQuiet Q n 68 := clockQuietExtend (k := 67) h68 (by clock_hidden) q67
+  have h69 : MacroAt (n+69) ⟨.mAR,(.O,0)::(.W,2*a+3)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,1)::(.W,2*b+7)::[]⟩ := .next h68 (by
+    clock_step)
+  have q69 : ClockQuiet Q n 69 := clockQuietExtend (k := 68) h69 (by clock_hidden) q68
+  have h70 : MacroAt (n+70) ⟨.mFL,(.O,0)::(.W,2*a+3)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.O,0)::(.W,2*b+7)::[]⟩ := .next h69 (by
+    clock_step)
+  have q70 : ClockQuiet Q n 70 := clockQuietExtend (k := 69) h70 (by clock_hidden) q69
+  have h71 : MacroAt (n+71) ⟨.mBR,(.O,2)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.O,0)::(.W,2*b+7)::[]⟩ := .next h70 (by
+    clock_step)
+  have q71 : ClockQuiet Q n 71 := clockQuietExtend (k := 70) h71 (by clock_hidden) q70
+  have h72 : MacroAt (n+72) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*b+7)::[]⟩ := .next h71 (by
+    clock_step)
+  have q72 : ClockQuiet Q n 72 := clockQuietExtend (k := 71) h72 (by clock_hidden) q71
+  have h73 : MacroAt (n+73) ⟨.mFL,(.O,0)::(.W,0)::(.O,0)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.W,2*b+7)::[]⟩ := .next h72 (by
+    clock_step)
+  have q73 : ClockQuiet Q n 73 := clockQuietExtend (k := 72) h73 (by clock_hidden) q72
+  have h74 : MacroAt (n+74) ⟨.mBR,(.O,3)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.W,2*b+7)::[]⟩ := .next h73 (by
+    clock_step)
+  have q74 : ClockQuiet Q n 74 := clockQuietExtend (k := 73) h74 (by clock_hidden) q73
+  have h75 : MacroAt (n+75) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+7)::[]⟩ := .next h74 (by
+    clock_step)
+  have q75 : ClockQuiet Q n 75 := clockQuietExtend (k := 74) h75 (by clock_hidden) q74
+  have h76 : MacroAt (n+76) ⟨.mAR,(.O,0)::(.W,2*b+8)::(.O,1)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h75 (by
+    clock_step)
+  have q76 : ClockQuiet Q n 76 := clockQuietExtend (k := 75) h76 (by clock_hidden) q75
+  have h77 : MacroAt (n+77) ⟨.mBR,(.O,1)::(.W,2*b+8)::(.O,1)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h76 (by
+    clock_step)
+  have q77 : ClockQuiet Q n 77 := clockQuietExtend (k := 76) h77 (by clock_hidden) q76
+  have h78 : MacroAt (n+78) ⟨.mCL,(.O,1)::(.W,2*b+8)::(.O,1)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::[]⟩ := .next h77 (by
+    clock_step)
+  have q78 : ClockQuiet Q n 78 := clockQuietExtend (k := 77) h78 (by clock_hidden) q77
+  have h79 : MacroAt (n+79) ⟨.mEL,(.W,2*b+8)::(.O,1)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,0)::[]⟩ := .next h78 (by
+    clock_step)
+  have q79 : ClockQuiet Q n 79 := clockQuietExtend (k := 78) h79 (by clock_hidden) q78
+  have h80 : MacroAt (n+80) ⟨.mEL,(.O,1)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+9)::[]⟩ := .next h79 (by
+    clock_step)
+  have q80 : ClockQuiet Q n 80 := clockQuietExtend (k := 79) h80 (by clock_hidden) q79
+  have h81 : MacroAt (n+81) ⟨.mAR,(.O,0)::(.Z,0)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+9)::[]⟩ := .next h80 (by
+    clock_step)
+  have q81 : ClockQuiet Q n 81 := clockQuietExtend (k := 80) h81 (by clock_hidden) q80
+  have h82 : MacroAt (n+82) ⟨.mAR,(.O,0)::(.W,2*b+9)::(.Z,0)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h81 (by
+    clock_step)
+  have q82 : ClockQuiet Q n 82 := clockQuietExtend (k := 81) h82 (by clock_hidden) q81
+  have h83 : MacroAt (n+83) ⟨.mBR,(.O,1)::(.W,2*b+9)::(.Z,0)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h82 (by
+    clock_step)
+  have q83 : ClockQuiet Q n 83 := clockQuietExtend (k := 82) h83 (by clock_hidden) q82
+  have h84 : MacroAt (n+84) ⟨.mCL,(.O,1)::(.W,2*b+9)::(.Z,0)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::[]⟩ := .next h83 (by
+    clock_step)
+  have q84 : ClockQuiet Q n 84 := clockQuietExtend (k := 83) h84 (by clock_hidden) q83
+  have h85 : MacroAt (n+85) ⟨.mEL,(.W,2*b+9)::(.Z,0)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,0)::[]⟩ := .next h84 (by
+    clock_step)
+  have q85 : ClockQuiet Q n 85 := clockQuietExtend (k := 84) h85 (by clock_hidden) q84
+  have h86 : MacroAt (n+86) ⟨.mEL,(.Z,0)::(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+10)::[]⟩ := .next h85 (by
+    clock_step)
+  have q86 : ClockQuiet Q n 86 := clockQuietExtend (k := 85) h86 (by clock_hidden) q85
+  have h87 : MacroAt (n+87) ⟨.mCL,(.W,2*a+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*b+10)::[]⟩ := .next h86 (by
+    clock_step)
+  have q87 : ClockQuiet Q n 87 := clockQuietExtend (k := 86) h87 (by clock_hidden) q86
+  have h88 : MacroAt (n+88) ⟨.mAR,(.O,2)::(.W,2*a+1)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*b+10)::[]⟩ := .next h87 (by
+    clock_step)
+  have q88 : ClockQuiet Q n 88 := clockQuietExtend (k := 87) h88 (by clock_hidden) q87
+  have h89 : MacroAt (n+89) ⟨.mFL,(.O,2)::(.W,2*a+1)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.W,2*b+10)::[]⟩ := .next h88 (by
+    clock_step)
+  have q89 : ClockQuiet Q n 89 := clockQuietExtend (k := 88) h89 (by clock_hidden) q88
+  have h90 : MacroAt (n+90) ⟨.mBR,(.O,2)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*b+10)::[]⟩ := .next h89 (by
+    clock_step)
+  have q90 : ClockQuiet Q n 90 := clockQuietExtend (k := 89) h90 (by clock_hidden) q89
+  have h91 : MacroAt (n+91) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.W,2*b+10)::[]⟩ := .next h90 (by
+    clock_step)
+  have q91 : ClockQuiet Q n 91 := clockQuietExtend (k := 90) h91 (by clock_hidden) q90
+  have h92 : MacroAt (n+92) ⟨.mFL,(.O,0)::(.W,0)::(.O,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,1)::(.W,2*b+10)::[]⟩ := .next h91 (by
+    clock_step)
+  have q92 : ClockQuiet Q n 92 := clockQuietExtend (k := 91) h92 (by clock_hidden) q91
+  have h93 : MacroAt (n+93) ⟨.mBR,(.O,3)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,1)::(.W,2*b+10)::[]⟩ := .next h92 (by
+    clock_step)
+  have q93 : ClockQuiet Q n 93 := clockQuietExtend (k := 92) h93 (by clock_hidden) q92
+  have h94 : MacroAt (n+94) ⟨.mBR,(.O,1)::(.W,0)::(.O,1)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+10)::[]⟩ := .next h93 (by
+    clock_step)
+  have q94 : ClockQuiet Q n 94 := clockQuietExtend (k := 93) h94 (by clock_hidden) q93
+  have h95 : MacroAt (n+95) ⟨.mCL,(.O,1)::(.W,0)::(.O,1)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,2)::(.W,2*b+9)::[]⟩ := .next h94 (by
+    clock_step)
+  have q95 : ClockQuiet Q n 95 := clockQuietExtend (k := 94) h95 (by clock_hidden) q94
+  have h96 : MacroAt (n+96) ⟨.mEL,(.W,0)::(.O,1)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,0)::(.O,1)::(.W,2*b+9)::[]⟩ := .next h95 (by
+    clock_step)
+  have q96 : ClockQuiet Q n 96 := clockQuietExtend (k := 95) h96 (by clock_hidden) q95
+  have h97 : MacroAt (n+97) ⟨.mEL,(.O,1)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,1)::(.O,1)::(.W,2*b+9)::[]⟩ := .next h96 (by
+    clock_step)
+  have q97 : ClockQuiet Q n 97 := clockQuietExtend (k := 96) h97 (by clock_hidden) q96
+  have h98 : MacroAt (n+98) ⟨.mAR,(.O,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,1)::(.O,1)::(.W,2*b+9)::[]⟩ := .next h97 (by
+    clock_step)
+  have q98 : ClockQuiet Q n 98 := clockQuietExtend (k := 97) h98 (by clock_hidden) q97
+  have h99 : MacroAt (n+99) ⟨.mAR,(.O,0)::(.W,1)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,1)::(.W,2*b+9)::[]⟩ := .next h98 (by
+    clock_step)
+  have q99 : ClockQuiet Q n 99 := clockQuietExtend (k := 98) h99 (by clock_hidden) q98
+  have h100 : MacroAt (n+100) ⟨.mFL,(.O,0)::(.W,1)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.O,0)::(.W,2*b+9)::[]⟩ := .next h99 (by
+    clock_step)
+  have q100 : ClockQuiet Q n 100 := clockQuietExtend (k := 99) h100 (by clock_hidden) q99
+  have h101 : MacroAt (n+101) ⟨.mBR,(.O,2)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.O,0)::(.W,2*b+9)::[]⟩ := .next h100 (by
+    clock_step)
+  have q101 : ClockQuiet Q n 101 := clockQuietExtend (k := 100) h101 (by clock_hidden) q100
+  have h102 : MacroAt (n+102) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*b+9)::[]⟩ := .next h101 (by
+    clock_step)
+  have q102 : ClockQuiet Q n 102 := clockQuietExtend (k := 101) h102 (by clock_hidden) q101
+  have h103 : MacroAt (n+103) ⟨.mFL,(.O,0)::(.W,0)::(.O,0)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.W,2*b+9)::[]⟩ := .next h102 (by
+    clock_step)
+  have q103 : ClockQuiet Q n 103 := clockQuietExtend (k := 102) h103 (by clock_hidden) q102
+  have h104 : MacroAt (n+104) ⟨.mBR,(.O,3)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.W,2*b+9)::[]⟩ := .next h103 (by
+    clock_step)
+  have q104 : ClockQuiet Q n 104 := clockQuietExtend (k := 103) h104 (by clock_hidden) q103
+  have h105 : MacroAt (n+105) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+9)::[]⟩ := .next h104 (by
+    clock_step)
+  have q105 : ClockQuiet Q n 105 := clockQuietExtend (k := 104) h105 (by clock_hidden) q104
+  have h106 : MacroAt (n+106) ⟨.mAR,(.O,0)::(.W,2*b+10)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h105 (by
+    clock_step)
+  have q106 : ClockQuiet Q n 106 := clockQuietExtend (k := 105) h106 (by clock_hidden) q105
+  have h107 : MacroAt (n+107) ⟨.mBR,(.O,1)::(.W,2*b+10)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h106 (by
+    clock_step)
+  have q107 : ClockQuiet Q n 107 := clockQuietExtend (k := 106) h107 (by clock_hidden) q106
+  have h108 : MacroAt (n+108) ⟨.mCL,(.O,1)::(.W,2*b+10)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::[]⟩ := .next h107 (by
+    clock_step)
+  have q108 : ClockQuiet Q n 108 := clockQuietExtend (k := 107) h108 (by clock_hidden) q107
+  have h109 : MacroAt (n+109) ⟨.mEL,(.W,2*b+10)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,0)::[]⟩ := .next h108 (by
+    clock_step)
+  have q109 : ClockQuiet Q n 109 := clockQuietExtend (k := 108) h109 (by clock_hidden) q108
+  have h110 : MacroAt (n+110) ⟨.mEL,(.O,1)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+11)::[]⟩ := .next h109 (by
+    clock_step)
+  have q110 : ClockQuiet Q n 110 := clockQuietExtend (k := 109) h110 (by clock_hidden) q109
+  have h111 : MacroAt (n+111) ⟨.mAR,(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+11)::[]⟩ := .next h110 (by
+    clock_step)
+  have q111 : ClockQuiet Q n 111 := clockQuietExtend (k := 110) h111 (by clock_hidden) q110
+  have h112 : MacroAt (n+112) ⟨.mAR,(.O,0)::(.W,2*b+11)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h111 (by
+    clock_step)
+  have q112 : ClockQuiet Q n 112 := clockQuietExtend (k := 111) h112 (by clock_hidden) q111
+  have h113 : MacroAt (n+113) ⟨.mBR,(.O,1)::(.W,2*b+11)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,[]⟩ := .next h112 (by
+    clock_step)
+  have q113 : ClockQuiet Q n 113 := clockQuietExtend (k := 112) h113 (by clock_hidden) q112
+  have h114 : MacroAt (n+114) ⟨.mCL,(.O,1)::(.W,2*b+11)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::[]⟩ := .next h113 (by
+    clock_step)
+  have q114 : ClockQuiet Q n 114 := clockQuietExtend (k := 113) h114 (by clock_hidden) q113
+  have h115 : MacroAt (n+115) ⟨.mEL,(.W,2*b+11)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,0)::[]⟩ := .next h114 (by
+    clock_step)
+  have q115 : ClockQuiet Q n 115 := clockQuietExtend (k := 114) h115 (by clock_hidden) q114
+  have h116 : MacroAt (n+116) ⟨.mEL,(.Z,0)::(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+12)::[]⟩ := .next h115 (by
+    clock_step)
+  have q116 : ClockQuiet Q n 116 := clockQuietExtend (k := 115) h116 (by clock_hidden) q115
+  have h117 : MacroAt (n+117) ⟨.mCL,(.W,0)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*b+12)::[]⟩ := .next h116 (by
+    clock_step)
+  have q117 : ClockQuiet Q n 117 := clockQuietExtend (k := 116) h117 (by clock_hidden) q116
+  have h118 : MacroAt (n+118) ⟨.mAR,(.O,2)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*b+12)::[]⟩ := .next h117 (by
+    clock_step)
+  have q118 : ClockQuiet Q n 118 := clockQuietExtend (k := 117) h118 (by clock_hidden) q117
+  have h119 : MacroAt (n+119) ⟨.mFL,(.O,2)::(.Z,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.W,2*b+12)::[]⟩ := .next h118 (by
+    clock_step)
+  have q119 : ClockQuiet Q n 119 := clockQuietExtend (k := 118) h119 (by clock_hidden) q118
+  have h120 : MacroAt (n+120) ⟨.mBR,(.O,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*b+12)::[]⟩ := .next h119 (by
+    clock_step)
+  have q120 : ClockQuiet Q n 120 := clockQuietExtend (k := 119) h120 (by clock_hidden) q119
+  have h121 : MacroAt (n+121) ⟨.mAR,(.O,0)::(.Z,0)::(.O,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,0)::(.W,2*b+12)::[]⟩ := .next h120 (by
+    clock_step)
+  have q121 : ClockQuiet Q n 121 := clockQuietExtend (k := 120) h121 (by clock_hidden) q120
+  have h122 : MacroAt (n+122) ⟨.mFL,(.O,0)::(.Z,0)::(.O,0)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.Z,1)::(.W,2*b+12)::[]⟩ := .next h121 (by
+    clock_step)
+  have q122 : ClockQuiet Q n 122 := clockQuietExtend (k := 121) h122 (by clock_hidden) q121
+  have h123 : MacroAt (n+123) ⟨.mBR,(.O,1)::(.W,2*a)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.Z,1)::(.W,2*b+12)::[]⟩ := .next h122 (by
+    clock_step)
+  have q123 : ClockQuiet Q n 123 := clockQuietExtend (k := 122) h123 (by clock_hidden) q122
+  have h124 : MacroAt (n+124) ⟨.mBR,(.O,1)::(.W,2*a+1)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*b+12)::[]⟩ := .next h123 (by
+    clock_step)
+  have q124 : ClockQuiet Q n 124 := clockQuietExtend (k := 123) h124 (by clock_hidden) q123
+  have h125 : MacroAt (n+125) ⟨.mCL,(.O,1)::(.W,2*a+1)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.O,2)::(.W,2*b+11)::[]⟩ := .next h124 (by
+    clock_step)
+  have q125 : ClockQuiet Q n 125 := clockQuietExtend (k := 124) h125 (by clock_hidden) q124
+  have h126 : MacroAt (n+126) ⟨.mEL,(.W,2*a+1)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,0)::(.O,1)::(.W,2*b+11)::[]⟩ := .next h125 (by
+    clock_step)
+  have q126 : ClockQuiet Q n 126 := clockQuietExtend (k := 125) h126 (by clock_hidden) q125
+  have h127 : MacroAt (n+127) ⟨.mEL,(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,2*a+2)::(.O,1)::(.W,2*b+11)::[]⟩ := .next h126 (by
+    clock_step)
+  have q127 : ClockQuiet Q n 127 := clockQuietExtend (k := 126) h127 (by clock_hidden) q126
+  have h128 : MacroAt (n+128) ⟨.mCL,(.W,0)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*a+2)::(.O,1)::(.W,2*b+11)::[]⟩ := .next h127 (by
+    clock_step)
+  have q128 : ClockQuiet Q n 128 := clockQuietExtend (k := 127) h128 (by clock_hidden) q127
+  have h129 : MacroAt (n+129) ⟨.mAR,(.O,2)::(.Z,0)::(.O,0)::Q,(.O,0)::(.W,2*a+2)::(.O,1)::(.W,2*b+11)::[]⟩ := .next h128 (by
+    clock_step)
+  have q129 : ClockQuiet Q n 129 := clockQuietExtend (k := 128) h129 (by clock_hidden) q128
+  have h130 : MacroAt (n+130) ⟨.mFL,(.O,2)::(.Z,0)::(.O,0)::Q,(.Z,0)::(.W,2*a+2)::(.O,1)::(.W,2*b+11)::[]⟩ := .next h129 (by
+    clock_step)
+  have q130 : ClockQuiet Q n 130 := clockQuietExtend (k := 129) h130 (by clock_hidden) q129
+  have h131 : MacroAt (n+131) ⟨.mBR,(.O,1)::Q,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*a+2)::(.O,1)::(.W,2*b+11)::[]⟩ := .next h130 (by
+    clock_step)
+  have q131 : ClockQuiet Q n 131 := clockQuietExtend (k := 130) h131 (by clock_hidden) q130
+  exact ⟨h131,q131⟩
+-- END GENERATED EVEN CLOCK
+
+theorem evenLongClockConsumesX {n : Nat} (a b k : Nat) (Q : List (TokL × Nat))
+    (h : MacroAt n ⟨.mEL,(.O,2)::(.W,k)::Q,[(.W,1),(.O,1),(.W,2*a+3),(.O,1),(.W,2*b+3)]⟩) :
+    MacroAt (n+132) ⟨.mAR,(.O,0)::(.W,k+1)::Q,
+      [(.O,0),(.Z,0),(.W,2*a+2),(.O,1),(.W,2*b+11)]⟩ ∧ ClockQuiet ((.W,k)::Q) n 132 := by
+  obtain ⟨h131,q131⟩ := evenLongClockRecoversX a b ((.W,k)::Q) h
+  have h132 : MacroAt (n+132) ⟨.mAR,(.O,0)::(.W,k+1)::Q,
+      [(.O,0),(.Z,0),(.W,2*a+2),(.O,1),(.W,2*b+11)]⟩ := .next h131 rfl
+  exact ⟨h132,clockQuietExtend (k := 131) h132 (by clock_hidden) q131⟩
+
+#print axioms evenLongClockRecoversX
+#print axioms evenLongClockConsumesX
 end BB6.H452
