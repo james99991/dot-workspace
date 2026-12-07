@@ -443,3 +443,22 @@ for(const T of [[O(2n)], [Z(2n),W(58n),Z(2n),W(2n),O(2n)]]){
  narrowOpeningChecks++;
 }
 console.log("H452: checked reset to narrow and exact diversion exit using "+narrowOpeningChecks+" affine prepared packets");
+
+for(const h of [9,10,12,16,24,44])for(const extra of [0n,7n,1283n]){
+ const N=4n**BigInt(h+1),f=26n+extra;
+ const b=Array.from({length:h-1},(_,i)=>(2n*f-20n)*4n**BigInt(h-i-2)+2n+2n*extra*BigInt(i+1));
+ const q=bPack([256n*N-185438n,231938n,32n*N-34802n,10n*N-316n,N/2n-24n,...b,2n]);
+ const at=201093298n, T=reach(q,at);
+ const M=[...b,2n];
+ const R=Array.from({length:7},(_,i)=>b[6-i]-2n*4n**BigInt(i)).concat(
+   [N/2n-32792n,10n*N-131388n,32n*N-559088n,256n*N-2978400n,11171850n]);
+ const want={q:1,l:[O(3n),W(1n),Z(1n),W(M[7]-2n),O(1n),W(M[8]-1n),
+   ...M.slice(9).flatMap(w=>[Z(2n),W(w)]),O(2n)],r:relayFeed(R)};
+ assert.deepEqual([T.s.q,T.s.l,T.s.r],[want.q,want.l,want.r]);
+ const end=1152n*N+6n*BigInt(h)+50098398n;
+ const out=reach(T.s,end-at).s;
+ const goal=bPack([64n*N+2783242n,240n*N-881248n,28n*N-34800n,9n*N-316n,N/4n-24n,
+   ...b.map((w,i)=>w-4n*4n**BigInt(h-i-2)),2n]);
+ assert.deepEqual([out.q,out.l,out.r],[goal.q,goal.l,goal.r]);
+}
+console.log("H452: checked exact seventh-sweep recovered frame and reset on 18 prepared geometry inputs");
