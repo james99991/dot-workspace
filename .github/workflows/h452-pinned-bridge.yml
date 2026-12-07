@@ -49,4 +49,6 @@ jobs:
           grep -F 'literalHaltIffReachableFive' bridge-audit.log
           grep -F 'literalHaltIffReachableCSweep' bridge-audit.log
           grep -F 'literalHaltImpliesCSweepBirth' bridge-audit.log
+          grep -F 'pinnedRightLanguageBeforeObstruction' bridge-audit.log
+          grep -F 'literalNonhaltOfNoWideBirth' bridge-audit.log
           ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' bridge-audit.log

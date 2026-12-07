@@ -135,3 +135,35 @@ for(let odd=1;odd<=19;odd+=2) for(let rw=1;rw<=8;rw++) {
   }
 }
 console.log("H452: five first-creation templates agree with literal replay in",birthChecks,"prepared instances");
+
+// The parity-free endpoint is exactly the onset of a non-short A/F branch,
+// not necessarily of a halt. The even-tail cases must be included in the
+// right-language argument, but must not be mislabeled as terminal.
+let shortChecks=0;
+for(let tail=1;tail<=12;tail++)for(let rw=1;rw<=3;rw++)for(const opt of [false,true]){
+ for(const word of [false,true]){
+  const l=opt?[["O",1]]:[];
+  if(word)l.push(["Z",1],["W",1],["O",tail]);
+  else l.push(["Z",2],["O",1]);
+  let m={q:E,l,r:[["W",rw]]}, ticks=0;
+  const init=physical(m);
+  const target=word?tail+3:2;
+  for(let i=0;i<(word?2:1);i++){
+   m=macroStep(m);assert(m!==null);ticks+=m.k;
+   const lit=exec(E,init,ticks);
+   assert.equal(lit.q,m.q);
+   assert.deepEqual(lit.ones,physical(m));
+  }
+  assert.equal(m.q,A);assert.equal(m.l[0][1],target);
+  if(word&&tail%2===0){
+   const f=macroStep(m);
+   assert.equal(f.q,F);assert.equal(f.l[0][1],target);
+   const b=macroStep(f);
+   assert.equal(b.q,B);
+   const lit=exec(E,init,ticks+f.k+b.k);
+   assert.equal(lit.q,B); assert.deepEqual(lit.ones,physical(b));
+  }
+  shortChecks++;
+ }
+}
+console.log("H452: nonshort-A characterization agrees at",shortChecks,"prepared endpoints; even tails can continue through F");

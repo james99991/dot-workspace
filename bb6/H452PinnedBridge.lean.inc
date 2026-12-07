@@ -103,6 +103,31 @@ theorem literalHaltImpliesCSweepBirth (h : IsHalt target_tm) :
 #print axioms pinnedWordBirth
 #print axioms literalHaltImpliesCSweepBirth
 
+/-- Exact guarded source of every failure of the short A/F restriction. -/
+theorem pinnedShortAFIffNoCSweepObstruction :
+    (∀ s, MacroReach s → (s.mode = .mAR ∨ s.mode = .mFL) → ShortLeftHead s) ↔
+      ¬ ∃ s, MacroReach s ∧ CSweepShortObstruction s :=
+  shortAFIffNoCSweepObstruction macroReachCanonical macroReachGuarded
+
+/-- At the first possible exceptional endpoint, the joint right invariant
+still holds because only earlier indices are tested. -/
+theorem pinnedRightLanguageBeforeObstruction {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n) : RightLanguage s :=
+  rightLanguageBeforeObstruction h macroReachCanonical macroReachGuarded ho
+
+/-- A sufficient (not yet discharged) condition on the original blank machine. -/
+theorem literalNonhaltOfNoWideBirth
+    (h : ¬ ∃ s, MacroReach s ∧ (EPairBirth s ∨ EWideWordBirth s)) :
+    ¬ IsHalt target_tm := by
+  intro hh
+  have hm := (haltIffReachableFive macroReachCanonical macroReachGuarded).mpr
+    (literalHaltIffReachableFive.mp hh)
+  exact (nonhaltAndRightLanguageOfNoWideBirth macroReachCanonical macroReachGuarded h).1 hm
+
+#print axioms pinnedShortAFIffNoCSweepObstruction
+#print axioms pinnedRightLanguageBeforeObstruction
+#print axioms literalNonhaltOfNoWideBirth
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

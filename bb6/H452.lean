@@ -2528,120 +2528,129 @@ theorem guarded_spliced_b_has_bad_zero_write :
 
 #print axioms guarded_spliced_b_has_bad_zero_write
 
-/-- The exact W=1, odd-O tail used by the word branch. -/
-def WordOneOdd : List (TokL × Nat) → Prop
-  | (.W,0)::(.O,n)::_ => n % 2 = 0
+/-- A W=1 word followed by an O run selected by an arbitrary count predicate. -/
+def WordOneMatch (P : Nat → Prop) : List (TokL × Nat) → Prop
+  | (.W,0)::(.O,n)::_ => P n
   | _ => False
 
-def ZeroWordTop : List (TokL × Nat) → Prop
-  | (.Z,_)::L => WordOneOdd L
+def ZeroWordTopMatch (P : Nat → Prop) : List (TokL × Nat) → Prop
+  | (.Z,_)::L => WordOneMatch P L
   | _ => False
 
-/-- Some left suffix starts with Z of any count, W1, then odd O. -/
-def HasZeroWord : List (TokL × Nat) → Prop
+/-- Some left suffix starts with Z of any count, W1, then a selected O run. -/
+def HasZeroWordMatch (P : Nat → Prop) : List (TokL × Nat) → Prop
   | [] => False
-  | a::L => ZeroWordTop (a::L) ∨ HasZeroWord L
+  | a::L => ZeroWordTopMatch P (a::L) ∨ HasZeroWordMatch P L
+
+/-- Sufficient (not necessary for all halts) earlier targets for the W1 branch. -/
+inductive EWordBirthFor (P : Nat → Prop) : Config → Prop
+  | two (L R) : WordOneMatch P L → EWordBirthFor P ⟨.mEL,(.O,1)::L,R⟩
+  | zeroOne (L R) : WordOneMatch P L → EWordBirthFor P ⟨.mEL,(.Z,0)::(.O,0)::L,R⟩
+  | oneZeroOne (L R) : WordOneMatch P L → EWordBirthFor P ⟨.mEL,(.O,0)::(.Z,0)::(.O,0)::L,R⟩
+
+section WordCount
+variable {P : Nat → Prop}
 
 private theorem oHasZeroWord (n : Nat) (L : List (TokL × Nat)) :
-    HasZeroWord ((.O,n)::L) ↔ HasZeroWord L := by
-  change (False ∨ HasZeroWord L) ↔ HasZeroWord L
+    HasZeroWordMatch P ((.O,n)::L) ↔ HasZeroWordMatch P L := by
+  change (False ∨ HasZeroWordMatch P L) ↔ HasZeroWordMatch P L
   simp
 private theorem wHasZeroWord (n : Nat) (L : List (TokL × Nat)) :
-    HasZeroWord ((.W,n)::L) ↔ HasZeroWord L := by
-  change (False ∨ HasZeroWord L) ↔ HasZeroWord L
+    HasZeroWordMatch P ((.W,n)::L) ↔ HasZeroWordMatch P L := by
+  change (False ∨ HasZeroWordMatch P L) ↔ HasZeroWordMatch P L
   simp
 private theorem zHasZeroWord (n : Nat) (L : List (TokL × Nat)) :
-    HasZeroWord ((.Z,n)::L) ↔ WordOneOdd L ∨ HasZeroWord L := Iff.rfl
+    HasZeroWordMatch P ((.Z,n)::L) ↔ WordOneMatch P L ∨ HasZeroWordMatch P L := Iff.rfl
 
 private theorem wordInTail (a : TokL × Nat) (L : List (TokL × Nat)) :
-    HasZeroWord L → HasZeroWord (a::L) := Or.inr
+    HasZeroWordMatch P L → HasZeroWordMatch P (a::L) := Or.inr
 
 private theorem pushOHasZeroWord (k : Nat) (L : List (TokL × Nat)) :
-    HasZeroWord (pushOL k L) → HasZeroWord L := by
+    HasZeroWordMatch P (pushOL k L) → HasZeroWordMatch P L := by
   cases k with
   | zero => exact id
   | succ k =>
     rcases L with _ | ⟨⟨t,n⟩,Lt⟩
-    · simp [pushOL,HasZeroWord,ZeroWordTop]
+    · simp [pushOL,HasZeroWordMatch,ZeroWordTopMatch]
     · cases t <;> simp [pushOL,oHasZeroWord]
 
 private theorem pushWHasZeroWord (k : Nat) (L : List (TokL × Nat)) :
-    HasZeroWord (pushWL k L) → HasZeroWord L := by
+    HasZeroWordMatch P (pushWL k L) → HasZeroWordMatch P L := by
   cases k with
   | zero => exact id
   | succ k =>
     rcases L with _ | ⟨⟨t,n⟩,Lt⟩
-    · simp [pushWL,HasZeroWord,ZeroWordTop]
+    · simp [pushWL,HasZeroWordMatch,ZeroWordTopMatch]
     · cases t <;> simp [pushWL,wHasZeroWord]
 
 private theorem pushZOneWordBirth (L : List (TokL × Nat)) :
-    HasZeroWord (pushZ1L L) → HasZeroWord L ∨ WordOneOdd L := by
+    HasZeroWordMatch P (pushZ1L L) → HasZeroWordMatch P L ∨ WordOneMatch P L := by
   rcases L with _ | ⟨⟨t,n⟩,Lt⟩
-  · simp [pushZ1L,HasZeroWord]
+  · simp [pushZ1L,HasZeroWordMatch]
   · cases t with
-    | Z => simp [pushZ1L,zHasZeroWord,WordOneOdd]
+    | Z => simp [pushZ1L,zHasZeroWord,WordOneMatch]
     | W => simp [pushZ1L,zHasZeroWord,wHasZeroWord,or_comm]
     | O =>
       rcases n with _ | _ | n
-      · simp [pushZ1L,zHasZeroWord,oHasZeroWord,WordOneOdd]
+      · simp [pushZ1L,zHasZeroWord,oHasZeroWord,WordOneMatch]
       · intro h
         exact Or.inl (wordInTail _ _ (pushWHasZeroWord 1 Lt h))
-      · simp [pushZ1L,wHasZeroWord,oHasZeroWord,WordOneOdd]
+      · simp [pushZ1L,wHasZeroWord,oHasZeroWord,WordOneMatch]
 
 private theorem pushZWordBirth (n : Nat) (L : List (TokL × Nat))
     (hB : n = 0 ∨ ¬ OTop L) :
-    HasZeroWord (pushZL (n+1) L) → HasZeroWord L ∨ WordOneOdd L := by
+    HasZeroWordMatch P (pushZL (n+1) L) → HasZeroWordMatch P L ∨ WordOneMatch P L := by
   cases n with
   | zero => exact pushZOneWordBirth L
   | succ n =>
     have hn : ¬ OTop L := hB.resolve_left (by omega)
     rcases L with _ | ⟨⟨t,k⟩,Lt⟩
-    · simp [pushZL,pushZ1L,HasZeroWord]
+    · simp [pushZL,pushZ1L,HasZeroWordMatch]
     · cases t with
       | O => exact (hn ⟨k,Lt,rfl⟩).elim
-      | Z => simp [pushZL,pushZ1L,zHasZeroWord,WordOneOdd]
+      | Z => simp [pushZL,pushZ1L,zHasZeroWord,WordOneMatch]
       | W => simp [pushZL,pushZ1L,zHasZeroWord,wHasZeroWord,or_comm]
 
 private theorem shorterZHasZeroWord (n k : Nat) (L : List (TokL × Nat)) :
-    HasZeroWord (tailZL n L) → HasZeroWord ((.Z,k)::L) := by
+    HasZeroWordMatch P (tailZL n L) → HasZeroWordMatch P ((.Z,k)::L) := by
   cases n <;> simp [tailZL,zHasZeroWord] <;> exact Or.inr
 
 private theorem shorterWHasZeroWord (n k : Nat) (L : List (TokL × Nat)) :
-    HasZeroWord (tailWL n L) → HasZeroWord ((.W,k)::L) := by
+    HasZeroWordMatch P (tailWL n L) → HasZeroWordMatch P ((.W,k)::L) := by
   cases n <;> simp [tailWL,wHasZeroWord]
 
 private theorem shorterOHasZeroWord (n k : Nat) (L : List (TokL × Nat)) :
-    HasZeroWord (tailOL n L) → HasZeroWord ((.O,k)::L) := by
+    HasZeroWordMatch P (tailOL n L) → HasZeroWordMatch P ((.O,k)::L) := by
   cases n <;> simp [tailOL,oHasZeroWord]
 
 private theorem onePushNeverWordOneOdd (L : List (TokL × Nat)) :
-    ¬ WordOneOdd (pushOL 1 L) := by
+    ¬ WordOneMatch P (pushOL 1 L) := by
   obtain ⟨n,Lt,he⟩ := oPushPositive 0 L
   rw [he]
-  simp [WordOneOdd]
+  simp [WordOneMatch]
 
 private theorem pushZWordBirth' (n : Nat) (L : List (TokL × Nat))
-    (ht : HasZeroWord (pushZL (n+1) L)) (hB : n = 0 ∨ ¬ OTop L) :
-    HasZeroWord L ∨ WordOneOdd L := pushZWordBirth n L hB ht
+    (ht : HasZeroWordMatch P (pushZL (n+1) L)) (hB : n = 0 ∨ ¬ OTop L) :
+    HasZeroWordMatch P L ∨ WordOneMatch P L := pushZWordBirth n L hB ht
 
 private theorem eTailWordBirth (d : Nat) (L : List (TokL × Nat))
-    (h : HasZeroWord (pushOL 1 (pushZ1L (tailOL d L)))) :
-    HasZeroWord ((.O,d+1)::L) ∨ (d = 0 ∧ WordOneOdd L) := by
+    (h : HasZeroWordMatch P (pushOL 1 (pushZ1L (tailOL d L)))) :
+    HasZeroWordMatch P ((.O,d+1)::L) ∨ (d = 0 ∧ WordOneMatch P L) := by
   rcases pushZOneWordBirth _ (pushOHasZeroWord 1 _ h) with h | h
   · exact Or.inl (shorterOHasZeroWord d _ L h)
   · cases d with
     | zero => exact Or.inr ⟨rfl,h⟩
-    | succ d => simp [tailOL,WordOneOdd] at h
+    | succ d => simp [tailOL,WordOneMatch] at h
 
 /-- First creation can only come from an actual zero write at B or E.
 This theorem is not a finite-prefix check: the source and result have
 arbitrary multiplicities and arbitrary tails. -/
-theorem oneStepZeroWordBirth (s t : Config)
+theorem oneStepZeroWordBirthFor (s t : Config)
     (hc : s.mode = .mCL → ¬ ZeroLeft s.L ∧ ¬ ThreeOrMore s.L)
     (hb : ¬ BadBZeroWrite s)
-    (hs : stepMacro s = some t) (ht : HasZeroWord t.L) :
-    HasZeroWord s.L ∨ (s.mode = .mBR ∧ WordOneOdd s.L) ∨
-      (s.mode = .mEL ∧ ∃ L, s.L = (.O,1)::L ∧ WordOneOdd L) := by
+    (hs : stepMacro s = some t) (ht : HasZeroWordMatch P t.L) :
+    HasZeroWordMatch P s.L ∨ (s.mode = .mBR ∧ WordOneMatch P s.L) ∨
+      (s.mode = .mEL ∧ ∃ L, s.L = (.O,1)::L ∧ WordOneMatch P L) := by
   rcases s with ⟨m,L,R⟩
   cases m with
   | mAR =>
@@ -2669,7 +2678,7 @@ theorem oneStepZeroWordBirth (s t : Config)
          exact h.imp_right fun h => Or.inl ⟨rfl,h⟩)
       | (have h := pushZWordBirth' _ _ (pushOHasZeroWord 2 _ ht) (hb' _ _ rfl)
          exact h.imp_right fun h => Or.inl ⟨rfl,h⟩)
-      | (simp [HasZeroWord,ZeroWordTop,WordOneOdd] at ht; done)
+      | (simp [HasZeroWordMatch,ZeroWordTopMatch,WordOneMatch] at ht; done)
   | mCL =>
     left
     macro_cases hs into t
@@ -2680,7 +2689,7 @@ theorem oneStepZeroWordBirth (s t : Config)
       | exact wordInTail _ _ ht
       | exact wordInTail _ _ (shorterWHasZeroWord _ _ _ (pushOHasZeroWord 3 _ ht))
       | exact shorterWHasZeroWord _ _ _ (pushOHasZeroWord 3 _ ht)
-      | (simp [HasZeroWord,ZeroWordTop,WordOneOdd] at ht; done)
+      | (simp [HasZeroWordMatch,ZeroWordTopMatch,WordOneMatch] at ht; done)
   | mEL =>
     macro_cases hs into t
     all_goals dsimp only at ht ⊢
@@ -2694,7 +2703,7 @@ theorem oneStepZeroWordBirth (s t : Config)
          rcases h with h | ⟨rfl,h⟩
          · exact Or.inl h
          · exact Or.inr (Or.inr ⟨rfl,_,rfl,h⟩))
-      | (simp [HasZeroWord,ZeroWordTop,WordOneOdd] at ht; done)
+      | (simp [HasZeroWordMatch,ZeroWordTopMatch,WordOneMatch] at ht; done)
   | mFL =>
     left
     macro_cases hs into t
@@ -2703,39 +2712,39 @@ theorem oneStepZeroWordBirth (s t : Config)
       | exact wordInTail _ _ ht
       | exact wordInTail _ _ (shorterZHasZeroWord _ _ _ (pushOHasZeroWord 1 _ ht))
       | exact wordInTail _ _ (shorterWHasZeroWord _ _ _ (pushOHasZeroWord 3 _ ht))
-      | (simp [HasZeroWord,ZeroWordTop,WordOneOdd] at ht; done)
+      | (simp [HasZeroWordMatch,ZeroWordTopMatch,WordOneMatch] at ht; done)
 
-#print axioms oneStepZeroWordBirth
+#print axioms oneStepZeroWordBirthFor
 
 private theorem pushWOnNonOWordOneOdd (k : Nat) (L : List (TokL × Nat))
-    (h : ¬ OTop L) : ¬ WordOneOdd (pushWL (k+1) L) := by
+    (h : ¬ OTop L) : ¬ WordOneMatch P (pushWL (k+1) L) := by
   rcases L with _ | ⟨⟨tag,n⟩,Lt⟩
-  · cases k <;> simp [pushWL,WordOneOdd]
+  · cases k <;> simp [pushWL,WordOneMatch]
   · cases tag with
     | O => exact (h ⟨n,Lt,rfl⟩).elim
-    | Z => cases k <;> simp [pushWL,WordOneOdd]
-    | W => simp [pushWL,WordOneOdd]
+    | Z => cases k <;> simp [pushWL,WordOneMatch]
+    | W => simp [pushWL,WordOneMatch]
 
 private theorem aWordOneOddImpossible (k : Nat) (L : List (TokL × Nat))
     (hv : validSideL ((.O,0)::L) = true) :
-    ¬ WordOneOdd (pushWL k (pushZ1L (pushOL 1 ((.O,0)::L)))) := by
-  change ¬ WordOneOdd (pushWL k (pushWL 1 L))
+    ¬ WordOneMatch P (pushWL k (pushZ1L (pushOL 1 ((.O,0)::L)))) := by
+  change ¬ WordOneMatch P (pushWL k (pushWL 1 L))
   cases k with
   | zero =>
-    change ¬ WordOneOdd (pushWL 1 L)
+    change ¬ WordOneMatch P (pushWL 1 L)
     apply pushWOnNonOWordOneOdd 0
     rintro ⟨n,Lt,rfl⟩
     simp [validSideL] at hv
   | succ k =>
     obtain ⟨n,Lt,he⟩ := wLeftPositive 0 L
     rw [he]
-    simp [pushWL,WordOneOdd]
+    simp [pushWL,WordOneMatch]
 
 private theorem twoAfterZeroWordImpossible (n : Nat) (L : List (TokL × Nat)) :
-    ¬ WordOneOdd (pushOL 2 (pushZL (n+1) L)) := by
+    ¬ WordOneMatch P (pushOL 2 (pushZL (n+1) L)) := by
   obtain ⟨Lt,he⟩ := twoAfterZero n L
   rw [he]
-  simp [WordOneOdd]
+  simp [WordOneMatch]
 
 private theorem twoAfterZeroNotSingle (n : Nat) (L Lt : List (TokL × Nat)) :
     pushOL 2 (pushZL (n+1) L) ≠ (.O,0)::Lt := by
@@ -2747,8 +2756,8 @@ private theorem bWordOneOddFromC (s t : Config)
     (hv : validSideL s.L = true)
     (ha : s.mode = .mAR → OTop s.L)
     (hAO : s.mode = .mAR → (∃ n Lt, s.L = (.O,n+1)::Lt) → StartsO s.R)
-    (hs : stepMacro s = some t) (hm : t.mode = .mBR) (hw : WordOneOdd t.L) :
-    s.mode = .mCL ∧ WordOneOdd (s.L.drop 1) ∧ (∃ L, s.L = (.O,0)::L) := by
+    (hs : stepMacro s = some t) (hm : t.mode = .mBR) (hw : WordOneMatch P t.L) :
+    s.mode = .mCL ∧ WordOneMatch P (s.L.drop 1) ∧ (∃ L, s.L = (.O,0)::L) := by
   rcases s with ⟨m,L,R⟩
   cases m with
   | mAR =>
@@ -2770,7 +2779,7 @@ private theorem bWordOneOddFromC (s t : Config)
     macro_cases hs into t <;> try contradiction
     all_goals first
       | exact (twoAfterZeroWordImpossible _ _ hw).elim
-      | (simp [WordOneOdd] at hw)
+      | (simp [WordOneMatch] at hw)
   | mCL =>
     macro_cases hs into t <;> try contradiction
     exact ⟨rfl,hw,_,rfl⟩
@@ -2782,8 +2791,8 @@ private theorem bWordOneOddFromC (s t : Config)
       | exact (onePushNeverWordOneOdd _ hw).elim
       | (obtain ⟨n,Lt,he⟩ := oPushPositive 2 _
          rw [he] at hw
-         simp [WordOneOdd] at hw)
-      | (simp [WordOneOdd] at hw)
+         simp [WordOneMatch] at hw)
+      | (simp [WordOneMatch] at hw)
 
 private theorem pushOneOnO_count (L : List (TokL × Nat))
     (ho : OTop L) : ∃ n Lt, pushOL 1 L = (.O,n+1)::Lt := by
@@ -2824,22 +2833,17 @@ private theorem bOneWithTailFromRoot (s : Config) (Lt : List (TokL × Nat)) (hr 
   | root => simp [macroRoot] at hl; contradiction
   | next hp hs => exact bOneWithTailFromF _ _ _ (canonical _ hp).1 (aLeftFromRoot _ hp) hs hm hl
 
-/-- Sufficient (not necessary for all halts) earlier targets for the W1 branch. -/
-inductive EWordBirth : Config → Prop
-  | two (L R) : WordOneOdd L → EWordBirth ⟨.mEL,(.O,1)::L,R⟩
-  | zeroOne (L R) : WordOneOdd L → EWordBirth ⟨.mEL,(.Z,0)::(.O,0)::L,R⟩
-  | oneZeroOne (L R) : WordOneOdd L → EWordBirth ⟨.mEL,(.O,0)::(.Z,0)::(.O,0)::L,R⟩
 
-private theorem wordOneOddNonempty (L : List (TokL × Nat)) (hw : WordOneOdd L) : L ≠ [] := by
+private theorem wordOneOddNonempty (L : List (TokL × Nat)) (hw : WordOneMatch P L) : L ≠ [] := by
   intro h; subst L; exact hw
 
 private theorem cWordBirthFromE (s t : Config) (L : List (TokL × Nat))
-    (hw : WordOneOdd L)
+    (hw : WordOneMatch P L)
     (ha : s.mode = .mAR → OTop s.L)
     (hb : s.mode = .mBR → s.L = (.O,0)::L → StartsO s.R)
     (hc : s.mode = .mCL → ¬ ThreeOrMore s.L)
     (hs : stepMacro s = some t) (hm : t.mode = .mCL) (hl : t.L = (.O,0)::L) :
-    EWordBirth s := by
+    EWordBirthFor P s := by
   rcases s with ⟨m,S,R⟩
   cases m with
   | mAR =>
@@ -2869,15 +2873,15 @@ private theorem cWordBirthFromE (s t : Config) (L : List (TokL × Nat))
 private theorem bWordBirthAntedated (s : Config) (hr : MacroReach s)
     (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
     (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
-    (hm : s.mode = .mBR) (hw : WordOneOdd s.L) :
-    ∃ u, MacroReach u ∧ EWordBirth u := by
+    (hm : s.mode = .mBR) (hw : WordOneMatch P s.L) :
+    ∃ u, MacroReach u ∧ EWordBirthFor P u := by
   cases hr with
   | root => exact hw.elim
   | @next p t hp hs =>
     have hh := bWordOneOddFromC p _ (canonical _ hp).1 (aLeftFromRoot _ hp)
       (aAtLeastTwoHasRightOFromRoot _ hp guarded) hs hm hw
     obtain ⟨hmode,hW,L,he⟩ := hh
-    have hhW : WordOneOdd L := by simpa [he] using hW
+    have hhW : WordOneMatch P L := by simpa [he] using hW
     cases hp with
     | root => cases hmode
     | @next u p hu hp =>
@@ -2885,14 +2889,14 @@ private theorem bWordBirthAntedated (s : Config) (hr : MacroReach s)
         (fun hm hl => bOneWithTailFromRoot u L hu canonical hm hl (wordOneOddNonempty L hhW))
         (cNoLongLeftFromRoot _ hu canonical guarded) hp hmode he⟩
 
-theorem reachableZeroWordHasEarlierBirth (s : Config) (hr : MacroReach s)
+theorem reachableZeroWordHasEarlierBirthFor (s : Config) (hr : MacroReach s)
     (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
     (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
-    (hw : HasZeroWord s.L) : ∃ u, MacroReach u ∧ EWordBirth u := by
+    (hw : HasZeroWordMatch P s.L) : ∃ u, MacroReach u ∧ EWordBirthFor P u := by
   induction hr with
-  | root => simp [macroRoot,oHasZeroWord,HasZeroWord] at hw
+  | root => simp [macroRoot,oHasZeroWord,HasZeroWordMatch] at hw
   | @next p t hp hs ih =>
-    have hh := oneStepZeroWordBirth p t
+    have hh := oneStepZeroWordBirthFor p t
       (fun hm => ⟨cNoZeroLeftFromRoot _ hp canonical guarded hm,
         cNoLongLeftFromRoot _ hp canonical guarded hm⟩)
       (root_not_bad_b_zero_write _ hp canonical guarded) hs hw
@@ -2905,9 +2909,9 @@ theorem reachableZeroWordHasEarlierBirth (s : Config) (hr : MacroReach s)
       subst S
       exact ⟨_,hp,.two L R h⟩
 
-#print axioms reachableZeroWordHasEarlierBirth
+#print axioms reachableZeroWordHasEarlierBirthFor
 
-private theorem wordOddStartsW1 (L : List (TokL × Nat)) (hw : WordOneOdd L) :
+private theorem wordOddStartsW1 (L : List (TokL × Nat)) (hw : WordOneMatch P L) :
     ∃ Lt, L = (.W,0)::Lt := by
   rcases L with _ | ⟨⟨tag,k⟩,Lt⟩
   · exact hw.elim
@@ -2920,7 +2924,7 @@ private theorem wordOddStartsW1 (L : List (TokL × Nat)) (hw : WordOneOdd L) :
       · exact hw.elim
 
 private theorem pushOHasZeroWordForward (n : Nat) (L : List (TokL × Nat)) :
-    HasZeroWord L → HasZeroWord (pushOL n L) := by
+    HasZeroWordMatch P L → HasZeroWordMatch P (pushOL n L) := by
   cases n with
   | zero => exact id
   | succ n =>
@@ -2929,14 +2933,14 @@ private theorem pushOHasZeroWordForward (n : Nat) (L : List (TokL × Nat)) :
     · cases t <;> simp [pushOL,oHasZeroWord]
 
 private theorem pushZOnWordOneCreates (n : Nat) (L : List (TokL × Nat))
-    (hw : WordOneOdd L) : HasZeroWord (pushZL (n+1) L) := by
+    (hw : WordOneMatch P L) : HasZeroWordMatch P (pushZL (n+1) L) := by
   obtain ⟨Lt,rfl⟩ := wordOddStartsW1 L hw
   cases n <;> exact Or.inl hw
 
 private theorem bWritesZeroIntoW1FromO (L : List (TokL × Nat)) (d : Nat)
-    (R : List (TokR × Nat)) (hw : WordOneOdd L)
+    (R : List (TokR × Nat)) (hw : WordOneMatch P L)
     (hv : validSideR ((.O,d)::R) = true) :
-    ∃ t, stepMacro ⟨.mBR,L,(.O,d)::R⟩ = some t ∧ HasZeroWord t.L := by
+    ∃ t, stepMacro ⟨.mBR,L,(.O,d)::R⟩ = some t ∧ HasZeroWordMatch P t.L := by
   have h (k : Nat) := pushOHasZeroWordForward k _ (pushZOnWordOneCreates d L hw)
   rcases R with _ | ⟨⟨tag,n⟩,Rt⟩
   · exact ⟨_,rfl,h 1⟩
@@ -2952,9 +2956,9 @@ private theorem bWritesZeroIntoW1FromO (L : List (TokL × Nat)) (d : Nat)
       exact ⟨_,rfl,h 1⟩
 
 private theorem cWordOneOddCreates (L : List (TokL × Nat)) (R : List (TokR × Nat))
-    (hw : WordOneOdd L) (hr : MacroReach ⟨.mCL,(.O,0)::L,R⟩)
+    (hw : WordOneMatch P L) (hr : MacroReach ⟨.mCL,(.O,0)::L,R⟩)
     (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true) :
-    ∃ t, MacroReach t ∧ HasZeroWord t.L := by
+    ∃ t, MacroReach t ∧ HasZeroWordMatch P t.L := by
   let b : Config := ⟨.mBR,L,pushOR 1 R⟩
   have hb : MacroReach b := .next hr rfl
   obtain ⟨d,Rt,hbR⟩ := startsO_pushOne R
@@ -2970,13 +2974,13 @@ private theorem cWordOneOddCreates (L : List (TokL × Nat)) (R : List (TokR × N
 
 /-- Exact for the broader occurrence anywhere on the left; that occurrence
 is not itself equivalent to halting, which needs the correct E alignment. -/
-theorem reachableZeroWordIffBirth
+theorem reachableZeroWordIffBirthFor
     (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
     (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true) :
-    (∃ s, MacroReach s ∧ HasZeroWord s.L) ↔ (∃ s, MacroReach s ∧ EWordBirth s) := by
+    (∃ s, MacroReach s ∧ HasZeroWordMatch P s.L) ↔ (∃ s, MacroReach s ∧ EWordBirthFor P s) := by
   constructor
   · rintro ⟨s,hr,hw⟩
-    exact reachableZeroWordHasEarlierBirth s hr canonical guarded hw
+    exact reachableZeroWordHasEarlierBirthFor s hr canonical guarded hw
   · rintro ⟨s,hr,h⟩
     cases h with
     | two L R hw =>
@@ -2987,7 +2991,20 @@ theorem reachableZeroWordIffBirth
     | oneZeroOne L R hw =>
       exact cWordOneOddCreates L (pushOR 1 (pushZ1R R)) hw (.next hr rfl) canonical
 
-#print axioms reachableZeroWordIffBirth
+#print axioms reachableZeroWordIffBirthFor
+end WordCount
+
+abbrev WordOneOdd := WordOneMatch (fun n => n % 2 = 0)
+abbrev HasZeroWord := HasZeroWordMatch (fun n => n % 2 = 0)
+abbrev EWordBirth := EWordBirthFor (fun n => n % 2 = 0)
+
+theorem reachableZeroWordIffBirth
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true) :
+    (∃ s, MacroReach s ∧ HasZeroWord s.L) ↔ (∃ s, MacroReach s ∧ EWordBirth s) :=
+  reachableZeroWordIffBirthFor canonical guarded
+
+
 
 /-- X is exactly Z1 O1 in actual counts. -/
 def XTop : List (TokL × Nat) → Prop
@@ -3678,4 +3695,477 @@ theorem bRootTwoXNonO (s : Config) (Lt : List (TokL × Nat)) (hr : MacroReach s)
       hs hm hl hx
 
 #print axioms bRootTwoXNonO
+
+/-- The only sources of an A run other than O1 or O3. The word case
+now allows any positive O count; even count does not itself imply halting. -/
+inductive AShortObstruction : Config → Prop
+  | pairZ (L R) : AShortObstruction ⟨.mEL,(.Z,1)::(.O,0)::L,R⟩
+  | pairO (L R) : AShortObstruction ⟨.mEL,(.O,0)::(.Z,1)::(.O,0)::L,R⟩
+  | wordZ (n : Nat) (L R) : AShortObstruction ⟨.mEL,(.Z,0)::(.W,0)::(.O,n)::L,R⟩
+  | wordO (n : Nat) (L R) : AShortObstruction ⟨.mEL,(.O,0)::(.Z,0)::(.W,0)::(.O,n)::L,R⟩
+
+private def CWordOneO (s : Config) : Prop :=
+  s.mode = .mCL ∧ ∃ n L, s.L = (.W,0)::(.O,n)::L
+
+private theorem cWordOneHasEarlierAObstacle (s t : Config) (n : Nat) (Lt : List (TokL × Nat))
+    (hf : s.mode = .mCL → ¬ ThreeOrMore s.L)
+    (hb : s.mode = .mBR → WordLeft s.L → StartsO s.R)
+    (hs : stepMacro s = some t) (hm : t.mode = .mCL)
+    (hl : t.L = (.W,0)::(.O,n)::Lt) : AShortObstruction s := by
+  rcases s with ⟨m,L,R⟩
+  cases m with
+  | mAR =>
+    macro_cases hs into t <;> try contradiction
+    exact (oNotWord _ (oPushPositive 0 _) ⟨0,_,hl⟩).elim
+  | mBR =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | (change pushOL 2 (pushZL (_+1) _) = _ at hl
+         obtain ⟨Lt',he⟩ := twoAfterZero _ _
+         rw [he] at hl
+         simp at hl)
+      | (obtain ⟨k,Rt,he⟩ := hb rfl ⟨0,_,hl⟩
+         cases he)
+  | mCL =>
+    macro_cases hs into t <;> try contradiction
+    all_goals exact (hf rfl ⟨0,_,rfl⟩).elim
+  | mEL =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | (simp at hl; done)
+      | (dsimp only at hl
+         rw [hl]
+         first | exact .wordZ n Lt R | exact .wordO n Lt R)
+  | mFL => macro_cases hs into t <;> contradiction
+
+private theorem aShortFromCount (s : Config) (n : Nat) (L : List (TokL × Nat))
+    (hl : s.L = (.O,n)::L) (hn : n = 0 ∨ n = 2) : ShortLeftHead s := ⟨n,L,hl,hn⟩
+
+private theorem cWordToAShortOrWide (n : Nat) (L : List (TokL × Nat)) :
+    (∃ Lt, pushOL 3 (tailWL n L) = (.O,2)::Lt) ∨ ∃ j Lt, n=0 ∧ L=(.O,j)::Lt := by
+  cases n with
+  | succ n => exact Or.inl ⟨_,rfl⟩
+  | zero =>
+    rcases L with _ | ⟨⟨t,j⟩,Lt⟩
+    · exact Or.inl ⟨_,rfl⟩
+    · cases t with
+      | O => exact Or.inr ⟨j,Lt,rfl,rfl⟩
+      | Z => exact Or.inl ⟨_,rfl⟩
+      | W => exact Or.inl ⟨_,rfl⟩
+
+private theorem eTailZToAShortOrPair (n : Nat) (L : List (TokL × Nat))
+    (hv : validSideL ((.Z,n+1)::L) = true) :
+    (∃ Lt, pushOL 1 (tailZL n L) = (.O,0)::Lt) ∨ (∃ Lt, n=0 ∧ L=(.O,0)::Lt) := by
+  cases n with
+  | succ n => exact Or.inl ⟨_,rfl⟩
+  | zero =>
+    rcases L with _ | ⟨⟨t,j⟩,Lt⟩
+    · exact Or.inl ⟨_,rfl⟩
+    · cases t with
+      | Z => exact Or.inl ⟨_,rfl⟩
+      | W => exact Or.inl ⟨_,rfl⟩
+      | O =>
+        cases j with
+        | zero => exact Or.inr ⟨Lt,rfl,rfl⟩
+        | succ j => simp [validSideL] at hv
+
+private theorem validAfterOZ (j n : Nat) (L : List (TokL × Nat))
+    (hv : validSideL ((.O,j)::(.Z,n)::L) = true) : validSideL ((.Z,n)::L) = true := by
+  simpa [validSideL] using hv
+
+private theorem notShortAFromPred (s t : Config)
+    (hv : validSideL s.L = true)
+    (hc : s.mode = .mCL → ¬ ZeroLeft s.L ∧ ¬ ThreeOrMore s.L)
+    (hs : stepMacro s = some t) (hm : t.mode = .mAR)
+    (hn : ¬ShortLeftHead t) :
+    CWordOneO s ∨ AShortObstruction s := by
+  rcases s with ⟨m,L,R⟩
+  cases m with
+  | mAR =>
+    obtain ⟨Lt,he⟩ := aToAOne L R t hm hs
+    exact (hn (aShortFromCount _ 0 Lt he (Or.inl rfl))).elim
+  | mBR =>
+    obtain ⟨Lt,he⟩ := bToAOne L R t hm hs
+    exact (hn (aShortFromCount _ 0 Lt he (Or.inl rfl))).elim
+  | mCL =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | exact ((hc rfl).1 ⟨_,_,rfl⟩).elim
+      | exact ((hc rfl).2 ⟨_,_,rfl⟩).elim
+      | exact (hn (aShortFromCount _ 0 [] rfl (Or.inl rfl))).elim
+      | (exfalso
+         apply hn
+         change ShortLeftHead ⟨.mAR,pushOL 1 (pushZ1L _),_⟩
+         obtain ⟨Lt,he⟩ := pushOneAfterZeroL 0 _
+         exact aShortFromCount _ 0 Lt he (Or.inl rfl))
+      | (rename_i _ k Lt
+         rcases cWordToAShortOrWide k Lt with ⟨L',he⟩ | ⟨j,L',rfl,rfl⟩
+         · exact (hn (aShortFromCount _ 2 L' he (Or.inr rfl))).elim
+         · exact Or.inl ⟨rfl,j,L',rfl⟩)
+  | mEL =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | (exfalso
+         apply hn
+         change ShortLeftHead ⟨.mAR,pushOL 1 (pushZ1L _),_⟩
+         obtain ⟨Lt,he⟩ := pushOneAfterZeroL 0 _
+         exact aShortFromCount _ 0 Lt he (Or.inl rfl))
+      | (rename_i _ k Lt
+         rcases eTailZToAShortOrPair k Lt hv with ⟨L',he⟩ | ⟨L',rfl,rfl⟩
+         · exact (hn (aShortFromCount _ 0 L' he (Or.inl rfl))).elim
+         · exact Or.inr (.pairZ L' R))
+      | (rename_i _ _ k Lt
+         rcases eTailZToAShortOrPair k Lt (validAfterOZ _ _ _ hv) with ⟨L',he⟩ | ⟨L',rfl,rfl⟩
+         · exact (hn (aShortFromCount _ 0 L' he (Or.inl rfl))).elim
+         · exact Or.inr (.pairO L' R))
+  | mFL => macro_cases hs into t <;> contradiction
+
+theorem aShortObstructionIff
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true) :
+    (∃ s, MacroReach s ∧ s.mode = .mAR ∧ ¬ ShortLeftHead s) ↔
+      (∃ t, MacroReach t ∧ AShortObstruction t) := by
+  constructor
+  · rintro ⟨s,hr,hm,hn⟩
+    cases hr with
+    | root => cases hm
+    | @next p t hp hs =>
+      rcases notShortAFromPred p _ (canonical _ hp).1
+        (fun hm => ⟨cNoZeroLeftFromRoot _ hp canonical guarded hm,
+          cNoLongLeftFromRoot _ hp canonical guarded hm⟩) hs hm hn with h | h
+      · obtain ⟨hmode,k,L,he⟩ := h
+        cases hp with
+        | root => cases hmode
+        | @next u _ hu hp =>
+          exact ⟨_,hu,cWordOneHasEarlierAObstacle _ _ k L
+            (cNoLongLeftFromRoot _ hu canonical guarded) (bWordLeftFromRoot _ hu)
+            hp hmode he⟩
+      · exact ⟨_,hp,h⟩
+  · rintro ⟨s,hr,hh⟩
+    have nonshort (n : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+        (h : n ≠ 0 ∧ n ≠ 2) : ¬ ShortLeftHead ⟨.mAR,(.O,n)::L,R⟩ := by
+      rintro ⟨d,Lt,he,hd⟩
+      have hh := (Prod.mk.inj (List.cons.inj he).1).2
+      rcases hd with rfl | rfl
+      · exact h.1 hh
+      · exact h.2 hh
+    cases hh with
+    | pairZ L R =>
+      exact ⟨⟨.mAR,(.O,1)::L,pushOR 1 R⟩,.next hr rfl,rfl,nonshort 1 L _ (by decide)⟩
+    | pairO L R =>
+      exact ⟨⟨.mAR,(.O,1)::L,pushOR 1 (pushZ1R R)⟩,.next hr rfl,rfl,
+        nonshort 1 L _ (by decide)⟩
+    | wordZ n L R =>
+      exact ⟨⟨.mAR,(.O,n+3)::L,pushOR 1 R⟩,.next (.next hr rfl) rfl,rfl,
+        nonshort (n+3) L _ (by omega)⟩
+    | wordO n L R =>
+      exact ⟨⟨.mAR,(.O,n+3)::L,pushOR 1 (pushZ1R R)⟩,.next (.next hr rfl) rfl,rfl,
+        nonshort (n+3) L _ (by omega)⟩
+
+#print axioms aShortObstructionIff
+
+private theorem fShortFromPred (s t : Config)
+    (hasA : s.mode = .mAR → ShortLeftHead s)
+    (hasF : s.mode = .mFL → ShortLeftHead s)
+    (hs : stepMacro s = some t) (hm : t.mode = .mFL) :
+    ShortLeftHead t := by
+  rcases s with ⟨m,L,R⟩
+  cases m with
+  | mAR =>
+    macro_cases hs into t <;> try contradiction
+    exact hasA rfl
+  | mBR =>
+    macro_cases hs into t <;> try contradiction
+    change ShortLeftHead ⟨.mFL,pushOL 1 (pushZL (_+1) _),_⟩
+    obtain ⟨Lt,he⟩ := pushOneAfterZeroL _ _
+    exact aShortFromCount _ 0 Lt he (Or.inl rfl)
+  | mCL => macro_cases hs into t <;> contradiction
+  | mEL => macro_cases hs into t <;> contradiction
+  | mFL =>
+    obtain ⟨k,Lt,he,hk⟩ := hasF rfl
+    change L = _ at he
+    subst L
+    rcases hk with rfl | rfl <;> macro_cases hs into t <;> contradiction
+
+theorem shortAFOfNoAShortObstruction
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : ∀ u, MacroReach u → ¬ AShortObstruction u)
+    (s : Config) (hr : MacroReach s) :
+    (s.mode = .mAR ∨ s.mode = .mFL) → ShortLeftHead s := by
+  have ha (u : Config) (hu : MacroReach u) (hm : u.mode = .mAR) :
+      ShortLeftHead u := by
+    apply Classical.byContradiction
+    intro hn
+    obtain ⟨w,hw,hh⟩ := (aShortObstructionIff canonical guarded).mp ⟨u,hu,hm,hn⟩
+    exact ho w hw hh
+  intro m
+  rcases m with hm | hm
+  · exact ha s hr hm
+  · induction hr with
+    | root => cases hm
+    | next hp hs ih => exact fShortFromPred _ _ (ha _ hp) ih hs hm
+
+theorem rightLanguageOfNoAShortObstruction
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : ∀ u, MacroReach u → ¬ AShortObstruction u)
+    (s : Config) (hr : MacroReach s) : RightLanguage s := by
+  induction hr with
+  | root => exact .pure _ rfl
+  | next hp hs ih =>
+    exact rightLanguageStep _ _ ih ⟨(canonical _ hp).2,guarded _ hp,
+      shortAFOfNoAShortObstruction canonical guarded ho _ hp,
+      eRightFromRoot _ hp guarded⟩ hs
+
+private theorem aObstacleChangeRight (L : List (TokL × Nat)) (R R' : List (TokR × Nat)) :
+    AShortObstruction ⟨.mEL,L,R⟩ → AShortObstruction ⟨.mEL,L,R'⟩ := by
+  intro h
+  cases h with
+  | pairZ L R => exact .pairZ L R'
+  | pairO L R => exact .pairO L R'
+  | wordZ n L R => exact .wordZ n L R'
+  | wordO n L R => exact .wordO n L R'
+
+/-- The neutral (parity-free) version of the exact terminal sweep. -/
+inductive EStripsToAShortObstruction : List (TokL × Nat) → Prop
+  | now {L} : AShortObstruction ⟨.mEL,L,[]⟩ → EStripsToAShortObstruction L
+  | stripW {L} (j : Nat) : EStripsToAShortObstruction L → EStripsToAShortObstruction ((.W,j)::L)
+  | stripOneW {L} (j : Nat) : EStripsToAShortObstruction L → EStripsToAShortObstruction ((.O,0)::(.W,j)::L)
+
+def CSweepShortObstruction (s : Config) : Prop :=
+  s.mode = .mCL ∧ ∃ L, s.L = (.O,1)::L ∧ EStripsToAShortObstruction L
+
+private theorem eStripExposesShortObstacle {L : List (TokL × Nat)} (h : EStripsToAShortObstruction L)
+    (R : List (TokR × Nat)) (hr : MacroReach ⟨.mEL,L,R⟩) :
+    ∃ t, MacroReach t ∧ AShortObstruction t := by
+  induction h generalizing R with
+  | now h => exact ⟨_,hr,aObstacleChangeRight _ _ _ h⟩
+  | stripW j _ ih =>
+    exact ih (pushWR (j+1) R) (.next hr rfl)
+  | stripOneW j _ ih =>
+    exact ih (pushWR (j+1) (pushZ1R R)) (.next hr rfl)
+
+private theorem eShortObstacleHasEarlierCSweep (s : Config) (hr : MacroReach s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (hm : s.mode = .mEL) (hd : EStripsToAShortObstruction s.L) :
+    ∃ u, MacroReach u ∧ CSweepShortObstruction u := by
+  induction hr with
+  | root => cases hm
+  | @next s t hp hs ih =>
+    have hn := cNoLongLeftFromRoot s hp canonical guarded
+    rcases s with ⟨m,L,R⟩
+    cases m with
+    | mAR => macro_cases hs into t <;> contradiction
+    | mBR => macro_cases hs into t <;> contradiction
+    | mCL =>
+      macro_cases hs into t <;> try contradiction
+      all_goals first
+        | exact ⟨_,hp,rfl,_,rfl,hd⟩
+        | exact (hn rfl ⟨0,_,rfl⟩).elim
+    | mEL =>
+      macro_cases hs into t <;> try contradiction
+      all_goals first
+        | exact ih rfl (.stripW _ hd)
+        | exact ih rfl (.stripOneW _ hd)
+    | mFL => macro_cases hs into t <;> contradiction
+
+theorem reachableShortObstacleIffCSweep
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true) :
+    (∃ s, MacroReach s ∧ AShortObstruction s) ↔
+      (∃ s, MacroReach s ∧ CSweepShortObstruction s) := by
+  constructor
+  · rintro ⟨⟨mode,L,R⟩,hr,h⟩
+    have hm : mode = .mEL := by cases h <;> rfl
+    subst mode
+    exact eShortObstacleHasEarlierCSweep _ hr canonical guarded rfl (.now (aObstacleChangeRight _ _ _ h))
+  · rintro ⟨⟨mode,L,R⟩,hr,hm,Lt,hl,hd⟩
+    cases hm
+    change L = _ at hl
+    subst L
+    exact eStripExposesShortObstacle hd _ (.next hr rfl)
+
+theorem shortAFIffNoCSweepObstruction
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true) :
+    (∀ s, MacroReach s → (s.mode = .mAR ∨ s.mode = .mFL) → ShortLeftHead s) ↔
+      ¬ ∃ s, MacroReach s ∧ CSweepShortObstruction s := by
+  constructor
+  · intro hs h
+    obtain ⟨u,hu,hm,hn⟩ := (aShortObstructionIff canonical guarded).mpr
+      ((reachableShortObstacleIffCSweep canonical guarded).mpr h)
+    exact hn (hs _ hu (Or.inl hm))
+  · intro h
+    apply shortAFOfNoAShortObstruction canonical guarded
+    intro s hs ho
+    exact h ((reachableShortObstacleIffCSweep canonical guarded).mp ⟨s,hs,ho⟩)
+
+theorem rightLanguageOfNoCSweepObstruction
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (h : ¬ ∃ s, MacroReach s ∧ CSweepShortObstruction s)
+    (s : Config) (hr : MacroReach s) : RightLanguage s := by
+  apply rightLanguageOfNoAShortObstruction canonical guarded _ s hr
+  intro t ht ho
+  exact h ((reachableShortObstacleIffCSweep canonical guarded).mp ⟨t,ht,ho⟩)
+
+#print axioms shortAFIffNoCSweepObstruction
+#print axioms rightLanguageOfNoCSweepObstruction
+
+/-- The guarded macro path indexed by its exact number of transitions. -/
+inductive MacroAt : Nat → Config → Prop
+  | root : MacroAt 0 macroRoot
+  | next {n : Nat} {s t : Config} : MacroAt n s → stepMacro s = some t → MacroAt (n+1) t
+
+theorem macroAtReach {n : Nat} {s : Config} (h : MacroAt n s) : MacroReach s := by
+  induction h with
+  | root => exact .root
+  | next _ hs ih => exact .next ih hs
+
+theorem macroReachAt {s : Config} (h : MacroReach s) : ∃ n, MacroAt n s := by
+  induction h with
+  | root => exact ⟨0,.root⟩
+  | next _ hs ih =>
+    obtain ⟨n,h⟩ := ih
+    exact ⟨n+1,.next h hs⟩
+
+theorem macroAtUnique {n : Nat} {s t : Config} (h : MacroAt n s) (h' : MacroAt n t) : s=t := by
+  induction h generalizing t with
+  | root => cases h'; rfl
+  | next hp hs ih =>
+    cases h' with
+    | next h'p h's =>
+      have he := ih h'p
+      simp_all
+
+theorem nonshortAHasStrictlyEarlierObstruction {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (hm : s.mode = .mAR) (hn : ¬ ShortLeftHead s) :
+    ∃ i < n, ∃ t, MacroAt i t ∧ AShortObstruction t := by
+  cases h with
+  | root => cases hm
+  | @next k p t hp hs =>
+    have hr := macroAtReach hp
+    rcases notShortAFromPred p _ (canonical _ hr).1
+      (fun hm => ⟨cNoZeroLeftFromRoot _ hr canonical guarded hm,
+        cNoLongLeftFromRoot _ hr canonical guarded hm⟩) hs hm hn with h | h
+    · obtain ⟨hmode,k',L,he⟩ := h
+      cases hp with
+      | root => cases hmode
+      | @next j u _ hu hp =>
+        have hru := macroAtReach hu
+        exact ⟨j,by omega,_,hu,cWordOneHasEarlierAObstacle _ _ k' L
+            (cNoLongLeftFromRoot _ hru canonical guarded) (bWordLeftFromRoot _ hru)
+            hp hmode he⟩
+    · exact ⟨k,by omega,_,hp,h⟩
+
+def NoAShortObstructionBefore (n : Nat) : Prop :=
+  ∀ i < n, ∀ s, MacroAt i s → ¬ AShortObstruction s
+
+theorem shortAFBeforeObstruction {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode = .mAR ∨ s.mode = .mFL) : ShortLeftHead s := by
+  have ha (m : Nat) (u : Config) (hu : MacroAt m u) (hm : u.mode = .mAR)
+      (hcut : NoAShortObstructionBefore m) : ShortLeftHead u := by
+    apply Classical.byContradiction
+    intro hn
+    obtain ⟨i,hi,t,ht,hb⟩ := nonshortAHasStrictlyEarlierObstruction hu canonical guarded hm hn
+    exact hcut i hi t ht hb
+  induction h with
+  | root => rcases hm with hm | hm <;> cases hm
+  | @next k p t hp hs ih =>
+    have hc : NoAShortObstructionBefore k := fun i hi w hw => ho i (by omega) w hw
+    rcases hm with hm | hm
+    · exact ha _ _ (.next hp hs) hm ho
+    · exact fShortFromPred _ _ (fun h => ha k p hp h hc) (fun h => ih hc (Or.inr h)) hs hm
+
+/-- At the first possible wide sweep endpoint (or any earlier index), the
+existing joint DFA remains valid. No blanket all-time safety assumption. -/
+theorem rightLanguageBeforeObstruction {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n) : RightLanguage s := by
+  induction h with
+  | root => exact .pure _ rfl
+  | @next k p t hp hs ih =>
+    have hc : NoAShortObstructionBefore k := fun i hi w hw => ho i (by omega) w hw
+    have hr := macroAtReach hp
+    exact rightLanguageStep _ _ (ih hc) ⟨(canonical _ hr).2,guarded _ hr,
+      shortAFBeforeObstruction hp canonical guarded hc,
+      eRightFromRoot _ hr guarded⟩ hs
+
+/-- For the first wide-word or long-zero attempt, permitting no pair
+obstruction on earlier indices suffices to rule out the O2 X / O-right
+combination. This is a joint statement about both tapes. -/
+theorem bTwoXNonOBeforeObstruction {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : ∀ i < n, ∀ u, MacroAt i u → ¬ HasPairObstruction u.L)
+    (hm : s.mode = .mBR) (Lt : List (TokL × Nat)) (hl : s.L = (.O,1)::Lt)
+    (hx : XTop Lt) : ¬ StartsO s.R := by
+  cases h with
+  | root => simp [macroRoot] at hl
+  | @next k p _ hp hs =>
+    have hc : NoAShortObstructionBefore k := fun i hi w hw => ho i (by omega) w hw
+    exact bTwoXNeedsNonORight _ _ Lt (canonical _ (macroAtReach hp)).1
+      (rightLanguageBeforeObstruction hp canonical guarded hc)
+      (hpair k (by omega) p hp) hs hm hl hx
+
+#print axioms macroAtUnique
+#print axioms rightLanguageBeforeObstruction
+#print axioms bTwoXNonOBeforeObstruction
+
+abbrev HasWideZeroWord := HasZeroWordMatch (fun _ => True)
+abbrev EWideWordBirth := EWordBirthFor (fun _ => True)
+
+theorem aShortObstructionImpliesWideBirth
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (h : ∃ s, MacroReach s ∧ AShortObstruction s) :
+    ∃ t, MacroReach t ∧ (EPairBirth t ∨ EWideWordBirth t) := by
+  obtain ⟨s,hr,he⟩ := h
+  have hp (s : Config) (hr : MacroReach s) (h : HasPairObstruction s.L) :
+      ∃ s, MacroReach s ∧ (EPairBirth s ∨ EWideWordBirth s) := by
+    obtain ⟨u,hu,hh⟩ := (reachablePairIffBirth canonical guarded).mp ⟨s,hr,h⟩
+    exact ⟨u,hu,Or.inl hh⟩
+  have hw (s : Config) (hr : MacroReach s) (h : HasWideZeroWord s.L) :
+      ∃ s, MacroReach s ∧ (EPairBirth s ∨ EWideWordBirth s) := by
+    obtain ⟨u,hu,hh⟩ := (reachableZeroWordIffBirthFor (P:=fun _ => True) canonical guarded).mp
+      ⟨s,hr,h⟩
+    exact ⟨u,hu,Or.inr hh⟩
+  cases he with
+  | pairZ L R => exact hp _ hr (Or.inl (Or.inl (by decide)))
+  | pairO L R => exact hp _ hr (Or.inr (Or.inl (Or.inl (by decide))))
+  | wordZ n L R => exact hw _ hr (Or.inl trivial)
+  | wordO n L R => exact hw _ hr (Or.inr (Or.inl trivial))
+
+/-- Absence of the expanded five birth templates establishes nonhalting
+and discharges the original right-language premise. The actual avoidance
+problem is not discharged here. -/
+theorem nonhaltAndRightLanguageOfNoWideBirth
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (h : ¬ ∃ s, MacroReach s ∧ (EPairBirth s ∨ EWideWordBirth s)) :
+    (¬ ∃ t, MacroReach t ∧ stepMacro t = none) ∧ (∀ s, MacroReach s → RightLanguage s) := by
+  have noShort : ∀ s, MacroReach s → ¬ AShortObstruction s := fun s hs ho =>
+    h (aShortObstructionImpliesWideBirth canonical guarded ⟨s,hs,ho⟩)
+  constructor
+  · intro hn
+    obtain ⟨s,hr,he⟩ := (haltIffReachableEOnly canonical guarded).mp hn
+    apply noShort s hr
+    cases he with
+    | longZero L R => exact .pairZ L R
+    | oneLongZero L R => exact .pairO L R
+    | word n L R _ => exact .wordZ n L R
+    | oneWord n L R _ => exact .wordO n L R
+  · exact rightLanguageOfNoAShortObstruction canonical guarded noShort
+
+#print axioms aShortObstructionImpliesWideBirth
+#print axioms nonhaltAndRightLanguageOfNoWideBirth
 end BB6.H452
