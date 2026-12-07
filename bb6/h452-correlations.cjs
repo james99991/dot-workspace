@@ -1000,3 +1000,24 @@ require("./h452-right-three-grid.cjs");
  assert.equal(z.t,30);
  console.log("H452: prepared E/X W1 against W2 O2 makes B word/right O3 at literal tick 22 and long zero at 30");
 }
+
+{
+ const check = require("./h452-protected-prefix-census.cjs");
+ assert.equal(check.scanned, 5_000_000);
+ assert.deepEqual(check.counts, {largeOddDonor:3});
+ const {s,i,t}=check.first.largeOddDonor;
+ assert.equal(i,3357);
+ assert.equal(t,66921);
+ assert.deepEqual(s.l,[["O",3],["W",53],["Z",2],["W",2],["O",2]]);
+ assert.deepEqual(s.r,[["W",2],["O",2],["W",64],["O",2],["W",10]]);
+ const before = exec(A,[],t);
+ assert.equal(before.q,E);
+ assert.equal(before.t,t);
+ assert.deepEqual(before.ones,physical(s));
+ const after=macroStep(s), next=exec(A,[],t+after.k);
+ assert.equal(next.q,A);
+ assert.equal(next.t,66924);
+ assert.deepEqual(after.l.slice(0,5),[["O",1],["Z",1],["O",1],["W",53],["Z",2]]);
+ assert.deepEqual(next.ones,physical(after));
+ console.log("H452: literal blank replay confirms the E/O3 large-odd donor at tick 66921 and its A output at 66924");
+}
