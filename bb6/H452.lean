@@ -8625,4 +8625,436 @@ theorem shortFWordOneOddNeedsEarlierC {n : Nat} {s t : Config}
   · exact ⟨i,u,hi,hu,Or.inr (Or.inr (Or.inr h3))⟩
 
 #print axioms shortFWordOneOddNeedsEarlierC
+
+abbrev HasOddOneWord := HasWordRunMatch OneOddSelector
+
+def OnlyHeadOddOneWord (L : List (TokL × Nat)) : Prop :=
+  ∀ a T, L=a::T → ¬ HasOddOneWord T
+
+def OddWordScope (s : Config) : Prop :=
+  if s.mode = .mEL then OnlyHeadOddOneWord s.L
+  else ¬HasOddOneWord s.L ∨
+    ∃ k T, s.L=(.O,k)::T ∧ OnlyHeadOddOneWord T ∧
+      (if s.mode=.mAR ∨ s.mode=.mFL then k=0 ∨ k=2 else k=1)
+
+private theorem onlyHeadOfNoWord (L : List (TokL × Nat)) (h : ¬ HasOddOneWord L) :
+    OnlyHeadOddOneWord L := by
+  intro a T he ht
+  exact h (he.symm ▸ (Or.inr ht : HasOddOneWord (a::T)))
+
+private theorem negativeNoWordIsScoped (s : Config) (h : ¬ HasOddOneWord s.L) :
+    OddWordScope s := by
+  unfold OddWordScope
+  split
+  · exact onlyHeadOfNoWord _ h
+  · exact Or.inl h
+
+private theorem onlyHeadFromKnown (a : TokL × Nat) (L : List (TokL × Nat))
+    (h : ¬HasOddOneWord L) : OnlyHeadOddOneWord (a::L) := by
+  intro b T ht
+  have he := (List.cons.inj ht).2
+  simpa [he] using h
+
+private theorem onlyHeadPushWFromNo (k : Nat) (L : List (TokL × Nat)) (hn : ¬HasOddOneWord L) :
+    OnlyHeadOddOneWord (pushWL k L) := by
+  cases k with
+  | zero => exact onlyHeadOfNoWord _ hn
+  | succ k =>
+    rcases L with _ | ⟨⟨t,j⟩,L⟩
+    · exact onlyHeadFromKnown _ _ hn
+    cases t with
+    | W => exact onlyHeadFromKnown _ _ (onlyHeadOfNoWord _ hn _ _ rfl)
+    | Z => exact onlyHeadFromKnown _ _ hn
+    | O => exact onlyHeadFromKnown _ _ hn
+
+private theorem onlyHeadPushZFromNo (L : List (TokL × Nat)) (hn : ¬HasOddOneWord L) :
+    OnlyHeadOddOneWord (pushZ1L L) := by
+  rcases L with _ | ⟨⟨t,j⟩,L⟩
+  · exact onlyHeadOfNoWord _ hn
+  cases t with
+  | Z => exact onlyHeadFromKnown _ _ (onlyHeadOfNoWord _ hn _ _ rfl)
+  | W => exact onlyHeadFromKnown _ _ hn
+  | O =>
+    rcases j with _ | _ | j
+    · exact onlyHeadFromKnown _ _ hn
+    · exact onlyHeadPushWFromNo 1 _ (onlyHeadOfNoWord _ hn _ _ rfl)
+    · apply onlyHeadFromKnown
+      intro h
+      exact hn ((oHasWordRun _ _ _).mpr ((oHasWordRun _ _ _).mp h))
+
+private theorem onlyHeadTailWFromNo (k j : Nat) (L : List (TokL × Nat))
+    (h : ¬HasOddOneWord ((.W,k)::L)) : OnlyHeadOddOneWord (tailWL j L) := by
+  cases j with
+  | zero => exact onlyHeadOfNoWord _ (onlyHeadOfNoWord _ h _ _ rfl)
+  | succ j => exact onlyHeadFromKnown _ _ (onlyHeadOfNoWord _ h _ _ rfl)
+
+private theorem noWordTailZFromNo (k j : Nat) (L : List (TokL × Nat))
+    (h : ¬HasOddOneWord ((.Z,k)::L)) : ¬HasOddOneWord (tailZL j L) := by
+  cases j with
+  | zero => exact onlyHeadOfNoWord _ h _ _ rfl
+  | succ j => exact fun hh => h ((zHasWordRun _ _ _).mpr ((zHasWordRun _ _ _).mp hh))
+
+private theorem noWordTailOFromNo (k j : Nat) (L : List (TokL × Nat))
+    (h : ¬HasOddOneWord ((.O,k)::L)) : ¬HasOddOneWord (tailOL j L) := by
+  cases j with
+  | zero => exact onlyHeadOfNoWord _ h _ _ rfl
+  | succ j => exact fun hh => h ((oHasWordRun _ _ _).mpr ((oHasWordRun _ _ _).mp hh))
+
+private theorem onlyHeadOStartsNo (k : Nat) (L : List (TokL × Nat))
+    (h : OnlyHeadOddOneWord ((.O,k)::L)) : ¬HasOddOneWord ((.O,k)::L) :=
+  fun hw => h _ _ rfl ((oHasWordRun _ _ _).mp hw)
+
+private theorem onlyHeadZStartsNo (k : Nat) (L : List (TokL × Nat))
+    (h : OnlyHeadOddOneWord ((.Z,k)::L)) : ¬HasOddOneWord ((.Z,k)::L) :=
+  fun hw => h _ _ rfl ((zHasWordRun _ _ _).mp hw)
+
+private theorem scopedAFromHead (k : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hk : k=0 ∨ k=2) (h : OnlyHeadOddOneWord L) : OddWordScope ⟨.mAR,(.O,k)::L,R⟩ := by
+  unfold OddWordScope
+  simp only [reduceCtorEq,ite_false,true_or,ite_true]
+  exact Or.inr ⟨k,L,rfl,h,hk⟩
+
+private theorem eTailWordScoped (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : ¬HasOddOneWord ((.O,d+1)::L)) :
+    OddWordScope ⟨.mAR,pushOL 1 (pushZ1L (tailOL d L)),R⟩ := by
+  obtain ⟨T,he⟩ := pushOneAfterZeroL 0 (tailOL d L)
+  change pushOL 1 (pushZ1L (tailOL d L)) = (.O,0)::T at he
+  have hT := pushOL1SingleExposes _ _ he
+  rw [he,← hT]
+  exact scopedAFromHead 0 _ R (Or.inl rfl)
+    (onlyHeadPushZFromNo _ (noWordTailOFromNo (d+1) d L h))
+
+private theorem noWordPushOneAfterTailZ (k j : Nat) (L : List (TokL × Nat))
+    (h : ¬HasOddOneWord ((.Z,k)::L)) : ¬HasOddOneWord (pushOL 1 (tailZL j L)) :=
+  fun hw => noWordTailZFromNo k j L h ((pushOHasWordRun _ 1 _).mp hw)
+
+/-- The E phase cannot itself bury a one-word/odd-ones pair that was
+well-scoped at its input. It can write a new pair only at A's allowed head. -/
+theorem ePreservesOddWordScope (s t : Config) (hm : s.mode=.mEL)
+    (hs : stepMacro s=some t) (h : OddWordScope s) : OddWordScope t := by
+  rcases s with ⟨m,L,R⟩
+  change m=.mEL at hm
+  subst m
+  have hn : OnlyHeadOddOneWord L := by simpa [OddWordScope] using h
+  clear h
+  macro_cases hs into t
+  all_goals first
+    | (apply negativeNoWordIsScoped
+       simp [HasWordRunMatch]
+       done)
+    | exact negativeNoWordIsScoped _ (hn _ _ rfl)
+    | exact negativeNoWordIsScoped _ (onlyHeadOfNoWord _ (hn _ _ rfl) _ _ rfl)
+    | exact negativeNoWordIsScoped _
+        (noWordPushOneAfterTailZ _ _ _ (onlyHeadZStartsNo _ _ hn))
+    | exact negativeNoWordIsScoped _
+        (noWordPushOneAfterTailZ _ _ _ (hn _ _ rfl))
+    | exact eTailWordScoped _ _ _ (onlyHeadOStartsNo _ _ hn)
+
+#print axioms ePreservesOddWordScope
+
+private theorem scopedCLeft (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : OddWordScope ⟨.mCL,L,R⟩) :
+    ¬HasOddOneWord L ∨ ∃ T, L=(.O,1)::T ∧ OnlyHeadOddOneWord T := by
+  rcases (show ¬HasOddOneWord L ∨ ∃ k T, L=(.O,k)::T ∧ OnlyHeadOddOneWord T ∧ k=1 by
+    simpa [OddWordScope] using h) with hn | ⟨k,T,hL,hT,rfl⟩
+  · exact Or.inl hn
+  · exact Or.inr ⟨T,hL,hT⟩
+
+theorem cPreservesOddWordScope (s t : Config) (hm : s.mode=.mCL)
+    (hz : ¬ZeroLeft s.L) (hshort : ¬ThreeOrMore s.L)
+    (hs : stepMacro s=some t) (h : OddWordScope s) : OddWordScope t := by
+  rcases s with ⟨m,L,R⟩
+  change m=.mCL at hm
+  subst m
+  have hc := scopedCLeft L R h
+  rcases L with _ | ⟨⟨tok,k⟩,L⟩
+  · simp [stepMacro] at hs
+    subst t
+    exact negativeNoWordIsScoped _ (by simp [HasWordRunMatch,WordRunMatch])
+  cases tok with
+  | Z => exact (hz ⟨k,L,rfl⟩).elim
+  | W =>
+    have hn : ¬HasOddOneWord ((.W,k)::L) := hc.resolve_right (by
+      rintro ⟨T,he,_⟩; simp at he)
+    simp [stepMacro] at hs
+    subst t
+    cases k with
+    | zero =>
+      exact negativeNoWordIsScoped _ (fun h => onlyHeadOfNoWord _ hn _ _ rfl ((pushOHasWordRun _ 3 L).mp h))
+    | succ k =>
+      exact scopedAFromHead 2 _ R (Or.inr rfl) (onlyHeadTailWFromNo (k+1) (k+1) _ hn)
+  | O =>
+    rcases k with _ | _ | k
+    · have hn : ¬HasOddOneWord ((.O,0)::L) := hc.resolve_right (by
+        rintro ⟨T,he,_⟩; simp at he)
+      simp [stepMacro] at hs
+      subst t
+      exact negativeNoWordIsScoped _ ((onlyHeadOfNoWord _ hn) _ _ rfl)
+    · have hL : OnlyHeadOddOneWord L := by
+        rcases hc with hn | ⟨T,he,hT⟩
+        · exact onlyHeadOfNoWord _ (onlyHeadOfNoWord _ hn _ _ rfl)
+        · simpa [(List.cons.inj he).2] using hT
+      simp [stepMacro] at hs
+      subst t
+      simpa [OddWordScope] using hL
+    · exact (hshort ⟨k,L,rfl⟩).elim
+
+#print axioms cPreservesOddWordScope
+
+private theorem scopedFromOHead (m : ListCounterMode) (k : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hm : m ≠ .mEL)
+    (hk : if m=.mAR ∨ m=.mFL then k=0 ∨ k=2 else k=1)
+    (h : OnlyHeadOddOneWord L) : OddWordScope ⟨m,(.O,k)::L,R⟩ := by
+  unfold OddWordScope
+  simp only [hm,ite_false]
+  exact Or.inr ⟨k,L,rfl,h,hk⟩
+
+private theorem scopedAOrFOnly (m : ListCounterMode) (R : List (TokR × Nat)) (k : Nat)
+    (L : List (TokL × Nat)) (hm : m=.mAR ∨ m=.mFL) (h : OddWordScope ⟨m,(.O,k)::L,R⟩) :
+    OnlyHeadOddOneWord L := by
+  have he : m ≠ .mEL := by rcases hm with rfl | rfl <;> decide
+  unfold OddWordScope at h
+  simp only [he,ite_false] at h
+  rcases h with hn | ⟨_,T,hT,hscope,_⟩
+  · exact onlyHeadOfNoWord _ (fun h => hn ((oHasWordRun _ _ _).mpr h))
+  · have hh := (List.cons.inj hT).2
+    simpa [hh] using hscope
+
+private theorem wordLongDoesNotMatch (k : Nat) (L : List (TokL × Nat)) :
+    ¬ WordRunMatch OneOddSelector ((.W,k+1)::L) := by
+  intro h
+  obtain ⟨j,T,rfl,hh⟩ := matchAfterW _ _ _ h
+  exact Nat.noConfusion hh.1
+
+private theorem wordOnNonOneDoesNotMatch (k : Nat) (L : List (TokL × Nat)) (hn : ¬OTop L) :
+    ¬ WordRunMatch OneOddSelector ((.W,k)::L) := by
+  intro h
+  obtain ⟨j,T,hT,_⟩ := matchAfterW _ _ _ h
+  exact hn ⟨j,T,hT⟩
+
+private theorem aWordWriteNoOdd (k : Nat) (L : List (TokL × Nat))
+    (hv : validSideL ((.O,0)::L)=true) (ht : OnlyHeadOddOneWord L) :
+    ¬HasOddOneWord (pushWL k (pushWL 1 L)) := by
+  rcases L with _ | ⟨⟨t,a⟩,L⟩
+  · cases k with
+    | zero => rintro (hh | hh) <;> exact hh.elim
+    | succ k => rintro (hh | hh) <;> exact hh.elim
+  cases t with
+  | O => exact (adjacentL _ _ _ hv).elim
+  | W =>
+    have hn := ht _ _ rfl
+    have hh : pushWL k (pushWL 1 ((.W,a)::L))=(.W,a+k+1)::L := by
+      cases k with
+      | zero => rfl
+      | succ k => simp [pushWL]; omega
+    rw [hh]
+    rintro (hw | hw)
+    · exact wordLongDoesNotMatch _ _ hw
+    · exact hn hw
+  | Z =>
+    have hn : ¬HasOddOneWord ((.Z,a)::L) := onlyHeadZStartsNo _ _ ht
+    have hh : pushWL k (pushWL 1 ((.Z,a)::L))=(.W,k)::(.Z,a)::L := by
+      cases k <;> simp [pushWL]
+    rw [hh]
+    rintro (hw | hw)
+    · exact hw.elim
+    · exact hn hw
+
+private theorem aWordWriteNoOddUnderO (k : Nat) (L : List (TokL × Nat))
+    (hv : validSideL ((.O,0)::L)=true) (ht : OnlyHeadOddOneWord L) :
+    ¬HasOddOneWord (pushOL 1 (pushWL k (pushWL 1 L))) :=
+  fun h => aWordWriteNoOdd k L hv ht ((pushOHasWordRun _ 1 _).mp h)
+
+theorem aPreservesOddWordScope (s t : Config) (hm : s.mode=.mAR)
+    (hv : validSideL s.L=true) (hshort : ShortLeftHead s)
+    (ho : (∃ n T, s.L=(.O,n+1)::T) → StartsO s.R)
+    (hs : stepMacro s=some t) (h : OddWordScope s) : OddWordScope t := by
+  rcases s with ⟨m,T,R⟩
+  change m=.mAR at hm
+  subst m
+  obtain ⟨k,L,hL,hk⟩ := hshort
+  change T=_ at hL
+  subst T
+  have hL := scopedAOrFOnly .mAR R k L (Or.inl rfl) h
+  rcases hk with rfl | rfl
+  · macro_cases hs into t
+    all_goals first
+      | exact scopedFromOHead .mBR 1 L _ (by decide) (by decide) hL
+      | exact scopedFromOHead .mCL 1 L _ (by decide) (by decide) hL
+      | exact scopedFromOHead .mFL 0 L _ (by decide) (by decide) hL
+      | exact negativeNoWordIsScoped _ (aWordWriteNoOdd _ _ hv hL)
+      | exact negativeNoWordIsScoped _ (aWordWriteNoOddUnderO _ L hv hL)
+  · obtain ⟨j,R',hR⟩ := ho ⟨1,L,rfl⟩
+    change R=_ at hR
+    subst R
+    macro_cases hs into t
+    exact scopedFromOHead .mFL 2 L _ (by decide) (by decide) hL
+
+#print axioms aPreservesOddWordScope
+
+private theorem scopedBLeft (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : OddWordScope ⟨.mBR,L,R⟩) :
+    ¬HasOddOneWord L ∨ ∃ T, L=(.O,1)::T ∧ OnlyHeadOddOneWord T := by
+  rcases (show ¬HasOddOneWord L ∨ ∃ k T, L=(.O,k)::T ∧ OnlyHeadOddOneWord T ∧ k=1 by
+    simpa [OddWordScope] using h) with hn | ⟨k,T,hL,hT,rfl⟩
+  · exact Or.inl hn
+  · exact Or.inr ⟨T,hL,hT⟩
+
+private theorem scopedBToC (L : List (TokL × Nat)) (R S : List (TokR × Nat))
+    (h : OddWordScope ⟨.mBR,L,R⟩) : OddWordScope ⟨.mCL,L,S⟩ := by
+  rcases scopedBLeft L R h with hn | ⟨T,rfl,hT⟩
+  · exact negativeNoWordIsScoped _ hn
+  · exact scopedFromOHead .mCL 1 T S (by decide) (by decide) hT
+
+private theorem onlyHeadPushWordPositive (L : List (TokL × Nat)) (h : OnlyHeadOddOneWord L) :
+    OnlyHeadOddOneWord (pushWL 1 L) := by
+  rcases L with _ | ⟨⟨t,j⟩,L⟩
+  · exact onlyHeadFromKnown _ _ (by simp [HasWordRunMatch])
+  cases t with
+  | W => exact onlyHeadFromKnown _ _ (h _ _ rfl)
+  | Z => exact onlyHeadFromKnown _ _ (onlyHeadZStartsNo _ _ h)
+  | O => exact onlyHeadFromKnown _ _ (onlyHeadOStartsNo _ _ h)
+
+private theorem onlyHeadPushLongZeroFromNo (d : Nat) (L : List (TokL × Nat))
+    (ho : ¬OTop L) (hn : ¬HasOddOneWord L) :
+    OnlyHeadOddOneWord (pushZL (d+2) L) := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · exact onlyHeadOfNoWord _ hn
+  cases t with
+  | O => exact (ho ⟨k,L,rfl⟩).elim
+  | Z => exact onlyHeadFromKnown _ _ (onlyHeadOfNoWord _ hn _ _ rfl)
+  | W => exact onlyHeadFromKnown _ _ hn
+
+private theorem bScopedZeroWrite (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : OddWordScope ⟨.mBR,L,(.O,d)::R⟩)
+    (hbad : ¬BadBZeroWrite ⟨.mBR,L,(.O,d)::R⟩) :
+    OnlyHeadOddOneWord (pushZL (d+1) L) := by
+  rcases scopedBLeft L _ h with hn | ⟨T,rfl,hT⟩
+  · cases d with
+    | zero => exact onlyHeadPushZFromNo _ hn
+    | succ d =>
+      exact onlyHeadPushLongZeroFromNo d L (fun ho => hbad ⟨rfl,ho,_,_,rfl⟩) hn
+  · cases d with
+    | zero => exact onlyHeadPushWordPositive T hT
+    | succ d => exact (hbad ⟨rfl,⟨1,T,rfl⟩,_,_,rfl⟩).elim
+
+private theorem bScopedAfterPrepend (m : ListCounterMode) (k d : Nat) (L : List (TokL × Nat))
+    (R T : List (TokR × Nat))
+    (h : OddWordScope ⟨.mBR,L,(.O,d)::R⟩)
+    (hbad : ¬BadBZeroWrite ⟨.mBR,L,(.O,d)::R⟩)
+    (hm : m≠.mEL)
+    (hk : if m=.mAR ∨ m=.mFL then k=0 ∨ k=2 else k=1) :
+    OddWordScope ⟨m,pushOL (k+1) (pushZL (d+1) L),T⟩ := by
+  have hn := nonOAfterPushZeroL d L
+  have hL : pushOL (k+1) (pushZL (d+1) L)=(.O,k)::pushZL (d+1) L := by
+    rcases he : pushZL (d+1) L with _ | ⟨⟨tag,a⟩,S⟩
+    · rfl
+    cases tag with
+    | O => simp [he,startsOL] at hn
+    | W => rfl
+    | Z => rfl
+  change OddWordScope ⟨m,_,T⟩
+  rw [hL]
+  exact scopedFromOHead m k _ T hm hk (bScopedZeroWrite d L R h hbad)
+
+theorem bPreservesOddWordScope (s t : Config) (hm : s.mode=.mBR)
+    (hb : ¬BadBZeroWrite s)
+    (hs : stepMacro s=some t) (h : OddWordScope s) : OddWordScope t := by
+  rcases s with ⟨m,L,R⟩
+  change m=.mBR at hm
+  subst m
+  macro_cases hs into t
+  all_goals first
+    | exact scopedBToC _ _ _ h
+    | exact bScopedAfterPrepend .mAR 0 _ _ _ _ h hb (by decide) (by decide)
+    | exact bScopedAfterPrepend .mBR 1 _ _ _ _ h hb (by decide) (by decide)
+    | exact bScopedAfterPrepend .mCL 1 _ _ _ _ h hb (by decide) (by decide)
+    | exact bScopedAfterPrepend .mFL 0 _ _ _ _ h hb (by decide) (by decide)
+    | exact negativeNoWordIsScoped _ (by simp [HasWordRunMatch,WordRunMatch])
+
+#print axioms bPreservesOddWordScope
+
+def MacroPrefixAvoids (n : Nat) (P : Config → Prop) : Prop :=
+  ∀ i < n, ∀ s, MacroAt i s → ¬P s
+
+/-- All macro modes are covered: before the displayed earlier obstructions,
+the W1/O_odd location invariant actually holds on the authentic orbit. -/
+theorem oddWordScopeBeforeCWordFrontier {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier) :
+    OddWordScope s := by
+  induction n using Nat.strongRecOn generalizing s with
+  | ind n ih =>
+    cases h with
+    | root => exact negativeNoWordIsScoped _ (by simp [macroRoot,HasWordRunMatch,WordRunMatch])
+    | @next k p s hp hs =>
+      have hr := macroAtReach hp
+      have sk (i : Nat) (hi : i<k+1) (u : Config) (hu : MacroAt i u) : OddWordScope u :=
+        ih i hi hu (fun j hj w hw => ho j (by omega) w hw)
+          (fun j hj w hw => hpair j (by omega) w hw)
+          (fun j hj w hw => hwide j (by omega) w hw)
+          (fun j hj w hw => hC j (by omega) w hw)
+      have hsc := sk k (by omega) p hp
+      have hshort : NoAShortObstructionBefore k := fun i hi u hu => ho i (by omega) u hu
+      cases hm : p.mode with
+      | mAR =>
+        exact aPreservesOddWordScope p s hm (canonical _ hr).1
+          (shortAFBeforeObstruction hp canonical guarded hshort (Or.inl hm))
+          (aAtLeastTwoHasRightOFromRoot p hr guarded hm) hs hsc
+      | mBR => exact bPreservesOddWordScope p s hm (root_not_bad_b_zero_write _ hr canonical guarded) hs hsc
+      | mCL =>
+        exact cPreservesOddWordScope p s hm (cNoZeroLeftFromRoot p hr canonical guarded hm)
+          (cNoLongLeftFromRoot p hr canonical guarded hm) hs hsc
+      | mEL => exact ePreservesOddWordScope p s hm hs hsc
+      | mFL =>
+        by_cases hfound : HasOddOneWord s.L
+        · exfalso
+          have hscope : ∀ a b L, p.L=a::b::L → ¬ HasOddOneWord L := by
+            obtain ⟨j,T,hL,hj⟩ := shortAFBeforeObstruction hp canonical guarded hshort (Or.inr hm)
+            rcases p with ⟨m,S,R⟩
+            change m=.mFL at hm
+            change S=_ at hL
+            subst m S
+            have hh := scopedAOrFOnly .mFL R j T (Or.inr rfl) hsc
+            exact fun a b L he => hh b L (List.cons.inj he).2
+          have he : ∀ i < k, ∀ u, MacroAt i u → u.mode=.mEL →
+              ∀ a L, u.L=a::L → ¬ HasOddOneWord L := by
+            intro i hi u hu hm
+            have hh := sk i (by omega) u hu
+            have he' : OnlyHeadOddOneWord u.L := by simpa [OddWordScope,hm] using hh
+            exact he'
+          obtain ⟨i,u,hi,hu,hcu⟩ := shortFWordOneOddNeedsEarlierC hp hs canonical guarded hshort
+            (fun j hj w hw => hpair j (by omega) w hw)
+            (fun j hj w hw => hwide j (by omega) w hw) he hm hscope hfound
+          exact hC i (by omega) u hu hcu
+        · exact negativeNoWordIsScoped s hfound
+
+private theorem oddEWordBirthBreaksScope (s : Config) (h : EWordBirth s) : ¬ OddWordScope s := by
+  intro hscope
+  have hm : s.mode=.mEL := by cases h <;> rfl
+  have hn : OnlyHeadOddOneWord s.L := by simpa [OddWordScope,hm] using hscope
+  cases h with
+  | two L R hw => exact hn _ _ rfl (oddWordToRun L hw)
+  | zeroOne L R hw => exact hn _ _ rfl (hasWordUnder [(.O,0)] L (oddWordToRun L hw))
+  | oneZeroOne L R hw => exact hn _ _ rfl (hasWordUnder [(.Z,0),(.O,0)] L (oddWordToRun L hw))
+
+theorem oddEWordBirthNeedsEarlierCFrontier {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (he : EWordBirth s) :
+    ∃ i u, i<n ∧ MacroAt i u ∧ CWordSupportFrontier u := by
+  apply Classical.byContradiction
+  intro hn
+  have hC : MacroPrefixAvoids n CWordSupportFrontier := fun i hi u hu hCu => hn ⟨i,u,hi,hu,hCu⟩
+  exact oddEWordBirthBreaksScope s he (oddWordScopeBeforeCWordFrontier h canonical guarded ho hpair hwide hC)
+
+#print axioms oddWordScopeBeforeCWordFrontier
+#print axioms oddEWordBirthNeedsEarlierCFrontier
 end BB6.H452

@@ -240,6 +240,25 @@ theorem pinnedShortFWordOneOddNeedsEarlierC {n : Nat} {s t : Config}
 #print axioms pinnedNoAlternatingBClock
 #print axioms pinnedShortFWordOneOddNeedsEarlierC
 
+theorem pinnedOddWordScopeBeforeCWordFrontier {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier) :
+    OddWordScope s :=
+  oddWordScopeBeforeCWordFrontier h macroReachCanonical macroReachGuarded ho hpair hwide hC
+
+theorem pinnedOddEWordBirthNeedsEarlierCFrontier {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (he : EWordBirth s) :
+    ∃ i u, i<n ∧ MacroAt i u ∧ CWordSupportFrontier u :=
+  oddEWordBirthNeedsEarlierCFrontier h macroReachCanonical macroReachGuarded ho hpair hwide he
+
+#print axioms pinnedOddWordScopeBeforeCWordFrontier
+#print axioms pinnedOddEWordBirthNeedsEarlierCFrontier
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
