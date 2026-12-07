@@ -541,3 +541,28 @@ for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++){
  }
 }
 console.log("H452: checked",nakedBirthChecks,"literal first-W1 writes and decrements");
+
+// Literal witnesses of routes that move a W2/W3 to a W1-decrement
+// boundary. These prepared odd payloads are not on the known blank run.
+let wordShrinkPrecursorChecks=0;
+for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++){
+ const Q=[["Z",1],["W",t],["Z",2],["W",b]];
+ const W2=[["W",2],...Q], W3=[["W",3],...Q];
+ const W1=[["W",1],...Q], R=[["W",2]];
+ for(const [q,left,right,path,aLeft] of [
+   [C,W3,[["O",1],...R],[A,F,B],[["O",3],...W2]],
+   [A,[["O",1],...Q],[["W",2],["O",1],...R],[A,F,B],[["O",1],...W2]],
+   [E,[["Z",2],...W2],R,[A,F,B],[["O",1],...W2]],
+   [E,[["O",1],["Z",2],...W2],R,[A,F,B],[["O",1],...W2]],
+   [E,[["Z",1],...W3],R,[C,A,F,B],null],
+   [E,[["O",1],["Z",1],...W3],R,[C,A,F,B],null]
+ ]){
+  const trace=replayMacros(q,left,right,path.length);
+  assert.deepEqual(trace.map(s=>s.q),path);
+  if(aLeft) assert.deepEqual(trace[0].l,aLeft);
+  else assert.deepEqual(trace[0].l,W3);
+  assert.deepEqual(trace.at(-1).l,[["O",3],...W1]);
+  wordShrinkPrecursorChecks++;
+ }
+}
+console.log("H452: checked",wordShrinkPrecursorChecks,"prepared earlier routes to short-F decrement");

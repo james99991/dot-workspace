@@ -324,6 +324,19 @@ theorem pinnedOddDoubleNeedsEarlierNakedBirth {n : Nat} {s : Config} (h : MacroA
 #print axioms pinnedNakedDoubleNeedsEarlierBirth
 #print axioms pinnedOddDoubleNeedsEarlierNakedBirth
 
+theorem pinnedNakedDoubleNeedsSweepFrontier {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n) (hf : HasNakedDouble s.L) :
+    ∃ i u, i<n ∧ MacroAt i u ∧ NakedSweepFrontier u :=
+  nakedDoubleNeedsSweepFrontier h macroReachCanonical macroReachGuarded ho hf
+
+theorem pinnedOddDoubleNeedsNakedSweepFrontier {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n) (hf : HasOddDouble s.L) :
+    ∃ i u, i+1<n ∧ MacroAt i u ∧ NakedSweepFrontier u :=
+  oddDoubleNeedsNakedSweepFrontier h macroReachCanonical macroReachGuarded ho hf
+
+#print axioms pinnedNakedDoubleNeedsSweepFrontier
+#print axioms pinnedOddDoubleNeedsNakedSweepFrontier
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
