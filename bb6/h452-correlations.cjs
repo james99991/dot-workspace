@@ -780,3 +780,33 @@ for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++){
  }
 }
 console.log("H452: checked",olderThirteenClockChecks,"prepared thirteen-step C routes through the zero-left B writer");
+
+let seedSweepInputs=0, seedWriteInputs=0;
+for(const q of [1,2,4])for(let d=1;d<=3;d++){
+ const L=[["Z",1],["W",2]], T=[["O",q],...L], longTail=[["Z",1],["W",1],["Z",1],["W",d]], shortTail=[["Z",2],["W",2],["O",2],["Z",1],["W",d]];
+ const longRight=[["O",3],["Z",1],["W",d]], shortRight=[["O",1],["W",2],["O",2],["Z",1],["W",d]];
+ for(let a=1;a<=3;a++)for(const v of [2,4]){
+   for(const [suffix,steps,r] of [[longTail,[A,B,C],longRight],[shortTail,[A,C],shortRight]]){
+     const tr=replayMacros(A,[["O",1],["W",a],...T],[["W",v],...suffix],steps.length);
+     assert.deepEqual(tr.map(s=>s.q),steps);
+     assert.deepEqual(tr.at(-1).l,[["O",2],["W",a+v],...T]);
+     assert.deepEqual(tr.at(-1).r,r);
+     seedSweepInputs++;
+   }
+ }
+ for(const v of [0,1,2,3]){
+  const left=v===0?[["O",q+2],...L]:[["O",2],["W",v],...T];
+  for(const [suffix,steps,r] of [
+    [[["Z",2],["W",1],["Z",1],["W",d]],[B,C],longRight],
+    [[["Z",3],["W",2],["O",2],["Z",1],["W",d]],[C],shortRight]
+  ]){
+    const tr=replayMacros(B,left,[["O",1],...suffix],steps.length);
+    assert.deepEqual(tr.map(s=>s.q),steps);
+    assert.deepEqual(tr.at(-1).l,[["O",2],["W",v+1],...T]);
+    assert.deepEqual(tr.at(-1).r,r);
+    seedWriteInputs++;
+  }
+ }
+}
+console.log("H452: checked",seedSweepInputs,"prepared even-sweep inputs to the two C seed clocks");
+console.log("H452: checked",seedWriteInputs,"prepared single-zero writes to the two C seed clocks");

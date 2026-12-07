@@ -488,6 +488,23 @@ theorem pinnedCNoResetClockNeedsEarlierCBoundary {n : Nat} {s : Config} (h : Mac
 #print axioms pinnedBZeroWideClockNeedsThirdEarlierC
 #print axioms pinnedCNoResetClockNeedsEarlierCBoundary
 
+theorem pinnedCLongOlderSeedNeedsSweepOrWrite {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode=.mCL) (j q d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,1)::(.W,j)::(.O,q)::L) (hr : s.R=(.O,2)::(.Z,0)::(.W,d)::R) :
+    ∃ i p a, i+a+1=n ∧ MacroAt i p ∧ LongOlderSeedInput j q d L R a p :=
+  cLongOlderSeedNeedsSweepOrWrite h macroReachCanonical macroReachGuarded ho hm j q d L R hl hr
+
+theorem pinnedCShortOlderSeedNeedsSweepOrWrite {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mCL) (j q w d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,1)::(.W,j)::(.O,q)::L)
+    (hr : s.R=(.O,0)::(.W,w)::(.O,1)::(.Z,0)::(.W,d)::R) :
+    ∃ i p a, i+a=n ∧ MacroAt i p ∧ ShortOlderSeedInput j q w d L R a p :=
+  cShortOlderSeedNeedsSweepOrWrite h macroReachCanonical macroReachGuarded hm j q w d L R hl hr
+
+#print axioms pinnedCLongOlderSeedNeedsSweepOrWrite
+#print axioms pinnedCShortOlderSeedNeedsSweepOrWrite
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
