@@ -401,3 +401,45 @@ for(const k of [0,1,3,7])for(const offset of [0n,9n,63n]){
  deepSeals++;
 }
 console.log("H452: checked "+deepSeals+" variable-depth seventh-sweep peels through final redistribution");
+let ninePeels=0;
+for(const off of [1n,5n,13n,59n,801n,9053n,401011n]){
+ const [p,q,r,s,a,b,c,d,e,f,g]=Array.from({length:11},(_,j)=>off*BigInt(j+1));
+ const tail=[Z(2n),W(58n),Z(2n),W(2n),O(2n)];
+ const initial=[2n*p+927748n,231938n,2n*q+57986n,2n*r+14498n,2n*s+3626n,2n*a+908n,2n*b+230n,
+   2n*c+60n,2n*d+16n,2n*e+6n,2n*f+4n,2n*g+4n];
+ const start={q:1,l:[W(initial[0]),...initial.slice(1).flatMap(w=>[Z(2n),W(w)]),...tail],r:[O(1n)]};
+ const out=reach(start,37748771n).s;
+ const wide=[2n*e+4n,2n*d+8n,2n*c+28n,2n*b+102n,2n*a+396n,2n*s+1578n,2n*r+6306n,2n*q+25218n,100866n,2n*p+403460n,2097154n];
+ const want={q:1,l:[O(3n),W(1n),Z(1n),W(2n*f+2n),O(1n),W(2n*g+3n),...tail],r:relayFeed(wide)};
+ assert.deepEqual([out.q,out.l,out.r],[want.q,want.l,want.r]);
+ const next=reach(out,18874370n).s;
+ const paid=rightSweep(wide.slice(1),4n);
+ const expect={q:1,l:[O(3n),W(paid[0]),O(2n),W(2n*e+3n),Z(1n),W(1n),Z(1n),
+   W(2n*f+2n),O(1n),W(2n*g+3n),...tail],r:relayFeed(paid.slice(1))};
+ assert.deepEqual([next.q,next.l,next.r],[expect.q,expect.l,expect.r]);
+ ninePeels++;
+}
+console.log("H452: checked the first nine peels and the first double lift on "+ninePeels+" packets");
+
+function p7ReplayState(s,k) { const t=reach(s,k).s;return [t.q,t.l,t.r]; }
+function p7ReplayPack(a,t) {
+ return {q:1,l:[W(a[0]),...a.slice(1).flatMap(w=>[Z(2n),W(w)]),...t],r:[O(1n)]};
+}
+let narrowOpeningChecks=0;
+for(const off of [1n,3n,6n,20n,900n,12347n,54321n,10293875n])
+for(const T of [[O(2n)], [Z(2n),W(58n),Z(2n),W(2n),O(2n)]]){
+ const [p,q,r,s,a,b,c,d,e,f,g]=Array.from({length:11},(_,j)=>3n+off*BigInt(j+1));
+ const theStart=p7ReplayPack([2n*p+927748n,231938n,2n*q+57986n,2n*r+14498n,2n*s+3626n,
+     2n*a+908n,2n*b+230n,2n*c+60n,2n*d+16n,2n*e+6n,2n*f+4n,2n*g+4n],T);
+ const tail=[O(2n),W(1n),Z(1n),W(2n*c+2n),O(2n),W(2n*d+2n),O(2n),W(1n),Z(1n),W(2n*e+1n), Z(1n),W(1n),
+   Z(1n),W(2n*f+2n),O(1n),W(2n*g+3n),...T];
+ const narrow=[1,[O(3n),W(2n*a+2n),O(2n),W(1n),Z(1n),W(2n*b+2n),...tail],
+      relayFeed([2n*s+2n,2n*r+2n,2n*q+2n,2n,2n*p+4n,3710978n])];
+ assert.deepEqual(p7ReplayState(theStart,66797608n),narrow);
+ const want=[1,[O(3n),W(2n*q+4n),O(2n),W(2n*r+2n),O(2n),W(2n*s+2n),O(2n),W(2n*a+2n),
+    O(2n),W(1n),Z(1n),W(2n*b+2n),...tail],
+    relayFeed([2n*p+2n,3710986n])];
+ assert.deepEqual(p7ReplayState({q:narrow[0],l:narrow[1],r:narrow[2]},166n),want);
+ narrowOpeningChecks++;
+}
+console.log("H452: checked reset to narrow and exact diversion exit using "+narrowOpeningChecks+" affine prepared packets");
