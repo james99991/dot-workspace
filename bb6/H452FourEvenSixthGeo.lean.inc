@@ -81,6 +81,7 @@ private theorem p6GeoUpReverse (f : Nat) (L : List Nat) : (geoArgs f L.reverse).
     rw [List.reverse_cons,p6GeoArgsAppend,List.reverse_append]
     simp only [geoArgs,List.length_cons,List.length_nil,Nat.pow_zero,Nat.mul_one,List.reverse_cons,
       List.reverse_nil,List.nil_append,List.cons_append]
+    simp only [show (4:Nat)^(0+1)=4 by decide]
     rw [Nat.mul_comm f 4,ih]
     rfl
 

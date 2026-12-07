@@ -26,6 +26,7 @@ def four_even_source():
         "H452FourEvenThirdFourth.lean.inc",
         "H452FourEvenFifth.lean.inc",
         "H452FourEvenSixthPieces.lean.inc",
+        "H452FourEvenSixthThin.lean.inc",
         "H452FourEvenSixthJoin.lean.inc",
         "H452FourEvenSixthGeo.lean.inc",
         "H452FourEvenRechargeConnectors.lean.inc",
