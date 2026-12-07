@@ -10,23 +10,30 @@ const ser=x=>JSON.stringify(x,(_,v)=>typeof v==="bigint"?v.toString():v);
 // it is not a kernel-certified primitive-step count.
 function skip(s){
  const {q,l,r}=s;
- if(q!==1||!is(l,0,"O",3n)||!is(l,1,"W")||l[1][1]<3n||
+ if(q!==1||!is(l,0,"O",3n)||!is(l,1,"W")||
     !is(r,0,"O",1n)||!is(r,1,"Z",1n)||!is(r,2,"O",1n)||r.length%2!==0)return null;
- const n=(r.length-2)/2, ms=18n*(4n**BigInt(n))-19n;
+ const tall=l[1][1]>=3n;
+ const short=pureShort(l);
+ if(!tall&&!short)return null;
+ const n=(r.length-2)/2, ms=(tall?18n:9n)*(4n**BigInt(n))-(tall?19n:13n);
  const widths=[];
- let charge=4n,weighted=0n;
+ let charge=tall?4n:2n,weighted=0n;
  for(let i=3;i<r.length;i+=2){
    if(!is(r,i,"W")||(i+1<r.length&&!is(r,i+1,"O",2n)))return null;
-   const w=r[i][1], end=i===r.length-1, j=(i-3)/2;
+   const w=r[i][1], end=i===r.length-1;
    if(w%2n!==0n||w<(end?2n:charge+2n))return null;
    widths.push(w+(end?charge:-charge)+(i===3?1n:0n));
    weighted+=11n*charge*w;
    charge*=4n;
  }
  const power=4n**BigInt(n-1);
- weighted+=(1232n*power*power+2140n*power-552n)/15n;
- return {ms,k:weighted,q:1,l:[["O",2n],["W",l[1][1]-1n],...l.slice(2)],r:[["W",widths[0]],...expand(widths.slice(1))]};
+ weighted+=tall?(1232n*power*power+2140n*power-552n)/15n:
+    (308n*power*power+1070n*power-508n)/15n;
+ const outL=tall?[["O",2n],["W",l[1][1]-1n],...l.slice(2)]:
+    [["O",2n],["W",l[3][1]+1n],...l.slice(4)];
+ return {ms,k:weighted,q:1,l:outL,r:[["W",widths[0]],...expand(widths.slice(1))]};
 }
+function pureShort(l){return is(l,1,"W",1n)&&is(l,2,"Z",1n)&&is(l,3,"W");}
 function hash(s){return crypto.createHash('sha256').update(ser([s.q,s.l,s.r])).digest('hex');}
 function run(limit,use,msBudget=Infinity,checkpoint=null){
  let s=checkpoint?.s??start(),i=checkpoint?.i??0n,nSkip=0,

@@ -14,6 +14,8 @@ const specs=[
  ["coreLeave",11,["a","b","c"],([a,b,c])=>mk(1,[O(2),W(2*b+2),Z(1),W(1),Z(1),W(a+1),T],[W(c+2),R])],
  ["recoveryEnter",11,["a"],([a])=>mk(4,[O(3),T],[W(2),O(2),W(2*a+4),O(2),R])],
  ["recoveryLeave",8,["a","b","k"],([a,b,k])=>mk(1,[O(2),W(2*a+2),Z(1),W(1),Z(1),O(1),W(k+1),T],[W(b+2),R])],
+ ["shortLast",23,["a","b"],([a,b])=>mk(1,[O(3),W(1),Z(1),W(a+1),T],[...bSeed,W(2*b+2)])],
+ ["shortEnter",7,["a","b"],([a,b])=>mk(1,[O(3),W(1),Z(1),W(a+1),T],[...bSeed,W(2*b+4),O(2),R])],
 ];
 function series(fn,p,n){
  let s=fn(p),r=[s];
@@ -45,6 +47,9 @@ function make([name,n,vars,fn]){
  const turn=name==="coreTurn";
  const prefix=i=>{const h=head(form[i].l);assert.equal(h.pop(),"T");if(turn)assert.equal(h.pop(),"(.W,d)");assert(h.length>0);return "["+h.join(",")+"]";};
  const shield=turn?"((.W,d)::T)":"T";
+ const noTall=name.startsWith("core")||name.startsWith("short");
+ const eproof=i=>form[i].q===4?"by rintro _ ⟨_,he⟩; cases he":"by intro hm; cases hm";
+ const tall=noTall?` ∧ CoreNoEThree n ${n}`:"";
  const qtail=name==="recoveryEnter"?"T":name==="recoveryLeave"?"((.W,k)::T)":null;
  const quiet=qtail?` ∧ ClockQuiet ${qtail} n ${n}`:"";
  const bindR=a[0].r.at(-1)[1]===R[1]?" (R : List (TokR × Nat))":"";
@@ -52,14 +57,16 @@ function make([name,n,vars,fn]){
 set_option maxHeartbeats 3500000 in
 theorem ${name} {n : Nat} (${vars.join(" ")} : Nat) (T : List (TokL × Nat))${bindR}
     (h : MacroAt n ${cfg(0)}) :
-    MacroAt (n+${n}) ${cfg(n)} ∧ CoreShield ${shield} n ${n}${quiet} := by
+    MacroAt (n+${n}) ${cfg(n)} ∧ CoreShield ${shield} n ${n}${quiet}${tall} := by
   have p0 := coreShieldRoot h ⟨${prefix(0)},by simp,rfl⟩`);
+ if(noTall)console.log(`  have e0 := coreNoEThreeRoot h (${eproof(0)})`);
  if(qtail)console.log(`  have q0 : ClockQuiet ${qtail} n 0 := clockQuietRoot h (by clock_hidden)`);
  for(let i=1;i<=n;i++){
   console.log(`  have h${i} : MacroAt (n+${i}) ${cfg(i)} := .next ${i>1?'h'+(i-1):'h'} (by core_step)`);
   console.log(`  have p${i} := coreShieldExtend (k := ${i-1}) h${i} ⟨${prefix(i)},by simp,rfl⟩ p${i-1}`);
+  if(noTall)console.log(`  have e${i} := coreNoEThreeExtend (k := ${i-1}) h${i} (${eproof(i)}) e${i-1}`);
   if(qtail)console.log(`  have q${i} := clockQuietExtend (k := ${i-1}) h${i} (by clock_hidden) q${i-1}`);
  }
- console.log(`  exact ⟨h${n},p${n}${qtail?",q"+n:""}⟩\n\n#print axioms ${name}\n`);
+ console.log(`  exact ⟨h${n},p${n}${qtail?",q"+n:""}${noTall?",e"+n:""}⟩\n\n#print axioms ${name}\n`);
 }
 for(const s of specs)make(s);

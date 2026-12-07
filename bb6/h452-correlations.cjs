@@ -1375,3 +1375,17 @@ require("./h452-four-ancestor-replay.cjs");
  }
  console.log("H452: recursive ancestry and recovery agree literally for three-, four-, and five-word donors");
 }
+
+{
+ // The short-core case uses two regular children rather than four.
+ const tail=[["Z",2],["W",5],["O",2]];
+ const l=[["O",3],["W",1],["Z",1],["W",3],...tail];
+ const r=[["O",1],["Z",1],["O",1],["W",4],["O",2],["W",10],["O",2],["W",2]];
+ const path=replayMacros(B,l,r,563);
+ const f=path.at(-1);
+ assert.equal(f.q,B);
+ assert.deepEqual(f.l,[["O",2],["W",4],...tail]);
+ assert.deepEqual(f.r,[["W",3],["O",2],["W",2],["O",2],["W",34]]);
+ assert(path.every(s=>s.q!==E || !s.l.length || s.l[0][0]!=="O" || s.l[0][1]!==3));
+ console.log("H452: literal 563-step short core agrees and contains no E/O3 boundary");
+}
