@@ -797,4 +797,158 @@ theorem preparedCTerminalBasinGuards :
 #print axioms preparedCTerminalBasinStops
 #print axioms preparedCTerminalBasinGuards
 
+
+/- Right-language facts from the exact pinned guard. No reachability
+assumption is needed for either implication. -/
+private theorem cNotZero : ∀ l : Fin 8, ∀ r : Fin 22,
+    accMode .mCL l (dfaStep r 0) = false := by decide
+
+private theorem cNotEmpty : ∀ l : Fin 8, accMode .mCL l 0 = false := by decide
+
+private theorem fNotOne : ∀ l : Fin 8, ∀ r : Fin 22,
+    accMode .mFL l (dfaStep r 1) = false := by decide
+
+theorem cGuardRightO (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : accMode .mCL (dfaL L) (dfaR R) = true) :
+    ∃ n Rt, R = (.O,n)::Rt := by
+  rcases R with _ | ⟨⟨t,n⟩,Rt⟩
+  · simp [dfaR,cNotEmpty] at h
+  · cases t with
+    | O => exact ⟨n,Rt,rfl⟩
+    | Z =>
+      rcases n with _ | _ | _ | _ | n <;> simp [dfaR,dfaStepRec,cNotZero] at h
+    | W =>
+      cases n <;> simp [dfaR,dfaStepRec,dfaStepW,cNotZero] at h
+
+theorem fGuardNoRightO (L : List (TokL × Nat)) (n : Nat) (R : List (TokR × Nat))
+    (h : accMode .mFL (dfaL L) (dfaR ((.O,n)::R)) = true) : False := by
+  rcases n with _ | _ | n
+  · simp [dfaR,dfaStepRec,fNotOne] at h
+  · simp [dfaR,dfaStepRec,fNotOne] at h
+  · by_cases hp : n % 2 == 0 <;> simp [dfaR,dfaStepRec,hp,fNotOne] at h
+
+def pureR : List (TokR × Nat) → Bool
+  | (.Z, _) :: (.O, _) :: _ => false
+  | _ :: xs => pureR xs
+  | [] => true
+
+def startsOR : List (TokR × Nat) → Bool
+  | (.O, _) :: _ => true
+  | _ => false
+
+def startsO1R : List (TokR × Nat) → Bool
+  | (.O, 0) :: _ => true
+  | _ => false
+
+def startsOL : List (TokL × Nat) → Bool
+  | (.O, _) :: _ => true
+  | _ => false
+
+@[simp] theorem pureRO (n : Nat) (xs : List (TokR × Nat)) :
+    pureR ((.O,n)::xs) = pureR xs := rfl
+@[simp] theorem pureRW (n : Nat) (xs : List (TokR × Nat)) :
+    pureR ((.W,n)::xs) = pureR xs := rfl
+@[simp] theorem pureRZ (n : Nat) (xs : List (TokR × Nat)) :
+    pureR ((.Z,n)::xs) = (!startsOR xs && pureR xs) := by
+  rcases xs with _ | ⟨⟨t,k⟩,xt⟩
+  · rfl
+  · cases t <;> rfl
+
+theorem pureRTail (r : TokR × Nat) (xs : List (TokR × Nat))
+    (h : pureR (r::xs) = true) : pureR xs = true := by
+  obtain ⟨t,n⟩ := r
+  cases t <;> simp_all [Bool.and_eq_true]
+
+theorem pureRPushO (k : Nat) (R : List (TokR × Nat))
+    (h : pureR R = true) : pureR (pushOR k R) = true := by
+  cases k with
+  | zero => exact h
+  | succ k =>
+    rcases R with _ | ⟨⟨t,d⟩,Rt⟩
+    · rfl
+    · cases t <;> simp_all [pushOR]
+
+theorem pureRPushW (k : Nat) (R : List (TokR × Nat))
+    (h : pureR R = true) : pureR (pushWR k R) = true := by
+  cases k with
+  | zero => exact h
+  | succ k =>
+    rcases R with _ | ⟨⟨t,d⟩,Rt⟩
+    · rfl
+    · cases t <;> simp_all [pushWR]
+
+theorem pureRTailZ (n : Nat) (R : List (TokR × Nat))
+    (h : pureR ((.Z,n)::R) = true) : pureR (tailZR n R) = true := by
+  cases n with
+  | zero => exact pureRTail _ _ h
+  | succ n => simpa [tailZR] using h
+
+theorem pureRTailW (n : Nat) (R : List (TokR × Nat))
+    (h : pureR ((.W,n)::R) = true) : pureR (tailWR n R) = true := by
+  cases n with
+  | zero => exact pureRTail _ _ h
+  | succ n => simpa [tailWR] using h
+
+theorem pureRTailO (n : Nat) (R : List (TokR × Nat))
+    (h : pureR ((.O,n)::R) = true) : pureR (tailOR n R) = true := by
+  cases n with
+  | zero => exact pureRTail _ _ h
+  | succ n => simpa [tailOR] using h
+
+theorem pureRPushZeroUnlessOne (R : List (TokR × Nat))
+    (h : pureR R = true) (ho : startsO1R R = false) :
+    pureR (pushZ1R R) = true := by
+  rcases R with _ | ⟨⟨t,n⟩,Rt⟩
+  · rfl
+  · cases t with
+    | Z => simpa [pushZ1R] using h
+    | W => simpa [pushZ1R, startsOR] using h
+    | O =>
+      rcases n with _ | _ | n
+      · simp [startsO1R] at ho
+      · exact pureRPushW _ _ (pureRTail _ _ h)
+      · simpa [pushZ1R] using h
+
+private theorem nonOAfterPushZeroL (d : Nat) (L : List (TokL × Nat)) :
+    startsOL (pushZL (d+1) L) = false := by
+  have h : startsOL (pushZ1L L) = false := by
+    rcases L with _ | ⟨⟨t,k⟩,Lt⟩
+    · rfl
+    · cases t with
+      | Z => rfl
+      | W => rfl
+      | O =>
+        rcases k with _ | _ | k
+        · rfl
+        · rcases Lt with _ | ⟨⟨t,k⟩,xs⟩
+          · rfl
+          · cases t <;> rfl
+        · rfl
+  cases d with
+  | zero => exact h
+  | succ d =>
+    unfold pushZL
+    cases hp : pushZ1L L with
+    | nil => rfl
+    | cons x xs =>
+      obtain ⟨t,n⟩ := x
+      cases t <;> rfl
+
+private theorem pushOneAfterZeroL (d : Nat) (L : List (TokL × Nat)) :
+    ∃ Lt, pushOL 1 (pushZL (d+1) L) = (.O,0)::Lt := by
+  have h := nonOAfterPushZeroL d L
+  cases hp : pushZL (d+1) L with
+  | nil => exact ⟨_,rfl⟩
+  | cons x xs =>
+    obtain ⟨t,n⟩ := x
+    cases t with
+    | O => simp [hp,startsOL] at h
+    | Z => exact ⟨_,rfl⟩
+    | W => exact ⟨_,rfl⟩
+
+#print axioms cGuardRightO
+#print axioms fGuardNoRightO
+#print axioms pureRPushZeroUnlessOne
+
+
 end BB6.H452
