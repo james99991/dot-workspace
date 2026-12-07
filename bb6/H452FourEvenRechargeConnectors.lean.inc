@@ -657,3 +657,33 @@ theorem fRechargeF4ToA2Closed {n : Nat} (N u b : Nat) (T : List (TokL × Nat))
 #print axioms fRechargeF4Segment
 #print axioms fRechargeF2Segment
 #print axioms fRechargeF4ToA2Closed
+set_option maxRecDepth 8192 in
+/-- Finish the entire recharge corridor once the four-right-word
+F packet is entered. The remaining obligation is to derive this
+entry from the seventh ordinary reset. -/
+theorem fRechargeFromF4ToB {n : Nat} (N p b a : Nat) (xs : List Nat)
+    (hN : 16384≤N) (hm : N%6=4)
+    (h : MacroAt n (rechargeF4Packet N (p+(122*N-767210)/6+4) b
+       ((.W,2*a)::(.Z,0)::rechargeRelaysTail xs))) :
+    MacroAt (n+((16128*N+18*xs.length)-113554386))
+      ⟨.mBR,passWidthStack
+        ([1152*N+4824759,2*p+3,2*b+125,2*a+1]++xs.map (fun v => 2*v+1)) passBase,[(.O,0)]⟩ := by
+  let j := (122*N-767210)/6
+  let U := p+j+4
+  let T := (.O,1)::(.W,0)::(.Z,0)::(.W,2*b+125)::(.O,1)::(.W,0)::rechargeRelays a xs
+  have Upos : 65≤U := by dsimp [U,j]; omega
+  have H := fRechargeF4ToA2Closed N U b ((.W,2*a)::(.Z,0)::rechargeRelaysTail xs) hN Upos h
+  have H1 := (aRechargeBurst N (p+2) T hN hm (by
+    simp only [rechargeA2Packet,T,rechargeRelays_unfold] at H ⊢
+    rw [show 2*(p+2)+2*((122*N-767210)/6)+1=2*U-3 by dsimp [U,j]; omega]
+    exact H)).1
+  have H2 := aRechargeFromSix p (b+61) (576*N+2412359) a xs (by
+    simpa only [T,Nat.mul_add,Nat.add_assoc,show (2:Nat)*2+1=5 by decide,show (2:Nat)*61+3=125 by decide,show (2:Nat)*2412359+1=4824719 by decide,show (2:Nat)*(576*N)=1152*N by omega]
+    using H1)
+  have K : n+((7344*N-58316033)+(8784*N-55239120))+702+(18*xs.length+65)=
+      n+((16128*N+18*xs.length)-113554386) := by omega
+  rw [K] at H2
+  simpa only [Nat.mul_add,Nat.add_assoc,show (2:Nat)*(576*N)=1152*N by omega,show (2:Nat)*2412359+41=4824759 by decide,
+    show (2:Nat)*61+3=125 by decide] using H2
+
+#print axioms fRechargeFromF4ToB

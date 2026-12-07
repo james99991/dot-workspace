@@ -216,3 +216,72 @@ for(const N of [16384n,65536n,1048576n,67108864n]){
  assert.deepEqual([end.q,end.l,end.r],[expected.q,expected.l,expected.r]);
 }
 console.log("H452: checked the entire affine recharge suffix at four scales");
+// Fixed final tall corridor plus the W10 detour and arbitrary odd tail.
+function relayFeed(ws){return [O(1n),Z(1n),O(1n),W(ws[0]),...ws.slice(1).flatMap(w=>[O(2n),W(w)])];}
+function oddTail(xs){return [...xs.flatMap(x=>[Z(1n),W(1n),Z(1n),W(2n*x+3n)]),Z(1n),W(1n),Z(1n),O(1n)];}
+for(const v of [[0n,0n,0n,0n,0n,0n,0n,0n],[1n,2n,3n,4n,5n,6n,7n,8n],[9011n,730n,240n,50n,97n,1371n,127n,851n]])for(const len of [0,1,7]){
+ const [p,q,a,b,c,d,e,f]=v,xs=Array.from({length:len},(_,j)=>BigInt(3*j));
+ const src={q:1,l:[O(3n),W(2n*c+134n),O(2n),W(2n*d+130n),O(2n),W(2n*e+64n),O(2n),W(2n*f+75n),...oddTail(xs)],
+   r:relayFeed([2n*b+526n,2n*a+2104n,234n,2n*p+4992n,251114n,2n*q+2n])};
+ const thin=reach(src,258038n).s;
+ const expected={q:1,l:[O(3n),W(2n*a+2048n),O(2n),W(2n*b+512n),O(2n),W(1n),Z(1n),W(2n*c+129n),Z(1n),W(1n),Z(1n),W(2n*d+128n),O(2n),W(2n*e+64n),O(2n),W(2n*f+75n),...oddTail(xs)],
+   r:relayFeed([10n,2n*p+4096n,247530n,2n*q+14338n])};
+ assert.deepEqual([thin.q,thin.l,thin.r],[expected.q,expected.l,expected.r]);
+ const end=reach(thin,1122689n+18n*BigInt(len)).s;
+ const goal=bPack([2n*q+76706n,231938n,2n*p+198n,2n*a+1082n,2n*b+270n,2n*c+70n,2n*d+114n,2n*e+60n,2n*f+74n,...xs.map(x=>2n*x+4n),2n]);
+ assert.deepEqual([end.q,end.l,end.r],[goal.q,goal.l,goal.r]);
+}
+console.log("H452: checked the last two tall stages, W10, and reset six on nine independent packets");
+function rightSweep(ws,charge){
+ return ws.map((w,j)=>w+(j===ws.length-1?1n:-1n)*charge*4n**BigInt(j));
+}
+function checkClock(ws,charge){
+ assert(ws.length>0);
+ ws.forEach((v,j)=>{assert.equal(v%2n,1n);if(j+1<ws.length)assert(v>=charge*4n**BigInt(j)+1n);});
+}
+let pass6cases=0;
+for(const h of [7,8,10,14,30])for(const offset of [0n,6n,403n]){
+ const N=4n**BigInt(h+1), depth=h-5, P=4n**BigInt(depth);
+ const inherited=Array.from({length:h-1},(_,j)=>36n*4n**BigInt(h-j-2)+2n*offset*BigInt(j+1)+(j===0?4n:2n));
+ const leads=[64n*N+185578n,48n*N-46392n,4n*N-3862n,11n*N-318n,3n*N/4n-24n];
+ const packet=[...leads,...inherited,2n];
+ const [a,p,q,...peel]=packet.slice(0,-1).map(w=>(w-4n)/2n);
+ assert.equal(4n**BigInt(peel.length),N);
+ const input=[2n*a+1n,9n], side=[p,q,...peel];
+ const charge46=48n*N-2n;
+ checkClock(input,charge46);
+ const v=side.slice(0,-2).reverse().map((w,j)=>2n*w+1n-(48n*4n**BigInt(j)-2n));
+ const source=[...v,...rightSweep(input,charge46)], U=source.slice(0,depth), V=source.slice(depth);
+ U.forEach((w,j)=>{assert.equal(w%2n,1n);assert(w>=88n*4n**BigInt(j)+1n);});
+ assert.equal(V.length,8);
+ const charge=16n*(P-1n);
+ checkClock(V,charge);
+ const late=rightSweep(V,charge);
+ assert.equal(late[4],233n);assert.equal(late[6],251113n);
+ const start=bPack(packet);
+ const finish=4608n*N+6n*BigInt(h)-3337842n;
+ const tailStart=finish-(1380727n+18n*BigInt(depth));
+ const earlyTime=3456n*N-BigInt(h)+44n;
+ assert.equal(tailStart,earlyTime+4718592n*(P-1n)-11n*BigInt(depth)+14n);
+ const early=reach(start,earlyTime).s;
+ const p0=(2n*side.at(-2)+1n-10n-5n)/2n,q0=2n*side.at(-1)-2n;
+ assert(p0>=36n);
+ const earlyShape={q:1,l:[O(3n),W(2n*p0+6n),O(2n),W(q0+3n),...oddTail([])],r:relayFeed(source.map(w=>w+1n))};
+ assert.deepEqual([early.q,early.l,early.r],[earlyShape.q,earlyShape.l,earlyShape.r]);
+ let head=p0,qleft=q0,T=[],prefix=U;
+ while(prefix.length){
+  const c=prefix[0];
+  T=[(qleft-2n)/2n,...T];
+  qleft=2n*head;head=(c-17n)/2n;
+  prefix=prefix.slice(1).map((w,j)=>w-48n*4n**BigInt(j));
+ }
+ const pre={q:1,l:[O(3n),W(late[1]+1n),O(2n),W(late[0]+1n),O(2n),W(2n*head+6n),O(2n),W(qleft+3n),...oddTail(T)],r:relayFeed(late.slice(2).map(w=>w+1n))};
+ const got=reach(early,tailStart-earlyTime).s;
+ assert.deepEqual([got.q,got.l,got.r],[pre.q,pre.l,pre.r]);
+ const end=reach(got,finish-tailStart).s;
+ const expected=bPack([256n*N-185438n,231938n,32n*N-34802n,10n*N-316n,N/2n-24n,
+   ...inherited.map((w,j)=>w-4n*4n**BigInt(h-j-2)),2n]);
+ assert.deepEqual([end.q,end.l,end.r],[expected.q,expected.l,expected.r]);
+ pass6cases++;
+}
+console.log("H452: checked all sixth-sweep algebraic guards, three interior boundaries and the exact reset on "+pass6cases+" geometric inputs");
