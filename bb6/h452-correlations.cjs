@@ -504,3 +504,19 @@ for(let t=0;t<=6;t++)for(let h=2;h<=8;h+=2)for(let b=1;b<=3;b++){
  }
 }
 console.log("H452: checked",selfInputChecks,"prepared B/E inputs to the A self-sweep route");
+
+// Literal births of the leading zero before W1 Z1 W_t Z2 W_b.
+let doubleBirthChecks=0;
+for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++){
+ const T=[["W",1],["Z",1],["W",t],["Z",2],["W",b]];
+ for(let d=1;d<=5;d++){
+  const [a]=replayMacros(B,T,[["O",d]],1);
+  assert.equal(a.q,A);assert.deepEqual(a.l,[["O",1],["Z",d],...T]);
+  doubleBirthChecks++;
+ }
+ const [a]=replayMacros(E,[["O",2],...T],[["W",2]],1);
+ assert.equal(a.q,A);assert.deepEqual(a.l,[["O",1],["Z",1],...T]);
+ assert.deepEqual(a.r,[["W",2]]);
+ doubleBirthChecks++;
+}
+console.log("H452: checked",doubleBirthChecks,"literal B/E births of the odd double-word factor");

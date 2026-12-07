@@ -294,6 +294,23 @@ theorem pinnedASelfSweepRouteNeedsWordInput {n : Nat} {s : Config} (h : MacroAt 
 
 #print axioms pinnedASelfSweepRouteNeedsWordInput
 
+theorem pinnedOddDoubleNeedsEarlierBirth {n : Nat} {s : Config} (h : MacroAt n s)
+    (hf : HasOddDouble s.L) :
+    ∃ i < n, ∃ t, MacroAt i t ∧ OddDoubleBirth t :=
+  oddDoubleNeedsEarlierBirth h macroReachCanonical macroReachGuarded hf
+
+theorem pinnedZeroLeadingThroughBOddNeedsDoubleBirth {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hm : s.mode=.mAR) (t b w : Nat) (Q : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=1)
+    (hl : s.L=(.O,0)::(.Z,0)::(.O,0)::tailWL t ((.Z,1)::(.W,w)::Q))
+    (hr : s.R=(.O,0)::(.Z,0)::(.W,b)::R) :
+    ∃ i u, i+5<n ∧ MacroAt i u ∧ OddDoubleBirth u :=
+  zeroLeadingThroughBOddNeedsDoubleBirth h macroReachCanonical macroReachGuarded ho hpair hm t b w Q R ht hl hr
+
+#print axioms pinnedOddDoubleNeedsEarlierBirth
+#print axioms pinnedZeroLeadingThroughBOddNeedsDoubleBirth
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

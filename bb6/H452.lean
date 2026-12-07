@@ -10684,4 +10684,212 @@ theorem aSelfSweepRouteNeedsWordInput {n : Nat} {s : Config} (h : MacroAt n s)
          · exact ⟨i,_,hi,hp,.eAddWord p ht⟩)
 
 #print axioms aSelfSweepRouteNeedsWordInput
+
+/-- W1 Z1 W_t Z2 W_b, retaining whether the middle count t is odd. -/
+def DoubleWordTail (L : List (TokL × Nat)) : Prop :=
+  match L with
+  | (.W,0)::(.Z,0)::(.W,t)::(.Z,1)::(.W,_)::_ => t % 2 = 0
+  | _ => False
+
+def OddDoubleTop (L : List (TokL × Nat)) : Prop :=
+  match L with
+  | (.Z,_)::T => DoubleWordTail T
+  | _ => False
+
+def HasOddDouble : List (TokL × Nat) → Prop
+  | [] => False
+  | x::T => OddDoubleTop (x::T) ∨ HasOddDouble T
+
+private theorem doubleTail (x : TokL × Nat) (L : List (TokL × Nat)) :
+    HasOddDouble L → HasOddDouble (x::L) := Or.inr
+
+@[simp] private theorem doubleO (d : Nat) (L : List (TokL × Nat)) :
+    HasOddDouble ((.O,d)::L) ↔ HasOddDouble L := by
+  change (False ∨ _) ↔ _
+  simp
+
+@[simp] private theorem doubleW (d : Nat) (L : List (TokL × Nat)) :
+    HasOddDouble ((.W,d)::L) ↔ HasOddDouble L := by
+  change (False ∨ _) ↔ _
+  simp
+
+private theorem doubleZ (d : Nat) (L : List (TokL × Nat)) :
+    HasOddDouble ((.Z,d)::L) ↔ DoubleWordTail L ∨ HasOddDouble L := Iff.rfl
+
+private theorem doublePushO (d : Nat) (L : List (TokL × Nat)) :
+    HasOddDouble (pushOL d L) ↔ HasOddDouble L := by
+  cases d
+  · exact Iff.rfl
+  · cases L with
+    | nil => simp [pushOL,HasOddDouble]
+    | cons h L =>
+      obtain ⟨t,k⟩ := h
+      cases t <;> simp [pushOL]
+
+private theorem doublePushW (d : Nat) (L : List (TokL × Nat)) :
+    HasOddDouble (pushWL d L) → HasOddDouble L := by
+  cases d
+  · exact id
+  · cases L with
+    | nil => simp [pushWL,HasOddDouble]
+    | cons h L =>
+      obtain ⟨t,k⟩ := h
+      cases t <;> simp [pushWL]
+
+private theorem doubleTailW (d k : Nat) (L : List (TokL × Nat)) :
+    HasOddDouble (tailWL k L) → HasOddDouble ((.W,d)::L) := by
+  cases k <;> simp [tailWL]
+
+private theorem doubleShrink (d k : Nat) (L : List (TokL × Nat))
+    (h : HasOddDouble (tailZL d L)) : HasOddDouble ((.Z,k)::L) := by
+  cases d
+  · exact Or.inr h
+  · exact (doubleZ k L).mpr ((doubleZ _ L).mp h)
+
+private theorem doubleSingleZero (L : List (TokL × Nat))
+    (h : HasOddDouble (pushZ1L L)) : HasOddDouble L ∨ DoubleWordTail L := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · exact h.elim
+  cases t with
+  | W =>
+    exact h.elim Or.inr (fun hh => Or.inl hh)
+  | Z =>
+    exact Or.inl ((doubleZ k L).mpr ((doubleZ (k+1) L).mp h))
+  | O =>
+    left
+    rcases k with _ | _ | k
+    · exact (doubleO 0 L).mpr (h.elim (by simp [OddDoubleTop,DoubleWordTail]) (doubleO 0 L).mp)
+    · exact (doubleO 1 L).mpr (doublePushW 1 L h)
+    · exact (doubleO (k+2) L).mpr ((doubleO k L).mp ((doubleW 0 _).mp h))
+
+private theorem doubleManyZeros (d : Nat) (L : List (TokL × Nat))
+    (hn : ¬ OTop L) (h : HasOddDouble (pushZL (d+2) L)) :
+    HasOddDouble L ∨ DoubleWordTail L := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · exact h.elim
+  cases t with
+  | W => exact ((doubleZ _ _).mp h).elim Or.inr Or.inl
+  | Z => exact Or.inl ((doubleZ _ _).mpr ((doubleZ _ _).mp h))
+  | O => exact (hn ⟨_,_,rfl⟩).elim
+
+private theorem doubleAWrite (L : List (TokL × Nat)) (ha : OTop L)
+    (h : HasOddDouble (pushZ1L (pushOL 1 L))) : HasOddDouble L := by
+  rcases doubleSingleZero _ h with hi|hi
+  · exact (doublePushO 1 L).mp hi
+  · obtain ⟨k,S,rfl⟩ := ha
+    simp [pushOL,DoubleWordTail] at hi
+
+inductive OddDoubleBirth : Config → Prop
+  | bInsert (d L R) : DoubleWordTail L → OddDoubleBirth ⟨.mBR,L,(.O,d)::R⟩
+  | eInsert (L R) : DoubleWordTail L → OddDoubleBirth ⟨.mEL,(.O,1)::L,R⟩
+
+private theorem doubleBWrite (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hb : ¬ BadBZeroWrite ⟨.mBR,L,(.O,d)::R⟩)
+    (h : HasOddDouble (pushZL (d+1) L)) :
+    HasOddDouble L ∨ OddDoubleBirth ⟨.mBR,L,(.O,d)::R⟩ := by
+  cases d with
+  | zero => exact (doubleSingleZero L h).imp id (.bInsert 0 L R)
+  | succ d =>  exact (doubleManyZeros d L (fun ho => hb ⟨rfl,ho,_,_,rfl⟩) h).imp id (.bInsert (d+1) L R)
+
+private theorem doubleEWrite (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : HasOddDouble (pushZ1L (tailOL d L))) :
+    HasOddDouble ((.O,d+1)::L) ∨ OddDoubleBirth ⟨.mEL,(.O,d+1)::L,R⟩ := by
+  rcases doubleSingleZero _ h with hi|hi <;> cases d <;> simp [tailOL,DoubleWordTail] at hi
+  · exact Or.inl ((doubleO _ _).mpr hi)
+  · exact Or.inl ((doubleO _ _).mpr hi)
+  · exact Or.inr (.eInsert L R hi)
+
+theorem oneStepOddDoubleBirth (s t : Config)
+    (ha : s.mode = .mAR → OTop s.L)
+    (hc : s.mode = .mCL → ¬ ZeroLeft s.L ∧ ¬ ThreeOrMore s.L)
+    (hb : ¬ BadBZeroWrite s)
+    (hs : stepMacro s = some t) (ht : HasOddDouble t.L) :
+    HasOddDouble s.L ∨ OddDoubleBirth s := by
+  rcases s with ⟨m,L,R⟩
+  cases m with
+  | mAR =>
+    left
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact ht
+      | exact (doublePushO 1 _).mp ht
+      | exact doubleAWrite _ (ha rfl) (doublePushW _ _ ht)
+      | exact doubleAWrite _ (ha rfl) (doublePushW _ _ ((doublePushO 1 _).mp ht))
+  | mBR =>
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact Or.inl ht
+      | exact doubleBWrite _ _ _ hb ((doublePushO 1 _).mp ht)
+      | exact doubleBWrite _ _ _ hb ((doublePushO 2 _).mp ht)
+      | (simp [HasOddDouble,OddDoubleTop] at ht; done)
+  | mCL =>
+    left
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact ((hc rfl).1 ⟨_,_,rfl⟩).elim
+      | exact ((hc rfl).2 ⟨_,_,rfl⟩).elim
+      | exact doubleTail _ _ ht
+      | exact doubleTailW _ _ _ ((doublePushO 3 _).mp ht)
+      | (simp [HasOddDouble,OddDoubleTop] at ht; done)
+  | mEL =>
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact Or.inl ht
+      | exact Or.inl (doubleTail _ _ ht)
+      | exact Or.inl (doubleTail _ _ (doubleTail _ _ ht))
+      | exact Or.inl (doubleShrink _ _ _ ((doublePushO 1 _).mp ht))
+      | exact Or.inl (doubleTail _ _ (doubleShrink _ _ _ ((doublePushO 1 _).mp ht)))
+      | exact doubleEWrite _ _ _ ((doublePushO 1 _).mp ht)
+      | (simp [HasOddDouble,OddDoubleTop] at ht; done)
+  | mFL =>
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact Or.inl (doubleTail _ _ ht)
+      | exact Or.inl (doubleTail _ _ (doubleShrink _ _ _ ((doublePushO 1 _).mp ht)))
+      | exact Or.inl (doubleTail _ _ (doubleTailW _ _ _ ((doublePushO 3 _).mp ht)))
+      | (simp [HasOddDouble,OddDoubleTop] at ht; done)
+
+#print axioms oneStepOddDoubleBirth
+
+theorem oddDoubleNeedsEarlierBirth {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (hf : HasOddDouble s.L) :
+    ∃ i < n, ∃ t, MacroAt i t ∧ OddDoubleBirth t := by
+  induction h with
+  | root => exact ((doubleO _ _).mp hf).elim
+  | @next k u v hu hs ih =>
+    have hr := macroAtReach hu
+    rcases oneStepOddDoubleBirth u v (aLeftFromRoot _ hr)
+      (fun hm => ⟨cNoZeroLeftFromRoot _ hr canonical guarded hm,cNoLongLeftFromRoot _ hr canonical guarded hm⟩)
+      (root_not_bad_b_zero_write _ hr canonical guarded) hs hf with h | h
+    · obtain ⟨i,hi,t,ht,hb⟩ := ih h
+      exact ⟨i,by omega,t,ht,hb⟩
+    · exact ⟨k,by omega,u,hu,h⟩
+
+#print axioms oddDoubleNeedsEarlierBirth
+
+theorem zeroLeadingThroughBOddNeedsDoubleBirth {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hm : s.mode=.mAR) (t b w : Nat) (Q : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=1)
+    (hl : s.L=(.O,0)::(.Z,0)::(.O,0)::tailWL t ((.Z,1)::(.W,w)::Q))
+    (hr : s.R=(.O,0)::(.Z,0)::(.W,b)::R) :
+    ∃ i u, i+5<n ∧ MacroAt i u ∧ OddDoubleBirth u := by
+  cases t with
+  | zero => omega
+  | succ v =>
+    have hv : v % 2 = 0 := by omega
+    obtain ⟨j,hj,hE⟩ := zeroLeadingThroughBHasEarlierBareE h canonical guarded ho hpair hm v b _ R hl hr
+    obtain ⟨i,hi,u,hu,hbirth⟩ := oddDoubleNeedsEarlierBirth hE canonical guarded (Or.inl hv)
+    exact ⟨i,u,by omega,hu,hbirth⟩
+
+#print axioms zeroLeadingThroughBOddNeedsDoubleBirth
 end BB6.H452

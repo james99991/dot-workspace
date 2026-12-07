@@ -6,7 +6,7 @@ const sample = Number(process.argv[2] ?? 1000000);
 if (!Number.isSafeInteger(sample) || sample < 1) throw Error("positive safe-integer sample required");
 const is = (xs,i,t,n) => xs[i]?.[0]===t && (n===undefined||xs[i][1]===n);
 const U = (xs,i) => is(xs,i,"W") && xs[i][1]%2===0 && is(xs,i+1,"O") && xs[i+1][1]%2===1;
-const out = { selector:{}, earlier:{}, cLeft:{}, cZeroLeft:{}, cClockFrontier:{}, aZeroRoute:{}, deeperZeroPayload:{}, examples:{} };
+const out = { selector:{}, earlier:{}, cLeft:{}, cZeroLeft:{}, cClockFrontier:{}, aZeroRoute:{}, deeperZeroPayload:{}, doubleWordTupleBirth:{}, nakedDoubleWord:{}, examples:{} };
 const wordClock=(r,k)=>is(r,0,"O")&&(r[0][1]>=2&&k%2===0||
   r[0][1]===1&&is(r,1,"W")&&is(r,2,"O")&&(k+r[1][1])%2===0);
 const X=(l,i)=>is(l,i,"Z",1)&&is(l,i+1,"O",1);
@@ -52,7 +52,8 @@ function zeroRouteAtA(s){
   const yes=route==="A/A/B/C"?t%2===0:route==="A/F/B/B/C"?t%2===1:(t+1+r[2][1])%2===0;
   return route+(yes?" matched parity":" opposite parity");
 }
-let state=start(), ticks=1, history=[];
+let state=start(), ticks=1, history=[], priorDouble=new Set();
+const modes=["A","B","C","D","E","F"];
 function record(kind,key,i,s,at=ticks){
   const k=kind+"/"+key;
   out[kind][key]=(out[kind][key]??0)+1;
@@ -66,6 +67,22 @@ for(let i=0;i<sample;i++){
       record("deeperZeroPayload",odd?"double factor odd":"double factor even",i,state);
     else if(odd)record("deeperZeroPayload","shorter factor odd (allowed)",i,state);
   }
+  const currentDouble=new Set();
+  for(let j=0;j+4<l.length;j++) if(is(l,j,"W",1)&&is(l,j+1,"Z",1)&&is(l,j+2,"W")&&
+      is(l,j+3,"Z",2)&&is(l,j+4,"W")){
+    const parity=l[j+2][1]%2?"odd":"even";
+    record("nakedDoubleWord",parity,i,state);
+    if(j>0&&is(l,j-1,"Z")){
+      const counts=l.slice(j-1,j+5).map(([,k])=>k).join(",");
+      currentDouble.add(counts);
+      if(!priorDouble.has(counts)){
+        const prior=history[2];
+        const from=modes[prior?.state.q]??"root";
+        record("doubleWordTupleBirth",parity+"; "+from+"→"+modes[q],i,state);
+      }
+    }
+  }
+  priorDouble=currentDouble;
   const zr=zeroRouteAtA(state);
   if(zr)record("aZeroRoute",zr,i,state);
   for(const name of cFrontier(state)){
