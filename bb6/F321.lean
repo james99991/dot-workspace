@@ -513,7 +513,7 @@ theorem dyadicProgressionContainsTerminal (start phase k : Nat) :
   have ht' : (t.toNat : Int) = t := Int.toNat_of_nonneg htNonneg
   have he : A = start+2^k*t.toNat := by
     have heCast : (A : Int) = ((start+2^k*t.toNat : Nat) : Int) := by
-      simp only [Int.natCast_add, Int.natCast_mul, Int.natCast_pow, Int.natCast_ofNat]
+      simp only [Int.natCast_add, Int.natCast_mul, Int.natCast_pow]
       change (A : Int) = (start : Int) + (2 : Int)^k * (t.toNat : Int)
       rw [ht',ht]
     exact_mod_cast heCast
