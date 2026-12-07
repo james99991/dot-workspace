@@ -24205,4 +24205,164 @@ theorem aEvenPacketThroughRecovery {n : Nat} (v a k b : Nat)
 
 #print axioms aEvenPacketThroughRecovery
 
+/-- A relay copies its buried left word into a new first right block
+and shortens the old first right word, without inspecting either tail. -/
+theorem aGeneralWordRelayToC {n : Nat} (a b : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : MacroAt n ⟨.mAR,(.O,2)::(.Z,0)::(.W,a)::(.Z,0)::T,(.O,0)::(.W,b+1)::R⟩) :
+    MacroAt (n+10) ⟨.mCL,T,(.O,0)::(.W,a+2)::(.O,1)::(.W,b)::R⟩ := by
+  have h1 : MacroAt (n+1) ⟨.mFL,(.O,2)::(.Z,0)::(.W,a)::(.Z,0)::T,(.Z,0)::(.W,b+1)::R⟩ := .next h rfl
+  have h2 : MacroAt (n+2) ⟨.mBR,(.O,0)::(.W,a)::(.Z,0)::T,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,b+1)::R⟩ := .next h1 rfl
+  have h3 : MacroAt (n+3) ⟨.mAR,(.O,0)::(.Z,0)::(.O,0)::(.W,a)::(.Z,0)::T,(.O,0)::(.Z,0)::(.W,b+1)::R⟩ := .next h2 rfl
+  have h4 : MacroAt (n+4) ⟨.mFL,(.O,0)::(.Z,0)::(.O,0)::(.W,a)::(.Z,0)::T,(.Z,1)::(.W,b+1)::R⟩ := .next h3 rfl
+  have h5 : MacroAt (n+5) ⟨.mBR,(.O,1)::(.W,a)::(.Z,0)::T,(.O,0)::(.Z,1)::(.W,b+1)::R⟩ := .next h4 rfl
+  have h6 : MacroAt (n+6) ⟨.mBR,(.O,1)::(.W,a+1)::(.Z,0)::T,(.W,b+1)::R⟩ := .next h5 rfl
+  have h7 : MacroAt (n+7) ⟨.mCL,(.O,1)::(.W,a+1)::(.Z,0)::T,(.O,2)::(.W,b)::R⟩ := .next h6 rfl
+  have h8 : MacroAt (n+8) ⟨.mEL,(.W,a+1)::(.Z,0)::T,(.W,0)::(.O,1)::(.W,b)::R⟩ := .next h7 rfl
+  have h9 : MacroAt (n+9) ⟨.mEL,(.Z,0)::T,(.W,a+2)::(.O,1)::(.W,b)::R⟩ := .next h8 (by simp [stepMacro,pushWR])
+  have h10 : MacroAt (n+10) ⟨.mCL,T,(.O,0)::(.W,a+2)::(.O,1)::(.W,b)::R⟩ := .next h9 rfl
+  exact h10
+
+#print axioms aGeneralWordRelayToC
+
+/-- The suffix after A's O3 when it is carrying a nonempty sequence
+of relay words. Internal W1 tokens are separators, not word counts. -/
+def wordRelayLeft (T : List (TokL × Nat)) : Nat → List Nat → List (TokL × Nat)
+  | a, [] => (.Z,0)::(.W,a)::(.Z,0)::T
+  | a, c::xs => (.Z,0)::(.W,a)::(.Z,0)::(.W,0)::wordRelayLeft T c xs
+
+def wordRelayRight : List Nat → Nat → List (TokR × Nat) → List (TokR × Nat)
+  | [], b, R => (.O,0)::(.W,b+1)::R
+  | a::xs, b, R => wordRelayRight xs (a+1) ((.O,1)::(.W,b)::R)
+
+/-- Arbitrarily many word relays, with the exact right-stack result and
+an exact count of ten initial and eleven additional boundaries per word. -/
+theorem aWordRelayChain {n : Nat} (a : Nat) (xs : List Nat)
+    (b : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : MacroAt n ⟨.mAR,(.O,2)::wordRelayLeft T a xs,(.O,0)::(.W,b+1)::R⟩) :
+    MacroAt (n+10+11*xs.length) ⟨.mCL,T,wordRelayRight (a::xs) b R⟩ := by
+  induction xs generalizing n a b R with
+  | nil => exact aGeneralWordRelayToC a b T R h
+  | cons c xs ih =>
+    have hC := aGeneralWordRelayToC a b ((.W,0)::wordRelayLeft T c xs) R h
+    have hA : MacroAt (n+11)
+        ⟨.mAR,(.O,2)::wordRelayLeft T c xs,(.O,0)::(.W,a+2)::(.O,1)::(.W,b)::R⟩ :=
+      .next hC (by cases xs <;> rfl)
+    have hres := ih c (a+1) ((.O,1)::(.W,b)::R) hA
+    obtain he : n+11+10+11*xs.length=n+10+11*(c::xs).length := by simp; omega
+    exact he ▸ hres
+
+#print axioms aWordRelayChain
+
+inductive EvenRelayPairs : List (TokR × Nat) → Prop
+  | nil : EvenRelayPairs []
+  | cons (b : Nat) (R : List (TokR × Nat)) :
+      b%2=1 → EvenRelayPairs R → EvenRelayPairs ((.O,1)::(.W,b)::R)
+
+/-- In actual counts an odd current right word becomes even when
+it is placed behind the new odd word. An arbitrary chain of odd
+left relay words preserves the alternating even right tail. -/
+theorem wordRelayRight_preservesEvenTail (xs : List Nat) (b : Nat)
+    (R : List (TokR × Nat)) (hx : ∀ a ∈ xs, a%2=0)
+    (hb : b%2=1) (hR : EvenRelayPairs R) :
+    ∃ c S, c%2=0 ∧ wordRelayRight xs b R=(.O,0)::(.W,c)::S ∧ EvenRelayPairs S := by
+  induction xs generalizing b R with
+  | nil => exact ⟨b+1,R,by omega,rfl,hR⟩
+  | cons a xs ih =>
+    have ha := hx a (by simp)
+    exact ih (a+1) ((.O,1)::(.W,b)::R) (fun d hd => hx d (by simp [hd]))
+      (by omega) (.cons b R hb hR)
+
+#print axioms wordRelayRight_preservesEvenTail
+
+/-- The earlier A carries only two right words. Exactly ten steps
+later its shorter buried word is copied into C's first right word. -/
+theorem aOlderFourClockSeedsC {n : Nat} (v x y z k : Nat) (Q : List (TokL × Nat))
+    (h : MacroAt n ⟨.mAR,(.O,2)::(.Z,0)::(.W,2*x+18)::(.Z,0)::(.W,2*v+4)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::Q,(.O,0)::(.W,2*y+42)::(.O,1)::(.W,2*z+1)::[]⟩) :
+    MacroAt (n+10) ⟨.mCL,(.W,2*v+4)::(.Z,0)::(.W,1)::(.O,0)::(.W,k)::Q,(.O,0)::(.W,2*x+20)::(.O,1)::(.W,2*y+41)::(.O,1)::(.W,2*z+1)::[]⟩ :=
+  aGeneralWordRelayToC (2*x+18) (2*y+41) _ _ h
+
+#print axioms aOlderFourClockSeedsC
+
+/-- For non-Z right remainders, trace C's word-headed left three
+boundaries back to a C strip and retain the exact two word counts. -/
+theorem cNonresetWordRightNeedsEarlierCStrip {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mCL) (k w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hz : ¬ZeroRight R)
+    (hl : s.L=(.W,k)::L) (hr : s.R=(.O,0)::(.W,w+1)::R) :
+    ∃ i p g j, i+3=n ∧ MacroAt i p ∧ p.mode=.mCL ∧
+      p.L=(.O,1)::(.W,j)::(.Z,0)::(.W,k)::L ∧
+      pushZ1R (pushOR 1 p.R)=(.W,g)::R ∧ w=g+j := by
+  obtain ⟨a,ha,he⟩ := cWordWithWordRightNeedsBareE h canonical guarded hm k (w+1) L R hl hr
+  obtain ⟨i,p,g,j,hi,hp,hpm,hpL,hpR,heq⟩ :=
+    eOlderTallBareClockNeedsOneStrip he canonical guarded rfl k w L R hz rfl rfl
+  exact ⟨i,p,g,j,by omega,hp,hpm,hpL,hpR,heq⟩
+
+#print axioms cNonresetWordRightNeedsEarlierCStrip
+
+private theorem cResetToWordTwoTailSplit (S R : List (TokR × Nat)) (g : Nat)
+    (ho : StartsO S) (hv : validSideR S=true)
+    (h : pushZ1R (pushOR 1 S)=(.W,g)::(.O,1)::R) :
+    (g=0 ∧ S=(.O,2)::R) ∨ ∃ m, g=m+1 ∧ S=(.O,0)::(.W,m)::(.O,1)::R := by
+  obtain ⟨d,T,rfl⟩ := ho
+  cases d with
+  | zero =>
+    change pushWR 1 T=_ at h
+    rcases T with _ | ⟨⟨t,m⟩,T⟩
+    · cases h
+    cases t with
+    | O => exact (adjacentR 0 m T hv).elim
+    | Z => cases h
+    | W =>
+      change (.W,m+1)::T=_ at h
+      obtain ⟨hh,hT⟩ := List.cons.inj h
+      exact Or.inr ⟨m,((Prod.mk.inj hh).2).symm,congrArg (fun U => (.O,0)::(.W,m)::U) hT⟩
+  | succ d =>
+    change (.W,0)::(.O,d)::T=_ at h
+    obtain ⟨hh,hT⟩ := List.cons.inj h
+    obtain ⟨hd,hR⟩ := List.cons.inj hT
+    have hg : g=0 := ((Prod.mk.inj hh).2).symm
+    have hd' : d=1 := (Prod.mk.inj hd).2
+    subst d T
+    exact Or.inl ⟨hg,rfl⟩
+
+/-- The earlier A's two-word right head comes from exactly one C strip.
+The older C either copied its complete first word, or merged two
+positive words before the O2 separator. -/
+theorem aOlderFourClockNeedsCSeeds {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mAR) (w : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,2)::(.Z,0)::T) (hr : s.R=(.O,0)::(.W,w+1)::(.O,1)::R) :
+    (∃ i, i+4=n ∧ MacroAt i
+      ⟨.mCL,(.O,1)::(.W,w)::(.Z,0)::(.W,0)::(.Z,0)::T,(.O,2)::R⟩) ∨
+    (∃ i m j, i+4=n ∧ w=m+1+j ∧ MacroAt i
+      ⟨.mCL,(.O,1)::(.W,j)::(.Z,0)::(.W,0)::(.Z,0)::T,(.O,0)::(.W,m)::(.O,1)::R⟩) := by
+  cases h with
+  | root => cases hm
+  | @next a u s hu hs =>
+    have hre := macroAtReach hu
+    obtain ⟨hmC,hLC,hRC⟩ := aThreeZWordFromC u s T
+      (fun hm => ⟨cNoZeroLeftFromRoot _ hre canonical guarded hm,cNoLongLeftFromRoot _ hre canonical guarded hm⟩)
+      (canonical _ hre).1 hs hm hl
+    have hz : ¬ZeroRight ((.O,1)::R) := by rintro ⟨_,_,hh⟩; cases hh
+    obtain ⟨i,p,g,j,hi,hp,hpm,hpL,hpR,hw⟩ :=
+      cNonresetWordRightNeedsEarlierCStrip hu canonical guarded hmC 0 w _ _ hz hLC (hRC.trans hr)
+    have hguard := guarded _ (macroAtReach hp)
+    rw [hpm] at hguard
+    rcases cResetToWordTwoTailSplit p.R R g (cGuardRightO _ _ hguard)
+      (canonical _ (macroAtReach hp)).2 hpR with ⟨hg,hpr⟩ | ⟨m,hg,hpr⟩
+    · have hJ : j=w := by omega
+      obtain ⟨pm,pL,pR⟩ := p
+      dsimp only at hpm hpL hpr
+      subst pm pL pR j
+      exact Or.inl ⟨i,by omega,hp⟩
+    · obtain ⟨pm,pL,pR⟩ := p
+      dsimp only at hpm hpL hpr
+      subst pm pL pR g
+      exact Or.inr ⟨i,m,j,by omega,hw,hp⟩
+
+#print axioms aOlderFourClockNeedsCSeeds
+
 end BB6.H452

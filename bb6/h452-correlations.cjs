@@ -1289,3 +1289,19 @@ require("./h452-four-ancestor-replay.cjs");
  assert(!outcome.ones.includes(0));
  console.log("H452: an in-family prepared tape recovers at +202 macros but later halts at literal step 6086");
 }
+
+{
+ // Three concatenated relays insert three right word blocks. Each new
+ // odd first word becomes an even word behind an O2 separator.
+ const T=[["W",3],["Z",2],["W",5],["O",2]];
+ const l=[["O",3],["Z",1],["W",5],["Z",1],["W",1],["Z",1],
+   ["W",9],["Z",1],["W",1],["Z",1],["W",13],["Z",1],...T];
+ const r=[["O",1],["W",7],["O",2],["W",4]];
+ const path=replayMacros(A,l,r,32);
+ assert.deepEqual(path[9].r,[["O",1],["W",7],["O",2],["W",6],["O",2],["W",4]]);
+ assert.deepEqual(path[20].r,[["O",1],["W",11],["O",2],["W",6],["O",2],["W",6],["O",2],["W",4]]);
+ assert.equal(path[31].q,C);
+ assert.deepEqual(path[31].l,T);
+ assert.deepEqual(path[31].r,[["O",1],["W",15],["O",2],["W",10],["O",2],["W",6],["O",2],["W",6],["O",2],["W",4]]);
+ console.log("H452: literal three-word relay chain agrees across all 32 boundaries");
+}
