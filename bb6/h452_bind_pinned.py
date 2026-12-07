@@ -46,6 +46,9 @@ def bind(cryptids, workspace):
     if normalized(block(upstream, "startCfg").split(":=", 1)[1]) != normalized(block(local, "macroRoot").split(":=", 1)[1]):
         raise ValueError("pinned root differs")
     extra = local[start:guard_start] + local[guard_after:end]
+    # The original module exposes its public theorem signatures. Promote the
+    # copied fixture bodies used by those signatures in this disposable file.
+    extra = re.sub(r"(?m)^private def (prepared\w+)", r"def \1", extra)
     tail = (workspace / "bb6/H452PinnedBridge.lean.inc").read_text()
     ns = f"BusyBeaver.{MACHINE}.PriorGuarded"
     target.write_text(upstream + f"\nnamespace {ns}\n\n" + extra + f"\nend {ns}\n\n" + tail)

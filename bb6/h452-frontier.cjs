@@ -156,6 +156,14 @@ function checkExactCEHazards() {
     }
     return 0;
   };
+  const bits=xs=>xs.map(([t,k])=>({Z:"0",O:"1",W:"011"})[t].repeat(k)).join("")+"0000000";
+  for(const l of lists){
+    const literal=bits(l);
+    const c=literal.startsWith("010")?1:/^011(?:11)*10/.test(literal)?2:literal.startsWith("1110010")?3:0;
+    const e=literal.startsWith("0010")?4:literal.startsWith("10010")?5:0;
+    assert.equal(row(S(C,l,[])),c,JSON.stringify(l));
+    assert.equal(row(S(E,l,[])),e,JSON.stringify(l));
+  }
   const trigger=s=>s?.q===A&&tag(s.l[0])==="O"&&n(s.l[0])%2===0&&tag(s.r[0])==="O";
   let tested=0; const hits=[0,0,0,0,0,0];
   for(const mode of [A,B,C,E,F])for(const l of lists)for(const r of lists.filter(xs=>xs.length<=2)){
@@ -172,8 +180,30 @@ function checkExactCEHazards() {
   console.log("Exact C/E trigger grid (prepared stacks, not a root verdict):",{tested,hits:hits.slice(1)});
 }
 
+function checkPrimitiveHaltingCylinders() {
+  function count(mode,left,right){
+    const bits=new Map(); let pos=0,steps=0;
+    [...left].forEach((b,i)=>bits.set(-i,Number(b)));
+    [...right].forEach((b,i)=>bits.set(i+1,Number(b)));
+    for(;;){
+      assert(bits.has(pos),"stencil unexpectedly read an unconstrained cell");
+      const op=table[2*mode+bits.get(pos)];
+      if(op==="---")return steps;
+      bits.set(pos,Number(op[0]));
+      pos+=op[1]==="R"?1:-1; mode=op.charCodeAt(2)-65; steps++;
+      assert(steps<=left.length+right.length+4);
+    }
+  }
+  for(let j=0;j<128;j++)assert.equal(count(C,"0"+"1".repeat(2*j+1)+"0","1"),2*j+4);
+  assert.equal(count(C,"1110010",""),8);
+  assert.equal(count(E,"0010",""),5);
+  assert.equal(count(E,"10010",""),6);
+  console.log("Literal halt cylinders: 128 odd-run sizes and three fixed prefixes; no unspecified tape cell read");
+}
+
 if(require.main===module) {
   checkExactCEHazards();
+  checkPrimitiveHaltingCylinders();
   // At C with a left O run of length >=4 and right O1, the source
   // DFA pair is (7,1), which the pinned guard accepts. These independent
   // literal cases cover the branch that the early blank replay misses.

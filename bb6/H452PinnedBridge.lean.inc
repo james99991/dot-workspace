@@ -45,7 +45,7 @@ theorem literalHaltIffReachableFive :
       fun s hr hs => noMacroStop ⟨s,hr,hs⟩
     let Inv : Cfg (Fin 2) (Fin 6) → Prop :=
       fun c => ∃ s, MacroReach s ∧ evalListCounterCfg s = c
-    have hn := does_not_halt_of_invariant (M := target_tm) (c_init := init []) Inv
+    have hn := BusyBeaver.Counter.does_not_halt_of_invariant (M := target_tm) (c_init := init []) Inv
       ⟨evalListCounterCfg macroRoot, macroReachPhysical MacroReach.root, macroRoot,
         MacroReach.root, rfl⟩ (by
         intro c hi

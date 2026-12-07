@@ -431,4 +431,339 @@ theorem exactReturnFixtureUnreachable {s : Cfg} (hr : Reach s) :
 #print axioms exactBackSound
 #print axioms exactReturnFixtureUnreachable
 
+/- Literal sufficient halting stencils, independent of the counted model.
+   No hypothesis about unmentioned tape cells, counters, support, or guards. -/
+def ticks : Nat → Cfg → Option Cfg
+  | 0, s => some s
+  | n+1, s => (step s).bind (ticks n)
+
+def HaltsAt (n : Nat) (s : Cfg) : Prop :=
+  ∃ t, ticks n s = some t ∧ step t = none
+
+private theorem prefixHalt {r s : Cfg} {n : Nat}
+    (hs : step r = some s) (h : HaltsAt n s) : HaltsAt (n+1) r := by
+  obtain ⟨t,ht,hn⟩ := h
+  exact ⟨t,by simpa only [ticks,hs,Option.bind_some] using ht,hn⟩
+
+private theorem unchangedLeft (T : Int → Bool) (w : Bool) (i : Int) (hi : i ≤ 0) :
+    moved (-1) w T i = T (i-1) := by
+  have hn : i + (-1) ≠ 0 := by omega
+  simp [moved,hn,Int.sub_eq_add_neg]
+
+private theorem leftRead (T : Int → Bool) (w : Bool) :
+    moved (-1) w T 0 = T (-1) := by
+  simp [moved]
+
+private theorem fEvenLiteral (j : Nat) (T : Int → Bool)
+    (ones : ∀ i : Nat, i < 2*j → T (-(i : Int)) = true)
+    (stop : T (-((2*j : Nat) : Int)) = false) : HaltsAt (2*j) ⟨.F,T⟩ := by
+  induction j generalizing T with
+  | zero =>
+    change T 0 = false at stop
+    exact ⟨_,rfl,by simp [step,stop,instruction]⟩
+  | succ j ih =>
+    have h0 := ones 0 (by omega)
+    have h1 := ones 1 (by omega)
+    change T 0 = true at h0
+    change T (-1) = true at h1
+    let U := moved (-1) true T
+    let V := moved (-1) false U
+    have hu : U 0 = true := by simpa [U,leftRead] using h1
+    have hF : step ⟨.F,T⟩ = some ⟨.A,U⟩ := by simp [step,h0,instruction,U]
+    have hA : step ⟨.A,U⟩ = some ⟨.F,V⟩ := by simp [step,hu,instruction,V]
+    have shift (i : Nat) : V (-(i : Int)) = T (-((i+2 : Nat) : Int)) := by
+      unfold V U
+      rw [unchangedLeft _ _ _ (by omega),unchangedLeft _ _ _ (by omega)]
+      congr 1 <;> omega
+    have hv (i : Nat) (hi : i < 2*j) : V (-(i : Int)) = true := by
+      rw [shift]
+      exact ones (i+2) (by omega)
+    have hz : V (-((2*j : Nat) : Int)) = false := by
+      rw [shift]
+      have he : 2*j+2 = 2*(j+1) := by omega
+      rw [he]
+      exact stop
+    have h := prefixHalt hF (prefixHalt hA (ih V hv hz))
+    have he : 2*j+1+1 = 2*(j+1) := by omega
+    simpa only [he] using h
+
+/-- At primitive C, a zero followed on the left by an odd run of ones and
+then zero is fatal whenever the immediate right cell is one. -/
+theorem cOddLiteralHalts (j : Nat) (T : Int → Bool) (h0 : T 0 = false)
+    (right : T 1 = true)
+    (ones : ∀ i : Nat, 1 ≤ i → i ≤ 2*j+1 → T (-(i : Int)) = true)
+    (stop : T (-((2*j+2 : Nat) : Int)) = false) :
+    HaltsAt (2*j+4) ⟨.C,T⟩ := by
+  let U := moved 1 true T
+  let V := moved (-1) false U
+  have hsC : step ⟨.C,T⟩ = some ⟨.A,U⟩ := by simp [step,instruction,h0,U]
+  have hU : U 0 = true := by simpa [U,moved] using right
+  have hsA : step ⟨.A,U⟩ = some ⟨.F,V⟩ := by simp [step,instruction,hU,V]
+  have vz : V 0 = true := by simp [V,U,moved]
+  have vp (i : Int) (hi : i < 0) : V i = T i := by
+    have h1 : i + (-1) ≠ 0 := by omega
+    have hn : i ≠ 0 := by omega
+    have h3 : i + (-1) + 1 = i := by omega
+    simp [V,U,moved,h1,hn,h3]
+  have hn (i : Nat) (hi : i < 2*(j+1)) : V (-(i : Int)) = true := by
+    by_cases hz : i = 0
+    · simpa [hz] using vz
+    · rw [vp _ (by omega)]
+      exact ones i (by omega) (by omega)
+  have he : 2*(j+1) = 2*j+2 := by omega
+  have hf : V (-((2*(j+1) : Nat) : Int)) = false := by
+    rw [vp _ (by omega),he]
+    exact stop
+  have h := prefixHalt hsC (prefixHalt hsA (fEvenLiteral (j+1) V hn hf))
+  have hk : 2*(j+1)+1+1 = 2*j+4 := by omega
+  simpa only [hk] using h
+
+private theorem cShortLiteral (T : Int → Bool) (h0 : T 0 = false)
+    (h1 : T 1 = true) (hm1 : T (-1) = true) (hm2 : T (-2) = false) :
+    HaltsAt 4 ⟨.C,T⟩ :=
+  cOddLiteralHalts 0 T h0 h1 (by
+    intro i hi hj
+    have he : i = 1 := by omega
+    subst i
+    exact hm1) hm2
+
+/-- The C-left binary prefix 1110010 halts outright, without any condition
+on the entire right half. The first four steps reach the short C stencil. -/
+theorem cTripleLiteralHalts (T : Int → Bool)
+    (h0 : T 0 = true) (h1 : T (-1) = true) (h2 : T (-2) = true)
+    (h3 : T (-3) = false) (h4 : T (-4) = false)
+    (h5 : T (-5) = true) (h6 : T (-6) = false) : HaltsAt 8 ⟨.C,T⟩ := by
+  let U := moved (-1) true T
+  let V := moved (-1) false U
+  let W := moved (-1) false V
+  let X := moved (-1) true W
+  have hU : U 0 = true := by simpa [U,moved] using h1
+  have hV : V 0 = true := by simpa [V,U,moved] using h2
+  have hW : W 0 = false := by simpa [W,V,U,moved] using h3
+  have hX0 : X 0 = false := by simpa [X,W,V,U,moved] using h4
+  have hX1 : X 1 = true := by simp [X,moved]
+  have hXm1 : X (-1) = true := by simpa [X,W,V,U,moved] using h5
+  have hXm2 : X (-2) = false := by simpa [X,W,V,U,moved] using h6
+  have hsC : step ⟨.C,T⟩ = some ⟨.D,U⟩ := by simp [step,instruction,h0,U]
+  have hsD : step ⟨.D,U⟩ = some ⟨.E,V⟩ := by simp [step,instruction,hU,V]
+  have hsE : step ⟨.E,V⟩ = some ⟨.B,W⟩ := by simp [step,instruction,hV,W]
+  have hsB : step ⟨.B,W⟩ = some ⟨.C,X⟩ := by simp [step,instruction,hW,X]
+  exact prefixHalt hsC (prefixHalt hsD (prefixHalt hsE (prefixHalt hsB (cShortLiteral X hX0 hX1 hXm1 hXm2))))
+
+theorem eZeroLiteralHalts (T : Int → Bool)
+    (h0 : T 0 = false) (h1 : T (-1) = false)
+    (h2 : T (-2) = true) (h3 : T (-3) = false) : HaltsAt 5 ⟨.E,T⟩ := by
+  let U := moved (-1) true T
+  have hsE : step ⟨.E,T⟩ = some ⟨.C,U⟩ := by simp [step,instruction,h0,U]
+  apply prefixHalt hsE
+  exact cShortLiteral U (by simpa [U,moved] using h1) (by simp [U,moved])
+    (by simpa [U,moved] using h2) (by simpa [U,moved] using h3)
+
+theorem eOneLiteralHalts (T : Int → Bool)
+    (h0 : T 0 = true) (h1 : T (-1) = false) (h2 : T (-2) = false)
+    (h3 : T (-3) = true) (h4 : T (-4) = false) : HaltsAt 6 ⟨.E,T⟩ := by
+  let U := moved (-1) false T
+  let V := moved (-1) true U
+  have hU : U 0 = false := by simpa [U,moved] using h1
+  have hsE : step ⟨.E,T⟩ = some ⟨.B,U⟩ := by simp [step,instruction,h0,U]
+  have hsB : step ⟨.B,U⟩ = some ⟨.C,V⟩ := by simp [step,instruction,hU,V]
+  apply prefixHalt hsE
+  apply prefixHalt hsB
+  exact cShortLiteral V (by simpa [V,U,moved] using h2) (by simp [V,moved])
+    (by simpa [V,U,moved] using h3) (by simpa [V,U,moved] using h4)
+
+#print axioms cOddLiteralHalts
+#print axioms cTripleLiteralHalts
+#print axioms eZeroLiteralHalts
+#print axioms eOneLiteralHalts
+
+/-- A single literal cylinder family replaces all five macro hazards:
+zero under C, one immediately right, and an odd left run of ones. -/
+def OddCSite (s : Cfg) : Prop :=
+  s.mode = .C ∧ s.tape 0 = false ∧ s.tape 1 = true ∧
+  ∃ j : Nat, (∀ i : Nat, 1 ≤ i → i ≤ 2*j+1 → s.tape (-(i : Int)) = true) ∧
+    s.tape (-((2*j+2 : Nat) : Int)) = false
+
+private def EvenFRun (T : Int → Bool) : Prop :=
+  ∃ j : Nat, (∀ i : Nat, i < 2*j → T (-(i : Int)) = true) ∧
+    T (-((2*j : Nat) : Int)) = false
+
+private def safeModes (s : Cfg) : Prop :=
+  (s.mode = .F → ¬ EvenFRun s.tape) ∧
+  (s.mode = .A → s.tape 0 = true → ¬ EvenFRun (moved (-1) false s.tape))
+
+private theorem cA_NoEven (T : Int → Bool) (hc : T 0 = false)
+    (hno : ¬ OddCSite ⟨.C,T⟩) (hr : moved 1 true T 0 = true) :
+    ¬ EvenFRun (moved (-1) false (moved 1 true T)) := by
+  intro hev
+  let V := moved (-1) false (moved 1 true T)
+  change EvenFRun V at hev
+  have v0 : V 0 = true := by simp [V,moved]
+  have vp (i : Int) (hi : i < 0) : V i = T i := by
+    have h1 : i + (-1) ≠ 0 := by omega
+    have hn : i ≠ 0 := by omega
+    have h3 : i + (-1) + 1 = i := by omega
+    simp [V,moved,h1,hn,h3]
+  obtain ⟨j,hones,hstop⟩ := hev
+  cases j with
+  | zero => change V 0 = false at hstop; simp [v0] at hstop
+  | succ j =>
+    have hright : T 1 = true := by simpa [moved] using hr
+    apply hno
+    refine ⟨rfl,hc,hright,j,?_,?_⟩
+    · intro i hi hj
+      change T (-(i : Int)) = true
+      rw [← vp _ (by omega)]
+      exact hones i (by omega)
+    · change T (-((2*j+2 : Nat) : Int)) = false
+      rw [← vp _ (by omega)]
+      have he : 2*j+2 = 2*(j+1) := by omega
+      rwa [he]
+
+private theorem fA_NoEven (T : Int → Bool)
+    (hf : T 0 = true) (hno : ¬ EvenFRun T) (ha : moved (-1) true T 0 = true) :
+    ¬ EvenFRun (moved (-1) false (moved (-1) true T)) := by
+  intro hev
+  let V := moved (-1) false (moved (-1) true T)
+  change EvenFRun V at hev
+  have h1 : T (-1) = true := by simpa only [leftRead] using ha
+  have shift (i : Nat) : V (-(i : Int)) = T (-((i+2 : Nat) : Int)) := by
+    unfold V
+    rw [unchangedLeft _ _ _ (by omega),unchangedLeft _ _ _ (by omega)]
+    congr 1 <;> omega
+  obtain ⟨j,ho,hz⟩ := hev
+  apply hno
+  refine ⟨j+1,?_,?_⟩
+  · intro i hi
+    rcases i with _ | _ | i
+    · exact hf
+    · exact h1
+    · have h := ho i (by omega)
+      rw [shift] at h
+      exact h
+  · rw [shift] at hz
+    have he : 2*(j+1) = 2*j+2 := by omega
+    rwa [he]
+
+private theorem safeModeStep {s t : Cfg} (hi : safeModes s) (hno : ¬ OddCSite s)
+    (hs : step s = some t) : safeModes t := by
+  rcases s with ⟨q,T⟩
+  cases q <;> cases hb : T 0 <;>
+    simp only [step,hb,instruction,Option.map_some,Option.some.injEq,Option.map_none] at hs
+  case F.false => cases hs
+  all_goals subst t
+  all_goals constructor
+  all_goals intro he
+  all_goals try contradiction
+  case A.true.left => exact hi.2 rfl hb
+  case C.false.right => exact cA_NoEven T hb hno
+  case F.true.right => exact fA_NoEven T hb (hi.1 rfl)
+
+private theorem ticks_reachable {n : Nat} {s t : Cfg}
+    (hr : Reach s) (ht : ticks n s = some t) : Reach t := by
+  induction n generalizing s with
+  | zero =>
+    simp only [ticks,Option.some.injEq] at ht
+    subst s
+    exact hr
+  | succ n ih =>
+    cases hs : step s with
+    | none => simp [ticks,hs] at ht
+    | some u =>
+      apply ih (.next hr hs)
+      simpa only [ticks,hs,Option.bind_some] using ht
+
+theorem literal_halt_iff_reachable_odd_c :
+    (∃ s, Reach s ∧ step s = none) ↔ ∃ s, Reach s ∧ OddCSite s := by
+  constructor
+  · rintro ⟨s,hr,ht⟩
+    apply Classical.byContradiction
+    intro hn
+    have hno : ∀ t, Reach t → ¬ OddCSite t := fun t hrt hc => hn ⟨t,hrt,hc⟩
+    have safety (t : Cfg) (hrt : Reach t) : safeModes t := by
+      induction hrt with
+      | initial => simp [safeModes,blank]
+      | next hprev hstep ih => exact safeModeStep ih (hno _ hprev) hstep
+    have hs := safety s hr
+    rcases s with ⟨q,T⟩
+    cases q <;> cases hb : T 0 <;> simp [step,instruction,hb] at ht
+    apply hs.1 rfl
+    refine ⟨0,?_,hb⟩
+    intro i hi
+    omega
+  · rintro ⟨⟨q,T⟩,hr,hq,h0,h1,j,ho,hz⟩
+    change q = .C at hq
+    subst q
+    obtain ⟨t,ht,hn⟩ := cOddLiteralHalts j T h0 h1 ho hz
+    exact ⟨t,ticks_reachable hr ht,hn⟩
+
+#print axioms literal_halt_iff_reachable_odd_c
+
+/-- Exact one-step pullback for the entire odd-C family; the right tape of
+the B/E predecessor is completely unconstrained. -/
+def OddCPre (s : Cfg) : Prop :=
+  (s.mode = .B ∨ s.mode = .E) ∧ s.tape 0 = false ∧ s.tape (-1) = false ∧
+  ∃ j : Nat, (∀ i : Nat, 1 ≤ i → i ≤ 2*j+1 →
+    s.tape (-((i+1 : Nat) : Int)) = true) ∧
+    s.tape (-((2*j+3 : Nat) : Int)) = false
+
+private theorem oddShiftOne (T : Int → Bool) (i : Nat) :
+    moved (-1) true T (-(i : Int)) = T (-((i+1 : Nat) : Int)) := by
+  rw [unchangedLeft _ _ _ (by omega)]
+  congr 1 <;> omega
+
+private theorem oddC_afterLeft (T : Int → Bool) :
+    OddCSite ⟨.C,moved (-1) true T⟩ ↔
+      T (-1) = false ∧ ∃ j : Nat,
+        (∀ i : Nat, 1 ≤ i → i ≤ 2*j+1 → T (-((i+1 : Nat) : Int)) = true) ∧
+        T (-((2*j+3 : Nat) : Int)) = false := by
+  unfold OddCSite
+  simp only [true_and,leftRead]
+  have hr : moved (-1) true T 1 = true := by simp [moved]
+  simp only [hr,true_and,oddShiftOne]
+
+theorem oddCExactPreimage (s : Cfg) :
+    (∃ t, step s = some t ∧ OddCSite t) ↔ OddCPre s := by
+  constructor
+  · rintro ⟨t,hs,hc⟩
+    rcases s with ⟨q,T⟩
+    cases q <;> cases hb : T 0 <;>
+      simp only [step,hb,instruction,Option.map_some,Option.some.injEq,Option.map_none] at hs
+    case F.false => cases hs
+    all_goals subst t
+    all_goals try (cases hc.1; done)
+    case B.false =>
+      rcases (oddC_afterLeft T).mp hc with ⟨hl,j,hj,hz⟩
+      exact ⟨Or.inl rfl,hb,hl,j,hj,hz⟩
+    case B.true =>
+      obtain ⟨_,_,_,j,hj,_⟩ := hc
+      have hh := hj 1 (by omega) (by omega)
+      simp [moved] at hh
+    case E.false =>
+      rcases (oddC_afterLeft T).mp hc with ⟨hl,j,hj,hz⟩
+      exact ⟨Or.inr rfl,hb,hl,j,hj,hz⟩
+  · rcases s with ⟨q,T⟩
+    rintro ⟨(hq | hq),h0,h1,j,hj,hz⟩
+    all_goals
+      change q = _ at hq
+      subst q
+      try change T 0 = false at h0
+      refine ⟨⟨.C,moved (-1) true T⟩,?_,(oddC_afterLeft T).mpr ⟨h1,j,hj,hz⟩⟩
+      simp [step,instruction,h0]
+
+theorem literal_halt_iff_reachable_pre :
+    (∃ s, Reach s ∧ step s = none) ↔ ∃ s, Reach s ∧ OddCPre s := by
+  rw [literal_halt_iff_reachable_odd_c]
+  constructor
+  · rintro ⟨t,hr,ht⟩
+    cases hr with
+    | initial => cases ht.1
+    | next hprev hstep => exact ⟨_,hprev,(oddCExactPreimage _).mp ⟨t,hstep,ht⟩⟩
+  · rintro ⟨s,hr,ht⟩
+    obtain ⟨t,hs,hh⟩ := (oddCExactPreimage s).mpr ht
+    exact ⟨t,.next hr hs,hh⟩
+
+#print axioms oddCExactPreimage
+#print axioms literal_halt_iff_reachable_pre
+
 end BB6.H452.Backward
