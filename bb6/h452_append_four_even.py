@@ -10,8 +10,14 @@ def four_even_source():
     generated = subprocess.check_output(
         ["node", str(HERE / "h452-four-even-generator.cjs"), "lean"], text=True
     )
-    return "\n".join([(HERE / "H452FourEvenJoin.lean.inc").read_text(),
-                      generated, (HERE / "H452FourEvenFinish.lean.inc").read_text()])
+    ancestry = subprocess.check_output(
+        ["node", str(HERE / "h452-four-ancestor-generator.cjs")], text=True
+    )
+    return "\n".join([
+        (HERE / "H452FourEvenJoin.lean.inc").read_text(), generated,
+        (HERE / "H452FourEvenFinish.lean.inc").read_text(), ancestry,
+        (HERE / "H452FourEvenAncestorFinish.lean.inc").read_text(),
+    ])
 
 if __name__ == "__main__":
     print("namespace BB6.H452")

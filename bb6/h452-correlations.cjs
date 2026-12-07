@@ -1262,3 +1262,30 @@ require("./h452-right-three-grid.cjs");
  }
  console.log("H452: complete 202-macro recovery independently replayed from the blank prefix and 12 prepared two-word ancestors");
 }
+
+require("./h452-four-ancestor-replay.cjs");
+
+{
+ // Exact recovery of this early two-word packet is not an all-time safety
+ // invariant on prepared tapes: a later, different branch stops at F0.
+ const l=[["O",1],["Z",1],["W",2],["O",1],["W",1],["Z",2],["W",2],["O",1]];
+ const r=[["W",6],["O",2],["W",2]];
+ const trace=replayMacros(A,l,r,202);
+ assert.equal(trace.at(-1).q,A);
+ assert.deepEqual(trace.at(-1).l,[["O",1],["W",2],["Z",2],["W",2],["O",1]]);
+ assert.deepEqual(trace.at(-1).r,[["O",1],["Z",1],["W",3],["O",2],["W",14]]);
+ const wide={q:F,l:[["O",1],["Z",2],["W",1],["O",1]],
+   r:[["Z",1],["O",1],["W",2],["O",2],["W",26]]};
+ const short={q:E,l:[["Z",1],["W",1],["O",1]],r:[["W",2],["O",2],["W",30]]};
+ for(const [t,s] of [[4713,wide],[6079,short]]) {
+   const x=exec(A,physical({q:A,l,r}),t);
+   assert.equal(x.q,s.q);
+   assert.deepEqual(x.ones,physical(s));
+ }
+ const outcome=exec(A,physical({q:A,l,r}),6087);
+ assert.equal(outcome.t,6086);
+ assert.equal(outcome.q,F);
+ assert(outcome.halted);
+ assert(!outcome.ones.includes(0));
+ console.log("H452: an in-family prepared tape recovers at +202 macros but later halts at literal step 6086");
+}
