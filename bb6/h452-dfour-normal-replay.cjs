@@ -134,3 +134,13 @@ const inherited=seed.l.filter(x=>x[0]==="W").slice(0,-2).map((w,j)=>w[1]-15n*N/(
 const goal=pack(4,[12n*N+15465n,9n*N-3864n,49n*N/4n-318n,17n*N/16n-24n,...inherited,2n],[2n,64n*N,10n]);
 assert.deepEqual([end.s.q,end.s.l,end.s.r],[goal.q,goal.l,goal.r]);
 console.log("H452: replayed both weighted W12 boundaries from the saved trajectory checkpoint");
+for(const h of [6,7,10,14,24]){
+ const N=4n**BigInt(h+1), debit=Array.from({length:h},(_,j)=>j===h-1?0n:N/(2n*4n**BigInt(j+1)));
+ const ws=debit.map((d,j)=>j===h-1?2n:d+(j===0?1n:2n)+4n*BigInt(j%3));
+ const in0=pack(4,ws,[2n,2n*N-26n,98n,16n*N-30n,130n]);
+ const t=360n*N+12n*BigInt(h)+20980n, out=reach(in0,t).s;
+ const expected=bPack([16n*N+2n,1290n,14n*N-320n,3n*N/2n-24n,
+   ...ws.map((w,j)=>w-debit[j]+(j===0?3n:0n))]);
+ assert.deepEqual([out.q,out.l,out.r],[expected.q,expected.l,expected.r]);
+}
+console.log("H452: checked both initial D4 sweeps with tight two-pass budgets");

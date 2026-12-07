@@ -1472,3 +1472,96 @@ theorem aRechargeFromSix {n : Nat} (p q v a : Nat) (xs : List Nat)
   simpa only [List.map_append,List.map_cons,List.map_nil,Nat.mul_add,Nat.add_assoc] using Q
 
 #print axioms aRechargeFromSix
+set_option maxRecDepth 8192 in
+/-- Second ordinary D4 sweep, in affine packet coordinates. The
+geometric suffix must reserve one debit of width four. -/
+theorem dFourClosedPass2 {n : Nat} (f x y z u : Nat) (R : List Nat)
+    (hf : 2≤f)
+    (h : MacroAt n ⟨.mBR,passWidthStack
+      ((16384*arcPow R+1289)::(61440*arcPow R-321)::(7168*arcPow R-25)::
+        geoWidths (2*f) (x::y::z::u::R)) passBase,[(.O,0)]⟩) :
+    MacroAt (n+(1179648*arcPow R+6*R.length+102))
+      ⟨.mBR,passWidthStack
+        ((65536*arcPow R+1)::1289::(57344*arcPow R-321)::(6144*arcPow R-25)::
+          geoWidths (2*f-4) (x::y::z::u::R)) passBase,[(.O,0)]⟩ := by
+  let P := arcPow R
+  let S := z::u::R
+  have Pp : 1≤P := arcPow_pos R
+  have SP : arcPow S=16*P := by
+    change 4^(R.length+2)=16*4^R.length
+    rw [Nat.pow_add,Nat.mul_comm]
+  have aa : 2*(8192*P+643)+3=16384*P+1289 := by omega
+  have pp : 2*(30720*P-162)+3=61440*P-321 := by omega
+  have qq : 2*(3584*P-14)+3=7168*P-25 := by omega
+  have t := bClosedRestartTwoGeo (8192*P+643) (30720*P-162) (3584*P-14)
+      f x y S hf (by rw [SP]; omega) (by rw [SP]; omega) (by rw [SP]; omega) (by
+        change MacroAt n ⟨.mBR,(.W,2*(8192*P+643)+3)::(.Z,1)::
+          (.W,2*(30720*P-162)+3)::(.Z,1)::(.W,2*(3584*P-14)+3)::(.Z,1)::
+          passWidthStack (geoWidths (2*f) (x::y::S)) passBase,[(.O,0)]⟩
+        rw [aa,pp,qq]
+        exact h)
+  rw [SP] at t
+  have K : 73728*(16*P)+6*S.length+90=1179648*P+6*R.length+102 := by
+    rw [←Nat.mul_assoc]
+    change 1179648*P+6*(R.length+2)+90=_
+    omega
+  rw [K,
+    show 4096*(16*P)=65536*P by rw [←Nat.mul_assoc],
+    show 2*(8192*P+643)+1-(1024*(16*P)-2)=1289 by omega,
+    pp,qq,
+    show 61440*P-321-256*(16*P)=57344*P-321 by omega,
+    show 7168*P-25-64*(16*P)=6144*P-25 by omega] at t
+  exact t
+
+#print axioms dFourClosedPass2
+set_option maxRecDepth 8192 in
+/-- The first and second ordinary D4 sweeps compose on an unbounded
+packet with one extra geometric debit reserved at the input. -/
+theorem dFourClosedPasses12 {n : Nat} (f x y z u t : Nat) (xs : List Nat)
+    (hf : 2≤f)
+    (h : MacroAt n ⟨.mEL,(.O,2)::
+      (.W,256*arcPow (t::xs)+2*(f*4^(y::z::u::t::xs).length+x))::(.Z,1)::
+      passWidthStack (geoWidths (4+2*f) (y::z::u::t::xs)) passBase,
+      [(.W,1),(.O,1),(.W,8192*arcPow (t::xs)-27),(.O,1),(.W,97),(.O,1),
+        (.W,65536*arcPow (t::xs)-31),(.O,1),(.W,129)]⟩) :
+    MacroAt (n+(1474560*arcPow (t::xs)+12*(t::xs).length+21040))
+      ⟨.mBR,passWidthStack
+        ((65536*arcPow (t::xs)+1)::1289::(57344*arcPow (t::xs)-321)::(6144*arcPow (t::xs)-25)::
+          geoWidths (2*f-4) ((x+1)::y::z::u::t::xs)) passBase,[(.O,0)]⟩ := by
+  let R := t::xs
+  let L := y::z::u::R
+  let X := f*4^L.length+x
+  have E : (X+1)::geoSlack f L=geoSlack f ((x+1)::L) := by
+    change (f*4^L.length+x+1)::geoSlack f L=(f*4^L.length+(x+1))::geoSlack f L
+    rw [Nat.add_assoc]
+  have C : geoWidths 4 (geoSlack f L)=geoWidths (4+2*f) L :=
+    geoWidths_slack 4 f L
+  cases hR : geoSlack f R with
+  | nil =>
+    have len : (geoSlack f R).length=R.length := geoSlack_length f R
+    rw [hR] at len
+    simp [R] at len
+  | cons r rs =>
+    have P : arcPow (r::rs)=arcPow R := by
+      change 4^(r::rs).length=4^R.length
+      rw [←hR,geoSlack_length]
+    have len : (r::rs).length=R.length := by rw [←hR,geoSlack_length]
+    have H := dFourClosedPass1 X (f*4^(z::u::R).length+y) (f*4^(u::R).length+z)
+      (f*4^R.length+u) r rs (by
+        rw [P]
+        have Ls : (f*4^(z::u::R).length+y)::(f*4^(u::R).length+z)::
+            (f*4^R.length+u)::r::rs=geoSlack f L := by
+          rw [←hR]
+          rfl
+        rw [Ls,C]
+        exact h)
+    rw [P,len] at H
+    have Ls : (X+1)::(f*4^(z::u::R).length+y)::(f*4^(u::R).length+z)::
+        (f*4^R.length+u)::r::rs=(X+1)::geoSlack f L := by rw [←hR]; rfl
+    rw [Ls,E,geoWidths_slack,Nat.zero_add] at H
+    have H2 := dFourClosedPass2 f (x+1) y z u R hf H
+    have K : n+(294912*arcPow R+6*R.length+20938)+
+        (1179648*arcPow R+6*R.length+102)=n+(1474560*arcPow R+12*R.length+21040) := by omega
+    rwa [K] at H2
+
+#print axioms dFourClosedPasses12
