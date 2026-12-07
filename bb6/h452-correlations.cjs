@@ -927,3 +927,21 @@ for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
 console.log("H452: checked",longKeyWriterPrepared,"prepared long-key writer reset paths and",emptyKeyPrepared,"left-empty B paths from bare E");
 
 require("./h452-key-scope-grid.cjs");
+
+let unpairedOddPrepared=0;
+for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
+ const k=[["W",1],["Z",1],["W",w],["O",d]];
+ for(const [input,n] of [
+  [[["O",1],["Z",1],...k],1],
+  [[["O",1],["W",2],...k.slice(1)],3],
+  [[["O",1],["W",1],["O",2*d],...k],2*d+3],
+ ]){
+  const [u]=replayMacros(F,input,[],1);
+  assert.equal(u.q,B);
+  assert.deepEqual(u.l,[["O",n],...k]);
+  assert.deepEqual(u.r,[["O",1]]);
+  unpairedOddPrepared++;
+ }
+}
+console.log("H452: checked",unpairedOddPrepared,"prepared unpaired F routes to an odd left carrier");
+require("./h452-odd-left-key-grid.cjs");

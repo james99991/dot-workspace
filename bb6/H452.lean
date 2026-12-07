@@ -16377,4 +16377,505 @@ theorem cNoResetClockNeedsLeftResetOrLargeE {n : Nat} {s : Config} (h : MacroAt 
   · exact Or.inr he
 
 #print axioms cNoResetClockNeedsLeftResetOrLargeE
+def LeftKeyBase : List (TokL × Nat) → Prop
+  | (.W,0)::(.Z,0)::(.W,_)::_ => True
+  | _ => False
+
+def BLeftKeyPair (R : List (TokR × Nat)) : Prop :=
+  ∃ T, R=(.O,0)::(.Z,0)::(.O,0)::T
+
+def FLeftKeyPair (R : List (TokR × Nat)) : Prop :=
+  ∃ T, R=(.Z,0)::(.O,0)::T
+
+private theorem leftKeyBaseShape (L : List (TokL × Nat)) (h : LeftKeyBase L) :
+    ∃ k T, L=(.W,0)::(.Z,0)::(.W,k)::T := by
+  unfold LeftKeyBase at h
+  split at h
+  · exact ⟨_,_,rfl⟩
+  · exact h.elim
+
+def OddLeftKeyHead : List (TokL × Nat) → Prop
+  | (.O,k)::T => k%2=0 ∧ LeftKeyBase T
+  | _ => False
+
+def HasOddLeftKey : List (TokL × Nat) → Prop
+  | [] => False
+  | a::T => OddLeftKeyHead (a::T) ∨ HasOddLeftKey T
+
+def FUnpairedOddKeyWriter (s : Config) : Prop :=
+  s.mode=.mFL ∧ (∃ L, s.L=(.O,0)::L) ∧ ¬FLeftKeyPair s.R ∧ ¬HasOddLeftKey s.L ∧
+    ∃ t, stepMacro s=some t ∧ HasOddLeftKey t.L
+
+inductive OddLeftKeyScope : Config → Prop
+  | none (s : Config) : ¬HasOddLeftKey s.L → OddLeftKeyScope s
+  | aHead (j : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      j%2=0 → LeftKeyBase T → ¬HasOddLeftKey T →
+      OddLeftKeyScope ⟨.mAR,(.O,j)::T,R⟩
+  | fHead (j : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      j%2=0 → LeftKeyBase T → ¬HasOddLeftKey T →
+      OddLeftKeyScope ⟨.mFL,(.O,j)::T,R⟩
+  | bHead (j : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      j%2=0 → LeftKeyBase T → ¬HasOddLeftKey T →
+      OddLeftKeyScope ⟨.mBR,(.O,j)::T,(.O,0)::(.Z,0)::(.O,0)::R⟩
+  | aBuried (x : TokL × Nat) (j : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      (x=(.W,0) ∨ x=(.Z,0)) → j%2=0 → LeftKeyBase T → ¬HasOddLeftKey T →
+      OddLeftKeyScope ⟨.mAR,(.O,0)::x::(.O,j)::T,(.O,0)::R⟩
+  | fBuried (x : TokL × Nat) (j : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      (x=(.W,0) ∨ x=(.Z,0)) → j%2=0 → LeftKeyBase T → ¬HasOddLeftKey T →
+      OddLeftKeyScope ⟨.mFL,(.O,0)::x::(.O,j)::T,R⟩
+
+private theorem leftOddTail (a : TokL × Nat) (T : List (TokL × Nat))
+    (h : ¬HasOddLeftKey (a::T)) : ¬HasOddLeftKey T := fun ht => h (Or.inr ht)
+
+private theorem leftOddNoW (j : Nat) (T : List (TokL × Nat)) :
+    ¬HasOddLeftKey ((.W,j)::T) ↔ ¬HasOddLeftKey T := by simp [HasOddLeftKey,OddLeftKeyHead]
+
+private theorem leftOddNoZ (j : Nat) (T : List (TokL × Nat)) :
+    ¬HasOddLeftKey ((.Z,j)::T) ↔ ¬HasOddLeftKey T := by simp [HasOddLeftKey,OddLeftKeyHead]
+
+private theorem leftOddNoEven (j : Nat) (T : List (TokL × Nat)) (hj : j%2=1)
+    (h : ¬HasOddLeftKey T) : ¬HasOddLeftKey ((.O,j)::T) := by
+  simpa [HasOddLeftKey,OddLeftKeyHead,hj] using h
+
+private theorem leftOddNoOnO (j : Nat) (T : List (TokL × Nat)) (h : ¬HasOddLeftKey T)
+    (hb : ¬LeftKeyBase T) : ¬HasOddLeftKey ((.O,j)::T) := by
+  intro hk
+  exact hk.elim (fun h => hb h.2) h
+
+private theorem leftOddNil : ¬HasOddLeftKey [] := by simp [HasOddLeftKey]
+private theorem leftOddSingle : ¬HasOddLeftKey [(.O,0)] :=
+  leftOddNoOnO 0 [] leftOddNil (by simp [LeftKeyBase])
+
+private theorem leftOddPushW (j : Nat) (T : List (TokL × Nat)) (h : ¬HasOddLeftKey T) :
+    ¬HasOddLeftKey (pushWL j T) := by
+  cases j with
+  | zero => exact h
+  | succ j =>
+    rcases T with _ | ⟨⟨t,d⟩,T⟩
+    · exact (leftOddNoW _ _).mpr h
+    cases t with
+    | W => exact (leftOddNoW _ _).mpr (leftOddTail _ _ h)
+    | Z => exact (leftOddNoW _ _).mpr h
+    | O => exact (leftOddNoW _ _).mpr h
+
+private theorem leftOddTailW (e : Nat) (T : List (TokL × Nat)) (h : ¬HasOddLeftKey T) :
+    ¬HasOddLeftKey (tailWL e T) := by
+  cases e with
+  | zero => exact h
+  | succ j => exact (leftOddNoW _ _).mpr h
+
+private theorem leftOddTailZ (e : Nat) (T : List (TokL × Nat)) (h : ¬HasOddLeftKey T) :
+    ¬HasOddLeftKey (tailZL e T) := by
+  cases e with
+  | zero => exact h
+  | succ j => exact (leftOddNoZ _ _).mpr h
+
+private theorem leftOddPushZeroOne (L : List (TokL × Nat)) (h : ¬HasOddLeftKey L) :
+    ¬HasOddLeftKey (pushZ1L L) := by
+  rcases L with _ | ⟨⟨t,d⟩,L⟩
+  · exact h
+  cases t with
+  | Z => exact (leftOddNoZ _ _).mpr (leftOddTail _ _ h)
+  | W => exact (leftOddNoZ _ _).mpr h
+  | O =>
+    rcases d with _ | _ | d
+    · exact (leftOddNoZ _ _).mpr h
+    · exact leftOddPushW 1 _ (leftOddTail _ _ h)
+    · apply (leftOddNoW _ _).mpr
+      intro hk
+      apply h
+      rcases hk with ho | ht
+      · exact Or.inl ⟨by have := ho.1; omega,ho.2⟩
+      · exact Or.inr ht
+
+private theorem leftOddPushZero (j : Nat) (L : List (TokL × Nat)) (h : ¬HasOddLeftKey L) :
+    ¬HasOddLeftKey (pushZL j L) := by
+  rcases j with _ | _ | j
+  · exact h
+  · exact leftOddPushZeroOne L h
+  · have h' := leftOddPushZeroOne L h
+    rcases h0 : pushZ1L L with _ | ⟨⟨t,d⟩,U⟩
+    · simpa only [pushZL,h0] using h'
+    cases t with
+    | O => simpa only [pushZL,h0] using (leftOddNoZ j _).mpr h'
+    | W => simpa only [pushZL,h0] using (leftOddNoZ j _).mpr h'
+    | Z =>
+      rw [h0] at h'
+      simpa only [pushZL,h0] using (leftOddNoZ (d+j+1) _).mpr (leftOddTail _ _ h')
+
+private theorem leftOddTrimE (d : Nat) (L : List (TokL × Nat))
+    (h : ¬HasOddLeftKey ((.O,d+1)::L)) : ¬HasOddLeftKey (tailOL d L) := by
+  cases d with
+  | zero => exact leftOddTail _ _ h
+  | succ d =>
+    intro hk
+    apply h
+    rcases hk with ho | ht
+    · exact Or.inl ⟨by have := ho.1; omega,ho.2⟩
+    · exact Or.inr ht
+
+private theorem leftOddPushTwo (L : List (TokL × Nat)) (h : ¬HasOddLeftKey L) :
+    ¬HasOddLeftKey (pushOL 2 L) := by
+  rcases L with _ | ⟨⟨t,d⟩,L⟩
+  · exact leftOddNoEven 1 _ (by decide) h
+  cases t with
+  | W => exact leftOddNoEven 1 _ (by decide) h
+  | Z => exact leftOddNoEven 1 _ (by decide) h
+  | O =>
+    intro hk
+    apply h
+    rcases hk with ho | ht
+    · exact Or.inl ⟨by
+        have hpar : (d+2)%2=0 := ho.1
+        change d%2=0
+        omega,ho.2⟩
+    · exact Or.inr ht
+
+private theorem leftOddPushClass (j : Nat) (L : List (TokL × Nat)) (h : ¬HasOddLeftKey L) :
+    (¬HasOddLeftKey (pushOL (j+1) L)) ∨
+    (∃ k T, pushOL (j+1) L=(.O,k)::T ∧ k%2=0 ∧ LeftKeyBase T ∧ ¬HasOddLeftKey T) := by
+  obtain ⟨k,T,hT⟩ := oPushPositive j L
+  have ht : ¬HasOddLeftKey T := by
+    rcases L with _ | ⟨⟨t,d⟩,L⟩
+    · cases hT; exact h
+    cases t with
+    | O =>
+      change (.O,d+j+1)::L=_ at hT
+      cases hT
+      exact leftOddTail _ _ h
+    | Z => cases hT; exact h
+    | W => cases hT; exact h
+  rw [hT]
+  by_cases hk : k%2=0
+  · by_cases hb : LeftKeyBase T
+    · exact Or.inr ⟨k,T,rfl,hk,hb,ht⟩
+    · exact Or.inl (leftOddNoOnO _ _ ht hb)
+  · exact Or.inl (leftOddNoEven _ _ (by omega) ht)
+
+private theorem aOddScopeAfterPush (j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : ¬HasOddLeftKey L) : OddLeftKeyScope ⟨.mAR,pushOL (j+1) L,R⟩ := by
+  rcases leftOddPushClass j L h with hn | ⟨k,T,hT,hk,hb,ht⟩
+  · exact .none _ hn
+  · rw [hT]; exact .aHead _ _ _ hk hb ht
+
+private theorem fOddScopeAfterPush (j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : ¬HasOddLeftKey L) : OddLeftKeyScope ⟨.mFL,pushOL (j+1) L,R⟩ := by
+  rcases leftOddPushClass j L h with hn | ⟨k,T,hT,hk,hb,ht⟩
+  · exact .none _ hn
+  · rw [hT]; exact .fHead _ _ _ hk hb ht
+
+private theorem bOddScopeAfterPush (j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : ¬HasOddLeftKey L) (hp : BLeftKeyPair R) : OddLeftKeyScope ⟨.mBR,pushOL (j+1) L,R⟩ := by
+  rcases leftOddPushClass j L h with hn | ⟨k,T,hT,hk,hb,ht⟩
+  · exact .none _ hn
+  · obtain ⟨U,rfl⟩ := hp
+    rw [hT]; exact .bHead _ _ _ hk hb ht
+
+#print axioms leftOddPushZero
+private theorem oddAddOneToOdd (j : Nat) (T : List (TokL × Nat)) (hj : j%2=0)
+    (hT : ¬HasOddLeftKey T) : ¬HasOddLeftKey (pushOL 1 ((.O,j)::T)) :=
+  leftOddNoEven (j+1) _ (by omega) hT
+
+private theorem aOddNoKeyStep (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hS : ShortLeftHead ⟨.mAR,L,R⟩) (hK : ¬HasOddLeftKey L)
+    (hs : stepMacro ⟨.mAR,L,R⟩=some s) : OddLeftKeyScope s := by
+  obtain ⟨k,T,hT,hk⟩ := hS
+  change L=_ at hT
+  subst L
+  have hn := leftOddTail _ _ hK
+  have hO := oddAddOneToOdd k T (by rcases hk with rfl | rfl <;> decide) hn
+  have hZ := leftOddPushZeroOne _ hO
+  macro_cases hs into s
+  all_goals first
+    | exact .none _ hO
+    | exact .none _ hK
+    | exact .none _ (leftOddPushW _ _ hZ)
+    | exact aOddScopeAfterPush 0 _ _ (leftOddPushW _ _ hZ)
+
+private theorem bOddNoKeyStep (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hK : ¬HasOddLeftKey L)
+    (hs : stepMacro ⟨.mBR,L,R⟩=some s) : OddLeftKeyScope s := by
+  macro_cases hs into s
+  all_goals first
+    | exact .none _ hK
+    | exact aOddScopeAfterPush 0 _ _ (leftOddPushZero _ _ hK)
+    | exact fOddScopeAfterPush 0 _ _ (leftOddPushZero _ _ hK)
+    | exact .none _ (leftOddPushTwo _ (leftOddPushZero _ _ hK))
+    | exact .none _ ((leftOddNoW _ _).mpr leftOddNil)
+    | exact .none _ (leftOddNoOnO 0 _ ((leftOddNoW _ _).mpr leftOddNil) (by simp [LeftKeyBase]))
+
+private theorem cOddNoKeyStep (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hC : ¬ThreeOrMore L) (hK : ¬HasOddLeftKey L)
+    (hs : stepMacro ⟨.mCL,L,R⟩=some s) : OddLeftKeyScope s := by
+  macro_cases hs into s
+  all_goals first
+    | exact .none _ leftOddSingle
+    | exact .none _ leftOddNil
+    | exact .none _ (leftOddTail _ _ hK)
+    | exact .none _ (leftOddTail _ _ (leftOddTail _ _ hK))
+    | exact aOddScopeAfterPush 0 _ _ (leftOddTailZ _ _ (leftOddTail _ _ hK))
+    | exact aOddScopeAfterPush 0 _ _ (leftOddTailZ _ _ (leftOddTail _ _ (leftOddTail _ _ hK)))
+    | exact aOddScopeAfterPush 2 _ _ (leftOddTailW _ _ (leftOddTail _ _ hK))
+    | exact (hC ⟨_,_,rfl⟩).elim
+
+private theorem eOddNoKeyStep (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hK : ¬HasOddLeftKey L)
+    (hs : stepMacro ⟨.mEL,L,R⟩=some s) : OddLeftKeyScope s := by
+  macro_cases hs into s
+  all_goals first
+    | exact .none _ leftOddNil
+    | exact .none _ (leftOddTail _ _ (leftOddTail _ _ hK))
+    | exact .none _ (leftOddTail _ _ hK)
+    | exact aOddScopeAfterPush 0 _ _ (leftOddTailZ _ _ (leftOddTail _ _ hK))
+    | exact aOddScopeAfterPush 0 _ _ (leftOddTailZ _ _ (leftOddTail _ _ (leftOddTail _ _ hK)))
+    | exact aOddScopeAfterPush 0 _ _ (leftOddPushZeroOne _ (leftOddTrimE _ _ hK))
+
+private theorem fOddNoKeyStep (L : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hS : ShortLeftHead ⟨.mFL,L,R⟩) (hR : startsOR R=false)
+    (hN : ¬FUnpairedOddKeyWriter ⟨.mFL,L,R⟩) (hK : ¬HasOddLeftKey L)
+    (hs : stepMacro ⟨.mFL,L,R⟩=some s) : OddLeftKeyScope s := by
+  obtain ⟨k,T,hT,hk⟩ := hS
+  change L=_ at hT
+  subst L
+  have hn := leftOddTail _ _ hK
+  rcases hk with rfl | rfl
+  · by_cases hp : FLeftKeyPair R
+    · obtain ⟨U,rfl⟩ := hp
+      have hp : BLeftKeyPair (pushOR 1 ((.Z,0)::(.O,0)::U)) := ⟨_,rfl⟩
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact .none _ leftOddSingle
+        | exact bOddScopeAfterPush 0 _ _ (leftOddTailZ _ _ (leftOddTail _ _ hn)) hp
+        | exact bOddScopeAfterPush 2 _ _ (leftOddTailW _ _ (leftOddTail _ _ hn)) hp
+    · exact .none _ (fun h => hN ⟨rfl,⟨T,rfl⟩,hp,hK,s,hs,h⟩)
+  · have hp : BLeftKeyPair (pushOR 1 (push01PairsR 1 R)) := by
+      rw [fPairWrite _ hR]
+      exact ⟨_,rfl⟩
+    macro_cases hs into s <;> try contradiction
+    all_goals first
+      | exact .none _ leftOddSingle
+      | exact bOddScopeAfterPush 0 _ _ (leftOddTailZ _ _ (leftOddTail _ _ hn)) hp
+      | exact bOddScopeAfterPush 2 _ _ (leftOddTailW _ _ (leftOddTail _ _ hn)) hp
+
+private theorem leftOddNoAfterOAndPositiveW (e c : Nat) (T : List (TokL × Nat))
+    (h : ¬HasOddLeftKey T) :
+    ¬HasOddLeftKey (pushOL 1 (pushWL (e+1) ((.W,c)::T))) :=
+  leftOddNoOnO 0 _ ((leftOddNoW _ _).mpr h) (by simp [pushWL,LeftKeyBase])
+
+private theorem oddAHeadStep (j : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hS : ShortLeftHead ⟨.mAR,(.O,j)::T,R⟩)
+    (hj : j%2=0) (hb : LeftKeyBase T) (hn : ¬HasOddLeftKey T)
+    (hs : stepMacro ⟨.mAR,(.O,j)::T,R⟩=some s) : OddLeftKeyScope s := by
+  have hO := oddAddOneToOdd j T hj hn
+  have hZ := leftOddPushZeroOne _ hO
+  have hw : ∃ c U, pushZ1L (pushOL 1 ((.O,j)::T))=(.W,c)::U := by
+    obtain ⟨k,U,hU,hk⟩ := hS
+    have hh := (Prod.mk.inj (List.cons.inj hU).1).2
+    subst k
+    rcases hk with rfl | rfl
+    · exact wLeftPositive 0 T
+    · exact ⟨0,_,rfl⟩
+  macro_cases hs into s
+  all_goals first
+    | exact .none _ hO
+    | exact .fHead _ _ _ hj hb hn
+    | exact .none _ (leftOddPushW _ _ hZ)
+    | (obtain ⟨c,U,hu⟩ := hw
+       rw [hu] at hZ
+       apply OddLeftKeyScope.none
+       dsimp only
+       rw [hu]
+       exact leftOddNoAfterOAndPositiveW _ _ _ (leftOddTail _ _ hZ))
+
+private theorem oddFHeadStep (j : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hS : ShortLeftHead ⟨.mFL,(.O,j)::T,R⟩)
+    (hb : LeftKeyBase T) (hn : ¬HasOddLeftKey T)
+    (hs : stepMacro ⟨.mFL,(.O,j)::T,R⟩=some s) : OddLeftKeyScope s := by
+  obtain ⟨k,U,hU,hk⟩ := hS
+  have hh := (Prod.mk.inj (List.cons.inj hU).1).2
+  subst k
+  obtain ⟨w,L,rfl⟩ := leftKeyBaseShape T hb
+  rcases hk with rfl | rfl <;> simp [stepMacro] at hs <;> subst s
+  all_goals exact .none _ (leftOddNoOnO _ _ (leftOddTail _ _ hn) (by simp [LeftKeyBase,tailWL]))
+
+private theorem oddBHeadStep (j : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hj : j%2=0) (hb : LeftKeyBase T) (hn : ¬HasOddLeftKey T)
+    (hs : stepMacro ⟨.mBR,(.O,j)::T,(.O,0)::(.Z,0)::(.O,0)::R⟩=some s) : OddLeftKeyScope s := by
+  rcases j with _ | _ | j
+  · simp [stepMacro] at hs
+    subst s
+    exact .aBuried _ _ _ _ (Or.inr rfl) rfl hb hn
+  · omega
+  · simp [stepMacro] at hs
+    subst s
+    exact .aBuried _ _ _ _ (Or.inl rfl) (by omega) hb hn
+
+private theorem oddABuriedStep (x : TokL × Nat) (j : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hx : x=(.W,0) ∨ x=(.Z,0)) (hj : j%2=0) (hb : LeftKeyBase T) (hn : ¬HasOddLeftKey T)
+    (hs : stepMacro ⟨.mAR,(.O,0)::x::(.O,j)::T,(.O,0)::R⟩=some s) : OddLeftKeyScope s := by
+  simp [stepMacro] at hs
+  subst s
+  exact .fBuried _ _ _ _ hx hj hb hn
+
+private theorem oddFBuriedStep (x : TokL × Nat) (j : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat)) (s : Config)
+    (hx : x=(.W,0) ∨ x=(.Z,0)) (hj : j%2=0) (hn : ¬HasOddLeftKey T)
+    (hs : stepMacro ⟨.mFL,(.O,0)::x::(.O,j)::T,R⟩=some s) : OddLeftKeyScope s := by
+  rcases hx with rfl | rfl <;> simp [stepMacro] at hs <;> subst s
+  · exact .none _ (show ¬HasOddLeftKey ((.O,j+3)::T) from leftOddNoEven _ _ (by omega) hn)
+  · exact .none _ (show ¬HasOddLeftKey ((.O,j+1)::T) from leftOddNoEven _ _ (by omega) hn)
+
+#print axioms fOddNoKeyStep
+#print axioms oddAHeadStep
+theorem oddLeftKeyScopeBeforeUnpairedWriter {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hw : MacroPrefixAvoids n FUnpairedOddKeyWriter) : OddLeftKeyScope s := by
+  induction h with
+  | root => exact .none _ leftOddSingle
+  | @next k p s hp hs ih =>
+    have hpre : NoAShortObstructionBefore k := fun i hi u hu => ho i (by omega) u hu
+    have old := ih hpre (fun i hi u hu => hw i (by omega) u hu)
+    have hre := macroAtReach hp
+    have hN := hw k (by omega) p hp
+    have hshort (hm : p.mode=.mAR ∨ p.mode=.mFL) :=
+      shortAFBeforeObstruction hp canonical guarded hpre hm
+    have hC := cNoLongLeftFromRoot p hre canonical guarded
+    have hg := guarded _ hre
+    cases old with
+    | aHead j T R hj hb hn => exact oddAHeadStep j T R s (hshort (Or.inl rfl)) hj hb hn hs
+    | fHead j T R _ hb hn => exact oddFHeadStep j T R s (hshort (Or.inr rfl)) hb hn hs
+    | bHead j T R hj hb hn => exact oddBHeadStep j T R s hj hb hn hs
+    | aBuried x j T R hx hj hb hn => exact oddABuriedStep x j T R s hx hj hb hn hs
+    | fBuried x j T R hx hj _ hn => exact oddFBuriedStep x j T R s hx hj hn hs
+    | none p hK =>
+      rcases p with ⟨m,L,R⟩
+      cases m with
+      | mAR => exact aOddNoKeyStep L R s (hshort (Or.inl rfl)) hK hs
+      | mBR => exact bOddNoKeyStep L R s hK hs
+      | mCL => exact cOddNoKeyStep L R s (hC rfl) hK hs
+      | mEL => exact eOddNoKeyStep L R s hK hs
+      | mFL => exact fOddNoKeyStep L R s (hshort (Or.inr rfl)) (fNoORightForKey _ _ hg) hN hK hs
+
+private theorem oddLeftKeyNeverAtEInScope (s : Config) (hm : s.mode=.mEL) (h : OddLeftKeyScope s) :
+    ¬HasOddLeftKey s.L := by
+  cases h with
+  | none _ hn => exact hn
+  | aHead => cases hm
+  | fHead => cases hm
+  | bHead => cases hm
+  | aBuried => cases hm
+  | fBuried => cases hm
+
+theorem eLeftResetNeedsEarlierUnpairedF {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n) (he : ELongKeyLeftSource s) :
+    ∃ i p, i<n ∧ MacroAt i p ∧ FUnpairedOddKeyWriter p := by
+  apply Classical.byContradiction
+  intro hn
+  have hw : MacroPrefixAvoids n FUnpairedOddKeyWriter := fun i hi p hp hp' => hn ⟨i,p,hi,hp,hp'⟩
+  have hs := oddLeftKeyScopeBeforeUnpairedWriter h canonical guarded ho hw
+  obtain ⟨hm,k,L,hL⟩ := he
+  have hK := oddLeftKeyNeverAtEInScope s hm hs
+  rw [hL] at hK
+  exact hK (Or.inl ⟨rfl,trivial⟩)
+
+#print axioms oddLeftKeyScopeBeforeUnpairedWriter
+#print axioms eLeftResetNeedsEarlierUnpairedF
+inductive FUnpairedOddLeftShape : List (TokL × Nat) → Prop
+  | zeroThen (T : List (TokL × Nat)) : LeftKeyBase T →
+      FUnpairedOddLeftShape ((.O,0)::(.Z,0)::T)
+  | twoWords (w : Nat) (T : List (TokL × Nat)) :
+      FUnpairedOddLeftShape ((.O,0)::(.W,1)::(.Z,0)::(.W,w)::T)
+  | wordEven (j : Nat) (T : List (TokL × Nat)) : j%2=1 → LeftKeyBase T →
+      FUnpairedOddLeftShape ((.O,0)::(.W,0)::(.O,j)::T)
+
+private theorem fZTrimCreatesOddHead (e : Nat) (T : List (TokL × Nat))
+    (hv : validSideL ((.Z,e)::T)=true) (hn : ¬HasOddLeftKey T)
+    (h : HasOddLeftKey (pushOL 1 (tailZL e T))) :
+    e=0 ∧ LeftKeyBase T := by
+  cases e with
+  | succ e =>
+    exact (leftOddNoOnO 0 _ ((leftOddNoZ _ _).mpr hn) (by simp [tailZL,LeftKeyBase]) h).elim
+  | zero =>
+    change HasOddLeftKey (pushOL 1 T) at h
+    rcases T with _ | ⟨⟨t,d⟩,T⟩
+    · exact (leftOddSingle h).elim
+    cases t with
+    | O =>
+      cases d with
+      | zero => exact (leftOddNoEven 1 _ (by decide) (leftOddTail _ _ hn) h).elim
+      | succ d => simp [validSideL] at hv
+    | Z => exact (adjacentL 0 d T hv).elim
+    | W =>
+      rcases h with hk | ht
+      · exact ⟨rfl,hk.2⟩
+      · exact (hn ht).elim
+
+private theorem fWTrimCreatesOddHead (e : Nat) (T : List (TokL × Nat))
+    (hv : validSideL ((.W,e)::T)=true) (hn : ¬HasOddLeftKey T)
+    (h : HasOddLeftKey (pushOL 3 (tailWL e T))) :
+    FUnpairedOddLeftShape ((.O,0)::(.W,e)::T) := by
+  cases e with
+  | zero =>
+    change HasOddLeftKey (pushOL 3 T) at h
+    rcases T with _ | ⟨⟨t,d⟩,T⟩
+    · exact (leftOddNoOnO 2 _ leftOddNil (by simp [LeftKeyBase]) h).elim
+    cases t with
+    | W => exact (adjacentWordL _ _ _ hv).elim
+    | Z =>
+      exact (leftOddNoOnO 2 _ hn (by simp [LeftKeyBase]) h).elim
+    | O =>
+      rcases h with hk | ht
+      · have ho : (d+3)%2=0 := hk.1
+        exact .wordEven d T (by omega) hk.2
+      · exact (leftOddTail _ _ hn ht).elim
+  | succ e =>
+    change HasOddLeftKey ((.O,2)::(.W,e)::T) at h
+    rcases h with hk | ht
+    · obtain ⟨w,L,hb⟩ := leftKeyBaseShape ((.W,e)::T) hk.2
+      cases hb
+      exact .twoWords _ _
+    · exact ((leftOddNoW _ _).mpr hn ht).elim
+
+theorem unpairedOddWriterHasThreeShapes {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (hw : FUnpairedOddKeyWriter s) : FUnpairedOddLeftShape s.L := by
+  obtain ⟨hm,⟨T,hT⟩,_,hn,u,hs,hh⟩ := hw
+  have hv := (canonical _ (macroAtReach h)).1
+  rcases s with ⟨m,L,R⟩
+  change m=.mFL at hm
+  change L=_ at hT
+  subst m L
+  macro_cases hs into u <;> try contradiction
+  all_goals first
+    | exact (leftOddSingle hh).elim
+    | (obtain ⟨rfl,hb⟩ := fZTrimCreatesOddHead _ _ (by simpa [validSideL] using hv)
+          (leftOddTail _ _ (leftOddTail _ _ hn)) hh
+       exact .zeroThen _ hb)
+    | exact fWTrimCreatesOddHead _ _ (by simpa [validSideL] using hv)
+        (leftOddTail _ _ (leftOddTail _ _ hn)) hh
+
+#print axioms unpairedOddWriterHasThreeShapes
+theorem cNoResetClockNeedsUnpairedFOrLargeE {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    (∃ i p, i<n ∧ MacroAt i p ∧ FUnpairedOddKeyWriter p ∧ FUnpairedOddLeftShape p.L) ∨
+    (∃ i d S, i+9=n ∧ MacroAt i ⟨.mEL,(.Z,0)::(.W,t+2)::(.Z,1)::(.W,b)::L,(.W,d)::S⟩ ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R) := by
+  rcases cNoResetClockNeedsLeftResetOrLargeE h canonical guarded ho hpair hwide hC hm k t b L R ht hl hr with
+    ⟨i,p,hi,hp,hA⟩ | he
+  · obtain ⟨j,u,hj,hu,hF⟩ := eLeftResetNeedsEarlierUnpairedF hp canonical guarded (fun m hi u hu => ho m (by omega) u hu) hA
+    exact Or.inl ⟨j,u,by omega,hu,hF,unpairedOddWriterHasThreeShapes hu canonical hF⟩
+  · exact Or.inr he
+
+#print axioms cNoResetClockNeedsUnpairedFOrLargeE
 end BB6.H452
