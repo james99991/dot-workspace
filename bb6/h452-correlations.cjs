@@ -423,3 +423,49 @@ for(let a=0;a<=5;a++)for(let d=1;d<=6;d++)for(let shape=0;shape<2;shape++){
  }
 }
 console.log("H452: checked",zeroClockChecks,"zero-leading C clock routes,",zeroClockMatches,"through even-word growth");
+
+// The three incoming shapes of a C O2 head: an A right-zero read,
+// a B read of a non-one, or a B single-zero write before its C return.
+let cTwoEntryChecks=0;
+for(let w=1;w<=6;w++)for(let d=2;d<=6;d++){
+ const core=[["Z",2],["W",2],["O",2]];
+ for(const [q,left,right,expected] of [
+  [A,[["O",1],["W",w],...core],[["Z",d],["W",3]],[["O",2],["W",w],...core]],
+  [B,[["O",2],["W",w],...core],[["W",d]],[["O",2],["W",w],...core]],
+  [B,[["O",2],["W",w],...core],[["O",1],["Z",d+1],["W",3]],[["O",2],["W",w+1],...core]],
+ ]){
+  const [c]=replayMacros(q,left,right,1);
+  assert.equal(c.q,C);
+  assert.deepEqual(c.l,expected);
+  cTwoEntryChecks++;
+ }
+}
+console.log("H452: checked",cTwoEntryChecks,"prepared C O2 arrivals across all three incoming rows");
+
+// Literal round trips for each predecessor of the zero-leading C clock.
+let zeroLeadingRoutes=0, zeroLeadingActive=0;
+for(let t=0;t<=5;t++)for(let j=1;j<=6;j++){
+ const Q=[["Z",2],["W",1]];
+ const Wt=t?[["W",t]]:[];
+ for(const [m,l,r,phase,a,parity] of [
+  ["AA", [["O",1],...Wt,...Q],[["W",2],["Z",1],["W",j]], [A,B,C],t+2,t%2===0],
+  ["AFBB",[["O",1],["Z",1],["O",1],...Wt,...Q],[["O",1],["Z",1],["W",j]],[F,B,B,C],t+1,t%2===1],
+  ["AFBC",[["O",1],["Z",1],["O",1],...Wt,...Q],[["O",1],["Z",2],["W",j],["O",2]],[F,B,C],t+1,(t+1+j)%2===0],
+ ]){
+  const trace=replayMacros(A,l,r,phase.length);
+  assert.deepEqual(trace.map(s=>s.q),phase);
+  const c=trace.at(-1);
+  assert.deepEqual(c.l,[["O",2],["W",a],...Q]);
+  if(m==="AFBC") assert.deepEqual(c.r,[["O",1],["W",j],["O",2]]);
+  else assert(is(c.r,0,"O")&&c.r[0][1]>=3);
+  const e=replayMacros(A,l,r,phase.length+2).at(-1);
+  assert.equal(e.r[0][1]%2===1,parity);
+  if(parity){
+   const b=replayMacros(A,l,r,phase.length+8).at(-1);
+   assert(b.l.some(([token,n],i)=>token==="Z"&&n>=2&&is(b.l,i+1,"W")&&b.l[i+1][1]%2===0&&is(b.l,i+2,"O",1)));
+   zeroLeadingActive++;
+  }
+  zeroLeadingRoutes++;
+ }
+}
+console.log("H452: checked",zeroLeadingRoutes,"prepared zero-leading A routes, including",zeroLeadingActive,"parity-matched growths");

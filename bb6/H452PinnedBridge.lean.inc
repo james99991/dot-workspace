@@ -259,6 +259,13 @@ theorem pinnedOddEWordBirthNeedsEarlierCFrontier {n : Nat} {s : Config} (h : Mac
 #print axioms pinnedOddWordScopeBeforeCWordFrontier
 #print axioms pinnedOddEWordBirthNeedsEarlierCFrontier
 
+theorem pinnedCZeroBeforePreparatoryNeedsARoute {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n) (hC : CZBeforePreparatory s) :
+    ∃ i t, i<n ∧ MacroAt i t ∧ ∃ w L, (w>0 ∨ ¬OddOTop L) ∧ ZeroLeadingARoute ((.Z,1)::(.W,w)::L) t :=
+  cZeroBeforePreparatoryNeedsARoute h macroReachCanonical macroReachGuarded ho hC
+
+#print axioms pinnedCZeroBeforePreparatoryNeedsARoute
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

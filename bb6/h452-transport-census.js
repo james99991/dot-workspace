@@ -6,7 +6,7 @@ const sample = Number(process.argv[2] ?? 1000000);
 if (!Number.isSafeInteger(sample) || sample < 1) throw Error("positive safe-integer sample required");
 const is = (xs,i,t,n) => xs[i]?.[0]===t && (n===undefined||xs[i][1]===n);
 const U = (xs,i) => is(xs,i,"W") && xs[i][1]%2===0 && is(xs,i+1,"O") && xs[i+1][1]%2===1;
-const out = { selector:{}, earlier:{}, cLeft:{}, cZeroLeft:{}, cClockFrontier:{}, examples:{} };
+const out = { selector:{}, earlier:{}, cLeft:{}, cZeroLeft:{}, cClockFrontier:{}, aZeroRoute:{}, examples:{} };
 const wordClock=(r,k)=>is(r,0,"O")&&(r[0][1]>=2&&k%2===0||
   r[0][1]===1&&is(r,1,"W")&&is(r,2,"O")&&(k+r[1][1])%2===0);
 const X=(l,i)=>is(l,i,"Z",1)&&is(l,i+1,"O",1);
@@ -35,6 +35,23 @@ function cFrontier(s) {
   }
   return [...new Set(found)];
 }
+function zeroRouteAtA(s){
+  const {q,l,r}=s;
+  if(q!==0||!is(l,0,"O",1))return null;
+  let i=1, route=null;
+  if(is(r,0,"W")&&r[0][1]%2===0&&is(r,1,"Z",1)&&is(r,2,"W"))route="A/A/B/C";
+  if(is(r,0,"O",1)&&X(l,1)){
+    if(is(r,1,"Z",1)&&is(r,2,"W"))route="A/F/B/B/C";
+    if(is(r,1,"Z",2)&&is(r,2,"W")&&is(r,3,"O"))route="A/F/B/C";
+    i=3;
+  }
+  if(!route)return null;
+  const t=is(l,i,"W")?l[i++][1]:0;
+  if(!is(l,i,"Z",2)||!is(l,i+1,"W")||
+     !(l[i+1][1]>1||!is(l,i+2,"O")||l[i+2][1]%2===0))return null;
+  const yes=route==="A/A/B/C"?t%2===0:route==="A/F/B/B/C"?t%2===1:(t+1+r[2][1])%2===0;
+  return route+(yes?" matched parity":" opposite parity");
+}
 let state=start(), ticks=1, history=[];
 function record(kind,key,i,s,at=ticks){
   const k=kind+"/"+key;
@@ -43,6 +60,8 @@ function record(kind,key,i,s,at=ticks){
 }
 for(let i=0;i<sample;i++){
   const {q,l,r}=state;
+  const zr=zeroRouteAtA(state);
+  if(zr)record("aZeroRoute",zr,i,state);
   for(const name of cFrontier(state)){
     if(name==="zero-leading wrong right clock"){
       const k=is(l,1,"W")?l[1][1]:0;
