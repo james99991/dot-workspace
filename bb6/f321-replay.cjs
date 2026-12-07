@@ -52,9 +52,32 @@ a=1n; d=1n;
 for (let i=0;i<250000;i++) {
   const step=next(a,d);
   assert(step,`gate reached at counter index ${i}, D=${d}`);
+  assert.notEqual(d%3n,0n);
+  assert.notEqual(3n*a-4n*d,6n);
+  assert.notEqual(d-6n*a,3n);
   counts[step[0]]++;
   [,a,d]=step;
 }
 assert.notEqual(a,d+1n);
 assert.deepEqual(counts,{High:248370,Far:700,Equal:1,Middle:929});
 console.log("Finite exact counter-regression counts:",counts);
+
+
+// Literal replay from an explicitly prepared member of the periodic ray.
+// This fixture is not the authentic blank orbit.
+ones.clear(); ticks=0; q=2;
+const startA=6,startD=3,left="1111"+"01".repeat(startA)+"1";
+const body=left+"011"+"01".repeat(startD)+"1";
+head=left.length;
+for(let i=0;i<body.length;i++) if(body[i]==="1")ones.add(i);
+a=BigInt(startA);d=BigInt(startD);
+assert(matches(a,d));
+for(let i=0;i<16;i++){
+  const h=next(a,d);assert.equal(h[0],i%2===0?"High":"Far");
+  [,a,d]=h;
+  const old=ticks;
+  do { primitive(); } while(ticks-old<1e6&&!matches(a,d));
+  assert(matches(a,d));
+}
+assert.deepEqual([a,d],[38n,27n]);
+console.log("Prepared HF ray: 16 exact literal boundaries in",ticks,"ordinary steps");

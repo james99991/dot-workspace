@@ -37,6 +37,8 @@ jobs:
           node bb6/h452-frontier.cjs
       - name: Check F321 congruence and prepared-anchor constructions
         run: node bb6/f321-congruence-obstruction.cjs
+      - name: Check semilinear-obstruction witnesses and small period sieve
+        run: node bb6/f321-semilinear.cjs
       - name: Replay F368 blank prefix, finite closure and prepared halt
         run: node bb6/f368-replay.cjs
       - name: Check F368 backward cylinders and the surviving prepared cap hit

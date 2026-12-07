@@ -486,4 +486,207 @@ theorem dyadicPreparedTerminalDense (a c k lower : Nat) :
 #print axioms dyadicPreparedAnchorCongruence
 #print axioms dyadicPreparedTerminalDense
 
+
+/-- Sequential composition of exact counter-step certificates, including failure. -/
+theorem run_add_exact (m n : Nat) (s : Nat × Nat) :
+    run (m+n) s = (run m s).bind (run n) := by
+  induction m generalizing s with
+  | zero => simp [run]
+  | succ m ih =>
+    rcases s with ⟨a,d⟩
+    rw [Nat.succ_add,run,run]
+    cases hs : step a d with
+    | none => rfl
+    | some t => exact ih t
+
+/-- A fixed-phase arithmetic progression of dyadic stride contains an
+actual terminal High block, not just an abstract terminal residue. -/
+theorem dyadicProgressionContainsTerminal (start phase k : Nat) :
+    ∃ t h D : Nat, run h (start+2^k*t,phase) = some (D+1,D) := by
+  obtain ⟨A,h,D,hA,⟨t,ht⟩,hr⟩ := dyadicPreparedTerminalDense start phase k start
+  have hp : (0 : Int) < (2 : Int)^k := Int.pow_pos (by decide)
+  have htNonneg : 0 ≤ t := by
+    apply Classical.byContradiction
+    intro hn
+    have hm : (2 : Int)^k * t < 0 := Int.mul_neg_of_pos_of_neg hp (by omega)
+    omega
+  have ht' : (t.toNat : Int) = t := Int.toNat_of_nonneg htNonneg
+  have he : A = start+2^k*t.toNat := by
+    have heCast : (A : Int) = ((start+2^k*t.toNat : Nat) : Int) := by
+      simp only [Int.natCast_add, Int.natCast_mul, Int.natCast_pow, Int.natCast_ofNat]
+      change (A : Int) = (start : Int) + (2 : Int)^k * (t.toNat : Int)
+      rw [ht',ht]
+    exact_mod_cast heCast
+  exact ⟨t.toNat,h,D,he ▸ hr⟩
+
+/-- Transfer a terminal witness back through any verified preparation of
+an entire anchor progression. The supplied preparation can depend on t. -/
+theorem terminalFromDyadicPreparation (P : Nat × Nat → Prop) (start phase k : Nat)
+    (prep : ∀ t : Nat, ∃ s n, P s ∧ run n s = some (start+2^k*t,phase)) :
+    ∃ s n D, P s ∧ run n s = some (D+1,D) := by
+  obtain ⟨t,h,D,hh⟩ := dyadicProgressionContainsTerminal start phase k
+  obtain ⟨s,n,hp,hn⟩ := prep t
+  exact ⟨s,n+h,D,hp,by rw [run_add_exact,hn]; exact hh⟩
+
+def hfStart (k : Nat) : Nat × Nat := (4*k+2,3*k)
+def hfMiddle (k : Nat) : Nat × Nat := (k,6*k+3)
+
+/-- A genuine prepared periodic ray. All guards are checked for every k. -/
+theorem preparedHFHigh (k : Nat) :
+    step (hfStart k).1 (hfStart k).2 = some (hfMiddle k) := by
+  unfold hfStart hfMiddle
+  dsimp only [Prod.fst, Prod.snd]
+  have hg : 3*k+2 ≤ 4*k+2 := by omega
+  simp only [step, if_pos hg, Option.some.injEq, Prod.mk.injEq]
+  omega
+
+theorem preparedHFFar (k : Nat) :
+    step (hfMiddle k).1 (hfMiddle k).2 = some (hfStart (k+1)) := by
+  unfold hfStart hfMiddle
+  dsimp only [Prod.fst, Prod.snd]
+  have h1 : ¬ (6*k+3)+2 ≤ k := by omega
+  have h2 : k ≠ (6*k+3)+1 := by omega
+  have h3 : k ≠ 6*k+3 := by omega
+  have h4 : 3*k+1 ≤ 6*k+3 := by omega
+  simp only [step, if_neg h1, if_neg h2, if_neg h3, if_pos h4,
+    Option.some.injEq, Prod.mk.injEq]
+  omega
+
+theorem preparedHFAllTime (n k : Nat) :
+    ∃ t, run n (hfStart k) = some t :=
+  let motive : Nat → Prop := fun n =>
+    (∀ k, ∃ t, run n (hfStart k) = some t) ∧
+    (∀ k, ∃ t, run n (hfMiddle k) = some t)
+  have hh : ∀ n, motive n := by
+    intro n
+    induction n with
+    | zero => exact ⟨fun k => ⟨hfStart k,rfl⟩,fun k => ⟨hfMiddle k,rfl⟩⟩
+    | succ n ih =>
+      constructor
+      · intro k
+        obtain ⟨t,ht⟩ := ih.2 k
+        refine ⟨t,?_⟩
+        change (step (hfStart k).1 (hfStart k).2).bind (run n) = some t
+        rw [preparedHFHigh]
+        exact ht
+      · intro k
+        obtain ⟨t,ht⟩ := ih.1 (k+1)
+        refine ⟨t,?_⟩
+        change (step (hfMiddle k).1 (hfMiddle k).2).bind (run n) = some t
+        rw [preparedHFFar]
+        exact ht
+  (hh n).1 k
+
+#print axioms terminalFromDyadicPreparation
+#print axioms preparedHFAllTime
+
+
+/-- Finite portion of the periodic-itinerary sieve. The covering arithmetic
+and the analytic no-gap estimate for q ≥ 2048 are in F321.md. -/
+def smallPrimeCandidates : List Nat :=
+  (List.range 2048).filter fun p =>
+    (p % 4 == 3) && ((List.range 44).all fun i => !(i+2 < p && p % (i+2) == 0))
+
+def smallPowerCandidates : List Nat :=
+  smallPrimeCandidates.flatMap fun p =>
+    ((List.range 6).map fun i => p^(i+1)).filter (· < 2048)
+
+def inForbiddenInterval (q residue : Nat) : Bool :=
+  (5*q < 8*residue) && (8*residue < 6*q)
+
+def validSquarePair (q x y : Nat) : Bool :=
+  (Nat.gcd x q == 1) && (Nat.gcd y q == 1) &&
+  inForbiddenInterval q (x*x % q) && inForbiddenInterval q ((q-y*y%q)%q)
+
+def periodicSmallSquares : List (Nat × Nat × Nat) :=
+  [
+    (27,10,8), (81,25,5), (243,13,8), (729,22,14), (49,6,4), (343,15,10), (121,9,6),
+    (1331,29,19), (361,16,10), (23,4,10), (529,19,12), (31,12,3), (961,25,16), (43,17,4),
+    (1849,34,22), (47,9,4), (59,10,4), (67,7,5), (71,7,5), (79,17,5), (83,12,5),
+    (103,13,6), (107,17,6), (127,9,6), (131,15,6), (139,10,6), (151,10,7), (163,11,7),
+    (167,11,7), (179,11,7), (191,11,7), (199,12,8), (211,12,8), (223,12,8), (227,12,8),
+    (239,13,8), (251,13,8), (263,13,9), (271,14,9), (283,14,9), (307,14,9), (311,14,9),
+    (331,15,10), (347,15,10), (359,15,10), (367,16,10), (379,16,10), (383,16,10), (419,17,11),
+    (431,17,11), (439,17,11), (443,17,11), (463,18,11), (467,18,11), (479,18,11), (487,18,12),
+    (491,18,12), (499,18,12), (503,18,12), (523,19,12), (547,19,12), (563,19,12), (571,19,12),
+    (587,20,13), (599,20,13), (607,20,13), (619,20,13), (631,20,13), (643,21,13), (647,21,13),
+    (659,21,13), (683,21,14), (691,21,14), (719,22,14), (727,22,14), (739,22,14), (743,22,14),
+    (751,22,14), (787,23,15), (811,23,15), (823,23,15), (827,23,15), (839,23,15), (859,24,15),
+    (863,24,15), (883,24,15), (887,24,15), (907,24,16), (911,24,16), (919,24,16), (947,25,16),
+    (967,25,16), (971,25,16), (983,25,16), (991,25,16), (1019,26,16), (1031,26,17), (1039,26,17),
+    (1051,26,17), (1063,26,17), (1087,27,17), (1091,27,17), (1103,27,17), (1123,27,17), (1151,27,17),
+    (1163,27,18), (1171,28,18), (1187,28,18), (1223,28,18), (1231,28,18), (1259,29,18), (1279,29,18),
+    (1283,29,18), (1291,29,18), (1303,29,19), (1307,29,19), (1319,29,19), (1327,29,19), (1367,30,19),
+    (1399,30,19), (1423,30,19), (1427,30,19), (1439,30,19), (1447,31,20), (1451,31,20), (1459,31,20),
+    (1471,31,20), (1483,31,20), (1487,31,20), (1499,31,20), (1511,31,20), (1523,31,20), (1531,31,20),
+    (1543,32,20), (1559,32,20), (1567,32,20), (1571,32,20), (1579,32,20), (1583,32,20), (1607,32,21),
+    (1619,32,21), (1627,32,21), (1663,33,21), (1667,33,21), (1699,33,21), (1723,33,21), (1747,34,21),
+    (1759,34,21), (1783,34,22), (1787,34,22), (1811,34,22), (1823,34,22), (1831,34,22), (1847,34,22),
+    (1867,35,22), (1871,35,22), (1879,35,22), (1907,35,22), (1931,35,22), (1951,35,23), (1979,36,23),
+    (1987,36,23), (1999,36,23), (2003,36,23), (2011,36,23), (2027,36,23), (2039,36,23)
+   ]
+
+def tinyPeriodExceptions : List Nat := [3,7,9,11,19]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+/-- Every small eligible prime power is exceptional or explicitly has a
+square and a negative square strictly in the forbidden binary-101 interval. -/
+theorem periodicSmallSquareCoverage :
+    smallPowerCandidates.all (fun q =>
+      tinyPeriodExceptions.contains q ||
+        periodicSmallSquares.any (fun (n,x,y) => n == q && validSquarePair n x y)) = true := by
+  decide
+
+theorem tinyPeriodChecks :
+    (2^1 : Nat)%3 = 2 ∧ (2^3 : Nat)%9 = 8 ∧
+    (2^5 : Nat)%11 = 10 ∧ (2^9 : Nat)%19 = 18 ∧ (2^3 : Nat)%7 = 1 := by decide
+
+#print axioms periodicSmallSquareCoverage
+#print axioms tinyPeriodChecks
+
+
+theorem step_d_not_multiple_three {a d x y : Nat}
+    (hd : d % 3 ≠ 0) (hs : step a d = some (x,y)) : y % 3 ≠ 0 := by
+  unfold step at hs
+  split at hs
+  · simp only [Option.some.injEq, Prod.mk.injEq] at hs
+    omega
+  · split at hs
+    · contradiction
+    · split at hs
+      · simp only [Option.some.injEq, Prod.mk.injEq] at hs
+        omega
+      · split at hs
+        · simp only [Option.some.injEq, Prod.mk.injEq] at hs
+          omega
+        · split at hs <;> simp only [Option.some.injEq, Prod.mk.injEq] at hs <;> omega
+
+theorem run_preserves_noThree (n : Nat) (s t : Nat × Nat)
+    (hd : s.2 % 3 ≠ 0) (hs : run n s = some t) : t.2 % 3 ≠ 0 := by
+  induction n generalizing s with
+  | zero =>
+    simp only [run,Option.some.injEq] at hs
+    exact hs ▸ hd
+  | succ n ih =>
+    rcases s with ⟨a,d⟩
+    rw [run] at hs
+    cases he : step a d with
+    | none => simp [he] at hs
+    | some u =>
+      have hu : u.2 % 3 ≠ 0 := step_d_not_multiple_three hd (by simpa using he)
+      apply ih u hu
+      simpa [he] using hs
+
+theorem authentic_excludes_HF_ray (n k : Nat) :
+    run n (1,1) ≠ some (hfStart k) ∧ run n (1,1) ≠ some (hfMiddle k) := by
+  constructor <;> intro hh
+  · have hn := run_preserves_noThree n (1,1) (hfStart k) (by decide) hh
+    simp [hfStart] at hn
+  · have hn := run_preserves_noThree n (1,1) (hfMiddle k) (by decide) hh
+    have hh3 : (6*k+3)%3 = 0 := by omega
+    exact hn hh3
+
+#print axioms step_d_not_multiple_three
+#print axioms authentic_excludes_HF_ray
 end BB6.F321
