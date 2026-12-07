@@ -82,6 +82,21 @@ function evenGrowthKind(s){
  }
  return null;
 }
+function beforeBothOddKind(s){
+ const {q,l,r}=s;
+ if(q===0&&is(l,0,"O",1)&&is(r,0,"O",1)&&is(r,1,"W")&&r[1][1]%2===1&&is(r,2,"O")){
+  if(X(l,1)&&evenWord(l,3))return "A_F_X";
+  if(is(l,1,"W")&&(l[1][1]>=2||!oddOnes(l,2)))return "A_F_W";
+  return "A_right_only";
+ }
+ if(q===2&&is(l,0,"O",2)&&is(l,1,"W")&&is(l,2,"O")){
+  const n=l[2][1],k=l[1][1];
+  if(!(n===4&&evenWord(l,3)||n>=5&&n%2===1))return null;
+  if(is(r,0,"O")&&r[0][1]>=2&&k%2===0)return "C_one_strip";
+  if(is(r,0,"O",1)&&is(r,1,"W")&&is(r,2,"O")&&(k+r[1][1])%2===0)return "C_one_strip";
+ }
+ return null;
+}
 function wordSupportBad(s){
  const {q,l,r}=s;
  for(let i=0;i<l.length;i++) if(is(l,i,"Z")&&oddOnes(l,i+2)){
@@ -151,8 +166,13 @@ console.log(JSON.stringify({sample,freq,maxBLeft,topByMode,firstBuried}));
 if(wordScope){
  const positions={},blocks={},firstViolation=[];
  let state=start(),time=1;
- const exactGrowthFrontier={};
+ const exactGrowthFrontier={},beforeBothOdd={};
  for(let i=0;i<sample;i++){
+  const precursor=beforeBothOddKind(state);
+  if(precursor){
+   beforeBothOdd[precursor]??={i,time,state,count:0};
+   beforeBothOdd[precursor].count++;
+  }
   const g=evenGrowthKind(state);
   if(g){
    exactGrowthFrontier[g]??={i,time,state,count:0};
@@ -175,5 +195,5 @@ if(wordScope){
   if(!next)throw Error("macro stop at "+time);
   time+=next.k;state=next;
  }
- console.log(JSON.stringify({positions,blocks,firstViolation,exactGrowthFrontier}));
+ console.log(JSON.stringify({positions,blocks,firstViolation,exactGrowthFrontier,beforeBothOdd}));
 }

@@ -176,6 +176,21 @@ theorem pinnedShortFWordOneOddNeedsEarlierFrontier {n : Nat} {s t : Config}
 #print axioms pinnedEvenWordGrowthIffFrontier
 #print axioms pinnedShortFWordOneOddNeedsEarlierFrontier
 
+theorem pinnedBothOddInThreeIff {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore (n+3)) :
+    (∃ t, MacroAt (n+3) t ∧ ABothOddSweep t) ↔
+      (ABuildsBothOddSweep s ∨ CBuildsBothOddSweep s) :=
+  bothOddInThreeIff h macroReachCanonical macroReachGuarded ho
+
+theorem pinnedEvenWordGrowthNeedsThreeStepFrontier {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n) (hf : HasLongZeroWord EvenOddRuns s.L) :
+    ∃ i u, i<n ∧ MacroAt i u ∧
+      (ABuildsBothOddSweep u ∨ CBuildsBothOddSweep u ∨ CSweepTo EEvenWordGrowth u) :=
+  evenWordGrowthNeedsThreeStepFrontier h macroReachCanonical macroReachGuarded ho hf
+
+#print axioms pinnedBothOddInThreeIff
+#print axioms pinnedEvenWordGrowthNeedsThreeStepFrontier
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

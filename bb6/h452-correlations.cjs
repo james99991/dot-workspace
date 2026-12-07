@@ -276,3 +276,54 @@ for(let w=2;w<=10;w+=2)for(let odd=1;odd<=9;odd+=2)for(let d=1;d<=7;d+=2){
  }
 }
 console.log("H452: checked",coupledGrowthChecks,"prepared coupled A/E growth routes by literal replay");
+
+// Pull the E route back to exactly one bare W strip at C. Check both
+// parities of the two proposed right clock sources against literal steps.
+let bareSweepChecks=0, bareSweepGrowth=0;
+for(let k=1;k<=8;k++)for(let d=1;d<=8;d++)for(const first of [true,false]){
+ const r=first?[["O",d+1]]:[["O",1],["W",d],["O",2]];
+ for(const p of [[["O",4],["W",2],["O",1]],[["O",5]]]){
+  const expected=first?k%2===0:(k+d)%2===0;
+  const left=[["O",2],["W",k],...p];
+  const [e1,e2,a]=replayMacros(C,left,r,3);
+  assert.equal(e1.q,E);assert.equal(e2.q,E);assert.equal(a.q,A);
+  assert.deepEqual(e1.l,[["W",k],...p]);assert.deepEqual(e2.l,p);
+  assert.equal(e2.r[0][1],first?k+1:k+d+1);
+  assert.deepEqual(a.r,e2.r);
+  assert.equal(a.r[0][1]%2===1,expected);
+  assert.deepEqual(a.l,p[0][1]===4?[["O",1],["W",3],["O",1]]:[["O",1],["W",1],["O",1]]);
+  bareSweepChecks++;
+  if(expected){
+   const t=replayMacros(C,left,r,5).at(-1);
+   assert(t.l.some(([token,n],i)=>token==="Z"&&n>=2&&is(t.l,i+1,"W")&&
+     t.l[i+1][1]%2===0&&is(t.l,i+2,"O",1)));
+   bareSweepGrowth++;
+  }
+ }
+}
+console.log("H452: checked",bareSweepChecks,"single-strip literal routes, including",bareSweepGrowth,"zero-growth fixtures");
+
+// A return through F and B with the same right selector. The W1/O_odd
+// exception is genuine, and an empty left tail must remain allowed.
+let preparatoryAChecks=0, preparatoryAUnsafe=0;
+for(let d=1;d<=7;d+=2)for(let v=1;v<=5;v++){
+ const r=[["O",1],["W",d],["O",v]];
+ const cases=[
+  [[["O",1]],false],
+  [[["O",1],["Z",1],["O",1],["W",2],["O",1]],true],
+ ];
+ for(let k=1;k<=5;k++)for(const tail of [[],[["O",1]],[["O",2]],[["Z",1],["O",1]]])
+  cases.push([[["O",1],["W",k],...tail],k>1||tail[0]?.[0]!=="O"||tail[0][1]%2===0]);
+ for(const [l,expected] of cases){
+  const [f,b,a]=replayMacros(A,l,r,3);
+  assert.equal(f.q,F);assert.equal(b.q,B);assert.equal(a.q,A);
+  assert.deepEqual(f.r,[["Z",1],["W",d],["O",v]]);
+  assert.deepEqual(b.r,[["O",1],["Z",1],["W",d],["O",v]]);
+  assert.deepEqual(a.r,[["W",d],["O",v]]);
+  const found=is(a.l,0,"O",1)&&is(a.l,1,"W")&&a.l[1][1]%2===1&&is(a.l,2,"O")&&a.l[2][1]%2===1;
+  assert.equal(found,expected,JSON.stringify({l,r,b,a}));
+  preparatoryAChecks++;
+  if(expected)preparatoryAUnsafe++;
+ }
+}
+console.log("H452: checked",preparatoryAChecks,"A/F/B/A literal returns, including",preparatoryAUnsafe,"aligned endpoints");
