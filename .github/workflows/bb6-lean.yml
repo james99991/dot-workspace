@@ -56,5 +56,7 @@ jobs:
         run: node bb6/f368-x-preimage.cjs
       - name: Reproduce H452’s backward cylinders and exact escape cut
         run: node bb6/h452-backward.cjs
+      - name: Replay H452 batched A returns on the literal machine
+        run: node bb6/h452-aloop-replay.cjs
       - name: Replay H452 splice and C-sweep witnesses
         run: node bb6/h452-correlations.cjs

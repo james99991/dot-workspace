@@ -37,8 +37,30 @@ function skipFFour(s,rem=null){
    r:[["Z",1n],["O",1n],["W",out[0]],...expand(out.slice(1))]};
 }
 
+// aOneRepeat/aTwoRepeat: positive even left fuel and exactly one or two
+// even right words. Clock increments below are model weights only.
+function skipAPacket(s,rem=null){
+ const {q,l,r}=s;
+ if(q!==0||!is(l,0,"O",1n)||!is(l,1,"Z",1n)||!is(l,2,"W",2n)||
+    !is(l,3,"O",2n)||!is(l,4,"W",1n)||!is(l,5,"Z",1n)||!is(l,6,"W")||
+    l[6][1]<4n||l[6][1]%2n||!is(r,0,"W")||r[0][1]<2n||r[0][1]%2n)return null;
+ const two=r.length===3&&is(r,1,"O",2n)&&is(r,2,"W")&&r[2][1]>=2n&&r[2][1]%2n===0n;
+ if(!two&&r.length!==1)return null;
+ const stride=two?432n:108n, b=r[0][1], c=two?r[2][1]:0n;
+ let times=(l[6][1]-2n)/2n;
+ if(two&&(b-2n)/6n<times)times=(b-2n)/6n;
+ if(rem!==null&&rem/stride<times)times=rem/stride;
+ if(times===0n)return null;
+ const k0=two?66n*b+264n*c+3788n:66n*b+374n;
+ const delta=two?5940n:396n;
+ return {ms:stride*times,k:times*k0+delta*times*(times-1n)/2n,q:0,apacket:true,mw:two?2:1,
+   l:[...l.slice(0,6),["W",l[6][1]-2n*times],...l.slice(7)],
+   r:two?[["W",b-6n*times],["O",2n],["W",c+24n*times]]:[["W",b+6n*times]]};
+}
+
 function skip(s,rem=null,allowF4=true){
  const {q,l,r}=s;
+ if(q===0)return allowF4?skipAPacket(s,rem):null;
  if(q===5)return allowF4?skipFFour(s,rem):null;
  if(q!==1||!is(l,0,"O",3n)||!is(l,1,"W")||
     !is(r,0,"O",1n)||!is(r,1,"Z",1n)||!is(r,2,"O",1n)||r.length%2!==0)return null;
@@ -102,4 +124,4 @@ if(require.main===module){
    console.log(ser(out));
  }
 }
-module.exports={skip,run,crosscheck};
+module.exports={skip,skipAPacket,run,crosscheck};

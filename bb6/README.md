@@ -41,3 +41,7 @@ Read [the H452 proof target](H452.md) before resuming. The independent replay an
 ## H452: exact C sweep-entry criterion
 
 [Current H452 checkpoint](H452.md#exact-reduction-to-a-single-forbidden-sweep-entry-language): the verified target is now one regular left-stack language at C when it enters an E sweep. The count and parity in that language, not a larger finite blank replay, are the next proof obligation. No blank-tape verdict has been established.
+
+**H452 A packets:** the one- and two-word batched returns now have Lean
+proofs; the resumable finite search has passed 98.1 billion counted
+boundaries with eight budgeted large-odd donors. See [H452.md](H452.md).
