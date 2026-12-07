@@ -5561,4 +5561,442 @@ theorem longZeroWordBirthIff
 end LongZeroWord
 #print axioms oneStepLongZeroWordBirthFor
 #print axioms longZeroWordBirthIff
+
+/-- E's stripping skeleton, parameterized by the endpoint language. -/
+inductive EPeelsTo (Q : List (TokL × Nat) → Prop) : List (TokL × Nat) → Prop
+  | now {L} : Q L → EPeelsTo Q L
+  | stripW {L} (j : Nat) : EPeelsTo Q L → EPeelsTo Q ((.W,j)::L)
+  | stripOneW {L} (j : Nat) : EPeelsTo Q L → EPeelsTo Q ((.O,0)::(.W,j)::L)
+
+def CSweepTo (Q : List (TokL × Nat) → Prop) (s : Config) : Prop :=
+  s.mode = .mCL ∧ ∃ L, s.L = (.O,1)::L ∧ EPeelsTo Q L
+
+private theorem peelingExposes {Q : List (TokL × Nat) → Prop} {L}
+    (h : EPeelsTo Q L) (R : List (TokR × Nat)) (hr : MacroReach ⟨.mEL,L,R⟩) :
+    ∃ t, MacroReach t ∧ t.mode = .mEL ∧ Q t.L := by
+  induction h generalizing R with
+  | now h => exact ⟨_,hr,rfl,h⟩
+  | stripW j _ ih => exact ih (pushWR (j+1) R) (.next hr rfl)
+  | stripOneW j _ ih => exact ih (pushWR (j+1) (pushZ1R R)) (.next hr rfl)
+
+private theorem cSweepHasEndpoint {Q : List (TokL × Nat) → Prop} (s : Config)
+    (hr : MacroReach s) (h : CSweepTo Q s) :
+    ∃ t, MacroReach t ∧ t.mode = .mEL ∧ Q t.L := by
+  rcases s with ⟨mode,Left,R⟩
+  obtain ⟨hm,L,he,hd⟩ := h
+  change mode = .mCL at hm
+  change Left = _ at he
+  subst mode Left
+  exact peelingExposes hd (pushZ1R (pushOR 1 R)) (.next hr rfl)
+
+/-- All reachable E endpoints of a left-only language come from the C2
+stripping pass. The theorem does not require the shortness or right language
+invariant, and works for any left-stack property. -/
+theorem eEndpointEarlierCSweep {Q : List (TokL × Nat) → Prop} {n : Nat} {s : Config}
+    (h : MacroAt n s) (hm : s.mode = .mEL) (hd : EPeelsTo Q s.L)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true) :
+    ∃ i < n, ∃ t, MacroAt i t ∧ CSweepTo Q t := by
+  induction h with
+  | root => cases hm
+  | @next k s t hp hs ih =>
+    have hn := cNoLongLeftFromRoot s (macroAtReach hp) canonical guarded
+    rcases s with ⟨m,L,R⟩
+    cases m with
+    | mAR => macro_cases hs into t <;> contradiction
+    | mBR => macro_cases hs into t <;> contradiction
+    | mCL =>
+      macro_cases hs into t <;> try contradiction
+      all_goals first
+        | exact ⟨k,by omega,_,hp,rfl,_,rfl,hd⟩
+        | exact (hn rfl ⟨0,_,rfl⟩).elim
+    | mEL =>
+      macro_cases hs into t <;> try contradiction
+      all_goals
+        have hprev := ih rfl (by first | exact .stripW _ hd | exact .stripOneW _ hd)
+        obtain ⟨i,hi,t,ht,hQ⟩ := hprev
+        exact ⟨i,by omega,t,ht,hQ⟩
+    | mFL => macro_cases hs into t <;> contradiction
+
+theorem eEndpointIffCSweep {Q : List (TokL × Nat) → Prop}
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true) :
+    (∃ s, MacroReach s ∧ s.mode = .mEL ∧ Q s.L) ↔
+      (∃ t, MacroReach t ∧ CSweepTo Q t) := by
+  constructor
+  · rintro ⟨s,hs,hm,hQ⟩
+    obtain ⟨n,hs⟩ := macroReachAt hs
+    obtain ⟨i,_,t,ht,hT⟩ := eEndpointEarlierCSweep hs hm (.now hQ) canonical guarded
+    exact ⟨t,macroAtReach ht,hT⟩
+  · rintro ⟨t,ht,hT⟩
+    exact cSweepHasEndpoint t ht hT
+
+def ETwoLongWordPayload (P : Nat → Nat → Prop) : List (TokL × Nat) → Prop
+  | (.O,1)::(.Z,0)::L => WordRunMatch P L
+  | _ => False
+
+theorem eTwoLongWordIffCSweep (P : Nat → Nat → Prop)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true) :
+    (∃ s, MacroReach s ∧ s.mode = .mEL ∧ ETwoLongWordPayload P s.L) ↔
+      (∃ t, MacroReach t ∧ CSweepTo (ETwoLongWordPayload P) t) :=
+  eEndpointIffCSweep canonical guarded
+
+#print axioms eEndpointIffCSweep
+#print axioms eTwoLongWordIffCSweep
+
+theorem bZeroHeadHasEarlierCPop {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode = .mBR) (k : Nat) (L' : List (TokL × Nat)) (hl : s.L = (.Z,k)::L') :
+    ∃ i < n, ∃ t, MacroAt i t ∧ t.mode = .mCL ∧ t.L = (.O,0)::(.Z,k)::L' := by
+  cases h with
+  | root => simp [macroRoot] at hl
+  | @next i t s ht hs =>
+    have hz : ZeroLeft s.L := ⟨k,L',hl⟩
+    have ha := aLeftFromRoot t (macroAtReach ht)
+    rcases t with ⟨m,L,R⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (oNotZero _ (oPushPositive 0 _) hz).elim
+        | exact (aWordLeftNonZ _ _ (ha rfl) hz).elim
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (obtain ⟨T,he⟩ := twoAfterZero _ _
+           change ZeroLeft (pushOL 2 (pushZL (_+1) _)) at hz
+           rw [he] at hz
+           simp [ZeroLeft] at hz)
+        | (simp [ZeroLeft] at hz)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      exact ⟨i,by omega,_,ht,rfl,congrArg (fun T => (.O,0)::T) hl⟩
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (oNotZero _ (oPushPositive 0 _) hz).elim
+        | exact (oNotZero _ (oPushPositive 2 _) hz).elim
+        | (simp [ZeroLeft] at hz)
+
+abbrev EvenOddRuns : Nat → Nat → Prop := fun w j => w%2=1 ∧ j%2=0
+
+private theorem wOddIncoming (m w j : Nat) (L T : List (TokL × Nat))
+    (hv : validSideL ((.O,0)::L)=true)
+    (hl : pushWL (2*m) (pushWL 1 L) = (.W,w)::(.O,j)::T) (hw : w%2=1) :
+    ∃ v, v%2=0 ∧ L=(.W,v)::(.O,j)::T := by
+  rcases L with _ | ⟨⟨t,a⟩,L⟩
+  · change pushWL (2*m) [(TokL.W,0)] = _ at hl
+    cases hm : 2*m <;> simp [hm,pushWL] at hl
+  cases t with
+  | O => exact (adjacentL _ _ _ hv).elim
+  | Z =>
+    cases m <;> simp [pushWL,Nat.mul_succ,Nat.add_assoc] at hl
+  | W =>
+    have he : pushWL (2*m) (pushWL 1 ((.W,a)::L)) = (.W,a+1+2*m)::L := by
+      cases m with
+      | zero => simp [pushWL]
+      | succ m => simp [pushWL,Nat.mul_succ]; omega
+    rw [he] at hl
+    have hn := (Prod.mk.inj (List.cons.inj hl).1).2
+    exact ⟨a,by omega,(congrArg (fun S => (.W,a)::S) (List.cons.inj hl).2)⟩
+
+/-- Predecessor of a B head with even word count, odd ones count and long right:
+either C pops O1, or both word counts were odd in the preceding A sweep. -/
+inductive BLongRightEvenWordSource : Config → Prop
+  | cPop (L R) : WordRunMatch EvenOddRuns L →
+      BLongRightEvenWordSource ⟨.mCL,(.O,0)::L,R⟩
+  | aBothOdd (v d j k : Nat) (L R) : v%2=0 → d%2=0 → j%2=0 →
+      BLongRightEvenWordSource ⟨.mAR,(.O,0)::(.W,v)::(.O,j)::L,(.W,d)::(.O,k)::R⟩
+
+theorem bLongRightEvenWordFromPredecessor (s t : Config)
+    (hv : validSideL s.L = true)
+    (ha : s.mode = .mAR → OTop s.L)
+    (haR : s.mode = .mAR → (∃ n L, s.L = (.O,n+1)::L) → StartsO s.R)
+    (hs : stepMacro s = some t) (hm : t.mode = .mBR)
+    (w j n : Nat) (L' : List (TokL × Nat)) (R' : List (TokR × Nat))
+    (hl : t.L = (.W,w)::(.O,j)::L') (hr : t.R = (.O,n+1)::R')
+    (hw : w%2=1) (hj : j%2=0) :
+    BLongRightEvenWordSource s := by
+  rcases s with ⟨q,L,R⟩
+  have hwL : WordLeft t.L := ⟨_,_,hl⟩
+  cases q with
+  | mAR =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | exact (oNotWord _ (oPushPositive 0 _) hwL).elim
+      | (rename_i _ d Rt hh
+         obtain ⟨e,T,he⟩ := ha rfl
+         cases e with
+         | succ e =>
+           obtain ⟨k,S,hR⟩ := haR rfl ⟨e,T,he⟩
+           cases hR
+         | zero =>
+           change L = _ at he
+           subst L
+           change pushWL (2*(d/2)) (pushWL 1 T) = _ at hl
+           obtain ⟨v,hv',rfl⟩ := wOddIncoming _ _ _ _ _ hv hl hw
+           rcases Rt with _ | ⟨⟨tag,k⟩,Rt⟩
+           · simp [pushOR] at hr
+           cases tag with
+           | Z => simp [pushOR] at hr
+           | W => simp [pushOR] at hr
+           | O =>
+             have hh' : d%2=0 := by simpa using hh
+             exact .aBothOdd v d j k L' Rt hv' hh' hj)
+  | mBR =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | (exfalso
+         obtain ⟨Lt,he⟩ := twoAfterZero _ _
+         change WordLeft (pushOL 2 (pushZL (_+1) _)) at hwL
+         rw [he] at hwL
+         simp [WordLeft] at hwL)
+      | (simp at hl)
+  | mCL =>
+    macro_cases hs into t <;> try contradiction
+    dsimp only at hl
+    rw [hl]
+    exact .cPop _ _ ⟨hw,hj⟩
+  | mEL => macro_cases hs into t <;> contradiction
+  | mFL =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | exact (oNotWord _ (oPushPositive 0 _) hwL).elim
+      | exact (oNotWord _ (oPushPositive 2 _) hwL).elim
+      | (simp [WordLeft] at hwL)
+
+#print axioms bZeroHeadHasEarlierCPop
+#print axioms bLongRightEvenWordFromPredecessor
+
+private theorem cOneTailFromE (s t : Config) (L : List (TokL × Nat))
+    (ha : s.mode = .mAR → OTop s.L)
+    (hb : s.mode = .mBR → s.L = (.O,0)::L → StartsO s.R)
+    (hc : s.mode = .mCL → ¬ ThreeOrMore s.L)
+    (hs : stepMacro s = some t) (hm : t.mode = .mCL) (hl : t.L = (.O,0)::L) :
+    s.mode = .mEL ∧ (s.L=(.Z,0)::(.O,0)::L ∨ s.L=(.O,0)::(.Z,0)::(.O,0)::L) := by
+  rcases s with ⟨m,S,R⟩
+  cases m with
+  | mAR =>
+    macro_cases hs into t <;> try contradiction
+    dsimp only at hl
+    obtain ⟨n,Lt,he⟩ := pushOneOnO_count _ (ha rfl)
+    rw [he] at hl
+    simp at hl
+  | mBR =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | exact (twoAfterZeroNotSingle _ _ _ hl).elim
+      | (obtain ⟨n,Rt,he⟩ := hb rfl hl
+         cases he)
+  | mCL =>
+    macro_cases hs into t <;> try contradiction
+    all_goals exact (hc rfl ⟨0,_,rfl⟩).elim
+  | mEL =>
+    macro_cases hs into t <;> try contradiction
+    all_goals first
+      | (simp at hl; done)
+      | (dsimp only at hl
+         rw [hl]
+         first | exact ⟨rfl,Or.inl rfl⟩ | exact ⟨rfl,Or.inr rfl⟩)
+  | mFL => macro_cases hs into t <;> contradiction
+
+theorem cOneTailHasEarlierE {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (hm : s.mode = .mCL) (L : List (TokL × Nat)) (hl : s.L = (.O,0)::L) (hne : L ≠ []) :
+    ∃ i < n, ∃ t, MacroAt i t ∧ t.mode = .mEL ∧
+      (t.L=(.Z,0)::(.O,0)::L ∨ t.L=(.O,0)::(.Z,0)::(.O,0)::L) := by
+  cases h with
+  | root => cases hm
+  | @next k t s ht hs =>
+    have hr := macroAtReach ht
+    obtain ⟨he,hL⟩ := cOneTailFromE t s L (aLeftFromRoot _ hr)
+      (fun hm hL => bOneWithTailFromRoot _ L hr canonical hm hL hne)
+      (cNoLongLeftFromRoot _ hr canonical guarded) hs hm hl
+    exact ⟨k,by omega,_,ht,he,hL⟩
+
+/-- Exact E payloads that can generate a Zlong / W_even / O_odd stack factor. -/
+def EEvenWordGrowth (L : List (TokL × Nat)) : Prop :=
+  ETwoLongWordPayload EvenOddRuns L ∨
+    ∃ T, (WordRunMatch EvenOddRuns T ∨ ∃ U, T=(.Z,0)::U ∧ WordRunMatch EvenOddRuns U) ∧
+      (L=(.Z,0)::(.O,0)::T ∨ L=(.O,0)::(.Z,0)::(.O,0)::T)
+
+inductive ABothOddSweep : Config → Prop
+  | shape (v d j k : Nat) (L R) : v%2=0 → d%2=0 → j%2=0 →
+      ABothOddSweep ⟨.mAR,(.O,0)::(.W,v)::(.O,j)::L,(.W,d)::(.O,k)::R⟩
+
+theorem evenWordGrowthNeedsEarlierFrontier {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (hf : HasLongZeroWord EvenOddRuns s.L) :
+    ∃ i < n, ∃ t, MacroAt i t ∧ (ABothOddSweep t ∨ CSweepTo EEvenWordGrowth t) := by
+  obtain ⟨j,hj,u,hu,hbirth⟩ := beforeLongWordFactor h canonical guarded hf
+  have fromC : ∀ {k c}, k<n → MacroAt k c → c.mode = .mCL → ∀ T, c.L=(.O,0)::T →
+      (WordRunMatch EvenOddRuns T ∨ ∃ U, T=(.Z,0)::U ∧ WordRunMatch EvenOddRuns U) →
+      ∃ i < n, ∃ t, MacroAt i t ∧ (ABothOddSweep t ∨ CSweepTo EEvenWordGrowth t) := by
+    intro k c hk hc hmode T hL hp
+    have hne : T ≠ [] := by
+      intro h; subst T
+      rcases hp with hx | ⟨U,he,hx⟩ <;> contradiction
+    obtain ⟨l,hl,e,he,hem,heL⟩ := cOneTailHasEarlierE hc canonical guarded hmode T hL hne
+    obtain ⟨i,hi,t,ht,hT⟩ := eEndpointEarlierCSweep he hem
+      (.now (show EEvenWordGrowth e.L from Or.inr ⟨T,hp,heL⟩)) canonical guarded
+    exact ⟨i,by omega,t,ht,Or.inr hT⟩
+  cases hbirth with
+  | eTwoZero L R hw =>
+    obtain ⟨i,hi,t,ht,hT⟩ := eEndpointEarlierCSweep hu rfl
+      (.now (show EEvenWordGrowth _ from Or.inl (show ETwoLongWordPayload EvenOddRuns _ from hw)))
+      canonical guarded
+    exact ⟨i,by omega,t,ht,Or.inr hT⟩
+  | bZero L Rt j' hw =>
+    obtain ⟨i,hi,t,ht,hm,hl⟩ := bZeroHeadHasEarlierCPop hu rfl 0 L rfl
+    exact fromC (by omega) ht hm _ hl (Or.inr ⟨L,rfl,hw⟩)
+  | bWord L Rt j' hw =>
+    have hshape : ∃ w j T, L=(.W,w)::(.O,j)::T ∧ EvenOddRuns w j := by
+      rcases L with _ | ⟨⟨t,a⟩,L⟩
+      · exact hw.elim
+      cases t with
+      | O => exact hw.elim
+      | Z => exact hw.elim
+      | W =>
+        obtain ⟨j,T,rfl,hW⟩ := matchAfterW EvenOddRuns a L hw
+        exact ⟨a,j,T,rfl,hW⟩
+    obtain ⟨w,j,T,rfl,hW⟩ := hshape
+    cases hu with
+    | @next k p _ hp hs =>
+      have hr := macroAtReach hp
+      have hh := bLongRightEvenWordFromPredecessor p _ (canonical _ hr).1 (aLeftFromRoot _ hr)
+        (aAtLeastTwoHasRightOFromRoot _ hr guarded) hs rfl _ _ j' _ Rt rfl rfl hW.1 hW.2
+      cases hh with
+      | cPop T R hpW => exact fromC (by omega) hp rfl T rfl (Or.inl hpW)
+      | aBothOdd v d j k L R hv hd hj => exact ⟨_,by omega,_,hp,Or.inl (.shape v d j k L R hv hd hj)⟩
+
+#print axioms evenWordGrowthNeedsEarlierFrontier
+
+private theorem aBothOddSweepReachesGrowth (s : Config) (h : ABothOddSweep s)
+    (hs : MacroReach s) : ∃ t, MacroReach t ∧ LongZeroWordBirthFor EvenOddRuns t := by
+  cases h with
+  | shape v d j k L R hv hd hj =>
+    let b : Config := ⟨.mBR,(.W,v+1+2*(d/2))::(.O,j)::L,(.O,k+1)::R⟩
+    have hstep : stepMacro ⟨.mAR,(.O,0)::(.W,v)::(.O,j)::L,(.W,d)::(.O,k)::R⟩ = some b := by
+      have hh : (d%2 == 0) = true := by simpa using hd
+      simp only [stepMacro,hh,ite_true]
+      have hW : pushWL (2*(d/2)) (pushZ1L (pushOL 1 ((.O,0)::(.W,v)::(.O,j)::L))) =
+          (.W,v+1+2*(d/2))::(.O,j)::L := by
+        change pushWL (2*(d/2)) ((.W,v+1)::(.O,j)::L) = _
+        generalize d/2=k'
+        cases k' with
+        | zero => simp [pushWL]
+        | succ k' => simp [pushWL,Nat.mul_succ]; omega
+      rw [hW]
+      rfl
+    refine ⟨b,.next hs hstep,.bWord _ R k ?_⟩
+    change (v+1+2*(d/2))%2=1 ∧ j%2=0
+    exact ⟨by omega,hj⟩
+
+private theorem cPopReachesEvenGrowth (T : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : WordRunMatch EvenOddRuns T ∨ ∃ U, T=(.Z,0)::U ∧ WordRunMatch EvenOddRuns U)
+    (hc : MacroReach ⟨.mCL,(.O,0)::T,pushOR 1 R⟩) :
+    ∃ t, MacroReach t ∧ LongZeroWordBirthFor EvenOddRuns t := by
+  obtain ⟨d,Rt,hR⟩ := startsO_pushOne R
+  rw [hR] at hc
+  let b : Config := ⟨.mBR,T,(.O,d+1)::Rt⟩
+  have hb : MacroReach b := .next hc rfl
+  rcases h with hw | ⟨U,rfl,hw⟩
+  · exact ⟨b,hb,.bWord _ Rt d hw⟩
+  · exact ⟨b,hb,.bZero U Rt (d+1) hw⟩
+
+private theorem eEvenWordGrowthReaches (s : Config) (hr : MacroReach s)
+    (hm : s.mode = .mEL) (h : EEvenWordGrowth s.L) :
+    ∃ t, MacroReach t ∧ LongZeroWordBirthFor EvenOddRuns t := by
+  rcases s with ⟨m,L,R⟩
+  change m = .mEL at hm
+  subst m
+  rcases h with h | ⟨T,hw,heq⟩
+  · rcases L with _ | ⟨⟨t,j⟩,L⟩
+    · exact h.elim
+    cases t with
+    | Z => exact h.elim
+    | W => exact h.elim
+    | O =>
+      rcases j with _ | _ | j
+      · exact h.elim
+      · rcases L with _ | ⟨⟨t,k⟩,L⟩
+        · exact h.elim
+        cases t with
+        | O => exact h.elim
+        | W => exact h.elim
+        | Z =>
+          cases k with
+          | zero => exact ⟨_,hr,.eTwoZero L R h⟩
+          | succ k => exact h.elim
+      · exact h.elim
+  · change L=(.Z,0)::(.O,0)::T ∨ L=(.O,0)::(.Z,0)::(.O,0)::T at heq
+    rcases heq with rfl | rfl
+    · exact cPopReachesEvenGrowth T R hw (.next hr rfl)
+    · exact cPopReachesEvenGrowth T (pushZ1R R) hw (.next hr rfl)
+
+/-- Exact coupled blank-root frontier of the even-word supporting factor.
+This does not claim either frontier is unreachable. -/
+theorem evenWordGrowthIffFrontier
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true) :
+    (∃ s, MacroReach s ∧ HasLongZeroWord EvenOddRuns s.L) ↔
+      (∃ u, MacroReach u ∧ (ABothOddSweep u ∨ CSweepTo EEvenWordGrowth u)) := by
+  constructor
+  · rintro ⟨s,hs,h⟩
+    obtain ⟨n,hs⟩ := macroReachAt hs
+    obtain ⟨i,_,u,hu,h⟩ := evenWordGrowthNeedsEarlierFrontier hs canonical guarded h
+    exact ⟨u,macroAtReach hu,h⟩
+  · rintro ⟨u,hu,h⟩
+    apply (longZeroWordBirthIff canonical guarded).mpr
+    rcases h with ha | hc
+    · exact aBothOddSweepReachesGrowth u ha hu
+    · obtain ⟨t,ht,hm,hq⟩ := cSweepHasEndpoint u hu hc
+      exact eEvenWordGrowthReaches t ht hm hq
+
+#print axioms evenWordGrowthIffFrontier
+
+def EThreeOddPayload (L : List (TokL × Nat)) : Prop :=
+  ∃ j T, j%2=0 ∧ (L=(.Z,0)::(.W,2)::(.O,j)::T ∨
+    L=(.O,0)::(.Z,0)::(.W,2)::(.O,j)::T)
+
+/-- On the scoped short prefix, an F-created W1/O_odd forces one of three
+earlier aligned frontier states, rather than an arbitrary buried factor. -/
+theorem shortFWordOneOddNeedsEarlierFrontier {n : Nat} {s t : Config}
+    (h : MacroAt n s) (hs : stepMacro s = some t)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : ∀ i < n, ∀ u, MacroAt i u → ¬ HasPairObstruction u.L)
+    (hword : ∀ i < n, ∀ u, MacroAt i u → ¬ HasWideZeroWord u.L)
+    (he : ∀ i < n, ∀ u, MacroAt i u → u.mode = .mEL →
+      ∀ a L, u.L = a::L → ¬ HasWordRunMatch OneOddSelector L)
+    (hm : s.mode = .mFL)
+    (hscope : ∀ a b L, s.L = a::b::L → ¬ HasWordRunMatch OneOddSelector L)
+    (hfound : HasWordRunMatch OneOddSelector t.L) :
+    ∃ i < n, ∃ u, MacroAt i u ∧
+      (ABothOddSweep u ∨ CSweepTo EEvenWordGrowth u ∨ CSweepTo EThreeOddPayload u) := by
+  obtain ⟨i,hi,u,hu,hE⟩ :=
+    shortFWordOneOddNeedsEarlierEvenOrThree h hs canonical guarded ho hpair hword he hm hscope hfound
+  rcases hE with h3 | h2
+  · have hm : u.mode = .mEL := by cases h3 <;> rfl
+    have hp : EThreeOddPayload u.L := by
+      cases h3 with
+      | zero j L R hj => exact ⟨j,L,hj,Or.inl rfl⟩
+      | oneZero j L R hj => exact ⟨j,L,hj,Or.inr rfl⟩
+    obtain ⟨k,hk,z,hz,hz'⟩ := eEndpointEarlierCSweep hu hm (.now hp) canonical guarded
+    exact ⟨k,by omega,z,hz,Or.inr (Or.inr hz')⟩
+  · obtain ⟨hm,L,⟨j,T,hj,rfl⟩,hL⟩ := h2
+    have hW : HasLongZeroWord EvenOddRuns ((.Z,1)::(.W,1)::(.O,j)::T) :=
+      Or.inl ⟨rfl,hj⟩
+    have hf : HasLongZeroWord EvenOddRuns u.L := by
+      rcases hL with hL | hL
+      · rwa [hL]
+      · rw [hL]; exact Or.inr hW
+    obtain ⟨k,hk,z,hz,hz'⟩ := evenWordGrowthNeedsEarlierFrontier hu canonical guarded hf
+    exact ⟨k,by omega,z,hz,hz'.imp_right Or.inl⟩
+
+#print axioms shortFWordOneOddNeedsEarlierFrontier
 end BB6.H452

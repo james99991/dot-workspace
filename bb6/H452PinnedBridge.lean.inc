@@ -153,6 +153,29 @@ theorem pinnedLongZeroWordBirthIff (P : Nat → Nat → Prop) :
 
 #print axioms pinnedLongZeroWordBirthIff
 
+theorem pinnedEvenWordGrowthIffFrontier :
+    (∃ s, MacroReach s ∧ HasLongZeroWord EvenOddRuns s.L) ↔
+      (∃ u, MacroReach u ∧ (ABothOddSweep u ∨ CSweepTo EEvenWordGrowth u)) :=
+  evenWordGrowthIffFrontier macroReachCanonical macroReachGuarded
+
+theorem pinnedShortFWordOneOddNeedsEarlierFrontier {n : Nat} {s t : Config}
+    (h : MacroAt n s) (hs : stepMacro s = some t)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : ∀ i < n, ∀ u, MacroAt i u → ¬ HasPairObstruction u.L)
+    (hword : ∀ i < n, ∀ u, MacroAt i u → ¬ HasWideZeroWord u.L)
+    (he : ∀ i < n, ∀ u, MacroAt i u → u.mode = .mEL →
+      ∀ a L, u.L = a::L → ¬ HasWordRunMatch OneOddSelector L)
+    (hm : s.mode = .mFL)
+    (hscope : ∀ a b L, s.L = a::b::L → ¬ HasWordRunMatch OneOddSelector L)
+    (hfound : HasWordRunMatch OneOddSelector t.L) :
+    ∃ i < n, ∃ u, MacroAt i u ∧
+      (ABothOddSweep u ∨ CSweepTo EEvenWordGrowth u ∨ CSweepTo EThreeOddPayload u) :=
+  shortFWordOneOddNeedsEarlierFrontier h hs macroReachCanonical macroReachGuarded
+    ho hpair hword he hm hscope hfound
+
+#print axioms pinnedEvenWordGrowthIffFrontier
+#print axioms pinnedShortFWordOneOddNeedsEarlierFrontier
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

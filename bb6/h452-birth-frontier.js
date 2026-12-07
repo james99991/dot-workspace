@@ -64,6 +64,24 @@ const trialExtra=process.argv.includes("--trial-support");
 const scopeMatch=(l,i)=>allOdd?is(l,i,"W")&&l[i][1]%2===1&&oddOnes(l,i+1):U(l,i);
 const oddOnes=(l,i)=>is(l,i,"O") && l[i][1]%2===1;
 const evenWord=(l,i)=>is(l,i,"W")&&l[i][1]%2===0&&oddOnes(l,i+1);
+// Finite evaluator for the two exact, coupled entry languages.
+function evenGrowthKind(s){
+ const {q,l,r}=s;
+ if(q===0&&is(l,0,"O",1)&&is(l,1,"W")&&l[1][1]%2===1&&oddOnes(l,2)
+     &&is(r,0,"W")&&r[0][1]%2===1&&is(r,1,"O"))return "coupledA";
+ if(q!==2||!is(l,0,"O",2))return null;
+ let i=1;
+ while(i<l.length){
+  if(is(l,i,"O",2)&&is(l,i+1,"Z",1)&&evenWord(l,i+2))return "sweepEWrite";
+  let j=i;
+  if(is(l,j,"O",1))j++;
+  if(X(l,j)&&(evenWord(l,j+2)||is(l,j+2,"Z",1)&&evenWord(l,j+3)))return "sweepCPop";
+  if(is(l,i,"W"))i++;
+  else if(is(l,i,"O",1)&&is(l,i+1,"W"))i+=2;
+  else break;
+ }
+ return null;
+}
 function wordSupportBad(s){
  const {q,l,r}=s;
  for(let i=0;i<l.length;i++) if(is(l,i,"Z")&&oddOnes(l,i+2)){
@@ -133,7 +151,13 @@ console.log(JSON.stringify({sample,freq,maxBLeft,topByMode,firstBuried}));
 if(wordScope){
  const positions={},blocks={},firstViolation=[];
  let state=start(),time=1;
+ const exactGrowthFrontier={};
  for(let i=0;i<sample;i++){
+  const g=evenGrowthKind(state);
+  if(g){
+   exactGrowthFrontier[g]??={i,time,state,count:0};
+   exactGrowthFrontier[g].count++;
+  }
   const l=state.l;
   for(let j=0;j<l.length;j++){
    if(scopeMatch(l,j)){
@@ -151,5 +175,5 @@ if(wordScope){
   if(!next)throw Error("macro stop at "+time);
   time+=next.k;state=next;
  }
- console.log(JSON.stringify({positions,blocks,firstViolation}));
+ console.log(JSON.stringify({positions,blocks,firstViolation,exactGrowthFrontier}));
 }

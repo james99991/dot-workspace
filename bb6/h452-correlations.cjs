@@ -253,3 +253,26 @@ for(let w=2;w<=10;w+=2)for(let tail=1;tail<=9;tail+=2)for(let d=2;d<=6;d++){
  }
 }
 console.log("H452: checked",longZeroChecks,"prepared long-zero/W/O growth writes by literal replay");
+
+// Cross-check the full coupled sources of the even-word zero growth.
+// The old long-zero statement is still visible independently in this test.
+let coupledGrowthChecks=0;
+for(let w=2;w<=10;w+=2)for(let odd=1;odd<=9;odd+=2)for(let d=1;d<=7;d+=2){
+ const r=[["W",d],["O",1]];
+ const [b,a]=replayMacros(A,[["O",1],["W",w-1],["O",odd]],r,2);
+ assert.equal(b.q,B); assert.deepEqual(b.r,[["O",2]]);
+ assert.deepEqual(b.l,[["W",w+d-1],["O",odd]]);
+ assert.equal(a.q,A); assert.deepEqual(a.l,[["O",1],["Z",2],...b.l]);
+ coupledGrowthChecks++;
+ for(const pre of [[],[["O",1]]])for(const extra of [[],[["Z",1]]]){
+  const u=[["W",w],["O",odd]];
+  const end=[...pre,["Z",1],["O",1],...extra,...u];
+  const [c,b,after]=replayMacros(E,end,[["W",d]],3);
+  assert.equal(c.q,C); assert.deepEqual(c.l,[["O",1],...extra,...u]);
+  assert.equal(b.q,B); assert.deepEqual(b.l,[...extra,...u]);
+  assert.equal(b.r[0][0],"O"); assert(b.r[0][1]>=2);
+  assert(after.l.some(([token,n],i)=>token==="Z"&&n>=2&&is(after.l,i+1,"W",w)&&is(after.l,i+2,"O",odd)));
+  coupledGrowthChecks++;
+ }
+}
+console.log("H452: checked",coupledGrowthChecks,"prepared coupled A/E growth routes by literal replay");
