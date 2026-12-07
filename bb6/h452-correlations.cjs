@@ -1002,7 +1002,7 @@ require("./h452-right-three-grid.cjs");
 }
 
 {
- const check = require("./h452-protected-prefix-census.cjs");
+ const check = require("./h452-protected-prefix-census.cjs").scan(5_000_000);
  assert.equal(check.scanned, 5_000_000);
  assert.deepEqual(check.counts, {largeOddDonor:3});
  const {s,i,t}=check.first.largeOddDonor;
@@ -1020,4 +1020,36 @@ require("./h452-right-three-grid.cjs");
  assert.deepEqual(after.l.slice(0,5),[["O",1],["Z",1],["O",1],["W",53],["Z",2]]);
  assert.deepEqual(next.ones,physical(after));
  console.log("H452: literal blank replay confirms the E/O3 large-odd donor at tick 66921 and its A output at 66924");
+}
+
+{
+ const {classesAt}=require("./h452-protected-prefix-census.cjs");
+ const q=[["W",53],["Z",2],["W",2],["O",2]], r=[["W",2],["O",2],["W",1]];
+ const path=replayMacros(E,[["O",3],...q],r,86);
+ let ticks=0;
+ for(const [i,s] of path.entries()){
+   ticks+=s.k;
+   if(i<85)classesAt(s,k=>assert(!(/^(short|pair|wide|frontier-|largeOddBareFactor)/.test(k)),JSON.stringify({i,k,s})));
+   if(i===7){
+     assert.equal(ticks,29);
+     assert.equal(s.q,A);
+     assert.deepEqual(s.l,[["O",1],["W",1],["O",2],["W",1],["Z",1],["O",1],...q]);
+   }
+   if(i===82){
+     assert.equal(ticks,279);
+     assert.equal(s.q,E);
+     assert.deepEqual(s.l,[["Z",1],["O",1],...q]);
+   }
+   if(i===85){
+     assert.equal(ticks,288);
+     assert.equal(s.q,F);
+     assert.deepEqual(s.l,[["O",1],["Z",2],...q]);
+   }
+ }
+ const left=[["Z",1],["W",1],["Z",1],["O",1],...q], right=[["W",63],["O",2],["W",18]];
+ const recovery=replayMacros(E,left,right,5);
+ assert.equal(recovery.reduce((t,s)=>t+s.k,0),9);
+ assert.equal(recovery.at(-1).q,A);
+ assert.deepEqual(recovery.at(-1).l,[["O",1],["W",54],...q.slice(1)]);
+ console.log("H452: prepared W2/O2 shield can reopen at tick 279; zero-shield recovery consumes X in nine literal steps");
 }

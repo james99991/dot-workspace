@@ -1,7 +1,7 @@
 // Finite indexing for the exact prepared/blank witnesses. Not a nonhalt proof.
 "use strict";
 const {start,step}=require("./h452-frontier.cjs");
-const N=+(process.argv[2]||5e6),counts={},first={};
+const N=+(process.argv[2]||5e6);
 if(N<1||!Number.isSafeInteger(N))throw new Error("positive safe-integer sample required");
 const is=(s,i,t,n)=>s[i]?.[0]===t&&(n===undefined||s[i]?.[1]===n);
 const o=(s,i,n)=>is(s,i,"O",n), z=(s,i,n)=>is(s,i,"Z",n), w=(s,i,n)=>is(s,i,"W",n);
@@ -16,9 +16,7 @@ const eThree=(l,i)=>[i,i+1].some(j=>(j===i||o(l,i,1))&&z(l,j,1)&&w(l,j+1,3)&&odd
 const eBig=(l,i)=>(o(l,i,2)||o(l,i,3))&&big(l,i+1);
 const clock=(r,add)=>o(r,0)&&r[0][1]>=2&&add%2===0||o(r,0,1)&&w(r,1)&&o(r,2)&&(r[1][1]+add)%2===0;
 const rightBuild=(r,k)=>o(r,0)&&r[0][1]>=2&&k%2===0||o(r,0,1)&&w(r,1)&&o(r,2)&&(r[1][1]+k)%2===0;
-let s=start(),i=0,p=null,t=1;
-function hit(name,j=-1){counts[name]=(counts[name]||0)+1;first[name]??={i,t,j,s,p};}
-for(;i<N&&s;i++){
+function classesAt(s,hit) {
  const {q,l,r}=s;
  for(let j=0;j<l.length;j++) if(z(l,j)){
    if(w(l,j+1,1)&&o(l,j+2))hit("wide",j);
@@ -47,7 +45,16 @@ for(;i<N&&s;i++){
    else break;
   }
  }
- p=s;s=step(s);if(s)t+=s.k;
 }
-module.exports={scanned:i,counts,first};
-if(require.main===module)console.log(JSON.stringify(module.exports,null,2));
+function scan(N) {
+ let s=start(),i=0,p=null,t=1;
+ const counts={},first={};
+ function hit(name,j=-1){counts[name]=(counts[name]||0)+1;first[name]??={i,t,j,s,p};}
+ for(;i<N&&s;i++){
+  classesAt(s,hit);
+  p=s;s=step(s);if(s)t+=s.k;
+ }
+ return {scanned:i,counts,first};
+}
+module.exports={classesAt,scan};
+if(require.main===module)console.log(JSON.stringify(scan(N),null,2));

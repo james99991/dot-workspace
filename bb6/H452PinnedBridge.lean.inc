@@ -811,6 +811,22 @@ theorem pinnedCNoResetClockNeedsDonorFrontiers {n : Nat} {s : Config} (h : Macro
 
 #print axioms pinnedCNoResetClockNeedsDonorFrontiers
 
+theorem pinnedCNoResetClockNeedsRefinedDonorFrontiers {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    (∃ i p, i<n ∧ MacroAt i p ∧ CSweepTo DonorELeft p) ∨
+    (∃ i d S, i+9=n ∧ MacroAt i ⟨.mEL,(.Z,0)::(.W,t+2)::(.Z,1)::(.W,b)::L,(.W,d)::S⟩ ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R ∧
+      ∃ j p, j<i ∧ MacroAt j p ∧ (BigOddASweepEarlierFrame p ∨ CSweepTo BigOddDonorLeft p)) :=
+  cNoResetClockNeedsRefinedDonorFrontiers h macroReachCanonical macroReachGuarded ho hpair hwide hC hm k t b L R ht hl hr
+
+#print axioms pinnedCNoResetClockNeedsRefinedDonorFrontiers
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

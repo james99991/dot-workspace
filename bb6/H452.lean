@@ -21517,4 +21517,240 @@ theorem cNoResetClockNeedsDonorFrontiers {n : Nat} {s : Config} (h : MacroAt n s
     exact Or.inr ⟨i,d,S,hi,he,hR,j,p,hj,hp,hF⟩
 
 #print axioms cNoResetClockNeedsDonorFrontiers
+inductive BigOddASweepParent (a j b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) : Config → Prop
+  | bInsert : a=0 →
+      BigOddASweepParent a j b L R ⟨.mBR,(.W,b)::L,(.O,1)::(.Z,0)::(.W,j)::R⟩
+  | bAdd (p : Nat) : a=p+1 →
+      BigOddASweepParent a j b L R ⟨.mBR,(.O,1)::tailWL p ((.Z,1)::(.W,b)::L),(.O,0)::(.Z,0)::(.W,j)::R⟩
+  | eInsert : a=0 →
+      BigOddASweepParent a j b L R ⟨.mEL,(.O,1)::(.Z,0)::(.W,b)::L,(.W,j)::R⟩
+  | eAdd (p : Nat) : a=p+1 →
+      BigOddASweepParent a j b L R ⟨.mEL,(.O,3)::tailWL p ((.Z,1)::(.W,b)::L),(.W,j)::R⟩
+
+set_option maxHeartbeats 2600000 in
+theorem bigOddASweepNeedsBE {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mAR) (a j b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::tailWL a ((.Z,1)::(.W,b)::L)) (hr : s.R=(.W,j)::R) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ BigOddASweepParent a j b L R p := by
+  obtain ⟨u,v,T,hT⟩ := zeroWordHasTwoEntries a b L
+  have hL : s.L=(.O,0)::u::v::T := hl.trans (congrArg (fun T => (.O,0)::T) hT)
+  obtain ⟨i,p,hi,hp,hmode,hs⟩ := aWordRightWithLeftTailComesFromBE h canonical guarded hm T u v hL j R hr
+  have hre := macroAtReach hp
+  have hbad := root_not_bad_b_zero_write _ hre canonical guarded
+  have hz := bZeroLeftFromRoot _ hre guarded
+  have he := eRightFromRoot _ hre guarded
+  have hv := (canonical _ hre).1
+  rcases p with ⟨m,T,S⟩
+  rcases hmode with hmP | hmP
+  · change m=.mBR at hmP
+    subst m
+    macro_cases hs into s <;> try contradiction
+    all_goals first
+      | (simp at hr; done)
+      | (rw [hT] at hl; simp at hl; done)
+      | (dsimp only at hr
+         rw [hr] at hp hbad hz
+         have hAux (d : Nat)
+             (hb : ¬BadBZeroWrite ⟨.mBR,T,(.O,d)::(.Z,0)::(.W,j)::R⟩)
+             (hz : (.mBR : ListCounterMode)=.mBR → ZeroLeft T →
+                ∃ n Rt, (.O,d)::(.Z,0)::(.W,j)::R = (.O,n+1)::Rt)
+             (hl : pushOL 1 (pushZL (d+1) T) = (.O,0)::tailWL a ((.Z,1)::(.W,b)::L)) :
+             (a=0 ∧ d=1 ∧ T=(.W,b)::L) ∨ ∃ p, a=p+1 ∧ d=0 ∧ T=(.O,1)::tailWL p ((.Z,1)::(.W,b)::L) := by
+           have hO : d=0 ∨ ¬OTop T := by
+             cases d with
+             | zero => exact Or.inl rfl
+             | succ d => exact Or.inr fun ho => hb ⟨rfl,ho,_,_,rfl⟩
+           have hZ : d=0 → ¬ZeroLeft T := by
+             rintro rfl h
+             obtain ⟨n,S,hS⟩ := hz rfl h
+             simp at hS
+           exact bWriteSelfRouteInverse d a b T L hO hZ hl
+         rcases hAux _ hbad hz hl with ⟨ht,rfl,rfl⟩ | ⟨p,ht,rfl,rfl⟩
+         · exact ⟨i,_,hi,hp,.bInsert ht⟩
+         · exact ⟨i,_,hi,hp,.bAdd p ht⟩)
+  · change m=.mEL at hmP
+    subst m
+    obtain ⟨c,U,hU⟩ := he rfl
+    change S=_ at hU
+    subst S
+    macro_cases hs into s <;> try contradiction
+    all_goals first
+      | (simp [pushOR,pushZ1R] at hr;done)
+      | (dsimp only at hr
+         rw [hr] at hp
+         rcases eWriteSelfRouteInverse _ a b _ L hv hl with ⟨ht,rfl,rfl⟩ | ⟨p,ht,rfl,rfl⟩
+         · exact ⟨i,_,hi,hp,.eInsert ht⟩
+         · exact ⟨i,_,hi,hp,.eAdd p ht⟩)
+
+#print axioms bigOddASweepNeedsBE
+
+set_option maxHeartbeats 2600000 in
+theorem bWordRightTwoZeroOneNeedsCOne {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode=.mBR) (b j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.W,b)::L) (hr : s.R=(.O,1)::(.Z,0)::(.W,j)::R) :
+    ∃ i, i+1=n ∧ MacroAt i ⟨.mCL,(.O,0)::(.W,b)::L,(.O,0)::(.Z,0)::(.W,j)::R⟩ := by
+  cases h with
+  | root => cases hl
+  | @next i p s hp hs =>
+    have hre := macroAtReach hp
+    have hg := guarded _ hre
+    have hpre : NoAShortObstructionBefore i := fun z hz u hu => ho z (by omega) u hu
+    have hA (hm : p.mode=.mAR) := aCannotWordOneBeforeShort hp canonical guarded hpre hm
+    have hB (hm : p.mode=.mBR) (hl : p.L=[]) := wOneBEmptyNoPattern hp canonical guarded hpre hm hl
+    have hF (hm : p.mode=.mFL) := shortAFBeforeObstruction hp canonical guarded hpre (Or.inr hm)
+    rcases p with ⟨m,T,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (ndNoWordOnPushO 0 _ _ _ hl).elim
+        | (have hRt := pushRightOneLongInverse 0 _ _ hr
+           have bad := hA rfl
+           rw [hRt] at bad
+           exact (bad (Or.inl trivial)).elim)
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | exact (ndNoWordOnPushO 1 _ _ _ hl).elim
+        | (have hRt := pushRightOneLongInverse 0 _ _ hr
+           have bad := hB rfl rfl
+           rw [hRt] at bad
+           exact (bad (Or.inr (Or.inl trivial))).elim)
+    | mCL =>
+      macro_cases hs into s <;> try contradiction
+      have hR := pushRightOneLongInverse 0 _ _ hr
+      dsimp only at hl
+      rw [hl,hR] at hp
+      exact ⟨i,rfl,hp⟩
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      obtain ⟨c,U,hU,hc⟩ := hF rfl
+      change T=_ at hU
+      subst T
+      rcases hc with rfl | rfl <;> macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hl;done)
+        | exact (ndNoWordOnPushO 0 _ _ _ hl).elim
+        | exact (ndNoWordOnPushO 2 _ _ _ hl).elim
+
+set_option maxHeartbeats 2600000 in
+theorem cOneWordAndRightPairNeedsEOneX {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (hm : s.mode=.mCL) (b j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,0)::(.W,b)::L) (hr : s.R=(.O,0)::(.Z,0)::(.W,j)::R) :
+    ∃ i, i+1=n ∧ MacroAt i ⟨.mEL,(.O,0)::(.Z,0)::(.O,0)::(.W,b)::L,(.W,j)::R⟩ := by
+  cases h with
+  | root => cases hm
+  | @next i u s hu hs =>
+    have hre := macroAtReach hu
+    obtain ⟨hmU,hL⟩ := cOneTailFromE u s ((.W,b)::L) (aLeftFromRoot _ hre)
+      (fun hm hL => bOneWithTailFromRoot _ ((.W,b)::L) hre canonical hm hL (by simp))
+      (cNoLongLeftFromRoot _ hre canonical guarded) hs hm hl
+    obtain ⟨d,S,hS⟩ := eRightFromRoot _ hre guarded hmU
+    rcases u with ⟨m,T,U⟩
+    change m=.mEL at hmU
+    change U=_ at hS
+    subst m U
+    rcases hL with hL | hL
+    · change T=_ at hL
+      subst T
+      simp only [stepMacro,Option.some.injEq] at hs
+      have hR' := (congrArg GLCState.R hs).trans hr
+      cases hR'
+    · change T=_ at hL
+      subst T
+      simp only [stepMacro,Option.some.injEq] at hs
+      have hR' := (congrArg GLCState.R hs).trans hr
+      change (.O,0)::(.Z,0)::(.W,d)::S=_ at hR'
+      have hW := (List.cons.inj (List.cons.inj hR').2).2
+      obtain ⟨hd,hU⟩ := List.cons.inj hW
+      have hd' := (Prod.mk.inj hd).2
+      subst d S
+      exact ⟨i,rfl,hu⟩
+
+#print axioms bWordRightTwoZeroOneNeedsCOne
+#print axioms cOneWordAndRightPairNeedsEOneX
+
+inductive BigOddASweepEarlierFrame : Config → Prop
+  | eZero (j b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      j%2=0 → 2≤j →
+      BigOddASweepEarlierFrame ⟨.mEL,(.O,1)::(.Z,0)::(.W,b)::L,(.W,j)::R⟩
+  | eOneX (j b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      j%2=0 → 2≤j →
+      BigOddASweepEarlierFrame ⟨.mEL,(.O,0)::(.Z,0)::(.O,0)::(.W,b)::L,(.W,j)::R⟩
+  | eAdd (p j b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      p%2=1 → j%2=0 →
+      BigOddASweepEarlierFrame ⟨.mEL,(.O,3)::tailWL p ((.Z,1)::(.W,b)::L),(.W,j)::R⟩
+  | fAdd (p j b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      p%2=1 → j%2=0 →
+      BigOddASweepEarlierFrame ⟨.mFL,(.O,0)::(.Z,0)::(.O,0)::tailWL p ((.Z,1)::(.W,b)::L),(.Z,0)::(.W,j)::R⟩
+
+theorem bigOddASweepNeedsEarlierFrames {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hA : BigOddASweepSource s) :
+    ∃ i p, i<n ∧ MacroAt i p ∧ BigOddASweepEarlierFrame p := by
+  obtain ⟨a,j,b,L,R,ha,hj,hs,rfl⟩ := hA
+  obtain ⟨i,p,hi,hp,hP⟩ := bigOddASweepNeedsBE h canonical guarded rfl a j b L R rfl rfl
+  cases hP with
+  | bInsert hz =>
+    obtain ⟨f,hf,hC⟩ := bWordRightTwoZeroOneNeedsCOne hp canonical guarded
+      (fun z hz u hu => ho z (by omega) u hu) rfl b j L R rfl rfl
+    obtain ⟨e,he,hE⟩ := cOneWordAndRightPairNeedsEOneX hC canonical guarded rfl b j L R rfl rfl
+    exact ⟨e,_,by omega,hE,.eOneX _ _ _ _ hj (by omega)⟩
+  | bAdd p hsum =>
+    obtain ⟨f,hf,hF⟩ := bWithRightPairZeroWordNeedsFOne hp canonical guarded
+      (fun z hz u hu => ho z (by omega) u hu) rfl _ j R rfl rfl
+    exact ⟨f,_,by omega,hF,.fAdd _ _ _ _ _ (by omega) hj⟩
+  | eInsert hz => exact ⟨i,_,by omega,hp,.eZero _ _ _ _ hj (by omega)⟩
+  | eAdd p hsum => exact ⟨i,_,by omega,hp,.eAdd _ _ _ _ _ (by omega) hj⟩
+
+#print axioms bigOddASweepNeedsEarlierFrames
+/-- With the observed W2/O2/W clock, the E/O3 donor does create X,
+but the eight-boundary packet buries it behind W1 and O2. -/
+theorem wordTwoClockBuriesX {n : Nat} (Q : List (TokL × Nat)) (j : Nat) (R : List (TokR × Nat))
+    (h : MacroAt n ⟨.mEL,(.O,2)::Q,(.W,1)::(.O,1)::(.W,j)::R⟩) :
+    MacroAt (n+8) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,0)::(.Z,0)::(.O,0)::Q,(.W,j)::R⟩ := by
+  exact .next (.next (.next (.next (.next (.next (.next (.next h rfl) rfl) rfl) rfl) rfl) rfl) rfl) rfl
+
+/-- A zero in front of the shielding W1 sends E to C, not to an exposed
+X. This five-boundary packet consumes X and increases the odd word by one. -/
+theorem zeroShieldConsumesX {n : Nat} (k b j : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : MacroAt n ⟨.mEL,(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::(.W,k)::(.Z,1)::(.W,b)::L,(.W,j)::R⟩) :
+    MacroAt (n+5) ⟨.mAR,(.O,0)::(.W,k+1)::(.Z,1)::(.W,b)::L,(.O,0)::(.Z,0)::(.W,j)::R⟩ := by
+  exact .next (.next (.next (.next (.next h rfl) rfl) rfl) rfl) rfl
+
+#print axioms wordTwoClockBuriesX
+#print axioms zeroShieldConsumesX
+
+theorem cNoResetClockNeedsRefinedDonorFrontiers {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L=true ∧ validSideR u.R=true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R)=true)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    (∃ i p, i<n ∧ MacroAt i p ∧ CSweepTo DonorELeft p) ∨
+    (∃ i d S, i+9=n ∧ MacroAt i ⟨.mEL,(.Z,0)::(.W,t+2)::(.Z,1)::(.W,b)::L,(.W,d)::S⟩ ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R ∧
+      ∃ j p, j<i ∧ MacroAt j p ∧ (BigOddASweepEarlierFrame p ∨ CSweepTo BigOddDonorLeft p)) := by
+  rcases cNoResetClockNeedsDonorFrontiers h canonical guarded ho hpair hwide hC hm k t b L R ht hl hr with
+    raw | ⟨i,d,S,hi,he,hR,j,p,hj,hp,hA | hE⟩
+  · exact Or.inl raw
+  · obtain ⟨a,u,ha,hu,hU⟩ := bigOddASweepNeedsEarlierFrames hp canonical guarded
+      (fun z hz q hq => ho z (by omega) q hq) hA
+    exact Or.inr ⟨i,d,S,hi,he,hR,a,u,by omega,hu,Or.inl hU⟩
+  · exact Or.inr ⟨i,d,S,hi,he,hR,j,p,hj,hp,Or.inr hE⟩
+
+#print axioms cNoResetClockNeedsRefinedDonorFrontiers
 end BB6.H452
