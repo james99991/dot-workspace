@@ -6744,4 +6744,96 @@ theorem bothOddInThreeIff {n : Nat} {s : Config} (h : MacroAt n s)
     · exact cBuildsBothOddSweepForward h hc
 
 #print axioms bothOddInThreeIff
+
+private theorem twoWordRightCore : ∀ l : Fin 8, ∀ r : Fin 22,
+    ∀ a b : Bool, accMode .mAR l
+      (let x := dfaStep r 1
+       let w := if a then dfaStepW x else dfaStepW (dfaStepW x)
+       let y := dfaStep w 1
+       if b then dfaStepW y else dfaStepW (dfaStepW y)) = false := by decide
+
+private theorem rightRunIsOne (j : Nat) (R : List (TokR × Nat)) :
+    ∃ r : Fin 22, dfaR ((.O,j)::R) = dfaStep r 1 := by
+  rcases j with _ | _ | j
+  · exact ⟨dfaR R,rfl⟩
+  · exact ⟨dfaStep (dfaR R) 1,rfl⟩
+  · by_cases hp : j % 2 == 0
+    · exact ⟨dfaStep (dfaStep (dfaR R) 1) 1,by simp [dfaR,dfaStepRec,hp]⟩
+    · exact ⟨dfaStep (dfaStep (dfaStep (dfaR R) 1) 1) 1,by simp [dfaR,dfaStepRec,hp]⟩
+
+/-- This right prefix is outside the actual pinned A guard, with no bound
+on either word count, no parity assumption and no condition on the left. -/
+theorem aGuardNoTwoWordRight (L : List (TokL × Nat)) (R : List (TokR × Nat)) (k d j : Nat) :
+    accMode .mAR (dfaL L) (dfaR ((.W,k)::(.O,0)::(.W,d)::(.O,j)::R)) = false := by
+  obtain ⟨r,hr⟩ := rightRunIsOne j R
+  change accMode .mAR (dfaL L)
+    (dfaStepRec (dfaStep (dfaStepRec (dfaR ((.O,j)::R)) .W d) 1) .W k) = false
+  rw [hr]
+  cases k <;> cases d
+  · exact twoWordRightCore _ r true true
+  · exact twoWordRightCore _ r false true
+  · exact twoWordRightCore _ r true false
+  · exact twoWordRightCore _ r false false
+
+/-- A boundary with the right selector for the three-step A precursor
+cannot itself have been entered by a right-word sweep from A. -/
+theorem aSelectorCannotFollowA (s t : Config)
+    (hg : accMode s.mode (dfaL s.L) (dfaR s.R) = true)
+    (hm : s.mode = .mAR) (ht : t.mode = .mAR)
+    (hs : stepMacro s = some t) (d j : Nat) (R : List (TokR × Nat))
+    (hr : t.R=(.O,0)::(.W,d)::(.O,j)::R) : False := by
+  rcases s with ⟨m,L,S⟩
+  change m = .mAR at hm
+  subst m
+  macro_cases hs into t <;> try contradiction
+  dsimp only at hr
+  rw [hr] at hg
+  rw [aGuardNoTwoWordRight] at hg
+  contradiction
+
+#print axioms aGuardNoTwoWordRight
+#print axioms aSelectorCannotFollowA
+
+private theorem cNonemptyLeftCannotBuildA (s t : Config)
+    (hC : ¬ZeroLeft s.L ∧ ¬ThreeOrMore s.L) (hm : s.mode = .mCL)
+    (ht : t.mode = .mAR) (hs : stepMacro s = some t)
+    (L : List (TokL × Nat)) (hl : t.L=(.O,0)::L) (hne : L ≠ []) : False := by
+  rcases s with ⟨m,T,R⟩
+  change m = .mCL at hm
+  subst m
+  macro_cases hs into t <;> try contradiction
+  all_goals first
+    | exact (hC.1 ⟨_,_,rfl⟩).elim
+    | exact (hC.2 ⟨_,_,rfl⟩).elim
+    | exact (pushOL3NotSingle _ _ hl).elim
+    | (simp at hl; contradiction)
+
+theorem aBuildsBothOddFromBOrE {n : Nat} {s : Config} (h : MacroAt n s) (ha : ABuildsBothOddSweep s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true) :
+    ∃ i t, i+1=n ∧ MacroAt i t ∧ stepMacro t = some s ∧ (t.mode = .mBR ∨ t.mode = .mEL) := by
+  have hm : s.mode = .mAR := by cases ha <;> rfl
+  have hr : ∃ d v R, s.R=(.O,0)::(.W,d)::(.O,v)::R := by cases ha <;> exact ⟨_,_,_,rfl⟩
+  have hl : ∃ L, s.L=(.O,0)::L ∧ L ≠ [] := by
+    cases ha with
+    | prepares d v S R hS hd =>
+      rcases hS with ⟨T,rfl,hW⟩ | ⟨k,T,rfl,hT⟩ <;> exact ⟨_,rfl,by simp⟩
+  obtain ⟨d,v,R,hR⟩ := hr
+  obtain ⟨L,hL,hne⟩ := hl
+  cases h with
+  | root => cases hm
+  | @next i t s ht hs =>
+    have hreach := macroAtReach ht
+    rcases t with ⟨m,T,S⟩
+    cases m with
+    | mAR => exact (aSelectorCannotFollowA _ _ (guarded _ hreach) rfl hm hs d v R hR).elim
+    | mCL =>
+      exact (cNonemptyLeftCannotBuildA _ _
+        ⟨cNoZeroLeftFromRoot _ hreach canonical guarded rfl,cNoLongLeftFromRoot _ hreach canonical guarded rfl⟩
+        rfl hm hs L hL hne).elim
+    | mBR => exact ⟨i,_,rfl,ht,hs,Or.inl rfl⟩
+    | mEL => exact ⟨i,_,rfl,ht,hs,Or.inr rfl⟩
+    | mFL => macro_cases hs into s <;> contradiction
+
+#print axioms aBuildsBothOddFromBOrE
 end BB6.H452

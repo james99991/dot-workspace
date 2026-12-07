@@ -191,6 +191,12 @@ theorem pinnedEvenWordGrowthNeedsThreeStepFrontier {n : Nat} {s : Config} (h : M
 #print axioms pinnedBothOddInThreeIff
 #print axioms pinnedEvenWordGrowthNeedsThreeStepFrontier
 
+theorem pinnedABuildsBothOddFromBOrE {n : Nat} {s : Config} (h : MacroAt n s) (ha : ABuildsBothOddSweep s) :
+    ∃ i t, i+1=n ∧ MacroAt i t ∧ stepMacro t = some s ∧ (t.mode = .mBR ∨ t.mode = .mEL) :=
+  aBuildsBothOddFromBOrE h ha macroReachCanonical macroReachGuarded
+
+#print axioms pinnedABuildsBothOddFromBOrE
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

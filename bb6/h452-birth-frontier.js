@@ -17,6 +17,16 @@ function dfa(side,left){
 }
 const acceptance=[[0,2127433,0,2626048,0,0,3112907,2626048],[2634250,69665,8192,3749419,2635402,2634370,3740194,4028267],[2101760,2626050,2626048,2626050,2626048,2626048,2626048,2626178],null,[64,16448,16448,16448,16448,16448,16448,16448],[131072,133380,131072,395520,131072,131072,444741,395520]];
 const guard=({q,l,r})=>!!((acceptance[q][dfa(l,true)]>>dfa(r,false))&1);
+// Finite check on the saturated DFA, for any of the 22 deeper states.
+const rightW=x=>RT[RT[RT[x][1]][1]][0];
+for(let r=0;r<22;r++)for(let a=1;a<=2;a++)for(let b=1;b<=2;b++){
+ let x=RT[r][1];
+ for(let k=0;k<a;k++)x=rightW(x);
+ x=RT[x][1];
+ for(let k=0;k<b;k++)x=rightW(x);
+ if(x!==2&&x!==4)throw Error("unexpected W/O1/W/O state "+x);
+ for(let l=0;l<8;l++)if((acceptance[0][l]>>x)&1)throw Error("A admitted W/O1/W/O");
+}
 const is=(s,i,t,n)=>s[i]?.[0]===t&&(n===undefined||s[i][1]===n);
 const X=(l,i)=>is(l,i,"Z",1)&&is(l,i+1,"O",1);
 const J=(l,i)=>is(l,i,"W")&&l[i][1]%2===1&&is(l,i+1,"O");
