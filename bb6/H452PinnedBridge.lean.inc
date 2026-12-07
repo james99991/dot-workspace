@@ -539,6 +539,14 @@ theorem pinnedRightClockBNeedsOneOfTwoAHeads {n : Nat} {s : Config} (h : MacroAt
 
 #print axioms pinnedRightClockBNeedsOneOfTwoAHeads
 
+theorem pinnedEOneWordZeroNeedsReset {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mEL) (w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=L) (hr : s.R=(.W,0)::(.Z,0)::(.W,w)::R) :
+    ∃ i, i+1=n ∧ MacroAt i ⟨.mEL,(.O,0)::(.W,0)::L,(.W,w)::R⟩ :=
+  eOneWordZeroNeedsReset h macroReachCanonical macroReachGuarded hm w L R hl hr
+
+#print axioms pinnedEOneWordZeroNeedsReset
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

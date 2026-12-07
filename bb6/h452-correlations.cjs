@@ -839,3 +839,18 @@ for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
  rightBTwoAInputChecks+=2;
 }
 console.log("H452: checked",rightBTwoAInputChecks,"prepared routes from the two A right heads to the shared B precursor");
+
+let eOneWordResetChecks=0, preparedCEntryChecks=0;
+for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
+ const r=[["W",w],["O",d]];
+ for(const t of [[["O",1],["Z",2],["W",2]],[["Z",1],["W",2]]]){
+  const [s]=replayMacros(E,[["O",1],["W",1],...t],r,1);
+  assert.equal(s.q,E);assert.deepEqual(s.l,t);assert.deepEqual(s.r,[["W",1],["Z",1],...r]);
+  eOneWordResetChecks++;
+ }
+ const [s]=replayMacros(C,[["O",2],["Z",1],["W",2]],[["O",1],["Z",1],...r],1);
+ assert.equal(s.q,E);
+ assert.deepEqual(s.r,[["W",1],["Z",1],...r]);
+ preparedCEntryChecks++;
+}
+console.log("H452: checked",eOneWordResetChecks,"prepared W1/Z1/W resets and",preparedCEntryChecks,"locally possible but blank-unreachable C entries");
