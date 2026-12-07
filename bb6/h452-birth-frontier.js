@@ -58,15 +58,36 @@ function payload(l,i){
 return [is(l,i,"O",2)&&X(l,i+1),is(l,i,"O",3)&&X(l,i+1),is(l,i,"O",2)&&U(l,i+1),X(l,i)&&U(l,i+2),is(l,i,"O",1)&&X(l,i+1)&&U(l,i+3)];
 }
 const wordScope=process.argv.includes("--word-scope");
+const wordSupport=process.argv.includes("--word-support");
+const allOdd=process.argv.includes("--all-odd-word-scope");
+const trialExtra=process.argv.includes("--trial-support");
+const scopeMatch=(l,i)=>allOdd?is(l,i,"W")&&l[i][1]%2===1&&oddOnes(l,i+1):U(l,i);
+const oddOnes=(l,i)=>is(l,i,"O") && l[i][1]%2===1;
+const evenWord=(l,i)=>is(l,i,"W")&&l[i][1]%2===0&&oddOnes(l,i+1);
+function wordSupportBad(s){
+ const {q,l,r}=s;
+ for(let i=0;i<l.length;i++) if(is(l,i,"Z")&&oddOnes(l,i+2)){
+  if(l[i][1]>=2&&(allOdd?evenWord(l,i+1):is(l,i+1,"W",2)))return [i,"Zlong_Weven_odd"];
+  if(!allOdd&&l[i][1]===1&&is(l,i+1,"W",3))return [i,"Z1_W3_odd"];
+ }
+ if((q===0||q===5)&&oddOnes(l,0)&&
+    (allOdd?evenWord(l,1):is(l,1,"W",2)&&oddOnes(l,2)))return [1,"AF_Weven_odd"];
+ if(q===1&&is(l,0,"O",2)&&scopeMatch(l,1)&&is(r,0,"O"))return [1,"B_O2_odd_OR"];
+ if(trialExtra){
+  if(q===1&&evenWord(l,0)&&!is(r,0,"O",1))return [0,"B_Weven_odd_rightLong"];
+  if(q===4&&is(l,0,"O",2)&&is(l,1,"Z",1)&&evenWord(l,2))return [2,"E_O2_Z1_Weven_odd"];
+ }
+ return null;
+}
 function bad(s){
  if(wordScope){
-  for(let i=0;i<s.l.length;i++) if(U(s.l,i)){
+  for(let i=0;i<s.l.length;i++) if(scopeMatch(s.l,i)){
    const top=s.l[0];
    const ok=s.q===4?i===0:
      i===1&&top?.[0]==="O"&&((s.q===0||s.q===5)?[1,3].includes(top[1]):top[1]===2);
    if(!ok)return [i,"U_odd"];
   }
-  return null;
+  return wordSupport?wordSupportBad(s):null;
  }
  for(let i=0;i<s.l.length;i++){
   const p=payload(s.l,i);
@@ -89,7 +110,7 @@ for(const l of L)for(const r of R)for(const q of [0,1,2,4,5]){
   if(!keys.has(key)){keys.add(key);console.log(JSON.stringify({s,t,f}));}
  }
 }
-console.log({prefixCorrelations,wordScope,tested,hit});
+console.log({prefixCorrelations,wordScope,wordSupport,allOdd,trialExtra,tested,hit});
 
 const sample=Number(process.argv.slice(2).find(x=>!x.startsWith("--"))??200000);
 if(!Number.isSafeInteger(sample)||sample<1)throw Error("positive safe-integer sample required");
@@ -115,7 +136,7 @@ if(wordScope){
  for(let i=0;i<sample;i++){
   const l=state.l;
   for(let j=0;j<l.length;j++){
-   if(U(l,j)){
+   if(scopeMatch(l,j)){
     const k=state.q+"/"+j+"/"+(l[j-1]?.join("")??"-")+"/"+l[j+1][1];
     positions[k]=(positions[k]??0)+1;
    }

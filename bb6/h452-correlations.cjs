@@ -193,3 +193,47 @@ for(let tail=1;tail<=12;tail++)for(let rw=1;rw<=3;rw++)for(const opt of [false,t
  deepChecks++;
 }
 console.log("H452: deeper E-to-B provenance and consuming write agree in",deepChecks,"prepared literal replays");
+
+// Isolate the exact F shortening: a run of w words becomes w-1,
+// without changing the positive ones run behind it. This independently
+// distinguishes the W2/W1 frontier from the wider parity conjecture.
+function replayMacros(q,l,r,n) {
+ const init=physical({q,l,r});
+ let m={q,l,r}, ticks=0;
+ const trace=[];
+ for(let i=0;i<n;i++){
+  m=macroStep(m);assert(m!==null);ticks+=m.k;
+  const lit=exec(q,init,ticks);
+  assert.equal(lit.q,m.q);
+  assert.equal(lit.t,ticks);
+  assert.deepEqual(lit.ones,physical(m));
+  trace.push(m);
+ }
+ return trace;
+}
+let shorteningChecks=0, sourceChecks=0;
+for(const d of [1,3])for(let w=1;w<=9;w++)for(let tail=1;tail<=9;tail++) {
+ const [b]=replayMacros(F,[["O",d],["W",w],["O",tail]],[],1);
+ assert.equal(b.q,B);
+ assert.deepEqual(b.l,w===1?[["O",tail+3]]:[["O",3],["W",w-1],["O",tail]]);
+ shorteningChecks++;
+}
+for(let tail=1;tail<=13;tail+=2)for(let right=1;right<=3;right++) {
+ const r=[["W",right]];
+ for(const pre of [[],[["O",1]]])for(const w of [2,3]){
+  const n=w===2?3:4;
+  const tr=replayMacros(E,[...pre,["Z",w===2?2:1],["W",w],["O",tail]],r,n);
+  const a=tr[n-3],f=tr[n-2],b=tr[n-1];
+  assert.equal(a.q,A);assert.equal(f.q,F);assert.equal(b.q,B);
+  assert.deepEqual(a.l,[["O",w===2?1:3],["W",2],["O",tail]]);
+  assert.deepEqual(f.l,a.l);
+  assert.deepEqual(b.l,[["O",3],["W",1],["O",tail]]);
+  sourceChecks++;
+ }
+ const [a]=replayMacros(E,[["O",4],["W",1],["O",tail]],r,1);
+ assert.equal(a.q,A);
+ assert.deepEqual(a.l,[["O",1],["W",2],["O",tail]]);
+ sourceChecks++;
+}
+console.log("H452: checked",shorteningChecks,"prepared F word shortenings and",sourceChecks,
+ "prepared E sources by literal replay");
