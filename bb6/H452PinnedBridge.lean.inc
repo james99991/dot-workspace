@@ -197,6 +197,14 @@ theorem pinnedABuildsBothOddFromBOrE {n : Nat} {s : Config} (h : MacroAt n s) (h
 
 #print axioms pinnedABuildsBothOddFromBOrE
 
+theorem pinnedAPreparatoryEarlierTransportOrE {n : Nat} {s : Config}
+    (h : MacroAt n s) (ha : ABuildsBothOddSweep s) (ho : NoAShortObstructionBefore n) :
+    ∃ i t, MacroAt i t ∧ ((i+1=n ∧ EBeforeAPreparesBothOdd t) ∨
+      (i+3=n ∧ ∃ d v R, d%2=0 ∧ PairWordTransportSource d v R t)) :=
+  aPreparatoryEarlierTransportOrE h ha macroReachCanonical macroReachGuarded ho
+
+#print axioms pinnedAPreparatoryEarlierTransportOrE
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

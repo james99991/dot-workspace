@@ -6836,4 +6836,419 @@ theorem aBuildsBothOddFromBOrE {n : Nat} {s : Config} (h : MacroAt n s) (ha : AB
     | mFL => macro_cases hs into s <;> contradiction
 
 #print axioms aBuildsBothOddFromBOrE
+
+inductive EBeforeAPreparesBothOdd : Config → Prop
+  | word (d v w : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      d%2=0 → (w>0 ∨ ¬OddOTop L) →
+      EBeforeAPreparesBothOdd ⟨.mEL,(.Z,1)::(.W,w)::L,(.W,d)::(.O,v)::R⟩
+  | pair (d v : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) :
+      d%2=0 → WordRunMatch EvenOddRuns L →
+      EBeforeAPreparesBothOdd ⟨.mEL,(.Z,2)::(.O,0)::L,(.W,d)::(.O,v)::R⟩
+
+private theorem wHeadAfterPushO (R Rt : List (TokR × Nat)) (d v : Nat)
+    (h : pushOR 1 R=(.O,0)::(.W,d)::(.O,v)::Rt) : R=(.W,d)::(.O,v)::Rt := by
+  rcases R with _ | ⟨⟨t,j⟩,R⟩
+  · simp [pushOR] at h
+  cases t with
+  | O => simp [pushOR] at h
+  | W => exact (List.cons.inj h).2
+  | Z => exact (List.cons.inj h).2
+
+private theorem aBuildFromEBare (k : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hv : validSideL ((.Z,k+1)::L)=true)
+    (ha : ABuildsBothOddSweep ⟨.mAR,pushOL 1 (tailZL k L),pushOR 1 R⟩) :
+    EBeforeAPreparesBothOdd ⟨.mEL,(.Z,k+1)::L,R⟩ := by
+  have hshape : ∃ d v Rt, pushOR 1 R=(.O,0)::(.W,d)::(.O,v)::Rt ∧
+      d%2=0 ∧ APreparesBothOddLeft (pushOL 1 (tailZL k L)) := by
+    generalize hL : pushOL 1 (tailZL k L) = T at ha
+    generalize hR : pushOR 1 R = U at ha
+    cases ha with
+    | prepares d v S Rt hl hd => exact ⟨d,v,Rt,rfl,hd,hl⟩
+  obtain ⟨d,v,Rt,hr,hd,hl⟩ := hshape
+  have hR := wHeadAfterPushO R Rt d v hr
+  subst R
+  rcases hl with ⟨T,hl,hT⟩ | ⟨w,T,hl,hT⟩
+  · have hb := pushOL1SingleExposes _ _ hl
+    rcases k with _ | _ | k
+    · change L = _ at hb
+      subst L
+      simp [validSideL] at hv
+    · change (TokL.Z,0)::L = _ at hb
+      rw [(List.cons.inj hb).2]
+      exact .pair d v T Rt hd hT
+    · change (TokL.Z,k+1)::L = _ at hb
+      simp at hb
+  · have hb := pushOL1SingleExposes _ _ hl
+    cases k with
+    | zero =>
+      change L = _ at hb
+      subst L
+      exact .word d v w T Rt hd hT
+    | succ k => simp [tailZL] at hb
+
+theorem eMakesPreparatoryAByBareZero (s t : Config)
+    (hm : s.mode = .mEL) (hw : WTop s.R) (hv : validSideL s.L = true)
+    (hs : stepMacro s = some t) (ha : ABuildsBothOddSweep t) :
+    EBeforeAPreparesBothOdd s := by
+  rcases s with ⟨m,L,R⟩
+  change m = .mEL at hm
+  subst m
+  have hm : t.mode = .mAR := by cases ha <;> rfl
+  have hR : ∃ d v Rt, t.R=(.O,0)::(.W,d)::(.O,v)::Rt := by cases ha <;> exact ⟨_,_,_,rfl⟩
+  macro_cases hs into t <;> try contradiction
+  all_goals first
+    | exact aBuildFromEBare _ _ _ hv ha
+    | (obtain ⟨d,v,Rt,he⟩ := hR
+       obtain ⟨w,S,hW⟩ := hw
+       change R = _ at hW
+       subst R
+       simp [pushOR,pushZ1R] at he)
+
+#print axioms eMakesPreparatoryAByBareZero
+
+private theorem twoWordRightStatesCore : ∀ r : Fin 22, ∀ a b : Bool,
+    (let x := dfaStep r 1
+     let w := if a then dfaStepW x else dfaStepW (dfaStepW x)
+     let y := dfaStep w 1
+     let z := if b then dfaStepW y else dfaStepW (dfaStepW y)
+     z=2 ∨ z=4) := by decide
+
+private theorem twoWordRightStates (R : List (TokR × Nat)) (k d j : Nat) :
+    dfaR ((.W,k)::(.O,0)::(.W,d)::(.O,j)::R)=2 ∨
+    dfaR ((.W,k)::(.O,0)::(.W,d)::(.O,j)::R)=4 := by
+  obtain ⟨r,hr⟩ := rightRunIsOne j R
+  let f (z : Fin 22) := dfaStepRec (dfaStep (dfaStepRec z TokR.W d) 1) TokR.W k
+  change f (dfaR ((.O,j)::R)) = 2 ∨ f (dfaR ((.O,j)::R)) = 4
+  rw [hr]
+  cases k <;> cases d
+  · exact twoWordRightStatesCore r true true
+  · exact twoWordRightStatesCore r false true
+  · exact twoWordRightStatesCore r true false
+  · exact twoWordRightStatesCore r false false
+
+private theorem bEmptyRejectsOverTwoWordsCore : ∀ r : Fin 22, ∀ k : Fin 4,
+    (r=2 ∨ r=4) → accMode .mBR 0
+      (match k.val with
+      | 0 => dfaStep r 1
+      | 1 => dfaStep (dfaStep r 1) 1
+      | 2 => dfaStep (dfaStep (dfaStep r 1) 1) 1
+      | _ => dfaStep (dfaStep (dfaStep (dfaStep r 1) 1) 1) 1) = false := by decide
+
+private theorem bEmptyRejectsOverTwoWords (R : List (TokR × Nat)) (c k d j : Nat) :
+    accMode .mBR (dfaL []) (dfaR ((.O,c)::(.W,k)::(.O,0)::(.W,d)::(.O,j)::R)) = false := by
+  have hr := twoWordRightStates R k d j
+  let r := dfaR ((.W,k)::(.O,0)::(.W,d)::(.O,j)::R)
+  change accMode .mBR 0 (dfaStepRec r .O c) = false
+  rcases c with _ | _ | c
+  · exact bEmptyRejectsOverTwoWordsCore r 0 hr
+  · exact bEmptyRejectsOverTwoWordsCore r 1 hr
+  · by_cases hp : c%2 == 0
+    · simpa [dfaStepRec,hp] using bEmptyRejectsOverTwoWordsCore r 2 hr
+    · simpa [dfaStepRec,hp] using bEmptyRejectsOverTwoWordsCore r 3 hr
+
+private theorem bPairSelectorInverse (c d v : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : RightLanguage ⟨.mBR,L,(.O,c)::(.Z,0)::(.O,0)::(.W,d)::(.O,v)::R⟩) :
+    c=0 := by
+  generalize he : (⟨.mBR,L,(.O,c)::(.Z,0)::(.O,0)::(.W,d)::(.O,v)::R⟩ : Config) = s at h
+  cases h with
+  | pure _ hp =>
+    subst s
+    simp [pureR] at hp
+  | bPair LL RR hp =>
+    have hR := congrArg GLCState.R he
+    have hc := (Prod.mk.inj (List.cons.inj hR).1).2
+    exact hc
+  | fPair LL RR hp =>
+    have hm := congrArg GLCState.mode he
+    cases hm
+
+/-- Under the existing right-language prefix invariant, a B step into the
+preparatory A selector must consume precisely the one-pair F transport.
+The empty-left W branch is ruled out by the pinned guard. -/
+theorem bToPreparatoryAConsumesPair (s t : Config)
+    (hm : s.mode = .mBR) (hg : accMode s.mode (dfaL s.L) (dfaR s.R) = true)
+    (hRL : RightLanguage s) (hstep : stepMacro s = some t)
+    (ht : t.mode = .mAR) (d v : Nat) (R : List (TokR × Nat))
+    (hr : t.R=(.O,0)::(.W,d)::(.O,v)::R) :
+    s.R=(.O,0)::(.Z,0)::(.O,0)::(.W,d)::(.O,v)::R ∧ t.L=pushOL 1 (pushZ1L s.L) := by
+  rcases s with ⟨m,L,S⟩
+  change m = .mBR at hm
+  subst m
+  macro_cases hstep into t <;> try contradiction
+  all_goals first
+    | (simp at hr; done)
+    | (dsimp only at hr
+       rw [hr] at hg
+       rw [bEmptyRejectsOverTwoWords] at hg
+       contradiction)
+    | (dsimp only at hr
+       rw [hr] at hRL ⊢
+       have hc := bPairSelectorInverse _ _ _ _ _ hRL
+       subst_vars
+       exact ⟨rfl,rfl⟩)
+
+#print axioms bToPreparatoryAConsumesPair
+
+private theorem writeZeroOnNonOneIsNoW (R : List (TokR × Nat))
+    (hn : startsOR R=false) : ¬ WTop (pushZ1R R) := by
+  rcases R with _ | ⟨⟨t,j⟩,R⟩
+  · simp [WTop,pushZ1R]
+  cases t with
+  | W => simp [WTop,pushZ1R]
+  | Z => simp [WTop,pushZ1R]
+  | O => simp [startsOR] at hn
+
+/-- On the short prefix, an F with left O3 came from A reading exactly O1
+and writing a zero onto a non-O suffix. Its right cannot begin in W. -/
+theorem fThreeCannotHaveRightWord {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n) (hm : s.mode = .mFL)
+    (L : List (TokL × Nat)) (hl : s.L=(.O,2)::L) : ¬ WTop s.R := by
+  cases h with
+  | root => cases hm
+  | @next k p s hp hs =>
+    have hr := macroAtReach hp
+    have hc : NoAShortObstructionBefore k := fun i hi u hu => ho i (by omega) u hu
+    have hG := guarded _ hr
+    have hV := (canonical _ hr).2
+    rcases p with ⟨m,T,R⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      dsimp only at hl
+      rw [hl] at hG
+      obtain ⟨R',he⟩ := aLongLeftForcesRightOne 0 L _ hG
+      cases he
+      exact writeZeroOnNonOneIsNoW _ (notOAfterO _ _ hV)
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      obtain ⟨S,he⟩ := pushOneAfterZeroL _ _
+      dsimp only at hl
+      rw [he] at hl
+      simp at hl
+    | mCL => macro_cases hs into s <;> contradiction
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      obtain ⟨a,S,he,ha⟩ := shortAFBeforeObstruction hp canonical guarded hc (Or.inr rfl)
+      change T = _ at he
+      subst T
+      rcases ha with rfl | rfl <;> macro_cases hs into s <;> contradiction
+
+theorem aPreparatoryEarlierBPairOrEBare {n : Nat} {s : Config} (h : MacroAt n s) (ha : ABuildsBothOddSweep s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n) :
+    ∃ i t, i+1=n ∧ MacroAt i t ∧
+      ((t.mode = .mBR ∧ ∃ d v R, t.R=(.O,0)::(.Z,0)::(.O,0)::(.W,d)::(.O,v)::R ∧
+        d%2=0 ∧ s.L=pushOL 1 (pushZ1L t.L)) ∨ EBeforeAPreparesBothOdd t) := by
+  obtain ⟨i,t,hi,ht,hs,hmode⟩ := aBuildsBothOddFromBOrE h ha canonical guarded
+  have hr := macroAtReach ht
+  rcases hmode with hm | hm
+  · have hmA : s.mode = .mAR := by cases ha <;> rfl
+    have hR : ∃ d v Rt, s.R=(.O,0)::(.W,d)::(.O,v)::Rt ∧ d%2=0 := by
+      cases ha with
+      | prepares d v L R hL hD => exact ⟨d,v,R,rfl,hD⟩
+    obtain ⟨d,v,Rt,hR,hd⟩ := hR
+    have hoi : NoAShortObstructionBefore i := fun j hj v hv => ho j (by omega) v hv
+    obtain ⟨hB,hL⟩ := bToPreparatoryAConsumesPair t s hm (guarded _ hr)
+      (rightLanguageBeforeObstruction ht canonical guarded hoi) hs hmA d v Rt hR
+    exact ⟨i,t,hi,ht,Or.inl ⟨hm,d,v,Rt,hB,hd,hL⟩⟩
+  · exact ⟨i,t,hi,ht,Or.inr (eMakesPreparatoryAByBareZero t s hm
+      (eRightFromRoot _ hr guarded hm) (canonical _ hr).1 hs ha)⟩
+
+#print axioms fThreeCannotHaveRightWord
+#print axioms aPreparatoryEarlierBPairOrEBare
+
+private theorem pushRightOneInv (R Rt : List (TokR × Nat)) (he : pushOR 1 R=(.O,0)::Rt) : R=Rt := by
+  rcases R with _ | ⟨⟨t,j⟩,R⟩
+  · exact (List.cons.inj he).2
+  cases t with
+  | O => simp [pushOR] at he
+  | W => exact (List.cons.inj he).2
+  | Z => exact (List.cons.inj he).2
+
+private theorem wZOImpossibleAtA (k j v : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : RightLanguage ⟨.mAR,L,(.W,k)::(.Z,j)::(.O,v)::R⟩) : False := by
+  cases h with | pure _ hp => simp [pureR] at hp
+
+private theorem owZOImpossibleAtB (a k j v : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : RightLanguage ⟨.mBR,L,(.O,a)::(.W,k)::(.Z,j)::(.O,v)::R⟩) : False := by
+  cases h with | pure _ hp => simp [pureR] at hp
+
+/-- On the short prefix, the B transport retaining a W/O suffix comes from
+the one-left-1 F branch. The F O3 pair writer cannot have that right suffix
+as its head. -/
+theorem bTransportWithWordNeedsFOne {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode = .mBR) (d v : Nat) (R : List (TokR × Nat))
+    (hr : s.R=(.O,0)::(.Z,0)::(.O,0)::(.W,d)::(.O,v)::R) :
+    ∃ i L, i+1=n ∧ MacroAt i ⟨.mFL,(.O,0)::L,(.Z,0)::(.O,0)::(.W,d)::(.O,v)::R⟩ := by
+  cases h with
+  | root => simp [macroRoot] at hr
+  | @next k p s hp hs =>
+    have hprefix : NoAShortObstructionBefore k := fun i hi u hu => ho i (by omega) u hu
+    have hreach := macroAtReach hp
+    have hRL := rightLanguageBeforeObstruction hp canonical guarded hprefix
+    have hg := guarded _ hreach
+    rcases p with ⟨m,L,T⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (simp at hr; done)
+        | (dsimp only at hr
+           rw [hr] at hRL
+           exact (badZORightAtA _ _ _ _ hRL).elim)
+        | (have he := pushRightOneInv _ _ hr
+           rw [he] at hRL
+           exact (wZOImpossibleAtA _ _ _ _ _ hRL).elim)
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      all_goals first
+        | (dsimp only at hr
+           rw [hr] at hRL
+           exact (badSecondZORightAtB _ _ _ _ _ hRL).elim)
+        | (have he := pushRightOneInv _ _ hr
+           rw [he] at hRL
+           exact (owZOImpossibleAtB _ _ _ _ _ _ hRL).elim)
+    | mCL =>
+      obtain ⟨a,T',rfl⟩ := cGuardRightO L T hg
+      macro_cases hs into s <;> try contradiction
+      simp [pushOR] at hr
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      obtain ⟨a,S,hL,ha⟩ := shortAFBeforeObstruction hp canonical guarded hprefix (Or.inr rfl)
+      change L = _ at hL
+      subst L
+      have hn : startsOR T=false := by
+        rcases T with _ | ⟨⟨t,j⟩,Rt⟩
+        · rfl
+        cases t with
+        | Z => rfl
+        | W => rfl
+        | O => exact (fGuardNoRightO _ _ _ hg).elim
+      rcases ha with rfl | rfl
+      · obtain ⟨_,hproj⟩ := fRightProj 0 S T s rfl hs
+        have hT := pushOneOnNonOInv T _ hn (hproj.symm.trans hr)
+        subst T
+        exact ⟨k,S,rfl,hp⟩
+      · obtain ⟨_,hproj⟩ := fRightProj 2 S T s rfl hs
+        change s.R=pushOR 1 (push01PairsR 1 T) at hproj
+        rw [fPairWrite _ hn,hr] at hproj
+        have hT := (List.cons.inj (List.cons.inj (List.cons.inj hproj).2).2).2
+        have hno := fThreeCannotHaveRightWord hp canonical guarded hprefix rfl S rfl
+        exact (hno ⟨d,(.O,v)::R,hT.symm⟩).elim
+
+#print axioms bTransportWithWordNeedsFOne
+
+inductive PairWordTransportSource (d v : Nat) (R : List (TokR × Nat)) : Config → Prop
+  | fromA (L : List (TokL × Nat)) :
+      PairWordTransportSource d v R ⟨.mAR,L,(.O,1)::(.W,d)::(.O,v)::R⟩
+  | fromB (c : Nat) (L : List (TokL × Nat)) :
+      PairWordTransportSource d v R ⟨.mBR,L,(.O,c)::(.W,d+1)::(.O,v)::R⟩
+
+private theorem restoreLongerOne (c d v : Nat) (R Rt : List (TokR × Nat))
+    (hv : validSideR ((.O,c)::R)=true)
+    (h : pushZ1R (tailOR c R) = (.Z,0)::(.O,0)::(.W,d)::(.O,v)::Rt) :
+    c=1 ∧ R=(.W,d)::(.O,v)::Rt := by
+  rcases c with _ | _ | c
+  · rcases R with _ | ⟨⟨t,k⟩,R⟩
+    · simp [tailOR,pushZ1R] at h
+    cases t with
+    | O => exact (adjacentR _ _ _ hv).elim
+    | Z => simp [tailOR,pushZ1R] at h
+    | W => simp [tailOR,pushZ1R] at h
+  · exact ⟨rfl,(List.cons.inj (List.cons.inj h).2).2⟩
+  · cases c with
+    | zero => exact (pushOneWNeverZ _ _ _ h).elim
+    | succ c =>
+      change (TokR.W,0)::(.O,c)::R = _ at h
+      simp at h
+
+private theorem restoreLongerWord (k d v : Nat) (R Rt : List (TokR × Nat))
+    (hv : validSideR ((.W,k)::R)=true)
+    (h : pushZ1R (pushOR 1 (tailWR k R)) = (.Z,0)::(.O,0)::(.W,d)::(.O,v)::Rt) :
+    k=d+1 ∧ R=(.O,v)::Rt := by
+  have hW : tailWR k R = (.W,d)::(.O,v)::Rt := by
+    rcases hh : tailWR k R with _ | ⟨⟨t,j⟩,T⟩
+    · simp [hh,pushZ1R,pushOR] at h
+    cases t with
+    | O =>
+      cases j with
+      | zero => exact (pushOneWNeverZ _ _ _ (by simpa [hh,pushZ1R,pushOR] using h)).elim
+      | succ j => simp [hh,pushZ1R,pushOR] at h
+    | W =>
+      rw [hh] at h
+      exact (List.cons.inj (List.cons.inj h).2).2
+    | Z => simp [hh,pushZ1R,pushOR] at h
+  cases k with
+  | zero =>
+    change R = _ at hW
+    subst R
+    exact (adjacentWordR _ _ _ hv).elim
+  | succ k =>
+    change (TokR.W,k)::R = _ at hW
+    have hk := (Prod.mk.inj (List.cons.inj hW).1).2
+    subst k
+    exact ⟨rfl,(List.cons.inj hW).2⟩
+
+theorem fPairWordTransportNeedsSource {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode = .mFL) (d v : Nat) (R : List (TokR × Nat))
+    (hr : s.R=(.Z,0)::(.O,0)::(.W,d)::(.O,v)::R) :
+    ∃ i t, i+1=n ∧ MacroAt i t ∧ PairWordTransportSource d v R t := by
+  cases h with
+  | root => cases hm
+  | @next k p s hp hs =>
+    have hprefix : NoAShortObstructionBefore k := fun i hi u hu => ho i (by omega) u hu
+    have hv := (canonical _ (macroAtReach hp)).2
+    rcases p with ⟨m,L,S⟩
+    cases m with
+    | mAR =>
+      macro_cases hs into s <;> try contradiction
+      obtain ⟨rfl,rfl⟩ := restoreLongerOne _ d v _ R hv hr
+      exact ⟨k,_,rfl,hp,.fromA L⟩
+    | mBR =>
+      macro_cases hs into s <;> try contradiction
+      have hAux (c e : Nat) (Rt : List (TokR × Nat))
+          (hv : validSideR ((.O,c)::(.W,e)::Rt)=true)
+          (hr : pushZ1R (pushOR 1 (tailWR e Rt)) = (.Z,0)::(.O,0)::(.W,d)::(.O,v)::R) :=
+        restoreLongerWord e d v Rt R (by simpa [validSideR] using hv) hr
+      obtain ⟨he,hR⟩ := hAux _ _ _ hv hr
+      subst_vars
+      exact ⟨k,_,rfl,hp,.fromB _ _⟩
+    | mCL => macro_cases hs into s <;> contradiction
+    | mEL => macro_cases hs into s <;> contradiction
+    | mFL =>
+      obtain ⟨a,T,hL,ha⟩ := shortAFBeforeObstruction hp canonical guarded hprefix (Or.inr rfl)
+      change L = _ at hL
+      subst L
+      rcases ha with rfl | rfl <;> macro_cases hs into s <;> contradiction
+
+#print axioms fPairWordTransportNeedsSource
+
+/-- The immediate E source or exact right selector at the start of the
+other three-step transport. The B/A transport alternative retains the right
+parity but only gives a necessary condition on the earlier configuration. -/
+theorem aPreparatoryEarlierTransportOrE {n : Nat} {s : Config} (h : MacroAt n s) (ha : ABuildsBothOddSweep s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (ho : NoAShortObstructionBefore n) :
+    ∃ i t, MacroAt i t ∧ ((i+1=n ∧ EBeforeAPreparesBothOdd t) ∨
+      (i+3=n ∧ ∃ d v R, d%2=0 ∧ PairWordTransportSource d v R t)) := by
+  obtain ⟨i,t,hi,ht,hb | he⟩ := aPreparatoryEarlierBPairOrEBare h ha canonical guarded ho
+  · obtain ⟨hm,d,v,R,hR,hd,_⟩ := hb
+    have hoi : NoAShortObstructionBefore i := fun j hj u hu => ho j (by omega) u hu
+    obtain ⟨j,L,hj,hF⟩ := bTransportWithWordNeedsFOne ht canonical guarded hoi hm d v R hR
+    have hoj : NoAShortObstructionBefore j := fun k hk u hu => ho k (by omega) u hu
+    obtain ⟨k,p,hk,hp,hP⟩ := fPairWordTransportNeedsSource hF canonical guarded hoj rfl d v R rfl
+    exact ⟨k,p,hp,Or.inr ⟨by omega,d,v,R,hd,hP⟩⟩
+  · exact ⟨i,t,ht,Or.inl ⟨hi,he⟩⟩
+
+#print axioms aPreparatoryEarlierTransportOrE
 end BB6.H452

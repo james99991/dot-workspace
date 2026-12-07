@@ -327,3 +327,33 @@ for(let d=1;d<=7;d+=2)for(let v=1;v<=5;v++){
  }
 }
 console.log("H452: checked",preparatoryAChecks,"A/F/B/A literal returns, including",preparatoryAUnsafe,"aligned endpoints");
+
+// Pull the right selector one phase further back. A reads two ones;
+// B reads an even word and drops one word. Both give the same one-pair F transport.
+let pairTransportChecks=0, bareZeroChecks=0;
+for(let d=1;d<=7;d+=2)for(let v=1;v<=5;v++){
+ const rr=[["W",d],["O",v]];
+ const cases=[
+  [A,[["O",1],["W",1],["O",2]],[["O",2],...rr]],
+  [B,[["O",3]],[["O",1],["W",d+1],["O",v]]],
+ ];
+ for(const [q,l,r] of cases){
+  const [f,b,a]=replayMacros(q,l,r,3);
+  assert.equal(f.q,F);assert.equal(b.q,B);assert.equal(a.q,A);
+  assert.deepEqual(f.r,[["Z",1],["O",1],...rr]);
+  assert.deepEqual(b.r,[["O",1],["Z",1],["O",1],...rr]);
+  assert.deepEqual(a.r,[["O",1],...rr]);
+  pairTransportChecks++;
+ }
+ for(const [l,tail] of [
+  [[["Z",2],["W",2],["O",1]],[["W",2],["O",1]]],
+  [[["Z",3],["O",1],["W",2],["O",1]],[["Z",1],["O",1],["W",2],["O",1]]],
+ ]){
+  const [a]=replayMacros(E,l,rr,1);
+  assert.equal(a.q,A);
+  assert.deepEqual(a.r,[["O",1],...rr]);
+  assert.deepEqual(a.l,[["O",1],...tail]);
+  bareZeroChecks++;
+ }
+}
+console.log("H452: checked",pairTransportChecks,"F pair transport entries and",bareZeroChecks,"E bare-zero arrivals");
