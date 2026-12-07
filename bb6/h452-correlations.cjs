@@ -959,3 +959,22 @@ require("./h452-odd-left-key-grid.cjs");
  console.log("H452: guard-valid prepared W2 selector hits the E reset at literal tick 12 and A/O3 at tick 18");
 }
 require("./h452-right-word-one-grid.cjs");
+
+let pairedEvenCycleChecks=0,longSelectorChecks=0;
+for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
+ const k=[["W",1],["Z",1],["W",w],["O",d]];
+ for(const n of [1,3,5]){
+  const cycle=replayMacros(B,[["O",n],...k],[["O",1],["W",2]],2);
+  assert.deepEqual(cycle.map(x=>x.q),[F,B]);
+  assert.deepEqual(cycle[1].l,[["O",n+1],...k]);
+  assert.deepEqual(cycle[1].r,[["O",1],["Z",1],["O",1],["W",1]]);
+  pairedEvenCycleChecks++;
+ }
+ const a=replayMacros(A,[["O",1],["Z",1],["W",w],["O",d]],[["W",2],["O",d+2]],4);
+ assert.deepEqual(a.map(s=>s.q),[A,F,B,F]);
+ assert.deepEqual(a[0].l,[["O",1],["W",2],["Z",1],["W",w],["O",d]]);
+ assert.deepEqual(a[2].l,[["O",3],...k]);
+ assert.equal(a[2].r[1][0],"W");
+ longSelectorChecks++;
+}
+console.log("H452: checked",pairedEvenCycleChecks,"prepared buried-odd/even paths and",longSelectorChecks,"prepared longer A selectors");

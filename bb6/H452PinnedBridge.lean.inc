@@ -714,6 +714,45 @@ theorem pinnedCNoResetClockNeedsEvenBOrE {n : Nat} {s : Config} (h : MacroAt n s
 
 #print axioms pinnedCNoResetClockNeedsEvenBOrE
 
+theorem pinnedBPairedEvenNeedsEarlierOddWordB {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hw : MacroPrefixAvoids n FUnpairedOddKeyWriter)
+    (hb : BPairedEvenRawKey s) :
+    ∃ i p, i+2=n ∧ MacroAt i p ∧ BOddWordRawKey p :=
+  bPairedEvenNeedsEarlierOddWordB h macroReachCanonical macroReachGuarded ho hw hb
+
+#print axioms pinnedBPairedEvenNeedsEarlierOddWordB
+
+theorem pinnedBOddWordNeedsEarlierALongSelector {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n) (hw : MacroPrefixAvoids n FUnpairedOddKeyWriter)
+    (hB : BOddWordRawKey s) :
+    ∃ i p, i<n ∧ MacroAt i p ∧ AThreeBeforeOddKeyWriter p :=
+  bOddWordNeedsEarlierALongSelector h macroReachCanonical macroReachGuarded ho hw hB
+
+#print axioms pinnedBOddWordNeedsEarlierALongSelector
+
+theorem pinnedAThreeOddSelectorNeedsWTwoLong {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n) (ha : AThreeBeforeOddKeyWriter s) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ AWTwoBeforeLongSelector p :=
+  aThreeOddSelectorNeedsWTwoLong h macroReachCanonical macroReachGuarded ho ha
+
+#print axioms pinnedAThreeOddSelectorNeedsWTwoLong
+
+theorem pinnedCNoResetClockNeedsLongSweepOrE {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=0)
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    (∃ i p, i<n ∧ MacroAt i p ∧ (AWTwoBeforeLongSelector p ∨ CSweepTo ELongASelectorLeft p)) ∨
+    (∃ i d S, i+9=n ∧ MacroAt i ⟨.mEL,(.Z,0)::(.W,t+2)::(.Z,1)::(.W,b)::L,(.W,d)::S⟩ ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R) :=
+  cNoResetClockNeedsLongSweepOrE h macroReachCanonical macroReachGuarded ho hpair hwide hC hm k t b L R ht hl hr
+
+#print axioms pinnedCNoResetClockNeedsLongSweepOrE
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
