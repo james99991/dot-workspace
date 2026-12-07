@@ -162,3 +162,32 @@ for(const h of [6,7,8,10,14,24]){
  assert.deepEqual([b.q,b.l,b.r],[B.q,B.l,B.r]);
 }
 console.log("H452: checked exact third and fourth ordinary resets at six geometries");
+let normW12=0;
+for(const h of [8,9,10,12,16,24])for(const extra of [0n,17n,1031n]){
+ const N=4n**BigInt(h+1);
+ const slack=Array.from({length:h-2},(_,j)=>extra*BigInt(j+1));
+ const ws=slack.map((s,j)=>60n*4n**BigInt(h-j-3)+2n*s+(j===0?-1n:2n)).concat(12n,2n);
+ const start=pack(4,ws,[2n,2n*N-26n,98n,16n*N-30n,130n]);
+ const ta=360n*N+12n*BigInt(h)+20980n, tb=540n*N+11n*BigInt(h)+299365n;
+ const end=2160n*N+30n*BigInt(h)+299713n;
+ const a=reach(start,ta).s;
+ const A=bPack([16n*N+2n,1290n,14n*N-320n,3n*N/2n-24n,
+   ...slack.map((s,j)=>28n*4n**BigInt(h-j-3)+2n*s+2n),4n,2n]);
+ assert.deepEqual([a.q,a.l,a.r],[A.q,A.l,A.r]);
+ const f=reach(a,tb-ta).s;
+ const F={q:5,l:[O(3n),W(1n),O(2n),W(1n),Z(1n),O(1n)],
+   r:[Z(1n),W(2n*slack.at(-1)+21n),
+     ...[...slack.slice(0,-1).reverse().map((s,j)=>72n*4n**BigInt(j)+2n*s+2n),
+       43n*N/32n-24n,107n*N/8n-318n,27n*N/2n-3864n,10n*N+15466n].flatMap(w=>[O(2n),W(w)])]};
+ assert.deepEqual([f.q,f.l,f.r],[F.q,F.l,F.r]);
+ const b=reach(f,end-tb).s;
+ const B=pack(4,[12n*N+15465n,9n*N-3864n,49n*N/4n-318n,17n*N/16n-24n,
+   ...slack.map(s=>2n*s+2n),2n],[2n,64n*N,10n]);
+ assert.deepEqual([b.q,b.l,b.r],[B.q,B.l,B.r]);normW12++;
+}
+console.log("H452: checked "+normW12+" exact W12 starts, second resets, F splits and D2 returns");
+const authSlack=[605114205n,4696262814n,212145346n,4252544n,107315n,96556n,3641n,6121n];
+const reconstructed=pack(4,authSlack.map((s,j)=>60n*4n**BigInt(7-j)+2n*s+(j===0?-1n:2n)).concat(12n,2n),
+  [2n,2n*N-26n,98n,16n*N-30n,130n]);
+assert.deepEqual([seed.q,seed.l,seed.r],[reconstructed.q,reconstructed.l,reconstructed.r]);
+console.log("H452: the saved D4 checkpoint satisfies the complete W12 theorem's exact input shape");
