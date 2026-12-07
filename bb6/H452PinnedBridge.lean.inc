@@ -266,6 +266,25 @@ theorem pinnedCZeroBeforePreparatoryNeedsARoute {n : Nat} {s : Config} (h : Macr
 
 #print axioms pinnedCZeroBeforePreparatoryNeedsARoute
 
+theorem pinnedZeroLeadingThroughBOddNeedsEarlierCSweep {n : Nat} {s : Config}
+    (h : MacroAt n s) (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hm : s.mode=.mAR) (t b : Nat) (Q : List (TokL × Nat)) (R : List (TokR × Nat)) (ht : t%2=1)
+    (hl : s.L=(.O,0)::(.Z,0)::(.O,0)::tailWL t Q) (hr : s.R=(.O,0)::(.Z,0)::(.W,b)::R) :
+    ∃ i u, i<n ∧ MacroAt i u ∧ CSweepTo (ZeroThroughBOddPayload Q) u :=
+  zeroLeadingThroughBOddNeedsEarlierCSweep h macroReachCanonical macroReachGuarded ho hpair hm t b Q R ht hl hr
+
+theorem pinnedOddEWordBirthNeedsRefinedFrontier {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (he : EWordBirth s) :
+    ∃ i u, i<n ∧ MacroAt i u ∧ RefinedWordSupportFrontier u :=
+  oddEWordBirthNeedsRefinedFrontier h macroReachCanonical macroReachGuarded ho hpair hwide he
+
+#print axioms pinnedZeroLeadingThroughBOddNeedsEarlierCSweep
+#print axioms pinnedOddEWordBirthNeedsRefinedFrontier
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

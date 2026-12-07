@@ -6,7 +6,7 @@ const sample = Number(process.argv[2] ?? 1000000);
 if (!Number.isSafeInteger(sample) || sample < 1) throw Error("positive safe-integer sample required");
 const is = (xs,i,t,n) => xs[i]?.[0]===t && (n===undefined||xs[i][1]===n);
 const U = (xs,i) => is(xs,i,"W") && xs[i][1]%2===0 && is(xs,i+1,"O") && xs[i+1][1]%2===1;
-const out = { selector:{}, earlier:{}, cLeft:{}, cZeroLeft:{}, cClockFrontier:{}, aZeroRoute:{}, examples:{} };
+const out = { selector:{}, earlier:{}, cLeft:{}, cZeroLeft:{}, cClockFrontier:{}, aZeroRoute:{}, deeperZeroPayload:{}, examples:{} };
 const wordClock=(r,k)=>is(r,0,"O")&&(r[0][1]>=2&&k%2===0||
   r[0][1]===1&&is(r,1,"W")&&is(r,2,"O")&&(k+r[1][1])%2===0);
 const X=(l,i)=>is(l,i,"Z",1)&&is(l,i+1,"O",1);
@@ -60,6 +60,12 @@ function record(kind,key,i,s,at=ticks){
 }
 for(let i=0;i<sample;i++){
   const {q,l,r}=state;
+  for(let j=0;j+3<l.length;j++) if(is(l,j,"Z",1)&&is(l,j+1,"W")&&is(l,j+2,"Z",2)&&is(l,j+3,"W")){
+    const odd=l[j+1][1]%2===1;
+    if(j>=2&&is(l,j-2,"Z",1)&&is(l,j-1,"W",1))
+      record("deeperZeroPayload",odd?"double factor odd":"double factor even",i,state);
+    else if(odd)record("deeperZeroPayload","shorter factor odd (allowed)",i,state);
+  }
   const zr=zeroRouteAtA(state);
   if(zr)record("aZeroRoute",zr,i,state);
   for(const name of cFrontier(state)){

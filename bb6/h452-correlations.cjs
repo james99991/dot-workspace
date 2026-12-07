@@ -469,3 +469,21 @@ for(let t=0;t<=5;t++)for(let j=1;j<=6;j++){
  }
 }
 console.log("H452: checked",zeroLeadingRoutes,"prepared zero-leading A routes, including",zeroLeadingActive,"parity-matched growths");
+
+// Bare E return underlying the observed A/F/B/B/C route. The W count
+// after the second Z1 is transported unchanged until the final B write.
+let deeperZeroRoutes=0;
+for(let t=1;t<=8;t++)for(let b=1;b<=5;b++){
+ const Q=[["Z",2],["W",1]];
+ const left=[["Z",1],["W",1],["Z",1],["W",t],...Q];
+ const right=[["W",b]];
+ const trace=replayMacros(E,left,right,9);
+ assert.deepEqual(trace.map(s=>s.q),[C,A,F,B,A,F,B,B,C]);
+ const prep=trace[4],c=trace[8];
+ assert.deepEqual(prep.l,[["O",1],["Z",1],["O",1],["W",t],...Q]);
+ assert.deepEqual(prep.r,[["O",1],["Z",1],["W",b]]);
+ assert.deepEqual(c.l,[["O",2],["W",t+1],...Q]);
+ assert(c.r[0][0]==="O"&&c.r[0][1]>=3);
+ deeperZeroRoutes++;
+}
+console.log("H452: checked",deeperZeroRoutes,"bare E returns through the longer zero-leading route");
