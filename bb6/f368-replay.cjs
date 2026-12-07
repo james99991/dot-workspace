@@ -235,6 +235,22 @@ function preparedFatalLiteral(path,limit=50000000) {
   }
   return {degree:P.toString(2).length-1,ordinaryTicks:t.ticks,head:t.head};
 }
+
+function replayPreparedPrefix(P,sections) {
+  const t=prepare(P,"");
+  let s="";
+  for(let i=0;i<sections;i++) {
+    const a=polyStep(P,s);
+    assert(a,"prepared prefix did not complete");
+    const clock=clockedD(word(P)+s);
+    assert.equal(clock.word,word(a.P)+a.suffix);
+    for(let j=0;j<4+clock.ticks;j++) assert(transition(t),"prepared literal prefix stopped early");
+    assert(atTape(t,a.P,a.suffix));
+    P=a.P;s=a.suffix;
+  }
+  return {ordinaryTicks:t.ticks,degree:P.toString(2).length-1,suffix:s};
+}
+
 if(require.main===module){
   const count=Number(process.argv[2]??300);
   assert(Number.isSafeInteger(count)&&count>0);
@@ -261,4 +277,4 @@ if(require.main===module){
   assert.deepEqual(prepared,{degree:530,ordinaryTicks:14978808,head:-5656});
   console.log("Prepared sharp-cap fatal itinerary:",path.length,"phase queries; not a blank hit",prepared);
 }
-module.exports={polyStep,norm,literalBlank,closure,prepare,transition,atTape,physical,parity};
+module.exports={polyStep,norm,literalBlank,closure,prepare,transition,atTape,physical,parity,preparedCylinder,replayPreparedPrefix};
