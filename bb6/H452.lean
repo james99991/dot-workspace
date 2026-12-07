@@ -5269,4 +5269,296 @@ theorem shortFWordOneOddNeedsEarlierEvenOrThree {n : Nat} {s t : Config}
     exact (he i hi _ hu hm _ _ heq (oddWordToRun L hL)).elim
 
 #print axioms shortFWordOneOddNeedsEarlierEvenOrThree
+
+def LongZeroWordTop (P : Nat → Nat → Prop) : List (TokL × Nat) → Prop
+  | (.Z,_+1)::L => WordRunMatch P L
+  | _ => False
+
+def HasLongZeroWord (P : Nat → Nat → Prop) : List (TokL × Nat) → Prop
+  | [] => False
+  | a::L => LongZeroWordTop P (a::L) ∨ HasLongZeroWord P L
+
+section LongZeroWord
+variable {P : Nat → Nat → Prop}
+
+private theorem hasLongInTail (a : TokL × Nat) (L : List (TokL × Nat)) :
+    HasLongZeroWord P L → HasLongZeroWord P (a::L) := Or.inr
+
+private theorem oHasLong (k : Nat) (L : List (TokL × Nat)) :
+    HasLongZeroWord P ((.O,k)::L) ↔ HasLongZeroWord P L := by
+  change (False ∨ HasLongZeroWord P L) ↔ _
+  simp
+
+private theorem wHasLong (k : Nat) (L : List (TokL × Nat)) :
+    HasLongZeroWord P ((.W,k)::L) ↔ HasLongZeroWord P L := by
+  change (False ∨ HasLongZeroWord P L) ↔ _
+  simp
+
+private theorem z1HasLong (L : List (TokL × Nat)) :
+    HasLongZeroWord P ((.Z,0)::L) ↔ HasLongZeroWord P L := by
+  change (False ∨ HasLongZeroWord P L) ↔ _
+  simp
+
+private theorem pushOHasLong (k : Nat) (L : List (TokL × Nat)) :
+    HasLongZeroWord P (pushOL k L) → HasLongZeroWord P L := by
+  cases k with
+  | zero => exact id
+  | succ k =>
+    rcases L with _ | ⟨⟨t,j⟩,L⟩
+    · exact (oHasLong _ _).mp
+    cases t with
+    | O => exact ((oHasLong _ _).trans (oHasLong _ _).symm).mp
+    | W => exact (oHasLong _ _).mp
+    | Z => exact (oHasLong _ _).mp
+
+private theorem pushWHasLong (k : Nat) (L : List (TokL × Nat)) :
+    HasLongZeroWord P (pushWL k L) → HasLongZeroWord P L := by
+  cases k with
+  | zero => exact id
+  | succ k =>
+    rcases L with _ | ⟨⟨t,j⟩,L⟩
+    · exact (wHasLong _ _).mp
+    cases t with
+    | W => exact ((wHasLong _ _).trans (wHasLong _ _).symm).mp
+    | O => exact (wHasLong _ _).mp
+    | Z => exact (wHasLong _ _).mp
+
+private theorem tailWHasLong (d k : Nat) (L : List (TokL × Nat)) :
+    HasLongZeroWord P (tailWL k L) → HasLongZeroWord P ((.W,d)::L) := by
+  cases k <;> simp [tailWL,wHasLong]
+
+private theorem tailOHasLong (d k : Nat) (L : List (TokL × Nat)) :
+    HasLongZeroWord P (tailOL k L) → HasLongZeroWord P ((.O,d)::L) := by
+  cases k <;> simp [tailOL,oHasLong]
+
+private theorem tailZHasLong (k d : Nat) (L : List (TokL × Nat)) (hk : k≤d) :
+    HasLongZeroWord P (tailZL k L) → HasLongZeroWord P ((.Z,d)::L) := by
+  rcases k with _ | _ | k
+  · exact Or.inr
+  · exact fun h => Or.inr ((z1HasLong _).mp h)
+  · cases d with
+    | zero => omega
+    | succ d => exact id
+
+private theorem pushZOneLongBirth (L : List (TokL × Nat))
+    (h : HasLongZeroWord P (pushZ1L L)) :
+    HasLongZeroWord P L ∨ ∃ T, L=(.Z,0)::T ∧ WordRunMatch P T := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · exact h.elim
+  cases t with
+  | W => exact Or.inl ((z1HasLong _).mp h)
+  | Z =>
+    cases k with
+    | zero =>
+      rcases h with hit | h
+      · exact Or.inr ⟨L,rfl,hit⟩
+      · exact Or.inl (Or.inr h)
+    | succ k => exact Or.inl h
+  | O =>
+    left
+    rcases k with _ | _ | k
+    · exact (z1HasLong _).mp h
+    · exact (oHasLong _ _).mpr (pushWHasLong 1 _ h)
+    · exact (oHasLong _ _).mpr ((oHasLong _ _).mp ((wHasLong _ _).mp h))
+
+private theorem pushZManyLongBirth (d : Nat) (L : List (TokL × Nat))
+    (hn : ¬ OTop L) (h : HasLongZeroWord P (pushZL (d+2) L)) :
+    HasLongZeroWord P L ∨ (∃ T, L=(.Z,0)::T ∧ WordRunMatch P T) ∨ WordRunMatch P L := by
+  rcases L with _ | ⟨⟨t,k⟩,L⟩
+  · exact h.elim
+  cases t with
+  | O => exact (hn ⟨k,L,rfl⟩).elim
+  | W =>
+    change WordRunMatch P ((.W,k)::L) ∨ HasLongZeroWord P ((.W,k)::L) at h
+    exact h.elim (fun h => Or.inr (Or.inr h)) Or.inl
+  | Z =>
+    cases k with
+    | zero =>
+      change WordRunMatch P L ∨ HasLongZeroWord P L at h
+      exact h.elim (fun h => Or.inr (Or.inl ⟨L,rfl,h⟩)) (fun h => Or.inl (Or.inr h))
+    | succ k =>
+      change WordRunMatch P L ∨ HasLongZeroWord P L at h
+      exact Or.inl h
+
+/-- All the writes which may make a *new* Z≥2/W/O factor. The parameter
+retains any desired count condition on the W and O parts. -/
+inductive LongZeroWordBirthFor (P : Nat → Nat → Prop) : Config → Prop
+  | bWord (L Rt) (n : Nat) : WordRunMatch P L →
+      LongZeroWordBirthFor P ⟨.mBR,L,(.O,n+1)::Rt⟩
+  | bZero (L Rt) (n : Nat) : WordRunMatch P L →
+      LongZeroWordBirthFor P ⟨.mBR,(.Z,0)::L,(.O,n)::Rt⟩
+  | eTwoZero (L R) : WordRunMatch P L →
+      LongZeroWordBirthFor P ⟨.mEL,(.O,1)::(.Z,0)::L,R⟩
+
+private theorem bZWriteLongSource (L : List (TokL × Nat)) (d : Nat) (Rt : List (TokR × Nat))
+    (hb : ¬ BadBZeroWrite ⟨.mBR,L,(.O,d)::Rt⟩)
+    (h : HasLongZeroWord P (pushZL (d+1) L)) :
+    HasLongZeroWord P L ∨ LongZeroWordBirthFor P ⟨.mBR,L,(.O,d)::Rt⟩ := by
+  cases d with
+  | zero =>
+    rcases pushZOneLongBirth L h with hprev | ⟨T,he,hmatch⟩
+    · exact Or.inl hprev
+    · subst L
+      exact Or.inr (.bZero T Rt 0 hmatch)
+  | succ d =>
+    have hn : ¬ OTop L := fun ho => hb ⟨rfl,ho,_,_,rfl⟩
+    rcases pushZManyLongBirth d L hn h with hprev | ⟨T,he,hmatch⟩ | h
+    · exact Or.inl hprev
+    · subst L
+      exact Or.inr (.bZero T Rt (d+1) hmatch)
+    · exact Or.inr (.bWord L Rt d h)
+
+private theorem aShortZCannotBirth (L : List (TokL × Nat)) (ha : OTop L)
+    (h : HasLongZeroWord P (pushZ1L (pushOL 1 L))) : HasLongZeroWord P L := by
+  rcases pushZOneLongBirth _ h with h | ⟨T,he,h⟩
+  · exact pushOHasLong _ _ h
+  · obtain ⟨k,S,hs⟩ := ha
+    subst L
+    simp [pushOL] at he
+
+private theorem eTailLongBirth (d : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (h : HasLongZeroWord P (pushZ1L (tailOL d L))) :
+    HasLongZeroWord P ((.O,d+1)::L) ∨ LongZeroWordBirthFor P ⟨.mEL,(.O,d+1)::L,R⟩ := by
+  rcases pushZOneLongBirth _ h with h | ⟨T,he,h⟩
+  · exact Or.inl (tailOHasLong _ _ _ h)
+  · cases d with
+    | zero =>
+      change L = _ at he
+      subst L
+      exact Or.inr (.eTwoZero T R ‹WordRunMatch P T›)
+    | succ d => simp [tailOL] at he
+
+theorem oneStepLongZeroWordBirthFor (s t : Config)
+    (ha : s.mode = .mAR → OTop s.L)
+    (hc : s.mode = .mCL → ¬ ZeroLeft s.L ∧ ¬ ThreeOrMore s.L)
+    (hb : ¬ BadBZeroWrite s)
+    (hs : stepMacro s = some t) (ht : HasLongZeroWord P t.L) :
+    HasLongZeroWord P s.L ∨ LongZeroWordBirthFor P s := by
+  rcases s with ⟨m,L,R⟩
+  cases m with
+  | mAR =>
+    left
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact ht
+      | exact pushOHasLong 1 _ ht
+      | exact aShortZCannotBirth _ (ha rfl) (pushWHasLong _ _ ht)
+      | exact aShortZCannotBirth _ (ha rfl) (pushWHasLong _ _ (pushOHasLong 1 _ ht))
+  | mBR =>
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact Or.inl ht
+      | exact bZWriteLongSource _ _ _ hb (pushOHasLong 1 _ ht)
+      | exact bZWriteLongSource _ _ _ hb (pushOHasLong 2 _ ht)
+      | (simp [HasLongZeroWord,LongZeroWordTop] at ht; done)
+  | mCL =>
+    left
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact ((hc rfl).1 ⟨_,_,rfl⟩).elim
+      | exact ((hc rfl).2 ⟨_,_,rfl⟩).elim
+      | exact hasLongInTail _ _ ht
+      | exact tailWHasLong _ _ _ (pushOHasLong 3 _ ht)
+      | (simp [HasLongZeroWord,LongZeroWordTop] at ht; done)
+  | mEL =>
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact Or.inl ht
+      | exact Or.inl (hasLongInTail _ _ ht)
+      | exact Or.inl (hasLongInTail _ _ (hasLongInTail _ _ ht))
+      | exact Or.inl (tailZHasLong _ _ _ (by omega) (pushOHasLong 1 _ ht))
+      | exact Or.inl (hasLongInTail _ _ (tailZHasLong _ _ _ (by omega) (pushOHasLong 1 _ ht)))
+      | exact eTailLongBirth _ _ _ (pushOHasLong 1 _ ht)
+      | (simp [HasLongZeroWord,LongZeroWordTop] at ht; done)
+  | mFL =>
+    left
+    macro_cases hs into t
+    all_goals dsimp only at ht ⊢
+    all_goals first
+      | exact hasLongInTail _ _ ht
+      | exact hasLongInTail _ _ (tailZHasLong _ _ _ (by omega) (pushOHasLong 1 _ ht))
+      | exact hasLongInTail _ _ (tailWHasLong _ _ _ (pushOHasLong 3 _ ht))
+      | (simp [HasLongZeroWord,LongZeroWordTop] at ht; done)
+
+private theorem hasLongPushO (k : Nat) (L : List (TokL × Nat)) :
+    HasLongZeroWord P L → HasLongZeroWord P (pushOL k L) := by
+  cases k with
+  | zero => exact id
+  | succ k =>
+    rcases L with _ | ⟨⟨t,j⟩,L⟩
+    · exact (oHasLong _ _).mpr
+    cases t with
+    | O => exact ((oHasLong _ _).trans (oHasLong _ _).symm).mpr
+    | W => exact (oHasLong _ _).mpr
+    | Z => exact (oHasLong _ _).mpr
+
+private theorem bZWordBirthRun (d : Nat) (Rt : List (TokR × Nat)) (L : List (TokL × Nat))
+    (t : Config) (h : HasLongZeroWord P (pushZL (d+1) L))
+    (hs : stepMacro ⟨.mBR,L,(.O,d)::Rt⟩ = some t) : HasLongZeroWord P t.L := by
+  have hn : L ≠ [] := by rintro rfl; cases d <;> exact h.elim
+  macro_cases hs into t
+  all_goals first
+    | exact hasLongPushO 1 _ h
+    | exact hasLongPushO 2 _ h
+    | exact (hn rfl).elim
+
+theorem longZeroWordBirthMakesFactor (s t : Config) (h : LongZeroWordBirthFor P s)
+    (hs : stepMacro s = some t) : HasLongZeroWord P t.L := by
+  cases h with
+  | bWord L Rt d hw =>
+    rcases L with _ | ⟨⟨tag,k⟩,L⟩
+    · exact hw.elim
+    cases tag with
+    | O => exact hw.elim
+    | Z => exact hw.elim
+    | W =>
+      exact bZWordBirthRun (d+1) Rt ((.W,k)::L) t (Or.inl hw) hs
+  | bZero L Rt d hw =>
+    cases d with
+    | zero => exact bZWordBirthRun 0 Rt ((.Z,0)::L) t (Or.inl hw) hs
+    | succ d => exact bZWordBirthRun (d+1) Rt ((.Z,0)::L) t (Or.inl hw) hs
+  | eTwoZero L R hw =>
+    simp only [stepMacro,Option.some.injEq] at hs
+    subst t
+    exact hasLongPushO 1 ((.Z,1)::L) (Or.inl hw)
+
+private theorem beforeLongWordFactor {n : Nat} {s : Config} (h : MacroAt n s)
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true)
+    (hf : HasLongZeroWord P s.L) :
+    ∃ i < n, ∃ t, MacroAt i t ∧ LongZeroWordBirthFor P t := by
+  induction h with
+  | root => exact ((oHasLong _ _).mp hf).elim
+  | @next k u v hu hs ih =>
+    have hr := macroAtReach hu
+    rcases oneStepLongZeroWordBirthFor u v (aLeftFromRoot _ hr)
+      (fun hm => ⟨cNoZeroLeftFromRoot _ hr canonical guarded hm,cNoLongLeftFromRoot _ hr canonical guarded hm⟩)
+      (root_not_bad_b_zero_write _ hr canonical guarded) hs hf with h | h
+    · obtain ⟨i,hi,t,ht,hb⟩ := ih h
+      exact ⟨i,by omega,t,ht,hb⟩
+    · exact ⟨k,by omega,u,hu,h⟩
+
+theorem longZeroWordBirthIff
+    (canonical : ∀ u, MacroReach u → validSideL u.L = true ∧ validSideR u.R = true)
+    (guarded : ∀ u, MacroReach u → accMode u.mode (dfaL u.L) (dfaR u.R) = true) :
+    (∃ s, MacroReach s ∧ HasLongZeroWord P s.L) ↔
+      (∃ u, MacroReach u ∧ LongZeroWordBirthFor P u) := by
+  constructor
+  · rintro ⟨s,hs,h⟩
+    obtain ⟨n,hn⟩ := macroReachAt hs
+    obtain ⟨i,_,u,hu,hb⟩ := beforeLongWordFactor hn canonical guarded h
+    exact ⟨u,macroAtReach hu,hb⟩
+  · rintro ⟨u,hu,h⟩
+    rcases hs : stepMacro u with _ | t
+    · have hF := noneOnlyF u (canonical u hu).1 (canonical u hu).2 hs
+      cases h <;> cases hF
+    · exact ⟨t,.next hu hs,longZeroWordBirthMakesFactor u t h hs⟩
+
+end LongZeroWord
+#print axioms oneStepLongZeroWordBirthFor
+#print axioms longZeroWordBirthIff
 end BB6.H452

@@ -146,6 +146,13 @@ theorem pinnedShortFWordOneOddNeedsEarlierEvenOrThree {n : Nat} {s t : Config}
 
 #print axioms pinnedShortFWordOneOddNeedsEarlierEvenOrThree
 
+theorem pinnedLongZeroWordBirthIff (P : Nat → Nat → Prop) :
+    (∃ s, MacroReach s ∧ HasLongZeroWord P s.L) ↔
+      (∃ u, MacroReach u ∧ LongZeroWordBirthFor P u) :=
+  longZeroWordBirthIff macroReachCanonical macroReachGuarded
+
+#print axioms pinnedLongZeroWordBirthIff
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep

@@ -237,3 +237,19 @@ for(let tail=1;tail<=13;tail+=2)for(let right=1;right<=3;right++) {
 }
 console.log("H452: checked",shorteningChecks,"prepared F word shortenings and",sourceChecks,
  "prepared E sources by literal replay");
+
+// New long-zero/W/O factors start at either of the two B writes or
+// the E O2 rewrite. Counts and terminal tapes are verified independently.
+let longZeroChecks=0;
+for(let w=2;w<=10;w+=2)for(let tail=1;tail<=9;tail+=2)for(let d=2;d<=6;d++){
+ const u=[["W",w],["O",tail]];
+ const right=[["O",d]];
+ for(const [q,l,r,z] of [[B,u,right,d],[B,[["Z",1],...u],right,d+1],
+                          [E,[["O",2],["Z",1],...u],[["W",d]],2]]){
+  const [a]=replayMacros(q,l,r,1);
+  assert.equal(a.q,A);
+  assert.deepEqual(a.l,[["O",1],["Z",z],...u]);
+  longZeroChecks++;
+ }
+}
+console.log("H452: checked",longZeroChecks,"prepared long-zero/W/O growth writes by literal replay");
