@@ -896,4 +896,177 @@ theorem literal_halt_iff_reachable_c_pair :
 
 #print axioms literal_halt_iff_reachable_c_pair
 
+
+/- Sparse literal replay and an obstruction to independent left/right
+   languages, even when indexed by a short exact head neighborhood. -/
+def exactCfg (p : ExactPat) : Cfg := ⟨p.mode,fun i => decide (i ∈ p.ones)⟩
+
+def exactForward (p : ExactPat) : Option ExactPat :=
+  (instruction p.mode (decide (0 ∈ p.ones))).map fun (w,d,q) =>
+    ⟨q,(if w then [-d] else []) ++
+      (p.ones.filterMap fun i => if i = 0 then none else some (i-d))⟩
+
+private theorem forwardListMem (p : ExactPat) (d i : Int) :
+    i ∈ (p.ones.filterMap fun x => if x = 0 then none else some (x-d)) ↔
+      i+d ≠ 0 ∧ i+d ∈ p.ones := by
+  constructor
+  · intro hm
+    obtain ⟨x,hx,h⟩ := List.mem_filterMap.mp hm
+    by_cases hz : x = 0
+    · simp [hz] at h
+    · simp only [hz,ite_false,Option.some.injEq] at h
+      have hh : x = i+d := by omega
+      exact ⟨hh ▸ hz,hh ▸ hx⟩
+  · rintro ⟨hi,hp⟩
+    refine List.mem_filterMap.mpr ⟨i+d,hp,?_⟩
+    have hh : i+d-d=i := by omega
+    simp [hi,hh]
+
+theorem exactForward_correct (p : ExactPat) :
+    (exactForward p).map exactCfg = step (exactCfg p) := by
+  generalize he : instruction p.mode (decide (0 ∈ p.ones)) = e
+  cases e with
+  | none => simp [exactForward,step,exactCfg,he]
+  | some e =>
+    obtain ⟨w,d,q⟩ := e
+    simp only [exactForward,step,exactCfg,he,Option.map_some,Option.some.injEq,
+      Cfg.mk.injEq, true_and]
+    funext i
+    by_cases hi : i+d = 0
+    · have h : i = -d := by omega
+      have hn : i ∈ [-d] := by simp [h]
+      cases w <;>
+        simp only [Bool.false_eq_true, ite_false, ite_true, List.nil_append, List.mem_append,
+          forwardListMem, moved, hi, hn] <;> simp [hi]
+    · have h : i ≠ -d := by omega
+      have hn : i ∉ [-d] := by simpa only [List.mem_singleton] using h
+      cases w <;>
+        simp only [Bool.false_eq_true, ite_false, ite_true, List.nil_append, List.mem_append,
+          forwardListMem, moved, hi, hn] <;> simp [hi]
+
+def exactTicks : Nat → ExactPat → Option ExactPat
+  | 0, p => some p
+  | n+1, p => (exactForward p).bind (exactTicks n)
+
+theorem exactTicks_correct (n : Nat) (p : ExactPat) :
+    (exactTicks n p).map exactCfg = ticks n (exactCfg p) := by
+  induction n generalizing p with
+  | zero => rfl
+  | succ n ih =>
+    have h := exactForward_correct p
+    cases he : exactForward p with
+    | none => simpa [exactTicks,ticks,he] using congrArg (fun x => x.bind (ticks n)) h
+    | some q =>
+      simp only [he,Option.map_some] at h
+      simp [exactTicks,ticks,he,← h,ih]
+
+theorem exactReplayReach {n : Nat} {p : ExactPat}
+    (h : exactTicks n ⟨.A,[]⟩ = some p) : Reach (exactCfg p) := by
+  apply ticks_reachable (n:=n) Reach.initial
+  have hc := exactTicks_correct n ⟨.A,[]⟩
+  have hb : exactCfg ⟨.A,[]⟩ = blank := by simp [exactCfg,blank]
+  simpa [h,hb] using hc.symm
+
+theorem exactReplayHalt {n : Nat} {p t : ExactPat}
+    (ht : exactTicks n p = some t) (hn : exactForward t = none) :
+    HaltsAt n (exactCfg p) := by
+  refine ⟨exactCfg t, ?_, ?_⟩
+  · simpa [ht] using (exactTicks_correct n p).symm
+  · simpa [hn] using (exactForward_correct t).symm
+
+def splice (s t : Cfg) : Cfg :=
+  ⟨s.mode, fun i => if i < 0 then s.tape i else t.tape i⟩
+
+def SharesWindow (r : Nat) (s t : Cfg) : Prop :=
+  s.mode = t.mode ∧ ∀ i : Int, -(r : Int) ≤ i → i < (r : Int) → s.tape i = t.tape i
+
+def noHaltAt (P : Cfg → Prop) : Prop :=
+  ∀ s, P s → step s ≠ none
+
+def forwardClosed (P : Cfg → Prop) : Prop :=
+  ∀ s t, P s → step s = some t → P t
+
+private theorem closedUnderTicks {P : Cfg → Prop} (hc : forwardClosed P)
+    {n : Nat} {s t : Cfg} (hp : P s) (ht : ticks n s = some t) : P t := by
+  induction n generalizing s with
+  | zero =>
+    simp [ticks] at ht
+    exact ht ▸ hp
+  | succ n ih =>
+    cases hs : step s with
+    | none => simp [ticks,hs] at ht
+    | some v => exact ih (hc s v hp hs) (by simpa [ticks,hs] using ht)
+
+theorem safeInvariant_noHaltsAt {P : Cfg → Prop} (hc : forwardClosed P)
+    (hs : noHaltAt P) {s : Cfg} (hp : P s) {n : Nat} (ht : HaltsAt n s) : False := by
+  obtain ⟨t,htt,hn⟩ := ht
+  exact hs t (closedUnderTicks hc hp htt) hn
+
+def exactSplice (p q : ExactPat) : ExactPat :=
+  ⟨p.mode,p.ones.filter (fun i => decide (i < 0)) ++
+    q.ones.filter (fun i => decide (0 ≤ i))⟩
+
+theorem exactSplice_correct (p q : ExactPat) :
+    exactCfg (exactSplice p q) = splice (exactCfg p) (exactCfg q) := by
+  simp only [exactCfg,exactSplice,splice,Cfg.mk.injEq,true_and]
+  funext i
+  by_cases hi : i < 0
+  · have hh : ¬ 0 ≤ i := by omega
+    simp [hi,hh]
+  · have hh : 0 ≤ i := by omega
+    simp [hi,hh]
+
+def spliceAt20 : ExactPat := ⟨.A,[-1,-3,1,2]⟩
+def spliceAt78 : ExactPat := ⟨.A,[1,-1,3,4,6,7,8,9]⟩
+def spliceStart : ExactPat := exactSplice spliceAt20 spliceAt78
+def spliceEnd : ExactPat := ⟨.F,[2,5,6,8,9,11,12,13,14,16,17,18,19]⟩
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem splice_origins_and_halt :
+    Reach (exactCfg spliceAt20) ∧ Reach (exactCfg spliceAt78) ∧
+    SharesWindow 2 (exactCfg spliceAt20) (exactCfg spliceAt78) ∧
+    HaltsAt 108 (splice (exactCfg spliceAt20) (exactCfg spliceAt78)) := by
+  refine ⟨exactReplayReach (n:=20) (by decide +kernel),
+    exactReplayReach (n:=78) (by decide +kernel), ?_, ?_⟩
+  · refine ⟨rfl,?_⟩
+    intro i hlo hhi
+    have hh : i = -2 ∨ i = -1 ∨ i = 0 ∨ i = 1 := by omega
+    rcases hh with rfl | rfl | rfl | rfl <;> decide
+  · rw [← exactSplice_correct]
+    exact exactReplayHalt (t:=spliceEnd) (by decide +kernel) (by decide)
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem exactSpliceCertificate : exactCertOK (exactBall 35 spliceStart) = true := by
+  decide +kernel
+
+/-- This spliced example is not an authentic halt: the unbounded escape cut
+and a finite exact predecessor certificate prove non-reachability. -/
+theorem spliced_tape_is_unreachable :
+    ¬ Reach (splice (exactCfg spliceAt20) (exactCfg spliceAt78)) := by
+  rw [← exactSplice_correct]
+  intro hr
+  apply exactCertificateSound _ exactSpliceCertificate hr _ (targetInExactBall 35 spliceStart)
+  exact ⟨rfl, fun _ => rfl⟩
+
+/-- No safe forward invariant containing blank can allow independent
+recombination of its two halves after conditioning only on mode and the
+window [-2,1]. This statement covers arbitrary half languages, not merely
+regular ones. It does not exclude richer coupled invariants. -/
+theorem no_safe_two_cell_splice_invariant
+    (P : Cfg → Prop)
+    (hb : P blank) (hc : forwardClosed P) (hs : noHaltAt P)
+    (hj : ∀ s t, P s → P t → SharesWindow 2 s t → P (splice s t)) : False := by
+  have inv : ∀ s, Reach s → P s := by
+    intro s hr
+    induction hr with
+    | initial => exact hb
+    | next _ ht ih => exact hc _ _ ih ht
+  obtain ⟨hp,hq,hw,hh⟩ := splice_origins_and_halt
+  exact safeInvariant_noHaltsAt hc hs (hj _ _ (inv _ hp) (inv _ hq) hw) hh
+
+#print axioms splice_origins_and_halt
+#print axioms spliced_tape_is_unreachable
+#print axioms no_safe_two_cell_splice_invariant
 end BB6.H452.Backward

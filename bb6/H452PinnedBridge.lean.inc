@@ -63,6 +63,28 @@ theorem literalHaltIffReachableFive :
     obtain ⟨k,c,_,hm,hstop⟩ := step_halt s (macroReachValid hr) hs
     exact ⟨c,(macroReachPhysical hr).trans ⟨k,hm⟩,hstop⟩
 
+/-- The guarded original has no reachable long or zero-headed C-left
+configuration, nor a B double-zero write into an O-headed left side. -/
+theorem pinnedReachableCLeft (s : Config) (h : MacroReach s)
+    (hm : s.mode = .mCL) : ¬ ZeroLeft s.L ∧ ¬ ThreeOrMore s.L :=
+  ⟨cNoZeroLeftFromRoot s h macroReachCanonical macroReachGuarded hm,
+    cNoLongLeftFromRoot s h macroReachCanonical macroReachGuarded hm⟩
+
+theorem pinnedNoBadBZeroWrite (s : Config) (h : MacroReach s) : ¬ BadBZeroWrite s :=
+  root_not_bad_b_zero_write s h macroReachCanonical macroReachGuarded
+
+/-- Exact literal criterion on the pinned original blank tape. The entire
+remaining proof target is a single left-stack language at entry to an E sweep. -/
+theorem literalHaltIffReachableCSweep :
+    IsHalt target_tm ↔ ∃ s, MacroReach s ∧ CSweepHazard s := by
+  exact (literalHaltIffReachableFive.trans
+    (haltIffReachableFive macroReachCanonical macroReachGuarded).symm).trans
+      (haltIffReachableCSweep macroReachCanonical macroReachGuarded)
+
+#print axioms pinnedReachableCLeft
+#print axioms pinnedNoBadBZeroWrite
+#print axioms literalHaltIffReachableCSweep
+
 #print axioms entry701
 #print axioms guarded_list_counter_step_sound
 #print axioms step_halt

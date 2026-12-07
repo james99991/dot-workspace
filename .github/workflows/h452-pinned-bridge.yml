@@ -2,6 +2,7 @@ name: H452 pinned literal bridge
 on:
   push:
     paths:
+      - 'bb6/H452.lean'
       - 'bb6/H452PinnedBridge.lean.inc'
       - 'bb6/h452_bind_pinned.py'
       - '.github/workflows/h452-pinned-bridge.yml'
@@ -46,4 +47,5 @@ jobs:
           machine=M_1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_HHH1LA
           lake env lean "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/$machine/PriorGuarded.lean" | tee bridge-audit.log
           grep -F 'literalHaltIffReachableFive' bridge-audit.log
+          grep -F 'literalHaltIffReachableCSweep' bridge-audit.log
           ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' bridge-audit.log

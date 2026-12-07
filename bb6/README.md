@@ -37,3 +37,7 @@ Read [the H452 proof target](H452.md) before resuming. The independent replay an
 ## F368 independent verification
 
 [The F368 checkpoint](F368.md) documents exact literal replay at the initial 300 boundaries, the 457-state abstract cap closure, and two distinct prepared tapes: one halts at the sharp cap and another exceeds it but completes the excursion. The pinned Lean source audit is separate. Neither prepared run decides the blank machine; the authentic clean-boundary valuation remains the proof target.
+
+## H452: exact C sweep-entry criterion
+
+[Current H452 checkpoint](H452.md#exact-reduction-to-a-single-forbidden-sweep-entry-language): the verified target is now one regular left-stack language at C when it enters an E sweep. The count and parity in that language, not a larger finite blank replay, are the next proof obligation. No blank-tape verdict has been established.
