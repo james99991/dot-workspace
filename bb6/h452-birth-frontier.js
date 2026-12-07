@@ -57,7 +57,17 @@ const U=(s,i)=>is(s,i,"W",1)&&is(s,i+1,"O")&&s[i+1][1]%2===1;
 function payload(l,i){
 return [is(l,i,"O",2)&&X(l,i+1),is(l,i,"O",3)&&X(l,i+1),is(l,i,"O",2)&&U(l,i+1),X(l,i)&&U(l,i+2),is(l,i,"O",1)&&X(l,i+1)&&U(l,i+3)];
 }
+const wordScope=process.argv.includes("--word-scope");
 function bad(s){
+ if(wordScope){
+  for(let i=0;i<s.l.length;i++) if(U(s.l,i)){
+   const top=s.l[0];
+   const ok=s.q===4?i===0:
+     i===1&&top?.[0]==="O"&&((s.q===0||s.q===5)?[1,3].includes(top[1]):top[1]===2);
+   if(!ok)return [i,"U_odd"];
+  }
+  return null;
+ }
  for(let i=0;i<s.l.length;i++){
   const p=payload(s.l,i);
   for(let j=0;j<p.length;j++)if(p[j] && !(i===0&&(
@@ -79,7 +89,7 @@ for(const l of L)for(const r of R)for(const q of [0,1,2,4,5]){
   if(!keys.has(key)){keys.add(key);console.log(JSON.stringify({s,t,f}));}
  }
 }
-console.log({prefixCorrelations,tested,hit});
+console.log({prefixCorrelations,wordScope,tested,hit});
 
 const sample=Number(process.argv.slice(2).find(x=>!x.startsWith("--"))??200000);
 if(!Number.isSafeInteger(sample)||sample<1)throw Error("positive safe-integer sample required");
@@ -99,3 +109,26 @@ for(let i=0;i<sample;i++){
  const next=step(s);if(!next)throw Error("macro stop at "+ticks);ticks+=next.k;s=next;
 }
 console.log(JSON.stringify({sample,freq,maxBLeft,topByMode,firstBuried}));
+if(wordScope){
+ const positions={},blocks={},firstViolation=[];
+ let state=start(),time=1;
+ for(let i=0;i<sample;i++){
+  const l=state.l;
+  for(let j=0;j<l.length;j++){
+   if(U(l,j)){
+    const k=state.q+"/"+j+"/"+(l[j-1]?.join("")??"-")+"/"+l[j+1][1];
+    positions[k]=(positions[k]??0)+1;
+   }
+   if(is(l,j,"Z")&&is(l,j+1,"W")&&is(l,j+2,"O")){
+    const k=[l[j][1]===1?"Z1":"Zlong",l[j+1][1]%2?"Wodd":"Weven",
+      l[j+1][1]===2?"W2":"other",l[j+2][1]%2?"Oodd":"Oeven"].join("/");
+    blocks[k]=(blocks[k]??0)+1;
+   }
+  }
+  if(firstViolation.length===0&&bad(state))firstViolation.push({i,time,state});
+  const next=step(state);
+  if(!next)throw Error("macro stop at "+time);
+  time+=next.k;state=next;
+ }
+ console.log(JSON.stringify({positions,blocks,firstViolation}));
+}
