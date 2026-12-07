@@ -38,3 +38,5 @@ jobs:
         run: node bb6/f321-congruence-obstruction.cjs
       - name: Replay F368 blank prefix, finite closure and prepared halt
         run: node bb6/f368-replay.cjs
+      - name: Check F368 backward cylinders and the surviving prepared cap hit
+        run: node bb6/f368-x-preimage.cjs
