@@ -986,3 +986,17 @@ console.log("H452: checked",pairedEvenCycleChecks,"prepared buried-odd/even path
  console.log("H452: prepared B right W1/O2 would make C right O5; the root proof is needed");
 }
 require("./h452-right-three-grid.cjs");
+
+{
+ // Prepared, not from the blank seed: the W2/O2 predecessor exclusion needs root history.
+ const path=replayMacros(E,[["Z",1],["O",1],["W",1]],[["W",2],["O",2]],40);
+ const snapshots=[];
+ for(const x of path) snapshots.push({q:x.q,l:x.l,r:x.r,t:(snapshots.at(-1)?.t??0)+x.k});
+ const b=snapshots.find(x=>x.t===22);
+ assert.equal(b.q,B);
+ assert.deepEqual(b.l,[["W",2],["Z",1],["W",1]]);
+ assert.deepEqual(b.r,[["O",3]]);
+ const z=snapshots.find(x=>x.l.some(([token,n])=>token==="Z"&&n>=3));
+ assert.equal(z.t,30);
+ console.log("H452: prepared E/X W1 against W2 O2 makes B word/right O3 at literal tick 22 and long zero at 30");
+}
