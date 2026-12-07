@@ -49,3 +49,7 @@ boundaries with eight budgeted large-odd donors. See [H452.md](H452.md).
 **H452 donor recurrence:** the blank-start counted scan reached 10^82
 macro boundaries. The [research notes](H452.md) give the exact observed
 two-/four-word recurrence and its real exceptions. No verdict yet.
+
+**Verified H452 arc:** Lean now proves the exact ordinary D2-to-D4
+transfer under geometric width bounds. The reverse arc and rollovers
+remain open. [Proof and scope](H452.md#the-complete-ordinary-d2-to-d4-arc-is-proved)
