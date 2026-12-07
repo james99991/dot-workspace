@@ -26,6 +26,7 @@ jobs:
           lean +leanprover/lean4:v4.36.0-rc2 --version
           lean +leanprover/lean4:v4.36.0-rc2 bb6/F321.lean | tee lean-audit.log
           lean +leanprover/lean4:v4.36.0-rc2 bb6/H452.lean | tee -a lean-audit.log
+          lean +leanprover/lean4:v4.36.0-rc2 bb6/H452Backward.lean | tee -a lean-audit.log
           if grep -Eq 'sorryAx|ofReduceBool|implemented_by' lean-audit.log; then
             echo "Unexpected proof trust dependency"
             exit 1
