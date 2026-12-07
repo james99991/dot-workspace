@@ -631,3 +631,33 @@ for(let t=1;t<=9;t+=2)for(let w=1;w<=4;w++)for(let j=1;j<=3;j++){
  cClockLongInputChecks++;
 }
 console.log("H452: checked",cClockLongInputChecks,"literal A/F/B/B/C routes to the no-reset C clock");
+
+let olderClockChecks=0, largeWordWriteChecks=0;
+for(let t=1;t<=9;t+=2)for(let b=1;b<=4;b++){
+ const Q=[["Z",2],["W",b]], T=[["W",t],...Q], r=[["W",1],["O",1]];
+ const ancestorRight=[["O",1],["Z",1],...r], ancestorLeft=[["O",1],["W",1],["O",1],...T];
+ const afterAncestor=[F,B,B,C,E,E,A,A,F,B];
+ for(const [q,left,right,path] of [
+  [A,[["O",1],["W",t+1],...Q],[["O",2],["Z",1],...r],[F,B,A]],
+  [B,[["O",2],...T],[["O",1],["W",1],["Z",1],...r],[F,B,A]],
+  [E,[["Z",1],["W",t+2],...Q],r,[C,A,F,B,A]]
+ ]){
+  const tr=replayMacros(q,left,right,path.length+afterAncestor.length);
+  assert.deepEqual(tr.map(s=>s.q),[...path,...afterAncestor]);
+  assert.deepEqual(tr[path.length-1].l,ancestorLeft);
+  assert.deepEqual(tr[path.length-1].r,ancestorRight);
+  assert.deepEqual(tr.at(-1).l.slice(0,6),[["O",3],["W",1],["Z",1],...T]);
+  olderClockChecks++;
+ }
+ const U=[["W",t+2],...Q];
+ for(const d of [1,2,3]){
+  const [a]=replayMacros(B,U,[["O",d]],1);
+  assert.deepEqual(a.l,[["O",1],["Z",d],...U]);
+  largeWordWriteChecks++;
+ }
+ const [a]=replayMacros(E,[["O",2],...U],r,1);
+ assert.deepEqual(a.l,[["O",1],["Z",1],...U]);
+ largeWordWriteChecks++;
+}
+console.log("H452: checked",olderClockChecks,"prepared older clock routes through creation of the naked word");
+console.log("H452: checked",largeWordWriteChecks,"prepared B/E births of the large-odd anchor");

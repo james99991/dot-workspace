@@ -399,6 +399,24 @@ theorem pinnedCNoResetClockNeedsEarlierAWordOne {n : Nat} {s : Config} (h : Macr
 #print axioms pinnedCNoResetClockNeedsBWord
 #print axioms pinnedCNoResetClockNeedsEarlierAWordOne
 
+theorem pinnedCNoResetClockNeedsThreeOlderInputs {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hm : s.mode=.mCL) (k t b : Nat) (L : List (TokL × Nat)) (R : List (TokR × Nat))
+    (hl : s.L=(.O,1)::(.W,0)::(.O,1)::(.W,t)::(.Z,1)::(.W,b)::L)
+    (hr : s.R=(.O,k+1)::R) :
+    ∃ i u a d S, i+a+4=n ∧ MacroAt i u ∧ NoResetOlderInput t b d L S a u ∧
+      pushOR 3 (tailWR d S)=(.O,k+1)::R :=
+  cNoResetClockNeedsThreeOlderInputs h macroReachCanonical macroReachGuarded ho hwide hm k t b L R hl hr
+
+theorem pinnedLargeOddEWordNeedsEarlierBirth {n : Nat} {s : Config} (h : MacroAt n s)
+    (hf : HasLargeOddEWord s.L) :
+    ∃ i < n, ∃ t, MacroAt i t ∧ LargeOddEWordBirth t :=
+  largeOddEWordNeedsEarlierBirth h macroReachCanonical macroReachGuarded hf
+
+#print axioms pinnedCNoResetClockNeedsThreeOlderInputs
+#print axioms pinnedLargeOddEWordNeedsEarlierBirth
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
