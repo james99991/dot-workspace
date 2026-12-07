@@ -689,4 +689,82 @@ theorem authentic_excludes_HF_ray (n k : Nat) :
 
 #print axioms step_d_not_multiple_three
 #print axioms authentic_excludes_HF_ray
+
+/-- Shifted clock coordinates (T,A) = (a+d+4,a+2).
+A Far step equals two virtual zeros; High equals one virtual one. -/
+def bitCoords (s : Nat × Nat) : Int × Int :=
+  ((s.1 : Int) + s.2 + 4, (s.1 : Int) + 2)
+
+def bitStep (b : Bool) (x : Int × Int) : Int × Int :=
+  if b then (x.1+1,2*x.2-x.1) else (x.1+3,2*x.2)
+
+theorem high_is_one_bit (a d : Nat) (hg : d+2 ≤ a) :
+    bitCoords (a-d-2,2*d+3) = bitStep true (bitCoords (a,d)) := by
+  simp only [bitCoords,bitStep,Prod.fst,Prod.snd, if_true, Prod.mk.injEq]
+  simp only [Int.natCast_add, Int.natCast_mul]
+  have hda : d ≤ a := by omega
+  have h2 : 2 ≤ a-d := by omega
+  rw [Int.natCast_sub h2,Int.natCast_sub hda]
+  omega
+
+theorem far_is_two_bits (a d : Nat) (hg : 3*a+1 ≤ d) :
+    bitCoords (4*a+6,d-3*a) = bitStep false (bitStep false (bitCoords (a,d))) := by
+  have ha : 3*a ≤ d := by omega
+  apply Prod.ext
+  · change ((4*a+6 : Nat) : Int) + ((d-3*a : Nat) : Int) + 4 =
+      (a : Int)+d+4+3+3
+    rw [Int.natCast_sub ha]
+    simp only [Int.natCast_add,Int.natCast_mul]
+    omega
+  · change ((4*a+6 : Nat) : Int) + 2 = 2*(2*((a : Int)+2))
+    simp only [Int.natCast_add,Int.natCast_mul]
+    omega
+
+/-- State (T,A,V), with V the weighted accumulator for the consumed prefix.
+The virtual map is affine; its geometry alone is not a guard certificate. -/
+def bitLedgerStep (x : Int × Int × Int) (b : Bool) : Int × Int × Int :=
+  ((bitStep b (x.1,x.2.1)).1, (bitStep b (x.1,x.2.1)).2,
+    2*x.2.2+(if b then x.1 else 0))
+
+theorem bitLedgerStep_mass (x : Int × Int × Int) (b : Bool) :
+    (bitLedgerStep x b).2.1 + (bitLedgerStep x b).2.2 =
+      2*(x.2.1+x.2.2) := by
+  cases b <;> simp [bitLedgerStep,bitStep] <;> omega
+
+/-- Exact telescope: A_n+V_n=2^n(A_0+V_0), for any virtual word. -/
+theorem bitLedger_mass (bs : List Bool) (x : Int × Int × Int) :
+    (bs.foldl bitLedgerStep x).2.1+(bs.foldl bitLedgerStep x).2.2 =
+      (2 : Int)^bs.length*(x.2.1+x.2.2) := by
+  induction bs generalizing x with
+  | nil => simp
+  | cons b bs ih =>
+    simp only [List.foldl_cons, List.length_cons]
+    rw [ih, bitLedgerStep_mass, Int.pow_succ, Int.mul_assoc]
+
+theorem bitLedger_clock (bs : List Bool) (x : Int × Int × Int) :
+    (bs.foldl bitLedgerStep x).1 = x.1+3*(bs.length : Int)-2*((bs.count true : Nat) : Int) := by
+  induction bs generalizing x with
+  | nil => simp
+  | cons b bs ih =>
+    simp only [List.foldl_cons,ih,List.length_cons]
+    cases b <;> simp [bitLedgerStep,bitStep] <;> omega
+
+/-- The gate can be read directly from the weighted bit ledger. -/
+theorem bitLedger_gate (bs : List Bool) (x : Int × Int × Int) :
+    let r := bs.foldl bitLedgerStep x
+    2*r.2.1 = r.1+1 ↔
+      (2 : Int)^(bs.length+1)*(x.2.1+x.2.2) = r.1+1+2*r.2.2 := by
+  dsimp only
+  have hm := bitLedger_mass bs x
+  rw [Int.pow_succ]
+  have h2 : (2 : Int)^bs.length * 2 * (x.2.1+x.2.2) =
+      2*((2 : Int)^bs.length*(x.2.1+x.2.2)) := by ac_rfl
+  rw [h2,← hm]
+  omega
+
+#print axioms bitLedger_gate
+#print axioms high_is_one_bit
+#print axioms far_is_two_bits
+#print axioms bitLedger_mass
+#print axioms bitLedger_clock
 end BB6.F321

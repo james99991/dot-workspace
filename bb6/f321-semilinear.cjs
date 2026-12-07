@@ -77,9 +77,21 @@ function step(a,d) {
 }
 function replayToAnchor(base,ray,k) {
   let [a,d]=add(base,mul(ray.floor+2n*k,ray.dir));
+  let T=a+d+4n,A=a+2n,V=0n,n=0n,ones=0n;
+  const T0=T,A0=A;
   for(const z of ray.word+"M"){
     const [branch,x,y]=step(a,d);
     assert.equal(branch,z);
+    if(z==="H"||z==="F"){
+      for(const b of z==="H"?[1n]:[0n,0n]){
+        V=2n*V+b*T;A=2n*A-b*T;T+=3n-2n*b;n++;ones+=b;
+      }
+      assert.equal(T,x+y+4n);
+      assert.equal(A,x+2n);
+      assert.equal(T,T0+3n*n-2n*ones);
+      assert.equal(A+V,A0<<n);
+      assert.equal(2n*A===T+1n,(A0<<(n+1n))===T+1n+2n*V);
+    }
     [a,d]=[x,y];
   }
   assert.deepEqual([a,d],[ray.anchor+k*ray.stride,ray.phase]);
