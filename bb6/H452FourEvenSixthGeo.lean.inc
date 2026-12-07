@@ -485,3 +485,68 @@ theorem dFourClosedPass6Exact {n : Nat} (f x y g l : Nat) (U : List Nat)
   exact H
 
 #print axioms dFourClosedPass6Exact
+private theorem splitP6Tail (z u v t : Nat) (xs : List Nat) :
+    ∃ (U : List Nat) (g l : Nat), z::u::v::t::xs=U.reverse++[g,l] ∧ U.length=xs.length+2 := by
+  let L := z::u::v::t::xs
+  have H := List.length_reverse (as:=L)
+  cases E : L.reverse with
+  | nil => simp [L,E] at H
+  | cons l S =>
+    cases S with
+    | nil => simp [L,E] at H
+    | cons g U =>
+      have A : L=U.reverse++[g,l] := by
+        have J := congrArg List.reverse E
+        simpa only [List.reverse_reverse,List.reverse_cons,List.append_assoc,List.cons_append,
+          List.nil_append] using J
+      rw [E] at H
+      simp only [L,List.length_cons] at H
+      exact ⟨U,g,l,A,by omega⟩
+
+/-- All six leading D4 sweeps with the same reserve as the fifth
+sweep. The right-charge proof for the sixth sweep has no additional
+premise about the values of the inherited slack words. -/
+theorem dFourClosedPasses16 {n : Nat} (f x y z u v t : Nat) (xs : List Nat)
+    (hf : 26≤f)
+    (h : MacroAt n ⟨.mEL,(.O,2)::
+      (.W,256*arcPow (v::t::xs)+2*(f*4^(y::z::u::v::t::xs).length+x))::(.Z,1)::
+      passWidthStack (geoWidths (4+2*f) (y::z::u::v::t::xs)) passBase,
+      [(.W,1),(.O,1),(.W,8192*arcPow (v::t::xs)-27),(.O,1),(.W,97),(.O,1),
+        (.W,65536*arcPow (v::t::xs)-31),(.O,1),(.W,129)]⟩) :
+    MacroAt (n+(7560*(65536*arcPow xs)+36*xs.length+302338))
+      ⟨.mBR,passWidthStack
+        ((16777216*arcPow xs-185439)::231937::(2097152*arcPow xs-34803)::
+          (655360*arcPow xs-317)::(32768*arcPow xs-25)::geoWidths (2*f-20) ((x+1)::y::z::u::v::t::xs))
+        passBase,[(.O,0)]⟩ := by
+  obtain ⟨U,g,l,E,L⟩ := splitP6Tail z u v t xs
+  have NU : U≠[] := by intro I; rw [I] at L; simp at L
+  let P := arcPow xs
+  let F := f-8
+  have G : arcPow U=16*P := by
+    change 4^U.length=16*P
+    rw [L,Nat.pow_add,show 4^2=16 by decide,Nat.mul_comm]
+    rfl
+  have H := dFourClosedPasses15 f x y z u v t xs hf h
+  have H0 : MacroAt (n+(2952*(65536*P)+30*xs.length+3640138))
+    ⟨.mBR,passWidthStack
+      ((262144*arcPow U+185577)::(196608*arcPow U-46393)::(16384*arcPow U-3863)::
+        (45056*arcPow U-319)::(3072*arcPow U-25)::geoWidths (2*F) (((x+1)::y::U.reverse)++[g,l]))
+      passBase,[(.O,0)]⟩ := by
+    rw [G,←Nat.mul_assoc 262144,←Nat.mul_assoc 196608,←Nat.mul_assoc 16384,←Nat.mul_assoc 45056,←Nat.mul_assoc 3072,
+      show 2*F=2*f-16 by dsimp [F]; omega]
+    simpa only [List.cons_append,←E] using H
+  have N := dFourClosedPass6Exact F (x+1) y g l U (by dsimp [F]; omega) NU H0
+  rw [G,L,←Nat.mul_assoc 4096,
+    ←Nat.mul_assoc 1048576,←Nat.mul_assoc 131072,←Nat.mul_assoc 40960,←Nat.mul_assoc 2048,
+    show 2*F-4=2*f-20 by dsimp [F]; omega] at N
+  have K : n+(2952*(65536*P)+30*xs.length+3640138)+
+    (4608*(65536*P)+6*(xs.length+2+5)-3337842)=
+      n+(7560*(65536*P)+36*xs.length+302338) := by
+    have B : 1≤P := arcPow_pos xs
+    rw [←Nat.mul_assoc 2952,←Nat.mul_assoc 4608,←Nat.mul_assoc 7560]
+    omega
+  rw [K] at N
+  simpa only [P,List.nil_append,List.cons_append,←E,show 1048576*16=16777216 by decide,
+    show 131072*16=2097152 by decide,show 40960*16=655360 by decide,show 2048*16=32768 by decide] using N
+
+#print axioms dFourClosedPasses16

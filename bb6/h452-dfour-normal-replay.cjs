@@ -317,3 +317,37 @@ for(const h of [7,8,11,15,28]){
  assert.deepEqual([out.q,out.l,out.r],[expected.q,expected.l,expected.r]);prefix6++;
 }
 console.log("H452: checked all first six ordinary sweeps jointly at "+prefix6+" scales");
+let seventhGuard=0;
+for(const h of [6,8,10,14,24])for(const offset of [2n,101n]){
+ const N=4n**BigInt(h+1),k=h-4,P=4n**BigInt(k);
+ const ws=[(1039n*N/8n-775823n)/3n+2n*offset,
+    ...Array.from({length:h-2},(_,j)=>5n*N/(2n*4n**BigInt(j+2))+2n*offset),2n];
+ const packet=[64n*N+2783242n,240n*N-881248n,28n*N-34800n,9n*N-316n,N/4n-24n,
+    ...ws.map((w,j)=>w-(j===h-1?0n:7n*N/(4n*4n**BigInt(j+1)))+(j===0?3n:0n))];
+ const [a,p,q,...peel]=packet.slice(0,-1).map(w=>(w-4n)/2n),side=[p,q,...peel];
+ const seed0=[2n*a+1n,9n],v=side.slice(0,-2).reverse().map((w,j)=>2n*w+1n-(48n*4n**BigInt(j)-2n));
+ checkClock(seed0,48n*N-2n);
+ for(let j=0;j<peel.length;j++)assert(2n*side[j]>=48n*4n**BigInt(peel.length-j-1)-2n);
+ const src=[...v,...rightSweep(seed0,48n*N-2n)], U=src.slice(0,k), V=src.slice(k);
+ assert.equal(V.length,7);
+ U.forEach((v,j)=>{assert.equal(v%2n,1n);assert(v>=16n*4n**BigInt(j)+1n);});
+ const charge=16n*(P-1n);
+ checkClock(V,charge);
+ let head=(2n*side.at(-2)+1n-10n-5n)/2n,qleft=2n*side.at(-1)-2n,T=[],prefix=U;
+ while(prefix.length){
+  const c=prefix[0];T=[(qleft-2n)/2n,...T];qleft=2n*head;head=(c-17n)/2n;
+  prefix=prefix.slice(1).map((w,j)=>w-48n*4n**BigInt(j));
+ }
+ const late=rightSweep(V,charge);
+ assert.deepEqual(late.slice(1),[39n,8n*N-61n,24n*N-33777n,224n*N-877153n,2799625n,256n*N-65535n]);
+ const pt=(late[0]-39n)/2n-7252n-(122n*N-767210n)/6n-4n-(N-8700n), b0=head-62n,a0=(qleft-2n)/2n;
+ assert(pt>=0n&&b0>=0n&&a0>=0n);
+ const provePacket={q:1,l:[O(3n),W(2n*head+6n),O(2n),W(qleft+3n),...oddTail(T)],r:relayFeed(late.map(w=>w+1n))};
+ const times=(3456n*N-BigInt(h)+44n)+(72n*4n**7n*(P-1n)-11n*BigInt(k));
+ const got=reach(bPack(packet),times).s;
+ assert.deepEqual([got.q,got.l,got.r],[provePacket.q,provePacket.l,provePacket.r]);
+ const end=reach(got,16128n*N+18n*BigInt(k)+88025330n).s;
+ const expected=bPack([1152n*N+4824760n,2n*pt+4n,2n*b0+126n,2n*a0+4n,...T.map(x=>2n*x+4n),2n]);
+ assert.deepEqual([end.q,end.l,end.r],[expected.q,expected.l,expected.r]);seventhGuard++;
+}
+console.log("H452: checked seventh-restart charge and exact W8-lane input on "+seventhGuard+" geometric packets");
