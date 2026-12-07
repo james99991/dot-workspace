@@ -854,3 +854,55 @@ for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
  preparedCEntryChecks++;
 }
 console.log("H452: checked",eOneWordResetChecks,"prepared W1/Z1/W resets and",preparedCEntryChecks,"locally possible but blank-unreachable C entries");
+
+let aOneZeroKeyBChecks=0, aOneZeroKeyEChecks=0;
+for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
+ const r=[["W",w],["O",d]], head=[["Z",1],["W",1],["Z",1],...r];
+ const goal=[["O",1],...head];
+ const one=replayMacros(F,[["O",1],["W",2]],[["Z",1],...goal],2);
+ const three=replayMacros(F,[["O",3],["W",2]],head,2);
+ for(const route of [one,three]){
+   assert.deepEqual(route.map(x=>x.q),[B,A]);
+   assert.deepEqual(route[0].r,[["O",1],["Z",1],...goal]);
+   assert.deepEqual(route[1].r,goal);
+   aOneZeroKeyBChecks++;
+ }
+ const e=replayMacros(E,[["O",1],["W",1],["O",1],["Z",d+1],["W",2]],r,2);
+ assert.deepEqual(e.map(x=>x.q),[E,A]);
+ assert.deepEqual(e[0].r,[["W",1],["Z",1],...r]);
+ assert.deepEqual(e[1].r,goal);
+ aOneZeroKeyEChecks++;
+}
+console.log("H452: checked",aOneZeroKeyBChecks,"prepared F/B routes and",aOneZeroKeyEChecks,"prepared E reset routes to the O1/Z1/W1/Z1/W A head");
+let aOneZeroKeyECChecks=0;
+for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
+ const r=[["W",w],["O",d]], head=[["Z",1],["W",1],["Z",1],...r];
+ const goal=[["O",1],...head];
+ const route=replayMacros(E,[["O",1],["W",1],["O",1],["Z",1],["W",2]],r,3);
+ assert.deepEqual(route.map(x=>x.q),[E,C,A]);
+ assert.deepEqual(route[0].r,[["W",1],["Z",1],...r]);
+ assert.deepEqual(route[1].r,goal);
+ assert.deepEqual(route[2].r,goal);
+ aOneZeroKeyECChecks++;
+}
+console.log("H452: checked",aOneZeroKeyECChecks,"prepared E reset routes through C to the O1/Z1/W1/Z1/W A head");
+let aOneZeroKeyECEmptyChecks=0;
+for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
+ const r=[["W",w],["O",d]], goal=[["O",1],["Z",1],["W",1],["Z",1],...r];
+ const route=replayMacros(E,[["O",1],["W",1],["O",1]],r,3);
+ assert.deepEqual(route.map(x=>x.q),[E,C,A]);
+ assert.deepEqual(route[1].l,[]);
+ assert.deepEqual(route[2].r,goal);
+ aOneZeroKeyECEmptyChecks++;
+}
+console.log("H452: checked",aOneZeroKeyECEmptyChecks,"prepared E reset routes through left-empty C to the O1/Z1/W1/Z1/W A head");
+let aZeroKeyChecks=0;
+for(let w=1;w<=4;w++)for(let d=1;d<=3;d++){
+ const goal=[["Z",1],["W",1],["Z",1],["W",w],["O",d]];
+ const as=replayMacros(A,[["O",1]],[["W",2],...goal],1);
+ const bs=replayMacros(B,[],[["O",2],["W",1],...goal],1);
+ for(const [a] of [as,bs]){
+  assert.equal(a.q,A); assert.deepEqual(a.r,goal); aZeroKeyChecks++;
+ }
+}
+console.log("H452: checked",aZeroKeyChecks,"prepared right-word sweeps to the Z1/W1/Z1/W A head");

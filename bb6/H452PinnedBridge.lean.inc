@@ -547,6 +547,44 @@ theorem pinnedEOneWordZeroNeedsReset {n : Nat} {s : Config} (h : MacroAt n s)
 
 #print axioms pinnedEOneWordZeroNeedsReset
 
+theorem pinnedAOneZeroKeyNeedsFOrEReset {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hm : s.mode=.mAR) (w : Nat) (R : List (TokR × Nat))
+    (hr : s.R=(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R) :
+    (∃ i L, i+2=n ∧
+       (MacroAt i ⟨.mFL,(.O,0)::L,(.Z,0)::(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R⟩ ∨
+        MacroAt i ⟨.mFL,(.O,2)::L,(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R⟩)) ∨
+    (∃ i z L, i+2=n ∧ MacroAt i
+      ⟨.mEL,(.O,0)::(.W,0)::(.O,0)::(.Z,z+1)::L,(.W,w)::R⟩) ∨
+    (∃ i L, i+3=n ∧ MacroAt i
+      ⟨.mEL,(.O,0)::(.W,0)::(.O,0)::L,(.W,w)::R⟩ ∧
+        (L=[] ∨ ∃ T, L=(.Z,0)::T)) :=
+  aOneZeroKeyNeedsFOrEReset h macroReachCanonical macroReachGuarded ho hm w R hr
+
+#print axioms pinnedAOneZeroKeyNeedsFOrEReset
+
+theorem pinnedAOneZeroKeyNeedsFBeforeCWordFrontier {n : Nat} {s : Config} (h : MacroAt n s)
+    (ho : NoAShortObstructionBefore n)
+    (hpair : MacroPrefixAvoids n (fun u => HasPairObstruction u.L))
+    (hwide : MacroPrefixAvoids n (fun u => HasWideZeroWord u.L))
+    (hC : MacroPrefixAvoids n CWordSupportFrontier)
+    (hm : s.mode=.mAR) (w : Nat) (R : List (TokR × Nat))
+    (hr : s.R=(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R) :
+    ∃ i L, i+2=n ∧
+       (MacroAt i ⟨.mFL,(.O,0)::L,(.Z,0)::(.O,0)::(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R⟩ ∨
+        MacroAt i ⟨.mFL,(.O,2)::L,(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R⟩) :=
+  aOneZeroKeyNeedsFBeforeCWordFrontier h macroReachCanonical macroReachGuarded ho hpair hwide hC hm w R hr
+
+#print axioms pinnedAOneZeroKeyNeedsFBeforeCWordFrontier
+
+theorem pinnedAZeroKeyNeedsWordSweep {n : Nat} {s : Config} (h : MacroAt n s)
+    (hm : s.mode=.mAR) (w : Nat) (R : List (TokR × Nat))
+    (hr : s.R=(.Z,0)::(.W,0)::(.Z,0)::(.W,w)::R) :
+    ∃ i p, i+1=n ∧ MacroAt i p ∧ AZeroKeyInput w R p :=
+  aZeroKeyNeedsWordSweep h macroReachCanonical macroReachGuarded hm w R hr
+
+#print axioms pinnedAZeroKeyNeedsWordSweep
+
 #print axioms pinnedReachableCLeft
 #print axioms pinnedNoBadBZeroWrite
 #print axioms literalHaltIffReachableCSweep
