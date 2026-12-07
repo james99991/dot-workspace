@@ -460,3 +460,91 @@ theorem p7GeoSeedRight (f x g l : Nat) (U : List Nat) (HP : 16≤arcPow U) (HF :
   rfl
 
 #print axioms p7GeoSeedRight
+/-- The factor-four affine coordinates of successive lifted words. -/
+def p7AffineHeads (m : Nat) : List Nat → List Nat
+  | [] => []
+  | s::U => (m+s)::p7AffineHeads (4*m) U
+
+@[simp] theorem p7AffineHeads_length (m : Nat) (A : List Nat) :
+    (p7AffineHeads m A).length=A.length := by
+  induction A generalizing m with
+  | nil => rfl
+  | cons s A ih => simp [p7AffineHeads,ih]
+
+def p7CarryPack (p q : Nat) (T : List Nat) : List Nat → List (TokL × Nat)
+  | [] => (.O,2)::(.W,2*p+5)::(.O,1)::(.W,2*q+4)::phase6OddSuffix T
+  | s::U => p7CarryPack s (p-1) (q::T) U
+
+/-- The left history is independent of the spent right clocks:
+    it is a rotation through the affine lifted-head list. -/
+theorem p7TallLeftAffine (m p q : Nat) (U T : List Nat) (HP : 1≤p) (HM : 1≤m) :
+    p6TallChainLeft U.length p (2*q+2) (phase6OddSuffix T) (p6GeoFeedPrefix (m+8) U) =
+      p7CarryPack p q T (p7AffineHeads m U) := by
+  induction U generalizing m p q T with
+  | nil => rfl
+  | cons s U ih =>
+    have E : (2*(m+8+s)+1-17)/2=m+s := by omega
+    have G : p6PrefixDebit 48 (p6GeoFeedPrefix (4*(m+8)) U)=p6GeoFeedPrefix (4*m+8) U := by
+      exact (p6FeedPrefixDebitTwice (4*(m+8)) 24 U (by omega)).trans
+        (congrArg (fun x => p6GeoFeedPrefix x U) (by omega))
+    simp only [List.length_cons,p6TallChainLeft,p6GeoFeedPrefix,p7AffineHeads,p7CarryPack]
+    rw [E,G,show 2*p=2*(p-1)+2 by omega]
+    exact ih (4*m) (m+s) (p-1) (q::T) (by omega) (by omega)
+
+private theorem p7AffineHeadsAppend (m : Nat) (A B : List Nat) :
+    p7AffineHeads m (A++B)=p7AffineHeads m A++p7AffineHeads (m*4^A.length) B := by
+  induction A generalizing m with
+  | nil => simp [p7AffineHeads]
+  | cons x A ih =>
+    simp only [List.cons_append,p7AffineHeads,List.length_cons,Nat.pow_succ,ih]
+    rw [show 4*m*4^A.length=m*(4^A.length*4) by ac_rfl]
+
+/-- At least two lifts: the last two surviving prefix widths determine
+    the leading even/odd pair, and all earlier widths form the odd tail. -/
+theorem p7CarryLastTwo (p q : Nat) (T A : List Nat) (x y : Nat) :
+    p7CarryPack p q T (A++[x,y]) =
+      (.O,2)::(.W,2*y+5)::(.O,1)::(.W,2*(x-1)+4)::
+        phase6OddSuffix ((A.map (·-1)).reverse++[p-1,q]++T) := by
+  induction A generalizing p q T with
+  | nil => rfl
+  | cons a A ih =>
+    simp only [List.cons_append,p7CarryPack]
+    rw [ih]
+    simp only [List.map_cons,List.reverse_cons,List.append_assoc,List.cons_append,List.nil_append]
+
+#print axioms p7TallLeftAffine
+#print axioms p7CarryLastTwo
+private theorem p7HistoryToRecharge (T : List Nat) :
+    phase6OddSuffix T=(.Z,0)::rechargeRelaysTail (T.map (·+1)) := by
+  induction T with
+  | nil => rfl
+  | cons a T ih =>
+    change (.Z,0)::(.W,0)::(.Z,0)::(.W,2*a+2)::phase6OddSuffix T =
+      (.Z,0)::(.W,0)::rechargeRelays (a+1) (T.map (·+1))
+    rw [rechargeRelays_unfold,←ih,show 2*(a+1)=2*a+2 by omega]
+
+/-- Normalize the left side of the W40 connector, including the
+    exact recharge-history coordinates, after the last two lifts. -/
+theorem p7GeoLeftMatchesThin (V p0 m p q s t : Nat) (A T : List Nat)
+    (HP : 1≤p) (HM : 1≤m)
+    (H : 62≤4*(m*4^A.length)+t) :
+    let a := m*4^A.length+s-1
+    let b := 4*(m*4^A.length)+t-62
+    let xs := (((p7AffineHeads m A).map (·-1)).reverse++[p-1,q]++T).map (·+1)
+    p6TallChainLeft (A++[s,t]).length p (2*q+2) (phase6OddSuffix T)
+        (p6GeoFeedPrefix (m+8) (A++[s,t])) =
+      (phase7GeometricThin V p0 b a xs).L := by
+  let x := m*4^A.length+s
+  let y := 4*(m*4^A.length)+t
+  let a := x-1
+  let b := y-62
+  let T0 := ((p7AffineHeads m A).map (·-1)).reverse++[p-1,q]++T
+  change _ = (phase7GeometricThin V p0 b a (T0.map (·+1))).L
+  rw [p7TallLeftAffine m p q _ T HP HM,p7AffineHeadsAppend]
+  change p7CarryPack p q T (p7AffineHeads m A++[x,y])=_
+  rw [p7CarryLastTwo,p7HistoryToRecharge]
+  have E : 2*y+5=2*(b+48)+33 := by dsimp [b]; omega
+  rw [E]
+  rfl
+
+#print axioms p7GeoLeftMatchesThin
