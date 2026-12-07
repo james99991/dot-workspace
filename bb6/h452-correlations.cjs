@@ -1081,3 +1081,23 @@ require("./h452-right-three-grid.cjs");
  assert.deepEqual(bad[352].l.slice(0,3),[["O",1],["Z",2],["W",39]]);
  console.log("H452: four literal even-clock recoveries; three even tail blocks instead expose X at tick 3935");
 }
+
+{
+ const original=[["W",39],["Z",2],["W",2],["O",2]];
+ const donors=[
+  [8552059,E,[["O",3],...original],[["W",2],["O",2],["W",102],["O",2],["W",98],["O",2],["W",994],["O",2],["W",130]]],
+  [9184507,A,[["O",1],["W",40],...original.slice(1)],[["O",1],["Z",1],["W",101],["O",2],["W",90],["O",2],["W",962],["O",2],["W",258]]],
+ ];
+ for(const [t,q,l,r] of donors){
+  const literal=exec(A,[],t);
+  assert.equal(literal.q,q);
+  assert.equal(literal.t,t);
+  assert.deepEqual(literal.ones,physical({q,l,r}));
+ }
+ const prepared=replayMacros(E,[["O",3],...original],
+    [["W",2],["O",2],["W",4],["O",2],["W",6],["O",2],["W",6],["O",2],["W",4]],782);
+ assert.equal(prepared.reduce((sum,c)=>sum+c.k,0),14713);
+ assert.equal(prepared.at(-1).q,E);
+ assert.deepEqual(prepared.at(-1).l,[["Z",1],["O",1],...original]);
+ console.log("H452: literal four-block blank recovery confirms 8552059→9184507; the smaller prepared clock exposes X at 14713");
+}
