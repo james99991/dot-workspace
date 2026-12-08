@@ -51,6 +51,8 @@ for(const idx of [2,12,21,30,39]){
      const frameR=widths=>[["O",1n],["Z",1n],["O",1n],
        ...widths.flatMap((w,i)=>i===0?[["W",w]]:[["O",2n],["W",w]])];
      const rail=a.r.filter(([kind])=>kind==="W").map(([,v])=>v);
+     const markIndex=(i-3)/2, oldTail=rail.slice(markIndex+1);
+     const swept=4n*(rail[markIndex]-2n);
      let index=(i-3)/2,left=a.l,descent=0n, digits=[];
      while(index>0){
       const pow=4n**BigInt(index), debt=rail[index],
@@ -68,6 +70,10 @@ for(const idx of [2,12,21,30,39]){
       }
       rail.pop(); index--;
      }
+     A.equal(oldTail.length,354);
+     A.deepEqual(rail.slice(1),oldTail.map((v,k)=>
+       v+(k===oldTail.length-1?1n:-1n)*swept*4n**BigInt(k)));
+     A.equal(descent+5n*BigInt(digits.length-13)+457503216n*4n**354n,384n*n+1n);
      A.equal(rail[0],2n); A.equal(digits.at(-1),2);
      A.equal(left[1][1]%2n,0n);
      let counted=a, rem=descent, kc=0;
@@ -76,10 +82,12 @@ for(const idx of [2,12,21,30,39]){
       counted=x??step(counted); A(counted);
       rem-=x?.ms??1n; A(rem>=0n); kc++;
      }
+     A.equal(kc,15*digits.length+106);
      A.deepEqual([counted.q,counted.l,counted.r],[1,left,frameR(rail)]);
      for(let q=0;q<14;q++)counted=step(counted);
      const reentryL=[["O",3n],["W",rail[1]],["O",2n],["W",2n],["O",2n],...left.slice(1)];
      A.deepEqual([counted.q,counted.l,counted.r],[1,reentryL,frameR(rail.slice(2))]);
+     A.equal(skip(counted)?.ms,72n*4n**352n-19n);
      ex.audit={descent:fmt(descent,n),descCalls:kc,digits:digits.length,terminalDigit:digits.at(-1),
        leafWidth:rail[0],reentryTall:!!skip(counted)};
      show(ex);

@@ -58,3 +58,17 @@ Pass packet ledgers to `node bb6/h452-later-depletion-audit.cjs` to
 check the fuller formulas in subsequent specimens. Neither the cut
 formula nor the later rejoin after the paying B core is proved uniformly
 by these replay checks.
+
+The marked rail charges the right tail exactly one sweep with debit
+four times its stored-width loss. Thus both families' right packets at
+the W2 leaf can be computed without building any intermediate tape.
+For the later buried phase the tail has 354 words. With j high digits
+(the total descent has j+13 digits), its conditional macro duration t
+satisfies
+`t + 5j + 457503216·4^354 = 384N + 1`.
+After the 14-macro reentry, the next whole B core has duration
+`72·4^352−19` and the proof gives its exact output packet.
+The four completed counted comparisons (scales 2^784, 2^2298,
+2^3490, 2^4682) match the cut, the full descent, this clock, and the
+paying reentry. Deriving these exact first-cut frames from all authentic
+donors and analyzing the left-hand unwind are still separate obligations.

@@ -219,6 +219,84 @@ theorem dTwoLaterBuriedLeafDigits (m w : Nat)
 #print axioms dTwoLaterBuriedLeafDigits
 end
 
+section
+private theorem leafClockSweepZero (V : List Nat) : clockSweep 0 V=V := by
+  induction V with
+  | nil => rfl
+  | cons c V ih => cases V <;> simp [clockSweep,ih]
+private theorem leafPrefixLength (j : Nat) (A : List Nat) :
+    (sweepOlderPrefix j A).length=A.length := by
+  induction A generalizing j with
+  | nil => rfl
+  | cons a A ih => simp only [sweepOlderPrefix,List.length_cons,ih]
+
+private theorem dTwoRailDigitFacts (m w : Nat) (O : w%2=1) :
+    let d := agedNextDigit (m+1) w*4^(m+1)
+    d≤w ∧ (w-d)%2=1 := by
+  let k := agedNextDigit (m+1) w
+  let P := 4^(m+1)
+  have PE : P%2=0 := by
+    dsimp [P]
+    rw [Nat.pow_succ]
+    omega
+  have K : k*P≤w := by
+    dsimp [k,agedNextDigit,P]
+    split
+    · omega
+    · split
+      · omega
+      · split <;> omega
+  have KE : (k*P)%2=0 := by rw [Nat.mul_mod,PE,Nat.mul_zero]
+  exact ⟨K,by change (w-k*P)%2=1; omega⟩
+
+/-- All of the right tail's debits from a marked-rail descent are
+one clock sweep. Its debit is four times the exact width the marked
+rail lost. This works independently of the shape or values on the left. -/
+theorem dTwoAgedLeafTailSweep (A : List Nat) (a w : Nat) (R : List Nat)
+    (T : List (TokL × Nat)) (O : w%2=1) :
+    (agedLeafData A.length a w A R T).2.1 =
+      clockSweep (4*(w-(agedTallDigits A.length w).2)) R ∧
+    (agedTallDigits A.length w).2≤w := by
+  generalize EL : A.length=m
+  induction m generalizing A a w R T with
+  | zero =>
+    cases A with
+    | nil => simp [agedLeafData,agedTallDigits,leafClockSweepZero]
+    | cons h A => simp at EL
+  | succ m ih =>
+    cases A with
+    | nil => simp at EL
+    | cons c A =>
+      have EA : A.length=m := by simpa using EL
+      let k := agedNextDigit (m+1) w
+      let d := k*4^(m+1)
+      let T' := tallChildSuffix a T k
+      let A' := sweepOlderPrefix (4*k) A
+      let w' := w-d
+      have L : A'.length=m := (leafPrefixLength _ _).trans EA
+      have D : (4*k)*4^m=d := by dsimp [d]; rw [Nat.pow_succ]; ac_rfl
+      obtain ⟨DK,OD⟩ := dTwoRailDigitFacts m w O
+      change d≤w at DK
+      change w'%2=1 at OD
+      have J : (agedTallDigits (m+1) w).2=(agedTallDigits m w').2 := rfl
+      have H := ih A' (2*((c-5)/2)+3-k) w' (clockSweep (4*d) R) T' OD L
+      have H' : (agedLeafData (m+1) a w (c::A) R T).2.1 =
+          (agedLeafData m (2*((c-5)/2)+3-k) w' A' (clockSweep (4*d) R) T').2.1 := by
+        simp only [agedLeafData]; change _ = _; rw [D]
+      rw [J,H',H.1,clockSweep_add]
+      have B : (agedTallDigits m w').2≤w' := H.2
+      have E : 4*(w'-(agedTallDigits m w').2)+4*d=4*(w-(agedTallDigits m w').2) := by
+        dsimp only [w'] at B ⊢
+        omega
+      constructor
+      · congr 2
+        omega
+      · dsimp only [w'] at B
+        omega
+
+#print axioms dTwoAgedLeafTailSweep
+end
+
 /-- Conditional machine-level reduction of a failed tall core.
 The same exit leaf applies to any underfunded width whose stored
 residue is 9 mod 16. Only one rail may be unpaid. -/
@@ -228,12 +306,15 @@ theorem bTallResidueNineReachLeaf {n : Nat} (a w m : Nat) (A R : List Nat)
     (V : ClockBudget 4 (A++(4*4^A.length+1)::R))
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,oddRelayFeed (A++w::R)⟩) :
     ∃ b c S U, b%2=1 ∧ S.length=R.length ∧ S≠[] ∧ ClockBudget 4 (5::S) ∧
+      S=clockSweep (4*(w-1)) R ∧
       MacroAt (n+agedDescentTime R.length (agedTallDigits A.length w).1)
         ⟨.mBR,(.O,2)::(.W,b+2)::(.O,1)::(.W,0)::(.Z,0)::(.W,c)::U,oddRelayFeed (1::S)⟩ := by
   obtain ⟨F,ds,D⟩ := dTwoShallowLeafDigits m w Bound M
   rw [←L] at F D
-  obtain ⟨b,S,U,LS,NS,B,Odd,_Z,Path,_Data,At⟩ :=
+  obtain ⟨b,S,U,LS,NS,B,Odd,_Z,Path,Data,At⟩ :=
     bTallAgedDescent a w A R T NR (by omega) V H
+  have TailSweep := (dTwoAgedLeafTailSweep A a w R T (by omega)).1
+  rw [Data,F] at TailSweep
   rw [D,List.foldl_append] at Odd
   have Odd' : b%2=1 := by simpa using Odd
   rw [D] at Path
@@ -242,7 +323,7 @@ theorem bTallResidueNineReachLeaf {n : Nat} (a w m : Nat) (A R : List Nat)
   | cons c z k X Tail =>
     cases Tail
     rw [F] at At
-    exact ⟨2*z+3-2,c,S,X,Odd',LS,NS,B,At⟩
+    exact ⟨2*z+3-2,c,S,X,Odd',LS,NS,B,TailSweep,At⟩
 
 
 theorem bTallResidueNineReachPaying {n : Nat} (a w m : Nat) (A R : List Nat)
@@ -251,10 +332,11 @@ theorem bTallResidueNineReachPaying {n : Nat} (a w m : Nat) (A R : List Nat)
     (V : ClockBudget 4 (A++(4*4^A.length+1)::R))
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,oddRelayFeed (A++w::R)⟩) :
     ∃ b p c U S, 17≤p ∧ S.length+1=R.length ∧ ClockBudget 4 S ∧
+      clockSweep (4*(w-1)) R=p::S ∧
       MacroAt (n+agedDescentTime R.length (agedTallDigits A.length w).1+14)
         ⟨.mBR,(.O,2)::(.W,p)::(.O,1)::(.W,1)::(.O,1)::(.W,b+2)::
           (.O,1)::(.W,0)::(.Z,0)::(.W,c)::U,oddRelayFeed S⟩ := by
-  obtain ⟨b,c,S,U,_Odd,LS,_NS,B,At⟩ :=
+  obtain ⟨b,c,S,U,_Odd,LS,_NS,B,TailSweep,At⟩ :=
     bTallResidueNineReachLeaf a w m A R T L (by intro Z; simp [Z] at LR) Bound M V H
   cases S with
   | nil => simp at LS; omega
@@ -268,7 +350,7 @@ theorem bTallResidueNineReachPaying {n : Nat} (a w m : Nat) (A R : List Nat)
       have Q : q%2=1 := by cases S <;> first | exact B64 | exact B64.1
       have Ep : 2*((p-3)/2)+3=p := by omega
       have Eq : 2*(q/2)+1=q := by omega
-      refine ⟨b,p,c,U,q::S,P.2,by simpa using LS,clockBudgetMono (by decide : 4≤64) _ B64,?_⟩
+      refine ⟨b,p,c,U,q::S,P.2,by simpa using LS,clockBudgetMono (by decide : 4≤64) _ B64,TailSweep.symm,?_⟩
       have K := bTallTwoWordReentry b ((p-3)/2) (q/2) ((.O,1)::(.W,0)::(.Z,0)::(.W,c)::U)
         (corePack S) (by simpa only [Ep,Eq,oddRelayFeed,corePack] using At)
       simpa only [Ep,Eq,oddRelayFeed] using K
@@ -324,4 +406,88 @@ theorem dTwoLaterBuriedRepeatedTime (r j : Nat) (tail : List Nat) :
     rw [M]
     omega
 #print axioms dTwoLaterBuriedRepeatedTime
+end
+section
+set_option maxHeartbeats 0
+private def laterBuriedFloor : List Nat := [0,3,3,1,0,1,2,0,0,0,3,0,2]
+
+private def leafDigitValue : List Nat → Nat
+  | [] => 0
+  | k::ks => k*4^ks.length+leafDigitValue ks
+
+private theorem leafClockWeighted (r : Nat) (ks : List Nat) :
+    agedDescentTime r ks+19*ks.sum =
+      72*4^r*leafDigitValue ks+(ks.map tallChildOffset).sum := by
+  induction ks with
+  | nil => simp [agedDescentTime,leafDigitValue]
+  | cons k ks ih =>
+    have E := congrArg (fun x : Nat => k*x) (coreCount_formula (ks.length+r))
+    simp only [Nat.mul_add] at E
+    simp only [agedDescentTime,List.sum_cons,List.map_cons,leafDigitValue,Nat.mul_add]
+    calc
+      _ = (k*coreCount (ks.length+r)+k*19)+(agedDescentTime r ks+19*ks.sum)+tallChildOffset k := by ac_rfl
+      _ = _ := by
+        rw [E,ih,Nat.pow_add]
+        ac_rfl
+
+private theorem laterBuriedFloorClock (r : Nat) :
+    agedDescentTime r laterBuriedFloor = 1153109520*4^r+1 := by
+  have E := leafClockWeighted r laterBuriedFloor
+  change agedDescentTime r laterBuriedFloor+285 = 72*4^r*16015410+286 at E
+  have K : 72*4^r*16015410=1153109520*4^r := by omega
+  rw [K] at E
+  omega
+
+/-- Exact location of the W2 leaf in macro time, once the later
+buried phase has reached its failed tall core. The signed constant is
+kept on the other side of the equation. -/
+theorem dTwoLaterBuriedDescentClock (r j : Nat) :
+    agedDescentTime r (agedTallDigits (j+13) ((4^(j+14)-76250530)/3-1)).1+
+      5*j+457503216*4^r = 24*4^(r+13+j)+1 := by
+  rw [dTwoLaterBuriedRepeatedDigit]
+  change agedDescentTime r (List.replicate j 1++laterBuriedFloor)+
+      5*j+457503216*4^r = 24*4^(r+13+j)+1
+  have H := dTwoLaterBuriedRepeatedTime r j laterBuriedFloor
+  rw [laterBuriedFloorClock] at H
+  change _+24*4^(r+13)=24*4^(r+13+j)+(1153109520*4^r+1) at H
+  rw [Nat.pow_add 4 r 13,show (4:Nat)^13=67108864 by decide,
+    show ∀ v : Nat, 24*(v*67108864)=1610612736*v by intro v; omega] at H
+  omega
+
+#print axioms dTwoLaterBuriedDescentClock
+end
+section
+/-- Having completed the W2 reentry, the next whole B core pays.
+Its duration depends only on the number of words originally after
+the mark, not on the scale or the widths on the left. -/
+theorem bTallResidueNineAcrossPaying {n : Nat} (a w m : Nat) (A R : List Nat)
+    (T : List (TokL × Nat)) (L : A.length=m+1) (LR : 2≤R.length)
+    (Bound : w≤4^(m+2)) (M : w%16=9)
+    (V : ClockBudget 4 (A++(4*4^A.length+1)::R))
+    (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,oddRelayFeed (A++w::R)⟩) :
+    let start := n+agedDescentTime R.length (agedTallDigits A.length w).1+14
+    let time := coreCount (R.length-2)
+    ∃ b p c U S v Zs, 17≤p ∧
+      clockSweep (4*(w-1)) R=p::S ∧ clockSweep 4 S=v::Zs ∧
+      (let left := (.O,1)::(.W,1)::(.O,1)::(.W,b+2)::
+                    (.O,1)::(.W,0)::(.Z,0)::(.W,c)::U
+       MacroAt (start+time) ⟨.mBR,(.O,1)::(.W,p-1)::left,(.W,v+1)::corePack Zs⟩ ∧
+       CoreShield left start time ∧ CoreNoEThree start time) := by
+  obtain ⟨b,p,c,U,S,P,LS,BS,Sweep,At⟩ :=
+    bTallResidueNineReachPaying a w m A R T L LR Bound M V H
+  cases S with
+  | nil => exact False.elim BS
+  | cons s S =>
+    obtain ⟨v,Zs,E,plan⟩ := corePlanOfBudget s S BS
+    have Len : S.length=R.length-2 := by simp at LS; omega
+    let left := (.O,1)::(.W,1)::(.O,1)::(.W,b+2)::(.O,1)::(.W,0)::(.Z,0)::(.W,c)::U
+    let start := n+agedDescentTime R.length (agedTallDigits A.length w).1+14
+    have In : MacroAt start ⟨.mBR,(.O,2)::(.W,(p-2)+2)::left,oddRelayFeed (s::S)⟩ := by
+      simpa only [left,start,show p-2+2=p by omega] using At
+    have Run := plan.runWithNoEThree (p-2) start left In
+    refine ⟨b,p,c,U,s::S,v,Zs,P,Sweep,E,?_⟩
+    rw [←Len]
+    simpa only [left,start,show p-2+1=p-1 by omega] using Run
+
+#print axioms bTallResidueNineAcrossPaying
 end
