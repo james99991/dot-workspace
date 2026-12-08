@@ -339,4 +339,70 @@ theorem bH452LaterBuriedResetSevenThroughRestartDirect {n : Nat}
     apply (dTwoLaterPeelInsertIff 14 p q U).2
     rw [RR]
     intro b M
-    simp only [List.mem_appen
+    simp only [List.mem_append,List.mem_cons] at M
+    rcases M with M | rfl | M
+    · exact Nat.le_trans (by decide : 1≤3) (dTwoFloorDepositBudgetAll 48 _ BP (by decide) b M).2
+    · exact W'.1
+    · have P0 : 1≤(4:Nat)^P.length := Nat.one_le_pow _ _ (by decide)
+      exact Nat.le_trans (by decide : 1≤3) (dTwoFloorDepositBudgetAll _ _ BQ (by omega) b M).2
+  have B14 : ClockBudget (peelCharge 14 U.length) [2*a+1,9] := by
+    apply clockBudgetMono _ _ Bv
+    rw [peelCharge_formula,peelCharge_formula]
+    omega
+  have B16 : ClockBudget (16*4^U.length) (clockSweep old [2*a+1,9]) := by
+    apply clockBudgetSweep old (16*4^U.length) _
+    · dsimp only [old]
+      have K : 1≤4^U.length := Nat.pow_pos (by decide)
+      omega
+    · have E : old+16*4^U.length=peelCharge 30 U.length := by
+        dsimp only [old]
+        rw [peelCharge_formula]
+        have K : 1≤4^U.length := Nat.pow_pos (by decide)
+        omega
+      rwa [E]
+  have BA : dTwoFloorDepositBudget 12 A := by
+    change head%2=1 ∧ 13≤head ∧ dTwoFloorDepositBudget (4*12) X
+    exact ⟨by dsimp only [head]; omega,by dsimp only [head]; omega,BP⟩
+  let z := 16*4^X.length+1
+  have VG : dTwoFloorDepositBudget 16 (X++z::Y) := by
+    apply (dTwoFloorDepositAppend 16 X _).2
+    refine ⟨dTwoFloorDepositBudgetMono (by decide : 16≤48) _ BP,?_⟩
+    change z%2=1 ∧ 16*4^X.length+1≤z ∧ dTwoFloorDepositBudget (4*(16*4^X.length)) Y
+    have W : dTwoFloorDepositBudget (4*(16*4^X.length)) Y := by
+      rw [LX, ←Nat.mul_assoc]
+      exact BQ
+    exact ⟨by dsimp only [z]; omega,Nat.le_refl _,W⟩
+  have VN : clockSweep old [2*a+1,9]≠[] := by
+    intro N
+    have W := clockSweep_length old [2*a+1,9]
+    simp [N] at W
+  have VG' : ClockBudget 16 ((X++z::Y)++clockSweep old [2*a+1,9]) := by
+    apply (dTwoFloorBudgetPrefix 16 _ _ VN).2
+    have LK : (X++z::Y).length=U.length := by
+      simp only [List.length_append,List.length_cons,LX,LY,LQ,LP,LU]
+    exact ⟨VG,clockBudgetMono (by rw [LK]; omega) _ B16⟩
+  have Vactual : ClockBudget 4 (A++(4*4^A.length+1)::R) := by
+    have E : 4*4^A.length+1=z := by
+      dsimp only [A,z]
+      rw [List.length_cons,Nat.pow_succ]
+      omega
+    rw [E]
+    change ClockBudget 4 (head::(X++z::R))
+    have VT : ClockBudget 16 (X++z::R) := by
+      simpa only [R,List.append_assoc,List.cons_append] using VG'
+    have D : X++z::R≠[] := by simp
+    cases C : X++z::R with
+    | nil => exact (D C).elim
+    | cons h T =>
+      rw [C] at VT
+      exact ⟨by dsimp only [head]; omega,by dsimp only [head]; omega,VT⟩
+  have Cut := bFourthRestartToFirstTall a p q f u U IA B14 End (by omega) H
+  rw [dTwoLaterRestartFeedMark a p q _ U P Q Real] at Cut
+  change MacroAt (n+(1152*arcPow U+40-U.length))
+    ⟨.mBR,(.O,2)::(.W,2*u+4)::[(.Z,0),(.W,0)],oddRelayFeed (A++w::R)⟩ at Cut
+  obtain ⟨t,x,y,z,u',S,Pos,At⟩ :=
+    bH452LaterBuriedCutThroughRestart j u w A R LA (by omega) Residue Vactual BA Cut
+  exact ⟨t,x,y,z,u',S,by omega,At⟩
+
+#print axioms bH452LaterBuriedResetSevenThroughRestartDirect
+end

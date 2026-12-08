@@ -249,4 +249,16 @@ on the older suffix. This removes the extraneous outer-rail premise.
 The [low-reserve source](H452FourEvenD2LowReserve.lean.inc) extends
 the ordinary first arc and the first seven D4 sweeps to the thin
 donor, requiring explicit local sixth-sweep reserve instead of the
-uniform reserve needed for the ent
+uniform reserve needed for the entire return. The [counted audit](h452-later-reset-seven-audit.cjs)
+checks those guards, both sides of the reset's marked deposit,
+and the exact reset-seven tape and time against the counted
+semantics. The Lean source is being checked against the pinned
+original-machine bridge. Neither result closes exception scheduling
+for all future donors.
+
+The counted audit matched four inputs at scales 2^784, 2^2298,
+2^3490, and 2^4682. The [bootstrap](renewal/buried-floor-postpeel-bootstrap.inc)
+checks the 694 macro steps from the singleton right reentry to
+the three-rail input of the homogeneous O2 repeat. It accounts
+for the short W word in the opening, rather than starting the
+repeat before its two-rail premise holds.
