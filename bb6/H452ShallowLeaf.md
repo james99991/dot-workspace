@@ -105,3 +105,21 @@ slack exceeds it by `3D/16`. These are exact checks over the counted
 paired prefix, not claims about unused paths. A proof of the thin
 case can aim to derive that weakest bill and verify the finite
 connectors rather than imposing the stronger bound on the whole tape.
+
+## The long short-core unwind
+
+At the 2^784 input, 298 counted calls after the W2 reentry bring the
+machine to the entrance of the already formalized `bAgedShortChain`.
+Its 27 iterations correspond to the 27 high descent digits. The audit
+checks the geometric right reserve, every new deposit, and the complete
+return from 367 to 394 right words. For j iterations with r original
+right words, the exact elapsed time is
+`12·4^(r−1)·(4^j−1)+5j`, and the old words undergo one sweep of
+debit `(2·4^j−2)/3` after removing the j new deposits. The Lean
+identities apply at any depth; what remains is to derive entry into
+this short-chain section uniformly from the preceding paid cores.
+
+To reproduce the base case, set `H452_REENTRY_OUT_PREFIX` to an output
+prefix in the later-depletion audit. Pass the resulting `<prefix>2.json`
+to `node bb6/h452-aged-short-chain-audit.cjs`. Its optional second
+argument is the number of short-core iterations (27 for event 2).

@@ -87,6 +87,8 @@ for(const idx of [2,12,21,30,39]){
      for(let q=0;q<14;q++)counted=step(counted);
      const reentryL=[["O",3n],["W",rail[1]],["O",2n],["W",2n],["O",2n],...left.slice(1)];
      A.deepEqual([counted.q,counted.l,counted.r],[1,reentryL,frameR(rail.slice(2))]);
+     if(process.env.H452_REENTRY_OUT_PREFIX)fs.writeFileSync(process.env.H452_REENTRY_OUT_PREFIX+idx+".json",
+       JSON.stringify({i:t+descent+14n,s:counted},(_,v)=>typeof v==="bigint"?String(v):v));
      const paidClock=72n*4n**352n-19n;
      counted=skip(counted); A.equal(counted?.ms,paidClock);
      for(let q=0;q<7;q++)counted=step(counted);

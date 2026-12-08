@@ -613,3 +613,68 @@ theorem bTallResidueNineAcrossThird {n : Nat} (a w m : Nat) (A R : List Nat)
 
 #print axioms bTallResidueNineAcrossThird
 end
+section
+/-- The clock of a homogeneous short-core unwind depends only on
+the right length at entry and the number of removed words. The
+subtraction-free form makes the bound meaningful even at length one. -/
+theorem dTwoAgedShortChainClock (p : Nat) (ps R : List Nat) (NR : R≠[]) :
+    let f := agedShortChainResult p ps R
+    f.2.1.length=R.length+ps.length ∧
+    f.2.2+12*4^(R.length-1)=12*4^(R.length-1+ps.length)+5*ps.length := by
+  induction ps generalizing p R with
+  | nil => simp [agedShortChainResult]
+  | cons q qs ih =>
+    let S := agedShortChainOne p R
+    have SL : S.length=R.length+1 := by simp [S,agedShortChainOne,clockSweep_length]
+    have NS : S≠[] := by intro Z; simp [Z] at SL
+    obtain ⟨len,clock⟩ := ih q S NS
+    have r : 1≤R.length := List.length_pos_iff.mpr NR
+    have ES : S.length-1=(R.length-1)+1 := by omega
+    have M1 : 12*4^(S.length-1)=48*4^(R.length-1) := by
+      rw [ES,Nat.pow_succ]
+      omega
+    have M2 : S.length-1+qs.length=R.length-1+(q::qs).length := by simp; omega
+    have core := shortCount_formula (R.length-1)
+    rw [M1,M2] at clock
+    constructor
+    · change (agedShortChainResult q qs S).2.1.length=R.length+(q::qs).length
+      rw [len,SL,List.length_cons]
+      omega
+    · change (shortCount (R.length-1)+18)+(agedShortChainResult q qs S).2.2+
+        12*4^(R.length-1)=12*4^(R.length-1+(q::qs).length)+5*(q::qs).length
+      simp only [List.length_cons] at clock ⊢
+      omega
+#print axioms dTwoAgedShortChainClock
+end
+section
+/-- Each new short-core deposit pushes the old rails one place
+deeper. The net debit to the original right words is exactly the
+initial reserve required by the short-chain theorem. -/
+theorem dTwoAgedShortChainTail (p : Nat) (ps R : List Nat) (NR : R≠[]) :
+    (agedShortChainResult p ps R).2.1.drop ps.length=
+      clockSweep (agedShortReserve ps.length) R := by
+  induction ps generalizing p R with
+  | nil => simp [agedShortChainResult,agedShortReserve,leafClockSweepZero]
+  | cons q qs ih =>
+    let S := agedShortChainOne p R
+    have NS : S≠[] := by simp [S,agedShortChainOne]
+    have Q := ih q S NS
+    have NE : clockSweep 2 R≠[] := by
+      intro N
+      have K := clockSweep_length 2 R
+      rw [N,List.length_nil] at K
+      exact NR (List.length_eq_zero_iff.mp K.symm)
+    change (agedShortChainResult q qs S).2.1.drop (qs.length+1)=
+      clockSweep (2+4*agedShortReserve qs.length) R
+    rw [←List.drop_drop,Q]
+    dsimp only [S,agedShortChainOne]
+    cases J : clockSweep 2 R with
+    | nil => exact False.elim (NE J)
+    | cons h U =>
+      have E :
+          (clockSweep (agedShortReserve qs.length) ((2*p+3)::h::U)).drop 1 =
+          clockSweep (4*agedShortReserve qs.length) (h::U) := by
+        simp [clockSweep]
+      rw [E,←J,clockSweep_add]
+#print axioms dTwoAgedShortChainTail
+end
