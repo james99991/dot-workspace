@@ -1,0 +1,52 @@
+name: Verify H452 from blank to the scale-784 depletion input
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bb6/ordinary658/**'
+      - '.github/workflows/h452-ordinary658.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank658
+          path: /tmp/h452proof
+          run-id: '48045269809'
+          github-token: ${{ github.token }}
+      - name: Check all 63 exact returns
+        run: |
+          set -euo pipefail
+          python3 bb6/ordinary658/propose.py /tmp/h452proof/shallow-donors.jsonl > /tmp/h452proof/H452Ordinary658.lean
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o H452Ordinary658.olean H452Ordinary658.lean | tee h452-ordinary658.log
+          python3 - <<'PYAX'
+          import re
+          from pathlib import Path
+          log = Path("h452-ordinary658.log").read_text()
+          m = re.search(r"'BB6\.H452\.blankH452Through784' depends on axioms: \[([^]]+)\]", log)
+          assert m and set(m[1].replace("\n", "").replace(" ", "").split(",")) <= {
+              "propext", "Classical.choice", "Quot.sound"}
+          PYAX
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-checked-blank784
+          path: |
+            /tmp/h452proof/H452Ordinary658.olean
+            /tmp/h452proof/H452Ordinary658.lean
+            /tmp/h452proof/h452-ordinary658.log
+          if-no-files-found: error
