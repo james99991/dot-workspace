@@ -88,3 +88,5 @@ console.log("H452: the recovered donor's next first arc matches the proved ordin
 const agedPath=require("./h452-aged-fourth-replay.cjs").verifyAgedPath;
 agedPath(ws.slice(0,-1),N,280);
 console.log("H452: the projected 323-word input matches the exact aged tall descent and F split");
+if (process.env.H452_PRINT_AGED_INPUT === "1")
+ console.log(JSON.stringify({N:String(N),j:280,ws:ws.slice(0,-1).map(String)}));

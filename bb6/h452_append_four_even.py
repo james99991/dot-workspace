@@ -43,6 +43,8 @@ def four_even_source():
         "H452FourEvenW12Rollover.lean.inc",
         "H452FourEvenW12Whole.lean.inc",
         "H452FourEvenD2AgedSeal.lean.inc",
+        "H452FourEvenD2AgedPath.lean.inc",
+        "H452FourEvenD2AgedPrepared.lean.inc",
     ])
 
 

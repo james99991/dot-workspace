@@ -98,6 +98,18 @@ function verifyAgedPath(initial,N,j){
  const finalFeed=[2n*U.at(-2)-1n,...raw.map((v,i)=>v+(i===raw.length-1?1n:-1n)*14n*4n**BigInt(i))];
  A.deepEqual(Wt,finalFeed.map(v=>v+1n));
  const ix=h-j-3;
+ // The virtual proof budget replaces only the selected raw clock.
+ const rawHole=ix-1;
+ const patchedRaw=raw.slice();
+ patchedRaw[rawHole]=30n*4n**BigInt(rawHole)+1n;
+ A.equal(raw[rawHole],old-3n*D/4n-3n-charge(0n,rawHole));
+ patchedRaw.forEach((v,i)=>{
+   A.equal(v%2n,1n);
+   if(i+1<patchedRaw.length)A(v>=30n*4n**BigInt(i)+1n);
+ });
+ const patchedTall=Wt.slice();
+ patchedTall[ix]=4n*4n**BigInt(ix)+2n;
+ A.deepEqual(fails(patchedTall,4n),[]);
  A.equal(Ws.length,h+2);A.equal(Wt.length,h+2);
  A.equal(Ws[ix], old-3n*D/4n-2n*P);
  A.equal(Wt[ix],Ws[ix]-2n*P);
@@ -124,6 +136,15 @@ function verifyAgedPath(initial,N,j){
  A.deepEqual(cf[1].slice(0,3),[O(3n),W(3n),O(2n)]);
  A.deepEqual(cf[1].slice(3),sf[1].slice(3));
  A.deepEqual(cf[2],sf[2]);
+ // Rejoin after the 12-macro F connector. Compare the entire
+ // returned tape with the exact two-core post-leaf equation.
+ const leafR=relayWidths(g.s);
+ const rejoined=reach(g.s,576n*Q+1n);
+ const older=leafR.slice(2).map((w,i,arr)=>w+(i+1===arr.length?1n:-1n)*8n*4n**BigInt(i));
+ const expectedRight=[O(1n),Z(1n),O(1n),W(leafR[1]-2n),...older.flatMap(w=>[O(2n),W(w)])];
+ A.deepEqual(rejoined,[1,[O(3n),W(g.s.l[1][1]+2n),...g.s.l.slice(2)],expectedRight]);
+ A.equal(tallEnter+g.elapsed+576n*Q+1n,
+   258n*N+5856038976n*Q+12n*BigInt(h)+5n*BigInt(j)+2117n);
  if(process.env.H452_TRACE==="1")
    console.log(JSON.stringify({h,j,elapsed:String(g.elapsed),trace:g.trace.join(""),head:String(g.head),
      leftHead:g.s.l.slice(0,8).map(([k,v])=>[k,String(v)]),
@@ -141,5 +162,5 @@ for(const [h,j] of [[31,7],[32,8],[39,13],[48,18],[65,24],[323,280]]){
  verifyAgedPath(initial,N,j);
  sealed++;
 }
-console.log("H452: checked the first unpaid tall seal, exact descent, and shared F split on "+sealed+" prepared packets");
+console.log("H452: checked the virtual budget, recursive descent, and complete W2 bypass on "+sealed+" prepared packets");
 module.exports={verifyAgedPath};
