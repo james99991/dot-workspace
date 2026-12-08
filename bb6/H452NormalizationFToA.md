@@ -39,3 +39,23 @@ bootstrap, not a recently introduced strip deposit. The Lean arithmetic
 lemmas certify the debit and W6 congruence given that ancestry, and that
 c,e ≥ 2^784 are ample companion bounds. Proving the bootstrap ancestry
 and companion bounds for the whole incoming family is still required.
+
+## Later long sweeps
+
+Two additional conditional transformations cover much of the later
+normalization:
+
+* A literal 11-macro move transfers one left pair to the right, with an
+  exact induced sweep for any length. Both large fixtures take 345
+  repeats beginning at counted index 30,157.
+* A tall core plus 18 literal macros, then a short core plus 13 literal
+  macros, gives one repeat of the large geometrically growing transfer.
+  The clock telescopes exactly; for k repeats starting with r right
+  widths, t+k+18·4^r=18·4^(r+k). The required guards are explicit in
+  the theorem. The replay in h452-normalization-late-sweeps.cjs
+  independently checks the exact tape and clocks at every repeat.
+  Event 2 has blocks of 26, 388, and 389 repeats; event 12 has 783,
+  1,145, and 1,146 in the corresponding phases.
+
+These are not a full normalized return certificate. The connectors,
+all-time budget ancestry, and coverage of exceptional returns remain open.

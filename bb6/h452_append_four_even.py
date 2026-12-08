@@ -57,6 +57,7 @@ def four_even_source():
         "H452FourEvenD2AgedUnwind.lean.inc",
         "H452FourEvenD2AgedShortChain.lean.inc",
         "H452FourEvenNormalizeFToA.lean.inc",
+        "H452FourEvenNormalizeSweeps.lean.inc",
     ])
 
 
