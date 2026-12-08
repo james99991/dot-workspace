@@ -257,3 +257,35 @@ fresh heads satisfy the separate recharge inequality. Lean checks the
 arithmetic facts in H452FourEvenD2StrongGuard.lean.inc, not a generic
 iterated macro theorem yet. The thin 2^86 transition still needs its
 own proof and the blank-tape verdict is open.
+
+### A checked arithmetic interpreter for longer ordinary intervals
+
+The [ordinary ancestry workflow](https://github.com/james99991/dot-workspace/actions/runs/48010412132)
+checked the older expanded certificate from blank through the 42-word
+donor at 2^86. The new `dTwoCheckedOrdinaryRun_sound` factors out the
+macro-level argument by proving the exact one-return rule directly in
+physical widths for arbitrary guarded depth, then lifting it over an
+arithmetic loop. The Boolean checker requires both head recharge and
+every nonterminal word's evenness and reserve at every step. Kernel
+evaluation of the arithmetic loop certificate needs only the endpoints.
+The 152-return certificate is conditional on the packet after the six
+early transitions; it does not prove that packet reachable from blank.
+The width-260 word at right index 2 of the 2^86 donor explains why the
+next return still needs a distinct proof: only f=22 fits this word,
+whereas the current whole-arc theorem requires f=28.
+
+### Exact packet forecasts across the repeated exceptions
+
+`h452-renewal-front-forecast.py` fits the earlier counted episodes at
+events 0–8 and 10–18, checks complete held-out packets and macro times
+in the following episodes, and produces SHA-256 forecasts for their
+remaining returns. It uses bounded front lengths that depend on the
+phase, a uniform geometric debit on the inherited tail, and separate
+affine edge debits in phases 0, 1, 2 and 8. The first three
+prospective tests from the fourth episode (events 33–35) reproduced the
+entire counted-model output tape, scale and exact macro time. A fit,
+even one that predicts the whole tape, does not prove the local
+symbolic transition or that old widths can continue paying the
+debit indefinitely. Formalize the bounded active portions and the
+uniform tail transport separately; a strategy that assumes all later
+episodes follow this schedule still fails the old-reserve deadline.

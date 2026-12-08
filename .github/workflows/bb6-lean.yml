@@ -35,6 +35,7 @@ jobs:
               node bb6/h452-donor-second-certificate.cjs "$stage"
             done
             node bb6/h452-ordinary-origin-certificate.cjs
+            cat bb6/H452FourEvenD2CheckedIntervals.lean.inc
             echo 'end BB6.H452'
           } > /tmp/H452PlusFourEven.lean
           lean +leanprover/lean4:v4.36.0-rc2 -j1 /tmp/H452PlusFourEven.lean | tee -a lean-audit.log
@@ -43,6 +44,8 @@ jobs:
           grep -F 'dTwoThirdDonorMacroAt' lean-audit.log
           grep -F 'dTwoEighthDonorMacroAt' lean-audit.log
           grep -F 'h452OrdinaryOriginThrough' lean-audit.log
+          grep -F 'dTwoOrdinary152Arithmetic' lean-audit.log
+          grep -F 'dTwoBlankThroughCheckedThirty' lean-audit.log
           grep -F 'dTwoStrongGuardFirstThin' lean-audit.log
           grep -F 'dTwoTenthDonorMacroAt' lean-audit.log
           lean +leanprover/lean4:v4.36.0-rc2 bb6/H452Backward.lean | tee -a lean-audit.log
