@@ -1,0 +1,35 @@
+"use strict";
+const A=require("node:assert/strict"),fs=require("node:fs");
+const rows=new Map(), four=i=>4n**BigInt(i);
+for(const f of process.argv.slice(2))
+ for(const line of fs.readFileSync(f,"utf8").trim().split("\n")){
+  const t=JSON.parse(line);
+  if(t.before?.length>=365 && !rows.has(t.index))rows.set(t.index,t);
+ }
+let seen=0;
+for(const r of rows.values()){
+ const w=r.before.map(BigInt),h=w.length,j=h-364,e=four(j+14);
+ const marked=w[348];
+ if(3n*marked+76250530n!==136n*e)continue;
+ A(four(h+1)===BigInt(r.beforeScale));
+ const Q=four(j+360), D0=four(j+13);
+ const diff=w[0]+1n-1216n*Q;
+ A(diff>=0n&&diff%2n===0n);
+ const v=w.slice(1,-1).map((w,i)=>{
+  const z=w-44n*four(h-3-i)-2n;
+  A(z>=0n&&z%2n===0n);
+  return z/2n;
+ });
+ const y=v[0],L=v.slice(1,347),m=v[347],R=v.slice(348,-2),g=v.at(-2),l=v.at(-1);
+ A(L.length===346&&R.length===j+12&&g>=28n&&l>=6n);
+ A(y>=8n*Q+1n);
+ A(3n*(44n*e+2n*m+2n)+76250530n===136n*e);
+ const weakR=R.map((w,i)=>(w-1n)/(96n*four(R.length-1-i))).reduce((a,b)=>a<b?a:b);
+ const weakL=L.map((w,i)=>(w-1n)/(32n*D0*four(L.length-1-i))).reduce((a,b)=>a<b?a:b);
+ A(weakR>=1n&&weakL>=1n);
+ console.log(JSON.stringify({index:r.index,j,g:String(g),l:String(l),
+  normalizedGatesCheck:"all two-packet half-count and calibrated head inequalities",
+  leftOfMarkRatio:String(weakL),rightOfMarkRatio:String(weakR)}));
+ seen++;
+}
+A(seen>0);
