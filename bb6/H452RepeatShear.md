@@ -65,3 +65,25 @@ JSONL calendar ledgers covering rows 28–44.
 `H452ProtectedTailHorizon.lean` checks the arithmetic statement:
 no finite width can keep paying 2119D indefinitely at fixed depth
 and the 896-quarter staircase separates ordinary horizons by 64.
+
+## The marked rail in the later buried renewal
+
+For rows 12, 21, 30, and 39, a different inherited rail can be
+followed back through the preceding two repairs at the same fixed
+depth. Write D for its ordinary debit scale and E=D/2. All four
+ledgers give these exact width equations, with one ordinary ageing
+cycle between the repairs and 63 afterwards:
+
+- Before repair A, `6t=10E+30500212`.
+- After repair A, `a=4t+12E-30500208`.
+- The intervening ordinary cycle gives `b=a-7E`.
+- Repair B gives `c=4b+400E+15250090`.
+- The receiving marked width is `m=c-63·7E`.
+
+The [arithmetic](H452MarkedAncestorClock.lean) is checked in Lean:
+when those two transfers occur at the same depth, they imply
+`3m+76250530=17E`. At the calibrated depth, `E=8·4^(j+14)`,
+which gives the precise later renewal residue. The two repair
+maps remain fitted transition identities, not general machine
+theorems. `h452-marked-ancestor-audit.cjs` checks the four
+complete finite ledgers.

@@ -627,9 +627,9 @@ theorem h452PeelHeadHalfCounts (n C : Nat)
     let d := 12800*n+8*C-17401
     let e := 4224*n+2*C-159
     let f := 32*n+C/2-13
-    [262144*n+1,65536*n+1-1024*C,16384*n+256*C+2783241,
-     233472*n+64*C-881249,25600*n+16*C-34801,8448*n+4*C-317,64*n+C-25] =
-      [2*p+17,2*a+5,2*b+3,2*c+3,2*d+1,2*e+1,2*f+1] ∧
+    ((262144*n+1)::(65536*n+1-1024*C)::(16384*n+256*C+2783241)::
+     (233472*n+64*C-881249)::(25600*n+16*C-34801)::(8448*n+4*C-317)::(64*n+C-25)::[]) =
+      ((2*p+17)::(2*a+5)::(2*b+3)::(2*c+3)::(2*d+1)::(2*e+1)::(2*f+1)::[]) ∧
     2*p+13=262144*n-3 ∧ 2*a+1=65536*n-1024*C-3 := by
   dsimp only
   simp only [List.cons.injEq,and_true]
@@ -679,11 +679,14 @@ theorem bH452NormalizeCalibratedPeelThroughSecondCut {n : Nat}
     have B : 76250534*4^348≤16*4^360 := by decide
     exact Nat.le_trans B (Nat.mul_le_mul_left _
       (Nat.pow_le_pow_right (by decide : 0<(4:Nat)) K0))
-  have Even : C%2=0 := by dsimp only [C]
+  have Even : C%2=0 := by
+    have Q : ∀ a : Nat, 76250534*a=2*(38125267*a) := by intro a; omega
+    exact Nat.mod_eq_zero_of_dvd ⟨38125267*4^348,Q (4^348)⟩
   obtain ⟨E,E0,E1⟩ := h452PeelHeadHalfCounts N C P C0 Even
   have J := congrArg (List.take 5) E
-  change [262144*N+1,65536*N+1-1024*C,16384*N+256*C+2783241,
-    233472*N+64*C-881249,25600*N+16*C-34801]=[2*p+17,2*a+5,2*b+3,2*c+3,2*d+1] at J
+  change ((262144*N+1)::(65536*N+1-1024*C)::(16384*N+256*C+2783241)::
+    (233472*N+64*C-881249)::(25600*N+16*C-34801)::[])=
+    ((2*p+17)::(2*a+5)::(2*b+3)::(2*c+3)::(2*d+1)::[]) at J
   change MacroAt n ⟨.mBR,passWidthStack
     ([262144*N+1,65536*N+1-1024*C,16384*N+256*C+2783241,
           233472*N+64*C-881249,25600*N+16*C-34801]++(V++[v,w,x,y]).map (fun d => 2*d+1))
@@ -696,7 +699,12 @@ theorem bH452NormalizeCalibratedPeelThroughSecondCut {n : Nat}
     change 262144*N-3=16*(N*16384)-3
     rw [show ∀ x : Nat, 16*(x*16384)=262144*x by intro x; omega]
   have F : 1024*C=76250534*4^353 := by
-    dsimp only [C]
+    have E : (4:Nat)^353=4^348*1024 := by
+      exact Nat.pow_add 4 348 5
+    calc
+      _ = 76250534*(4^348*1024) :=
+        (by intro Z; ac_rfl : ∀ Z : Nat, 1024*(76250534*Z)=76250534*(Z*1024)) (4^348)
+      _ = _ := congrArg (76250534 * ·) E.symm
   have M0 : 2*a+1=64*4^(V.length+5)-76250534*4^353-3 := by
     rw [E1,F,Nat.pow_add,show (4:Nat)^5=1024 by decide]
     change 65536*N-76250534*4^353-3=64*(N*1024)-76250534*4^353-3
