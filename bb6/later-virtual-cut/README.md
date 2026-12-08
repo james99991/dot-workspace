@@ -53,3 +53,20 @@ following control width, and preserves the left-stack ledger. There
 are no extra cut or mixed-band conditions. The conditional statement
 does not yet prove the subsequent return to D2, or that the blank run
 always meets these input hypotheses.
+
+## Through the closing rotation, with two extra cells
+
+`bH452PostPeelCutToPreDonorExactWithUniformMargin` completes the
+descent, zero band, mixed band and closing rotation, reaching the
+pre-donor configuration with both its exact right scale and its exact
+fixed left control width. Its extra guard is uniform: each pre-mark
+rail must cover the existing slope-four debit plus two cells beyond
+the previous minimum. It does not demand that old widths grow by a
+larger geometric factor. The marked rail and fixed terminal rails
+are unchanged. The starting left width also must be even and
+positive in the indicated coordinates.
+
+`h452MixedCutUniformFromRaw` traces this uniform margin back to an
+arithmetic ledger of the words written in the preceding normalization.
+Proving that the reachable D2 inputs supply that stronger ledger, and
+proving the rest of the return, remain separate obligations.
