@@ -187,3 +187,144 @@ theorem bH452NormalizeFirstFourThroughALongSix {n : Nat}
 
 #print axioms bH452NormalizeFirstFourThroughALongSix
 end
+section
+set_option maxHeartbeats 32000000 in
+theorem bH452NormalizeSixToSecondFour {n : Nat} (p x f : Nat) (T : List (TokL × Nat))
+    (H0 : MacroAt n ⟨.mAR,(.O,0)::(.Z,0)::(.W,1)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.W,5)::(.O,1)::(.W,2*x+9)::(.O,1)::(.W,2*f+1)::[]⟩) :
+    MacroAt (n+572) ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.Z,0)::(.O,0)::(.W,2*x+1)::(.O,1)::(.W,2*f+33)::[]⟩ := by
+  have H1 : MacroAt (n+1) ⟨.mAR,(.O,0)::(.W,5)::(.Z,0)::(.W,1)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.O,1)::(.W,2*x+9)::(.O,1)::(.W,2*f+1)::[]⟩ := .next H0 (by core_step)
+  have H2 : MacroAt (n+2) ⟨.mFL,(.O,0)::(.W,5)::(.Z,0)::(.W,1)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.Z,0)::(.O,0)::(.W,2*x+9)::(.O,1)::(.W,2*f+1)::[]⟩ := .next H1 (by core_step)
+  have H3 : MacroAt (n+3) ⟨.mBR,(.O,2)::(.W,4)::(.Z,0)::(.W,1)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*x+9)::(.O,1)::(.W,2*f+1)::[]⟩ := .next H2 (by core_step)
+  have H4 : MacroAt (n+272) ⟨.mBR,(.O,1)::(.W,3)::(.Z,0)::(.W,1)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.W,2*x+6)::(.O,1)::(.W,2*f+17)::[]⟩ := by
+    have B : ClockBudget 4 ((2*x+9)::[2*f+1]) := by simp [ClockBudget, Nat.add_mod, Nat.mul_mod] <;> omega
+    have K := h452NormalizeFCore (2) (2*x+9) [2*f+1] ((.Z,0)::(.W,1)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*p+1)::T) B H3
+    simpa [coreCount, h452NormalizeFCoreOutput, corePack, clockSweep, Nat.add_assoc] using K
+  have H5 : MacroAt (n+273) ⟨.mCL,(.O,1)::(.W,3)::(.Z,0)::(.W,1)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.O,2)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H4 (by core_step)
+  have H6 : MacroAt (n+274) ⟨.mEL,(.W,3)::(.Z,0)::(.W,1)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.W,0)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H5 (by core_step)
+  have H7 : MacroAt (n+275) ⟨.mEL,(.Z,0)::(.W,1)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.W,4)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H6 (by core_step)
+  have H8 : MacroAt (n+276) ⟨.mCL,(.W,1)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.O,0)::(.W,4)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H7 (by core_step)
+  have H9 : MacroAt (n+277) ⟨.mAR,(.O,2)::(.W,0)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.O,0)::(.W,4)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H8 (by core_step)
+  have H10 : MacroAt (n+278) ⟨.mFL,(.O,2)::(.W,0)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.Z,0)::(.W,4)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H9 (by core_step)
+  have H11 : MacroAt (n+279) ⟨.mBR,(.O,4)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,4)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H10 (by core_step)
+  have H12 : MacroAt (n+280) ⟨.mAR,(.O,0)::(.W,0)::(.O,2)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.O,0)::(.Z,0)::(.W,4)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H11 (by core_step)
+  have H13 : MacroAt (n+281) ⟨.mFL,(.O,0)::(.W,0)::(.O,2)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.Z,1)::(.W,4)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H12 (by core_step)
+  have H14 : MacroAt (n+282) ⟨.mBR,(.O,5)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.O,0)::(.Z,1)::(.W,4)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H13 (by core_step)
+  have H15 : MacroAt (n+283) ⟨.mBR,(.O,1)::(.W,0)::(.O,3)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.W,4)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H14 (by core_step)
+  have H16 : MacroAt (n+284) ⟨.mCL,(.O,1)::(.W,0)::(.O,3)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.O,2)::(.W,3)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H15 (by core_step)
+  have H17 : MacroAt (n+285) ⟨.mEL,(.W,0)::(.O,3)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.W,0)::(.O,1)::(.W,3)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H16 (by core_step)
+  have H18 : MacroAt (n+286) ⟨.mEL,(.O,3)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,(.W,1)::(.O,1)::(.W,3)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H17 (by core_step)
+  have H19 : MacroAt (n+287) ⟨.mAR,(.O,0)::(.W,1)::(.Z,0)::(.W,2*p+1)::T,(.W,1)::(.O,1)::(.W,3)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H18 (by core_step)
+  have H20 : MacroAt (n+288) ⟨.mAR,(.O,0)::(.W,3)::(.Z,0)::(.W,2*p+1)::T,(.O,1)::(.W,3)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H19 (by core_step)
+  have H21 : MacroAt (n+289) ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*p+1)::T,(.Z,0)::(.O,0)::(.W,3)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H20 (by core_step)
+  have H22 : MacroAt (n+290) ⟨.mBR,(.O,2)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,3)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H21 (by core_step)
+  have H23 : MacroAt (n+291) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.O,0)::(.W,3)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H22 (by core_step)
+  have H24 : MacroAt (n+292) ⟨.mFL,(.O,0)::(.W,0)::(.O,0)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.Z,0)::(.W,3)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H23 (by core_step)
+  have H25 : MacroAt (n+293) ⟨.mBR,(.O,3)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.O,0)::(.Z,0)::(.W,3)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H24 (by core_step)
+  have H26 : MacroAt (n+294) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.W,3)::(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H25 (by core_step)
+  have H27 : MacroAt (n+295) ⟨.mAR,(.O,0)::(.W,4)::(.O,1)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.O,1)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H26 (by core_step)
+  have H28 : MacroAt (n+296) ⟨.mFL,(.O,0)::(.W,4)::(.O,1)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.Z,0)::(.O,0)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H27 (by core_step)
+  have H29 : MacroAt (n+297) ⟨.mBR,(.O,2)::(.W,3)::(.O,1)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*x+5)::(.O,1)::(.W,2*f+17)::[]⟩ := .next H28 (by core_step)
+  have H30 : MacroAt (n+566) ⟨.mBR,(.O,1)::(.W,2)::(.O,1)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.W,2*x+2)::(.O,1)::(.W,2*f+33)::[]⟩ := by
+    have B : ClockBudget 4 ((2*x+5)::[2*f+17]) := by simp [ClockBudget, Nat.add_mod, Nat.mul_mod] <;> omega
+    have K := h452NormalizeFCore (1) (2*x+5) [2*f+17] ((.O,1)::(.W,2)::(.Z,0)::(.W,2*p+1)::T) B H29
+    simpa [coreCount, h452NormalizeFCoreOutput, corePack, clockSweep, Nat.add_assoc] using K
+  have H31 : MacroAt (n+567) ⟨.mCL,(.O,1)::(.W,2)::(.O,1)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.O,2)::(.W,2*x+1)::(.O,1)::(.W,2*f+33)::[]⟩ := .next H30 (by core_step)
+  have H32 : MacroAt (n+568) ⟨.mEL,(.W,2)::(.O,1)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.W,0)::(.O,1)::(.W,2*x+1)::(.O,1)::(.W,2*f+33)::[]⟩ := .next H31 (by core_step)
+  have H33 : MacroAt (n+569) ⟨.mEL,(.O,1)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.W,3)::(.O,1)::(.W,2*x+1)::(.O,1)::(.W,2*f+33)::[]⟩ := .next H32 (by core_step)
+  have H34 : MacroAt (n+570) ⟨.mAR,(.O,0)::(.Z,0)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.W,3)::(.O,1)::(.W,2*x+1)::(.O,1)::(.W,2*f+33)::[]⟩ := .next H33 (by core_step)
+  have H35 : MacroAt (n+571) ⟨.mAR,(.O,0)::(.W,3)::(.Z,0)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.O,1)::(.W,2*x+1)::(.O,1)::(.W,2*f+33)::[]⟩ := .next H34 (by core_step)
+  have H36 : MacroAt (n+572) ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2)::(.Z,0)::(.W,2*p+1)::T,(.Z,0)::(.O,0)::(.W,2*x+1)::(.O,1)::(.W,2*f+33)::[]⟩ := .next H35 (by core_step)
+  exact H36
+#print axioms bH452NormalizeSixToSecondFour
+end
+section
+/-- The second F-four bank has exactly one repeat of left fuel.
+The seven-rail first F bank and this two-rail bank are distinct. -/
+theorem bH452NormalizeSixThroughSecondFour {n : Nat} (p x f : Nat)
+    (T : List (TokL × Nat))
+    (H0 : MacroAt n ⟨.mAR,(.O,0)::(.Z,0)::(.W,1)::(.O,1)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,
+      (.W,5)::(.O,1)::(.W,2*x+15)::(.O,1)::(.W,2*f+1)::[]⟩) :
+    MacroAt (n+1004)
+      ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*p+1)::T,
+        (.Z,0)::(.O,0)::(.W,2*x+1)::(.O,1)::(.W,2*f+57)::[]⟩ := by
+  let U := (.Z,0)::(.W,2*p+1)::T
+  have B : ClockBudget 6 [2*x+7,2*f+33] := by
+    simp [ClockBudget,Nat.add_mod] <;> omega
+  have H := bH452NormalizeSixToSecondFour p (x+3) f T (by
+    rw [show 2*(x+3)+9=2*x+15 by omega]
+    exact H0)
+  rw [show 2*(x+3)+1=2*x+7 by omega] at H
+  obtain ⟨d,e,V,J,Q,_⟩ := fFourRepeat 1 0 (2*x+7) (2*f+33) [] U B H
+  have E : clockSweep 6 [2*x+7,2*f+33]=[2*x+1,2*f+57] := by
+    simp [clockSweep] <;> omega
+  rw [E] at J
+  obtain ⟨I,K⟩ := List.cons.inj J
+  obtain ⟨L,M⟩ := List.cons.inj K
+  subst d e V
+  exact Q
+#print axioms bH452NormalizeSixThroughSecondFour
+
+/-- Arithmetic only: the observed oldest deposit formula and
+the specified debits imply the right-limited residue. No
+claim is made here that every authentic donor has that deposit. -/
+theorem h452NormalizeFirstALongControlArithmetic (q : Nat)
+    (HQ : q%6=4) :
+    let deposit := (4^17 + 2340267520 + 39040273408)*q-3
+    let paid := 4^17*q-2+2340267520*q+592*4^3+43596*4^4-16*4^6
+    let width := deposit-paid+1
+    ∃ j, 1≤j ∧ width=6*j+46 := by
+  dsimp
+  have X : q=6*(q/6)+4 := by omega
+  let k := 39040273408*(q/6)+26024993443
+  refine ⟨k,?_,?_⟩ <;> dsimp [k] <;> omega
+#print axioms h452NormalizeFirstALongControlArithmetic
+/-- The measured controlling coordinate is the old middle
+bootstrap rail, not a recently introduced strip deposit.
+This identity isolates the only width needed for the W6 congruence. -/
+theorem h452NormalizeControlDepositOfBootstrap (q : Nat) (Q : 1≤q) :
+    let p := 1220008544*64*q+1
+    let zeroOutput := (p-10)-(128*q-8)
+    let mixedOutput := zeroOutput-305002134*64*q
+    mixedOutput-2 = (4^17+2340267520+39040273408)*q-3 := by
+  dsimp
+  omega
+#print axioms h452NormalizeControlDepositOfBootstrap
+
+set_option exponentiation.threshold 4096 in
+theorem h452NormalizeFirstALongControlAtDepth (c e : Nat)
+    (C : 2^784≤c) (E : 2^784≤e) :
+    let width := 39040273408*4^349-11132928
+    ∃ j, 1≤j ∧ width=6*j+46 ∧ 2*j+6≤c ∧ 24*j+180≤e := by
+  let d : Nat := 39040273408*4^349-11132928
+  change ∃ j, 1≤j ∧ d=6*j+46 ∧ 2*j+6≤c ∧ 24*j+180≤e
+  have P : 4^349%6=4 := by decide
+  obtain ⟨j,J,W⟩ := h452NormalizeFirstALongControlArithmetic (4^349) P
+  change d=6*j+46 at W
+  have K : 4*d+180≤2^784 := by decide
+  exact ⟨j,J,W,by omega,by omega⟩
+#print axioms h452NormalizeFirstALongControlAtDepth
+end
+section
+/-- Composed entrance through the two F-to-A and A-to-F relays,
+the entire width-limited A bank, and the one-repeat second F bank. -/
+theorem bH452NormalizeFirstFourThroughSecondFour {n : Nat}
+    (a b p k x f : Nat) (T : List (TokL × Nat))
+    (H0 : MacroAt n ⟨.mFL,(.O,0)::(.W,3)::T,
+      (.Z,0)::(.O,0)::(.W,2*a+1)::(.O,1)::(.W,2*b+3)::(.O,1)::(.W,2*(p+k)+7)::
+      (.O,1)::(.W,11)::(.O,1)::(.W,6*k+51)::(.O,1)::(.W,24*k+2*x+203)::(.O,1)::(.W,2*f+1)::[]⟩) :
+    MacroAt (n+12821+1728*(k+1))
+      ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*p+1)::
+        (.O,1)::(.W,0)::(.Z,0)::(.W,2*b+1)::(.O,1)::(.W,2*a+1)::(.O,1)::(.W,2)::T,
+        (.Z,0)::(.O,0)::(.W,2*x+1)::(.O,1)::(.W,96*k+2*f+809)::[]⟩ := by
+  let U := (.O,1)::(.W,0)::(.Z,0)::(.W,2*b+1)::(.O,1)::(.W,2*a+1)::(.O,1)::(.W,2)::T
+  have H := bH452NormalizeFirstFourThroughALongSix a b p k (x+7) f T (by
+    rw [show 24*k+2*(x+7)+189=24*k+2*x+203 by omega]
+    exact H0)
+  rw [show 2*(x+7)+1=2*x+15 by omega,
+      show 96*k+2*f+753=2*(48*k+f+376)+1 by omega] at H
+  have R := bH452NormalizeSixThroughSecondFour p x (48*k+f+376) U H
+  rw [show n+11817+1728*(k+1)+1004=n+12821+1728*(k+1) by omega,
+      show 2*(48*k+f+376)+57=96*k+2*f+809 by omega] at R
+  exact R
+#print axioms bH452NormalizeFirstFourThroughSecondFour
+end

@@ -24,3 +24,18 @@ one macro at a time in the BigInt model at those actual-size widths; the
 result matches the corresponding counted-model checkpoints. This does not
 prove the needed entrance ancestry or a full return to the normalized
 family from blank.
+
+From that W6 exit, if the surviving second width is at least 16, an exact
+572-macro connector reaches the two-rail F-four frame. It has left fuel W3
+and pays just one 432-macro repeat. The composed Lean theorem covers both
+connectors, the whole first A-long bank, and the entire second F-four bank.
+`h452-normalization-first-banks.cjs` replays the finite check on a saved
+non-geometric pre-donor JSON, including literal replay of both connectors
+and the 432-macro repeat.
+
+In the two checked geometries the shared control width is
+d = 39040273408·4^349 − 11132928. It traces to the middle rail out of
+bootstrap, not a recently introduced strip deposit. The Lean arithmetic
+lemmas certify the debit and W6 congruence given that ancestry, and that
+c,e ≥ 2^784 are ample companion bounds. Proving the bootstrap ancestry
+and companion bounds for the whole incoming family is still required.
