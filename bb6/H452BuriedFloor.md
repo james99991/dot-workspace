@@ -103,3 +103,31 @@ This is not yet a recurrence from blank. The next join must derive the
 floor's input shape and guard from the verified residue-nine descent and
 produce the short-chain and terminal guards from its exact output.
 The uniform 2^30 guard is convenient, not a sharp guard.
+
+## Smaller floor guards and one reserve for the whole recovery
+
+The sharp variant of the emitter verifies the same floor with individual
+parity-rounded lower bounds (in its `sharpBounds` table), replacing
+the uniform 2^30 bound. At the endpoint each of the 15 leading right
+rails is an affine function of one input width. The same candidate
+was generated from both samples; its 18 segments and full join
+passed the local Lean kernel.
+
+For a short chain of length `j`, let `G = (2*4^j-2)/3 + 10*4^j`.
+The new `bBuriedFloorSharpThroughTerminal` composes the fixed floor,
+all short advances, and the W1 recovery. The inherited old right
+tail needs only one entrance check at `1122497440 + G*4^15`.
+The 15 leading rails and the later short-chain deposits have separate,
+explicit conditions. The [sharp-rails lemma](renewal/buried-floor-sharp-rails.inc)
+pulls the old-tail check and the last two explicit rails back to
+`ClockBudget (4*(w-1) + (70156090 + G*4^13))` on the original
+post-mark tail, using the exact descent sweep. It does not assert that
+all future blank-tape runs reach an entrance with that budget.
+
+For the authentic floor fixture followed by 27 short advances, the
+independent model arithmetic reproduces residual reserve 42, bound by
+short-entry rails 361 and 365. The theorem needs reserve 10 to pay for
+the terminal recovery. This is separate from the [verified finite
+blank-tape checkpoints at scale 2^1080](https://github.com/james99991/dot-workspace/actions/runs/48065406808);
+the two checkpoints at the same scale are distinct, and neither
+provides an unconditional verdict.

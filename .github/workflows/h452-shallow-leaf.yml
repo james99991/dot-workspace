@@ -7,6 +7,7 @@ on:
       - 'bb6/renewal/buried-floor.inc'
       - 'bb6/renewal/buried-floor-budget.inc'
       - 'bb6/renewal/buried-floor-opening.inc'
+      - 'bb6/renewal/buried-floor-sharp-rails.inc'
       - 'bb6/renewal/buried-floor-compose.cjs'
       - 'bb6/renewal/fixtures/post-w2-2.json.gz'
       - '.github/workflows/h452-shallow-leaf.yml'
@@ -40,9 +41,10 @@ jobs:
             echo 'import H452LateBase'
             echo 'namespace BB6.H452'
             echo 'set_option exponentiation.threshold 4096'
-            cat bb6/renewal/shallow-trigger.inc bb6/renewal/shallow-leaf.inc bb6/renewal/buried-floor.inc bb6/renewal/buried-floor-budget.inc bb6/renewal/buried-floor-opening.inc
+            cat bb6/renewal/shallow-trigger.inc bb6/renewal/shallow-leaf.inc bb6/renewal/buried-floor.inc bb6/renewal/buried-floor-budget.inc bb6/renewal/buried-floor-opening.inc bb6/renewal/buried-floor-sharp-rails.inc
             gzip -dc bb6/renewal/fixtures/post-w2-2.json.gz > /tmp/h452-post-w2.json
             node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json
+            node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json --sharp
             echo 'end BB6.H452'
           } > /tmp/h452proof/H452ShallowLeaf.lean
           cd /tmp/h452proof
@@ -73,6 +75,9 @@ jobs:
                        "dTwoFloorCoreBudgetPullback",
                        "bBuriedFloorTallCore", "bBuriedFloorShortCore",
                        "bBuriedFloorFirst", "bBuriedFloorFirstTwo", "bBuriedFloorThroughShort",
+                       "dTwoFloorSharpRails", "bBuriedFloorSharpThroughShort",
+                       "bBuriedFloorSharpThroughTerminal",
+                       *(f"bBuriedFloorSharpPart{i}" for i in range(18)),
                        *(f"bBuriedFloorPart{i}" for i in range(18)),
                        *(f"bBuriedFloorLink{i}" for i in range(11))):
               m = re.search(r"'BB6\.H452\." + name + r"' depends on axioms: \[([^]]+)\]", log)

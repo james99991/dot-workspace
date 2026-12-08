@@ -9,6 +9,9 @@ const schedule=[[0,1,7,0],[0,1,18,1],[1,1,7,2],[1,1,18,3],[2,1,18,4],
  [3,0,18,5],[4,1,18,6],[5,0,7,7],[5,1,18,6],[6,0,7,7],
  [6,1,18,6],[7,0,7,2],[7,1,29,8],[9,0,7,9],[9,1,18,4],
  [10,0,18,4],[11,0,29,10],[13,1,18,4]];
+const sharp=process.argv.includes("--sharp");
+const sharpBounds={w1:70156091,w5:17539021,w9:4384755,w11:1096190,w15:274047,w17:68513,w19:17129,w21:4283,w25:1070,w27:269,w29:68,w31:18,w35:4,w39:3,w41:4,p:280624361};
+const variant=sharp?"Sharp":"";
 const C=2**30, num=(q)=>({b:q}), sym=(i,b)=>({i,b});
 const toks=(s)=>Array.from(s.matchAll(/\(\.([OWZ]),([^()]*)\)/g),m=>[m[1],m[2]]);
 const vcode=(a)=>a.i===undefined?String(a.b):`2*${a.i}+${a.b}`;
@@ -24,9 +27,9 @@ function sub(a,b){A(a.b>=b);return {...a,b:a.b-b};}
 function add(a,b){return {...a,b:a.b+b};}
 const param=(a)=>`(${a.i}+${a.b})`;
 const layout=(l,p,d)=>`⟨.mBR,${st(l,"T")},oddRelayFeed (${ns(p)}++clockSweep ${d} R)⟩`;
-const ini=fixture.slice(0,42).map(([k,v],i)=>{v=BigInt(v);return [k,v<16n?num(Number(v)-1):sym("w"+i,C+Number((v-1n)%2n))];});
+const ini=fixture.slice(0,42).map(([k,v],i)=>{v=BigInt(v);return [k,v<16n?num(Number(v)-1):sym("w"+i,sharp?sharpBounds["w"+i]:C+Number((v-1n)%2n))];});
 const bound=new Map(ini.filter(([,a])=>isset(a.i)).map(([,a])=>[a.i,a.b]));
-const p0=[sym("p",C+1)];
+const p0=[sym("p",sharp?sharpBounds.p:C+1)];
 const all=[];
 const lim=18;let l=ini,p=p0,d=0;
 for(let j=0;j<lim;j++){
@@ -57,7 +60,7 @@ function printChunk(start,lim) {
 const t=(i)=>i===start?"n":"t"+i;
 const oldR=(d)=>`clockSweep ${d} R`;
 const budget=`ClockBudget ${4*280624360} R`;
-console.log(`theorem bBuriedFloorPart${start} {n : Nat} (${[...bound.keys(),"p"].join(" ")} : Nat)
+console.log(`theorem bBuriedFloor${variant}Part${start} {n : Nat} (${[...bound.keys(),"p"].join(" ")} : Nat)
     (T : List (TokL × Nat)) (R : List Nat) (N : R≠[]) (B : ${budget})
     (H${start} : MacroAt n ${layout(all[start].l,all[start].p,all[start].d)}) :
     MacroAt (${all.slice(start,lim).reduce((res,x)=>res+"+"+(x.tall?"coreCount":"shortCount")+" (R.length+"+x.age+")+"+x.hops,"n")})
@@ -106,16 +109,55 @@ for(let j=start;j<lim;j++){
  }else console.log(act(`((.W,${vcode(out[1])})::corePack (${ns(out.slice(2))}++${oldR(d2)}))`,""));
 }
 console.log(`  exact H${lim}
-#print axioms bBuriedFloorPart${start}`);
+#print axioms bBuriedFloor${variant}Part${start}`);
 
 }
 for(let i=0;i<18;i++) printChunk(i,i+1);
 
 const args=[...bound.keys(),"p"].join(" ");
 const elapsed=all.reduce((res,x)=>res+"+"+(x.tall?"coreCount":"shortCount")+" (R.length+"+x.age+")+"+x.hops,"n");
-console.log(`theorem bBuriedFloorThroughShort {n : Nat} (${args} : Nat)
+console.log(`theorem bBuriedFloor${variant}ThroughShort {n : Nat} (${args} : Nat)
     (T : List (TokL × Nat)) (R : List Nat) (N : R≠[]) (B : ClockBudget 1122497440 R)
     (H0 : MacroAt n ${layout(ini,p0,0)}) :
     MacroAt (${elapsed}) ${layout(l,p,d)} := by`);
-for(let j=0;j<18;j++)console.log(`  have H${j+1} := bBuriedFloorPart${j} ${args} T R N B H${j}`);
-console.log("  exact H18\n#print axioms bBuriedFloorThroughShort");
+for(let j=0;j<18;j++)console.log(`  have H${j+1} := bBuriedFloor${variant}Part${j} ${args} T R N B H${j}`);
+console.log(`  exact H18
+#print axioms bBuriedFloor${variant}ThroughShort`);
+
+
+// Link the exact fixed floor to the already verified short chain and W1 recovery.
+if(sharp&&!process.argv.includes("--floor-only")){
+  const leftTail='ps.foldr (fun q U => (.Z,0)::(.W,2*q+4)::U) [(.Z,0),(.W,0)]';
+  const pre=layout(ini,p0,0).replace(/::T,/, `::(${leftTail}),`);
+  if(!pre.includes("ps.foldr"))throw new Error("Missing short-chain tail");
+  console.log(`
+/-- The guarded fixed floor, all short advances, and the W1 terminal
+recovery. The old right tape has only one entrance reserve check. -/
+theorem bBuriedFloorSharpThroughTerminal {n : Nat} (${args} : Nat)
+    (ps R : List Nat) (N : R≠[])
+    (B : ClockBudget (1122497440+dTwoShortWithResidual 10 ps.length*4^15) R)
+    (D : dTwoFloorDepositBudget (dTwoShortWithResidual 10 ps.length) ${ns(p)})
+    (DS : dTwoShortDepositsWithResidual 10 w41 ps)
+    (H : MacroAt n ${pre}) :
+    let right := ${ns(p)}++clockSweep 1122497440 R
+    let f := agedShortChainResult w41 ps right
+    let k := right.length+ps.length-1
+    let entered := ${elapsed}
+    ∃ c S, clockSweep 10 f.2.1=c::S ∧
+      MacroAt (entered+f.2.2+shortCount k+29+coreCount k+7+coreCount k)
+        ⟨.mBR,[(.O,1),(.W,2*f.1+1),(.Z,0),(.W,0),(.Z,0),(.O,0)],
+          (.W,c+1)::corePack S⟩ := by
+  let P : List Nat := ${ns(p)}
+  let Q := P++clockSweep 1122497440 R
+  let G := dTwoShortWithResidual 10 ps.length
+  have E : P.length=15 := rfl
+  have K : ClockBudget G Q := (dTwoFloorCoreBudgetPullback 1122497440 G P R N (by decide)).2
+    ⟨D, by simpa only [E,G] using B⟩
+  have KL : 2≤Q.length := by simp only [Q,List.length_append,E]; omega
+  have BF : ClockBudget 1122497440 R := clockBudgetMono (by omega) _ B
+  have HF := bBuriedFloorSharpThroughShort ${args} (${leftTail}) R N BF H
+  exact bAgedShortChainThroughTerminal w41 ps Q KL K DS
+      (by simpa only [agedShortChainLeft,Q,P] using HF)
+
+#print axioms bBuriedFloorSharpThroughTerminal`);
+}
