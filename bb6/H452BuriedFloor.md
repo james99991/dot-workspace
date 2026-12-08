@@ -1,0 +1,64 @@
+# The fixed later-buried floor in H452
+
+The phase after the W2 leaf is not immediately homogeneous. From the
+post-reentry tall-core frame two independent packets (the actual scale
+2^784 recovery and a prepared scale 2^2298 recovery) follow this exact
+compressed schedule to the first homogeneous short chain:
+
+```
+0 → 8 → 27 → 35 → 54 → 73 → 92 → 111 → 119 → 138 → 146 → 165
+  → 173 → 203 → 211 → 230 → 249 → 279 → 298
+```
+
+Numbers are counted engine calls, not elapsed macro transitions. Each edge
+uses one budgeted tall or short core followed by an exact 7-, 18-, or
+29-transition connector. The eleven distinct connectors are in
+[`renewal/buried-floor.inc`](renewal/buried-floor.inc). All eleven passed the
+local Lean kernel with generic widths and arbitrary unchanged tails; their
+axioms are subsets of `{propext, Quot.sound}`. The [integrated job](../.github/workflows/h452-shallow-leaf.yml)
+checks them against the pinned compiled package and rejects unexpected axioms.
+
+The [budget audit](h452-buried-floor-budget-audit.cjs) checked the whole old
+right packet at every core boundary, not just its head. If it entered with
+`m` words, the floor's elapsed time is `1262809620 * 4^m - 20`, and the
+last right packet has `m+14` words: 14 new leading deposits and the swept
+old tail. At original zero-based interior index `j`, the old tail pays
+`280624360 * 4^j`; the terminal word gains the same amount at its index.
+Both samples have `m=353`, which is independent of the width of the left
+packet. The exact coefficient comes from 18 weighted core durations and
+the sum of the literal connector durations.
+
+The [deposit audit](h452-buried-floor-deposits-audit.cjs) perturbs the initial
+large left widths individually and together. On both samples it identifies
+the same deposits, plus the same old-tail budget and the same next short
+frame. The first consumed short width is the initial physical width at
+zero-based left token 41 minus 2. Subsequent leading `Z1/W` pairs are
+unchanged. The oldest deposited width in the new right packet is the
+original physical width at left token 1 minus 70,156,090; the youngest
+is the original width at left token 39. The audit prints all intermediate
+signed offsets and the exact per-deposit lower bounds for the 18 core
+calls, separate from the 14 new deposits' later short-chain budget.
+
+These two samples and the affine perturbations are independent checks of
+the proposed composition, not a proof of the whole floor transition.
+The next proof obligation is to join the eleven verified connectors to
+the core plans under both the old-tail bound and the deposited-word
+bounds, then connect that theorem to the residue-nine entry and the
+existing parametric short chain and terminal recovery.
+
+The [blank-tape certificate through scale 2^1078](https://github.com/james99991/dot-workspace/actions/runs/48058735385)
+and the [short-chain residual budget proof](https://github.com/james99991/dot-workspace/actions/runs/48059561255)
+were verified separately with standard Lean axioms. The former is a finite
+prefix and the latter is conditional. Neither gives a halt/nonhalt verdict.
+
+To reproduce the first floor audit from the saved model snapshot:
+
+```sh
+gzip -dc bb6/renewal/fixtures/post-w2-2.json.gz > /tmp/h452-post-w2.json
+node bb6/h452-buried-floor-budget-audit.cjs /tmp/h452-post-w2.json
+node bb6/h452-buried-floor-deposits-audit.cjs /tmp/h452-post-w2.json
+node bb6/renewal/buried-floor-generate.cjs "$PWD/bb6" /tmp/h452-post-w2.json
+```
+
+The snapshot is only the counted-model input for these audits. It is not
+a substitute for the independent kernel-linked blank-tape proof.
