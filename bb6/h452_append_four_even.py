@@ -46,6 +46,7 @@ def four_even_source():
         "H452FourEvenD2Calendar.lean.inc",
         "H452FourEvenD2Transport.lean.inc",
         "H452FourEvenD2ReserveSplit.lean.inc",
+        "H452FourEvenD2ShapeCounterexample.lean.inc",
         "H452FourEvenD2AgedPath.lean.inc",
         "H452FourEvenD2AgedPrepared.lean.inc",
         "H452FourEvenD2AgedUnwind.lean.inc",

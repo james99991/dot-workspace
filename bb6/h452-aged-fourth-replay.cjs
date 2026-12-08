@@ -15,6 +15,7 @@ function reach(s,t){
   }
   return [s.q,s.l,s.r];
 }
+if(require.main===module&&process.argv[2]!=="--ledger"){
 let checked=0;
 for(const h of [6,7,9,13,22,44])for(const extra of [0n,17n,103n]){
  const P=4n**BigInt(h-3),N=256n*P;
@@ -29,6 +30,7 @@ for(const h of [6,7,9,13,22,44])for(const extra of [0n,17n,103n]){
  checked++;
 }
 console.log("H452: checked three complete D2 sweeps on "+checked+" low-reserve prepared packets, including failures of the fourth guard");
+}
 function relayWidths(s){
  const {q,l,r}=s;
  A.equal(q,1,"expected B core boundary");
@@ -222,6 +224,7 @@ function verifyAgedPath(initial,N,j){
      rightHead:g.s.r.slice(0,13).map(([k,v])=>[k,String(v)])}));
  return {split, path:g.trace.join(""), leaf:g.s, f:toState(sf)};
 }
+if(require.main===module&&process.argv[2]!=="--ledger"){
 let sealed=0;
 for(const [h,j] of [[31,7],[32,8],[39,13],[48,18],[65,24],[323,280]]){
  const D=4n**BigInt(h-j),N=4n**BigInt(h+1);
@@ -234,4 +237,16 @@ for(const [h,j] of [[31,7],[32,8],[39,13],[48,18],[65,24],[323,280]]){
  sealed++;
 }
 console.log("H452: checked the virtual budget, recursive descent, and complete W2 bypass on "+sealed+" prepared packets");
+}
+if(require.main===module&&process.argv[2]==="--ledger"){
+ const fs=require("node:fs");
+ const index=Number(process.argv[4]??10),j=Number(process.argv[5]??280);
+ const rows=fs.readFileSync(process.argv[3],"utf8").trim().split("\n").map(JSON.parse);
+ const row=rows.find(x=>x.index===index);
+ A(row);
+ const w=row.before.map(BigInt);A.equal(w.pop(),2n);
+ const res=verifyAgedPath(w,BigInt(row.beforeScale),j);
+ console.log(JSON.stringify({index,j,words:w.length+1,split:String(res.split),leafPath:res.path,
+   checkedThroughSecondPostBypassTall:true}));
+}
 module.exports={verifyAgedPath};

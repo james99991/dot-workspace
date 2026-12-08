@@ -43,3 +43,45 @@ to include prepared perturbations and an independent counted
 replay of the unchanged event. To continue from an explicit
 prepared ledger, set `H452_RESUME_LEDGER` and use a separate path
 for `H452_PACKET_LEDGER`; the indices continue from the last row.
+
+### Four returns repeat at a different scale, but shape alone can halt
+
+Calendar events 10–13 repeat the changes in scale and word count
+of events 0–3, with input and output scales multiplied by
+`2^1514` and 757 more words. After event 10, the intervening
+ordinary intervals again have lengths 1, 63 and 146. The
+depletion indices are again 280, 3, 348 and 147. There are 2,419
+exact affine word correspondences in selected strips, including
+the two exhausted instances of the same freshly retired width.
+The larger prepared event 10 independently passes the exact
+aged-descent checks through the second post-bypass tall core;
+its descent has 797 digits and ends in the same `22023212033`
+as the earlier 323-word example. This is a credible candidate
+for an episode-level proof. It does not show that the full
+packets are rescalings, that the whole calendar repeats, or
+that the older words need not be checked. For example, at
+event 14 the second word fails a different first-arc guard
+combination than at event 4.
+
+A shape-only invariant has an explicit counterexample. The
+prepared E packet with widths `[25,8,2,2]`, (N=1024=4^5),
+the standard separators, and the standard right clock actually
+halts. Lean's `dTwoPreparedShapeStops` checks the 14,525th macro
+step is undefined; direct literal replay checks F0 after
+3,114,086 transitions, before the halt instruction. The input
+is **not** blank and has not been shown reachable from blank.
+It disproves the claim that all parity-correct, scale-matched
+D2 packets are safe. Another prepared example, `[3,4,2]` at
+256, returns as `[81,214,2]` at 384, violating the scale
+identity while keeping the same tape shape. The needed
+invariant must include arithmetic restrictions on the widths,
+not just a token language and the number of words.
+
+Reproduction:
+- Run `node bb6/h452-donor-shape-counterexample.cjs` for direct
+  replay at every macro boundary, with no counted skips.
+- Save calendar events 0–13 in a ledger. Pass the file to
+  `node bb6/h452-donor-renewal-recurrence.cjs` for the
+  episode comparison; disjoint ledger files also work.
+- Run `node bb6/h452-aged-fourth-replay.cjs --ledger LEDGER 10 280`
+  for the detailed replay of the larger W2 bypass.
