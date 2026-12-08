@@ -13,6 +13,9 @@ on:
       - 'bb6/renewal/buried-floor-restart.inc'
       - 'bb6/renewal/buried-floor-marked-cut.inc'
       - 'bb6/renewal/buried-floor-descent-peel.inc'
+      - 'bb6/renewal/buried-floor-marked-literal.inc'
+      - 'bb6/renewal/buried-floor-reset-seven.inc'
+      - 'bb6/renewal/buried-floor-postpeel.inc'
       - 'bb6/renewal/buried-floor-first-peel.inc'
       - 'bb6/renewal/buried-floor-descent-restart.inc'
       - 'bb6/renewal/buried-floor-compose.cjs'
@@ -53,6 +56,7 @@ jobs:
             node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json
             node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json --sharp
             cat bb6/renewal/buried-floor-descent-join.inc bb6/renewal/buried-floor-descent-restart.inc bb6/renewal/buried-floor-descent-peel.inc
+            cat bb6/renewal/buried-floor-marked-literal.inc bb6/renewal/buried-floor-reset-seven.inc bb6/renewal/buried-floor-postpeel.inc
             echo 'end BB6.H452'
           } > /tmp/h452proof/H452ShallowLeaf.lean
           cd /tmp/h452proof
@@ -61,7 +65,48 @@ jobs:
           import re
           from pathlib import Path
           log = Path("lean-audit.log").read_text()
-          for name in ("dTwoShallowLeafDigits", "dTwoShallowLeafArithmetic",
+          new_names = (
+              'dTwoMarkedLiteral0',
+              'dTwoMarkedLiteral1',
+              'dTwoMarkedLiteral2',
+              'dTwoMarkedLiteral3',
+              'dTwoMarkedLiteral4',
+              'dTwoMarkedLiteral5',
+              'dTwoMarkedLiteral6',
+              'dTwoMarkedLiteral7',
+              'dTwoMarkedLiteral8',
+              'dTwoMarkedLiteral9',
+              'dTwoMarkedLiteral10',
+              'dTwoMarkedLiteral11',
+              'dTwoMarkedLiteral12',
+              'dTwoMarkedLiteral13',
+              'dTwoMarkedLiteral14',
+              'dTwoMarkedLiteral15',
+              'dTwoMarkedInteriorBillClosed',
+              'dTwoMarkedHistogramBill',
+              'dTwoMarkedHistogramEnvelope',
+              'dTwoLaterMarkFirstArcSlack',
+              'dTwoGeoWidthMark',
+              'dTwoLaterPeelInsertIff',
+              'dTwoLaterPeelReplaceOne',
+              'dTwoLaterSweepDebitPrefix',
+              'dTwoLaterRestartFeedMark',
+              'dTwoLaterPeelRebate',
+              'dTwoLaterResetMarkedWidth',
+              'dTwoFloorDepositBudgetMono',
+              'bH452LaterBuriedResetSevenThroughRestart',
+              'dTwoPostPeelSecondWidth',
+              'dTwoRepeat3OnDeficit',
+              'dTwoPostPeelDigits',
+              'dTwoPostPeelDescentAffine',
+              'dTwoPostPeelZeroDescentLeft',
+              'bH452PostPeelCutToReentry',
+              'bH452PostPeelO2Pair',
+              'bH452PostPeelO2Repeat',
+              'postPeelO2ReserveClosed',
+              'dTwoPostPeelO2BudgetOfReserve',
+          )
+          for name in (*new_names, "dTwoShallowLeafDigits", "dTwoShallowLeafArithmetic",
                        "bTallShallowReachLeaf", "bTallTwoWordReentry",
                        "dTwoShallowRepeatedDigit", "dTwoShallowRepeatedTime",
                        "bTallShallowReachPaying", "dTwoLaterBuriedLeafResidue",

@@ -188,14 +188,12 @@ transition are still separate proof obligations.
 
 [Integrated CI run 48075981209](https://github.com/james99991/dot-workspace/actions/runs/48075981209)
 verified the cut-to-restart theorem with standard axioms. A stronger
-[cut-to-peel theorem](renewal/buried-floor-descent-peel.inc) is now in
-verification. It uses old-prefix reserve 28 instead of 12, an explicit
+[cut-to-peel theorem](renewal/buried-floor-descent-peel.inc) passed [integrated CI run 48077952978](https://github.com/james99991/dot-workspace/actions/runs/48077952978). It uses old-prefix reserve 28 instead of 12, an explicit
 right-tail bill for residual 26, and a lower bound on the original terminal
 rail. Paying 10 for the terminal leaves reserve 16 for the first ordinary
 peel. The short chain restores the original left-head parameter. The
 conclusion is the exact settled B frame with the one-token right side, not
-just the restart before the peel. The new joins typechecked locally against
-the known operational interfaces.
+just the restart before the peel. The exact settled B frame is therefore certified from its stated cut guards.
 
 For the other direction, the [marked-rail lemmas](renewal/buried-floor-marked-cut.inc)
 prove how to replace a single interior marked rail in a paid tall or short
@@ -214,3 +212,25 @@ There were only paid tall/short B cores and literal macros in those
 schedules. This is a strategy for proving incoming transport under
 parametric guards, not a proof that every late buried donor follows
 the measured schedule. The full D2-to-D2 and all-time invariants remain open.
+
+## Connecting the exceptional sweeps
+
+The new [reset-seven join](renewal/buried-floor-reset-seven.inc) accepts
+the real tape at that reset, together with a virtual reserve-62 seal
+differing by one deposit. It derives the weaker reserve-14 seal for the
+real tape, reuses the already-proved transition to the first tall guard,
+and then executes the buried recovery to restart. The
+[marked-rail support](renewal/buried-floor-marked-literal.inc) includes
+the literal transfer stencils, the bill of the measured charge histogram
+and a proof that the real marked rail fits the ordinary first D2-to-D4
+arc. The histogram identity is conditional on the schedule, not a proof
+of that schedule for all inputs. In particular, establishing the real
+reset-seven packet from the D4 donor still requires the intervening
+sweeps with a thinner buried rail than the uniform lemmas assume.
+
+The [post-peel lemmas](renewal/buried-floor-postpeel.inc) address a
+distinct later thin rail. They give its deficit, exact radix-4 descent
+digits, the consequent W2 reentry under the cut guards, and an induction
+over the homogeneous O2-pair transfer after reentry. They do not prove
+that all donors reach that cut or that the full repeat budget is met.
+No blank-tape halt or nonhalt verdict follows.
