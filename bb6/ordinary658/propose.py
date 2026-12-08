@@ -1,5 +1,6 @@
 """Generate Lean proposals for the 63 ordinary returns after the 2^658 root."""
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -43,6 +44,13 @@ if len(sys.argv)>2:
                  if json.loads(l)["index"]==2)
     assert int(event["beforeScale"])==n
     assert list(map(int,event["before"]))==[head,*widths,2]
+endpoint = os.environ.get("H452_ENDPOINT_FILE")
+if endpoint:
+    words=[head,*widths,2]
+    donor={"q":4,"l":[["O","3"]]+[u for i,w in enumerate(words) for u in
+        ([["W",str(w)],["Z","2"]] if i+1<len(words) else [["W",str(w)]])]+[["O","2"]],
+        "r":[["W","2"],["O","2"],["W",str(n)],["O","2"],["W","10"]]}
+    Path(endpoint).write_text(json.dumps({"i":str(t),"s":donor})+"\n")
 for a,b in zip(cuts,cuts[1:]):
     print(f"private theorem dTwoOrdinary658K{a} : dTwoCheckedOrdinaryRun {b-a} dTwoOrdinary658P{a}=some dTwoOrdinary658P{b} := by decide +kernel")
 print(f"""theorem blankH452Through784 : MacroAt {t} dTwoOrdinary658P63.config := by

@@ -1,0 +1,162 @@
+name: Verify H452 from blank through the later buried depletion
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bb6/later-depletion/**'
+      - '.github/workflows/h452-later-depletion.yml'
+permissions:
+  contents: read
+  actions: read
+env:
+  ROOT_RUN: '48050504534'
+  ROOT_SHA: 59247ace801b968f8d79b3aab981cf2f72d155e9
+jobs:
+  boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm the certified root artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          uri="repos/$GITHUB_REPOSITORY/actions/runs/$ROOT_RUN"
+          test "$(gh api "$uri" --jq .head_sha)" = "$ROOT_SHA"
+          for attempt in {1..60}; do
+            state="$(gh api "$uri" --jq '.status + ":" + (.conclusion // "")')"
+            if test "$state" = completed:success; then exit 0; fi
+            test "${state%%:*}" != completed
+            sleep 25
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank658
+          path: /tmp/h452proof
+          run-id: '48045269809'
+          github-token: ${{ github.token }}
+      - name: Generate the exact endpoint proposal
+        run: |
+          set -euo pipefail
+          H452_ENDPOINT_FILE=/tmp/before784.jsonl python3 bb6/ordinary658/propose.py /tmp/h452proof/shallow-donors.jsonl > /dev/null
+          node bb6/later-depletion/propose.cjs /tmp/before784.jsonl > /tmp/later-donors.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-later-depletion-input
+          path: /tmp/later-donors.jsonl
+          if-no-files-found: error
+  verify:
+    needs: boundary
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank658
+          path: /tmp/h452proof
+          run-id: '48045269809'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-later-depletion-input
+          path: /tmp/h452proof
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank784
+          path: /tmp/h452proof
+          run-id: ${{ env.ROOT_RUN }}
+          github-token: ${{ github.token }}
+      - name: Kernel check of exact macro batches
+        run: |
+          set -euo pipefail
+          {
+            echo 'import H452Ordinary658'
+            echo 'namespace BB6.H452'
+            node bb6/late-thin/emit.cjs /tmp/h452proof/later-donors.jsonl 0 1 "laterDepletionPart$PART" 512 "$PART" 8
+            echo 'end BB6.H452'
+          } > "/tmp/h452proof/H452LaterDepletionBatch$PART.lean"
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o "H452LaterDepletionBatch$PART.olean" "H452LaterDepletionBatch$PART.lean" | tee later-audit.log
+          grep -F "'BB6.H452.laterDepletionPart$PART'" later-audit.log
+          ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' later-audit.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-later-${{ matrix.part }}
+          path: /tmp/h452proof/H452LaterDepletionBatch${{ matrix.part }}.olean
+          if-no-files-found: error
+  link:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank658
+          path: /tmp/h452proof
+          run-id: '48045269809'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-later-depletion-input
+          path: /tmp/h452proof
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: checked-later-*
+          merge-multiple: true
+          path: /tmp/h452proof
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank784
+          path: /tmp/h452proof
+          run-id: ${{ env.ROOT_RUN }}
+          github-token: ${{ github.token }}
+      - name: Join every boundary from the blank tape
+        run: |
+          set -euo pipefail
+          python3 bb6/later-depletion/link.py /tmp/h452proof/later-donors.jsonl 8 > /tmp/h452proof/H452LaterDepletionLinked.lean
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o H452LaterDepletionLinked.olean H452LaterDepletionLinked.lean | tee later-audit.log
+          python3 - <<'PYAX'
+          import re
+          from pathlib import Path
+          log = Path("later-audit.log").read_text()
+          m = re.search(r"'BB6\.H452\.blankH452Through786' depends on axioms: \[([^]]+)\]", log)
+          assert m and set(m[1].replace("\n", "").replace(" ", "").split(",")) <= {
+              "propext", "Classical.choice", "Quot.sound"}
+          PYAX
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-checked-blank786
+          path: |
+            /tmp/h452proof/H452LaterDepletion*.olean
+            /tmp/h452proof/later-donors.jsonl
+            /tmp/h452proof/later-audit.log

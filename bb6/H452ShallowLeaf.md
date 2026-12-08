@@ -36,5 +36,5 @@ the first one. Ledger rows are selected by the exact deficit identity.
 The calendar can calculate ordinary intervals without checking their
 machine steps; these experiments do not establish authentic reachability
 of the deeper donors. The paired opening has been observed at scales
-2^654, 2^2168, and 2^3360. A parametric proof of that opening and the
+2^654, 2^2168, 2^3360, 2^4552 and 2^5744. A parametric proof of that opening and the
 full shallow return after reentry remain separate obligations.
