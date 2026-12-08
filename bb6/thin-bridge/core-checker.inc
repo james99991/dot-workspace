@@ -113,18 +113,18 @@ theorem bCertRun_sound (calls : Nat) {n k : Nat} {s t : Config}
     simp only [bCertRun,Option.some.injEq,Prod.mk.injEq] at eq
     obtain ⟨rfl,rfl⟩ := eq
     simpa using h
-  | succ k ih =>
+  | succ remaining ih =>
     simp only [bCertRun] at eq
     cases a : bCertTick s with
     | none => simp [a] at eq
     | some p =>
       obtain ⟨c,u⟩ := p
-      simp only [a,Option.bind_some] at eq
-      cases b : bCertRun k u with
+      simp only [a] at eq
+      cases b : bCertRun remaining u with
       | none => simp [b] at eq
       | some p =>
         obtain ⟨d,v⟩ := p
-        simp only [b,Option.bind_some,Option.some.injEq,Prod.mk.injEq] at eq
+        simp only [b,Option.some.injEq,Prod.mk.injEq] at eq
         obtain ⟨rfl,rfl⟩ := eq
         rw [←Nat.add_assoc]
         exact ih b (bCertTick_sound a h)
