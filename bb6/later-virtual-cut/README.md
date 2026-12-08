@@ -188,3 +188,18 @@ all left and right control widths of the startup. These are
 sufficient, not necessary, and the theorem does not show that
 every H452 D2 arrival pays them. The generator is rechecked in
 nine separate Lean modules.
+
+### The 19 leading bounds at the calibrated peel
+
+`bH452CalibratedTerminalThroughF4OfLocalMargin` no longer treats
+the pre-donor's 19 leading widths as independent assumptions.
+It derives them from a width margin on the calibrated peel
+coordinates `j−2` through `j+16`. The debit from the calibrated peel
+to the second cut is exact there. In the second-cut arithmetic,
+the stronger reserve is needed on these 19 positions only, not
+on the entire packet or on the exact marked deficit.
+
+Three counted-model fixtures (rows 21, 30 and 39) meet the
+second-cut form of this guard on every position; the fixture
+audit is not a blank-tape proof. The preceding D2 transformation
+must still imply that local margin and the all-time entry bounds.

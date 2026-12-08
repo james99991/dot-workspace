@@ -117,13 +117,17 @@ for i, (start, stop) in enumerate(zip([0]+cuts, cuts+[len(startup)])):
     startup_modules.append(name)
 startup_modules += ["ThinLeadArithmetic", "ThinReadyToF4", "ThinAfterStripToF4"]
 
+local_f4_modules = ['ThinWideLedger', 'ThinWideLedgerSplit', 'ThinWideLedgerSuffix', 'ThinFixedWideMargins', 'ThinWideOldControls', 'ThinWideLeftControls', 'ThinWideControlJoin', 'ThinCutThroughF4', 'ThinLeadingBorrowed', 'ThinCalibratedWideLead', 'ThinCalibratedF4Input', 'ThinCalibratedThroughF4']
+for m in local_f4_modules:
+    shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
+
 if args.generate_only:
     raise SystemExit(0)
 
 env = {**os.environ, "LEAN_PATH": str(work)}
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 names = []
-for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules + calibrated_modules + entry_modules + strip_modules + thin_modules + thin_broad_modules + thin_protected_modules + startup_modules:
+for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules + calibrated_modules + entry_modules + strip_modules + thin_modules + thin_broad_modules + thin_protected_modules + startup_modules + local_f4_modules:
     print("Checking", m, flush=True)
     r = subprocess.run([args.lean, "-j1", "-o", m + ".olean", m + ".lean"], cwd=work,
                        env=env, text=True, capture_output=True)
@@ -154,3 +158,4 @@ assert 'BB6.H452.bH452LaterD2ThroughThinOfHalfCounts' in names
 assert 'BB6.H452.bH452LaterD2ThroughThinBroadOfHalfCounts' in names
 assert 'BB6.H452.bH452LaterD2ThroughThinProtectedOfHalfCounts' in names
 assert 'BB6.H452.bH452AfterStripThroughF4WithLeadingBounds' in names
+assert 'BB6.H452.bH452CalibratedTerminalThroughF4OfLocalMargin' in names
