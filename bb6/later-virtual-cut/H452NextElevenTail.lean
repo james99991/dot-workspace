@@ -1,3 +1,4 @@
+import H452NextGapStencil
 import ThinNextTall
 namespace BB6.H452
 set_option maxHeartbeats 1500000
@@ -31,9 +32,27 @@ theorem h452ElevenTailAppendOne (W : List Nat) (b : Nat) (T : List (TokL × Nat)
       h452NormalizeElevenLeft (W++[b]) T := by
   simp [h452NormalizeElevenLeft,List.foldr_append]
 
+theorem h452ElevenWriteLast (a c v : Nat) (W : List Nat) (R : List (TokR × Nat)) :
+    (h452NormalizeElevenWrite a c (W++[v]) R).1=v := by
+  induction W generalizing a c R with
+  | nil => rfl
+  | cons b W ih => exact ih b (a+1) ((.O,1)::(.W,2*c+1)::R)
+
+theorem h452ElevenWriteSecond (a c v : Nat) (W : List Nat) (R : List (TokR × Nat)) :
+    (h452NormalizeElevenWrite a c (W++[v]) R).2.1=W.getLast?.getD a+1 := by
+  induction W generalizing a c R with
+  | nil => rfl
+  | cons b W ih =>
+    have H := ih b (a+1) ((.O,1)::(.W,2*c+1)::R)
+    cases W <;> exact H
+
+def H452GapRightHead (a : Nat) : Prop := ∃ v, a=2*v+768739690
+
 def H452ElevenTail (w : Nat) (T : List (TokL × Nat)) : Prop :=
-  ∃ (i : Nat) (W : List Nat) (U : List (TokL × Nat)),
-    w=2*i+2 ∧ W.length=345 ∧ T=h452NormalizeElevenLeft W U
+  ∃ (i v : Nat) (W0 : List Nat) (U : List (TokL × Nat)),
+    w=2*i+2 ∧ (W0++[v]).length=345 ∧ T=h452NormalizeElevenLeft (W0++[v]) U ∧
+    H452GapLeftShape ((.O,0)::(.W,2*v+2)::U) ∧
+    (∀ c R, H452GapRightHead (2*(h452NormalizeElevenWrite i c (W0++[v]) R).2.1+2))
 
 #print axioms h452TallRunElevenShape
 end BB6.H452

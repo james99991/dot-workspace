@@ -22,11 +22,14 @@ theorem bH452AfterElevenFromUpper (n j x : Nat) (At : H452ElevenGoal n j x) :
       3*K+521*N/4=3*(1216*Q+2*x-1)+2*J+775833 ∧
       let (a,c,R) := h452NormalizeElevenWrite i (h+2) W
         [(.O,1),(.W,K-5),(.O,1),(.W,M-41),(.O,1),(.W,F+16*C+64*J+831)]
+      H452GapLeftShape ((.O,0)::(.W,2*a+2)::U) ∧
+      H452GapRightHead (2*c+2) ∧
       MacroAt (t+(64512*N-576*J-454189980)+3795)
         ⟨.mBR,(.O,0)::(.W,2*a+2)::U,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*c+2)::R⟩ := by
   intro Q N J C D E z K M
   obtain ⟨t,h,w,F,T,Time,K0,M0,F0,Kbal,Shape,H⟩ := At
-  obtain ⟨i,W,U,WI,L,Eq⟩ := Shape
+  obtain ⟨i,v,W0,U,WI,L,Eq,Left,Right⟩ := Shape
+  let W := W0++[v]
   let R : List (TokR × Nat) :=
     [(.O,1),(.W,K-5),(.O,1),(.W,M-41),(.O,1),(.W,F+16*C+64*J+831)]
   have In : MacroAt (t+(64512*N-576*J-454189980))
@@ -34,9 +37,13 @@ theorem bH452AfterElevenFromUpper (n j x : Nat) (At : H452ElevenGoal n j x) :
         (.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*(h+2)+2)::R⟩ := by
     rw [←WI,←Eq,show 2*(h+2)+2=2*h+6 by omega]
     exact H
-  refine ⟨t,h,i,F,W,U,Time,L,K0,M0,F0,Kbal,?_⟩
-  have P := bH452NormalizeElevenSweep i (h+2) W U R In
-  simpa only [L,Nat.reduceMul,R] using P
+  refine ⟨t,h,i,F,W,U,Time,L,K0,M0,F0,Kbal,?_,?_,?_⟩
+  · rwa [h452ElevenWriteLast]
+  · exact Right (h+2) R
+  ·
+    have P := bH452NormalizeElevenSweep i (h+2) W U R In
+    have LW : W.length=345 := L
+    simpa only [LW,Nat.reduceMul,R] using P
 
 #print axioms bH452AfterElevenFromUpper
 end BB6.H452

@@ -15,6 +15,7 @@ theorem h452StartupOlderPrefixExact (d w v : Nat) (A R U V : List Nat)
 
 theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} (l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 : Nat)
     (T : List (TokL × Nat)) (A R : List Nat)
+    (STail : ∃ g T0, T=(.Z,1)::(.W,2*g+1)::T0)
     (AN : A≠[]) (Size : A.length=344) (LR : 2≤R.length)
     (G : h452NormalizeTallHealth (2340267456+64) (A++((2340267456+64)*4^A.length+9)::R))
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,2*l1+4294967295)::(.O,1)::(.W,2*l3+4294967295)::(.O,1)::(.W,2*l5+4294967296)::(.Z,0)::(.W,2*l7+4294967295)::(.O,0)::(.W,2*l9+4294967296)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*r3+4294967295)::(.O,1)::(.W,2*r5+4294967295)::(.O,1)::(.W,2*r7+4294967295)::(.O,1)::(.W,2*r9+4294967295)::(.O,1)::(.W,2*r11+4294967295)::(.O,1)::(.W,2*r13+4294967295)::(.O,1)::(.W,2*r15+4294967295)::(.O,1)::(.W,2*r17+4294967295)::(.O,1)::(.W,2*r19+4294967295)::(.O,1)::(.W,2*r21+4294967295)::(.O,1)::(.W,2*r23+4294967295)::(.O,1)::(.W,2*r25+4294967295)::(.O,1)::(.W,2*r27+4294967295)::(.O,1)::(.W,2*r29+4294967295)::(corePack (clockSweep 0 (A++((2340267456+64)*4^A.length-25)::R)))⟩) :
@@ -74,17 +75,25 @@ theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} (l1 l3 l5 l7 l9 r3 r5 
     have V : 1≤(4:Nat)^(A.length-1) := Nat.one_le_pow _ _ (by decide)
     omega
   obtain ⟨t,x,y,p',r,U,S,Tick,Len,Non,Head,Tail,Shape,Done⟩ := Z
-  obtain ⟨Q,QL,Eq⟩ := Shape
+  obtain ⟨Q,QL,QLast,Eq⟩ := Shape
   let k := r23+2142912811
   have E : 2*r23+4285825624=2*k+2 := by dsimp only [k]; omega
   have B : H452ElevenTail (2*y+6) ((.Z,0)::(.W,0)::U) := by
-    refine ⟨y+2,Q++[k],L'.drop 2,by omega,by simp [QL,Size],?_⟩
-    have V : L'=(.Z,0)::(.W,2*r23+4285825624)::L'.drop 2 := rfl
-    calc
-      _ = h452NormalizeElevenLeft Q ((.Z,0)::(.W,0)::L') := Eq
-      _ = h452NormalizeElevenLeft Q ((.Z,0)::(.W,0)::(.Z,0)::(.W,2*k+2)::L'.drop 2) :=
-        congrArg (fun A => h452NormalizeElevenLeft Q ((.Z,0)::(.W,0)::A)) (V.trans (by rw [E]))
-      _ = _ := h452ElevenTailAppendOne Q k (L'.drop 2)
+    refine ⟨y+2,k,Q,L'.drop 2,by omega,by simp [QL,Size],?_,?_,?_⟩
+    · have V : L'=(.Z,0)::(.W,2*r23+4285825624)::L'.drop 2 := rfl
+      calc
+        _ = h452NormalizeElevenLeft Q ((.Z,0)::(.W,0)::L') := Eq
+        _ = h452NormalizeElevenLeft Q ((.Z,0)::(.W,0)::(.Z,0)::(.W,2*k+2)::L'.drop 2) :=
+          congrArg (fun A => h452NormalizeElevenLeft Q ((.Z,0)::(.W,0)::A)) (V.trans (by rw [E]))
+        _ = _ := h452ElevenTailAppendOne Q k (L'.drop 2)
+    · obtain ⟨g,T0,TE⟩ := STail
+      simp only [←E,L',TE]
+      exact ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h452GapLeftFromStartup
+        l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 g T0⟩
+    · intro c R
+      refine ⟨r25+1744830463,?_⟩
+      rw [h452ElevenWriteSecond,QLast (by omega),Option.getD_some]
+      simp only [b,Nat.mul_add,Nat.add_assoc,Nat.reduceMul,Nat.reduceAdd]
   refine ⟨t,x,y,p',r,U,S,?_,by omega,Non,?_,?_,B,?_⟩
   · simpa only [LQ] using Tick
   · simpa only [TT,Nat.sub_sub,DS] using Head

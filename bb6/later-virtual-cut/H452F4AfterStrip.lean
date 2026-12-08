@@ -149,7 +149,14 @@ theorem bH452AfterStripThroughSecondBank {n t j p x0 : Nat}
     have ControlAll : 2147483645≤r ∧ 2147483645≤q ∧ 2147483645≤X.1-2 ∧
         2147483645≤X.2.1-2 ∧ 2147483645≤c-2 := by
       exact ⟨HLead.2.1,HLead.1,by omega,by omega,by omega⟩
-    have Done := bH452ThinReadyToF4Refined r q (X.1-2) (X.2.1-2) (c-2) T S A B SR LA LB ControlAll RO Both Healthy Hi
+    have STail : ∃ g T0, T=(.Z,1)::(.W,2*g+1)::T0 := by
+      cases V with
+      | nil => exact ⟨0,[(.O,1)],rfl⟩
+      | cons g V =>
+        refine ⟨g+1,(.Z,1)::h452PostBandTurnStack V [(.W,1),(.O,1)],?_⟩
+        simpa only [T,h452PostBandTurnStack,List.foldr_cons,
+          show ∀ a : Nat, 2*(a+1)+1=2*a+3 by intro r; omega]
+    have Done := bH452ThinReadyToF4Refined r q (X.1-2) (X.2.1-2) (c-2) T S A B STail SR LA LB ControlAll RO Both Healthy Hi
     have Shift : B=(S.drop 14).drop 345 := by
       rw [Both,show (345:Nat)=A.length+1 by omega,←List.drop_drop,List.drop_left,List.drop_succ_cons,List.drop_zero]
     have BO : ∀ w∈B, w%2=1 := by intro w M; exact Odd w (List.mem_of_mem_drop (Shift ▸ M))

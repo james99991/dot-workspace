@@ -280,3 +280,21 @@ Run `node bb6/later-virtual-cut/replay-upper-eleven.cjs` from the
 repository root to independently check the affine bank calculation on
 12 prepared frames. Neither the finite replay nor the guarded proof
 decides H452 from blank.
+
+## Literal gap entry and weighted 275-call bridge
+
+`H452NextGapEntry.lean` proves that the upper sweep produces the
+48-token left stencil (and the correct parity and size of the first
+right width) required by the next bridge. Its remaining right packet
+is identified exactly and has 348 words. All of these shape facts
+follow from the earlier guarded input and are not extra checks on
+prepared tapes.
+
+The pinned proof of `bH452RunFromGapEntry` composes all 275
+calls, including the 13 weighted cores. It still needs
+`ClockBudget 3074958752 R` on those 348 words; it is not asserted
+that every guarded entry pays that bill. The new indexed width
+lemmas trace the central retired packet to old stored widths, and
+separate arithmetic lemmas give the required reserves from raw
+credits once those boundary reads are connected. This does not
+prove that H452 halts or runs forever from blank.

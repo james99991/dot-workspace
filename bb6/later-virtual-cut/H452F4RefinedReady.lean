@@ -32,6 +32,7 @@ private theorem h452DecodeShift (x a b d : Nat) (G : a≤x) (H : b=2*a+d) :
 
 theorem bH452ThinReadyToF4Refined {n : Nat} (a b c d e : Nat)
     (T : List (TokL × Nat)) (R A B : List Nat)
+    (STail : ∃ g T0, T=(.Z,1)::(.W,2*g+1)::T0)
     (RL : R.length=366) (BA : A.length=344) (BB : B.length=7)
     (Controls : 2147483645≤a ∧ 2147483645≤b ∧ 2147483645≤c ∧ 2147483645≤d ∧ 2147483645≤e)
     (RC : ∀ (i : Nat) (I : i<R.length), i<14 → R[i]%2=1 ∧ 4294967295≤R[i])
@@ -133,7 +134,7 @@ theorem bH452ThinReadyToF4Refined {n : Nat} (a b c d e : Nat)
     rw [Split] at At
     simpa only [oddRelayFeed,corePack,List.cons_append,List.nil_append] using At
   obtain ⟨t,x,y,p,r,U,S,Tick,Len,Non,Phead,Ptail,PShape,Done⟩ := bH452NormalizeStartupToFourWithHeadTail
-    l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 T A B (by intro Z; simp [Z] at BA) BA (by omega) Health At'
+    l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 T A B STail (by intro Z; simp [Z] at BA) BA (by omega) Health At'
   refine ⟨_,x,y,p,r,U,S,?_,by omega,Non,?_,?_,PShape,Done⟩
   · apply Nat.le_trans (Nat.le_add_right n _) 
       (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_trans (Nat.le_add_right _ _)

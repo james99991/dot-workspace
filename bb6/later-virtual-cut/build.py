@@ -125,12 +125,16 @@ quarter_f4_modules = ['H452QuarterMargin', 'H452QuarterPullback', 'H452QuarterSh
 for m in quarter_f4_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
-f4_bank_modules = ['H452NextElevenTail', 'H452F4RightDebit', 'H452F4TallTail', 'H452F4StartupTail', 'H452F4TallHeadTail', 'H452F4StartupHeadTail', 'H452F4ExactDeposits', 'H452F4Controls', 'H452F4RefinedReady', 'H452F4ExactLeftRail', 'H452F4LeftBudget', 'H452F4EndExact', 'H452F4EndBudget', 'H452F4FirstBank', 'H452F4SecondBank', 'H452F4AfterStrip', 'H452F4CutThroughBank', 'H452F4CalibratedInput', 'H452F4CalibratedBank', 'H452F4ResetFull', 'H452F4LaterD2ThroughBank', 'H452F4PhysicalBank']
+f4_bank_modules = ['H452NextGapStencil', 'H452NextElevenTail', 'H452NextTallRetired', 'H452F4RightDebit', 'H452F4TallTail', 'H452F4StartupTail', 'H452F4TallHeadTail', 'H452F4StartupHeadTail', 'H452F4ExactDeposits', 'H452F4Controls', 'H452F4RefinedReady', 'H452F4ExactLeftRail', 'H452F4LeftBudget', 'H452F4EndExact', 'H452F4EndBudget', 'H452F4FirstBank', 'H452F4SecondBank', 'H452F4AfterStrip', 'H452F4CutThroughBank', 'H452F4CalibratedInput', 'H452F4CalibratedBank', 'H452F4ResetFull', 'H452F4LaterD2ThroughBank', 'H452F4PhysicalBank']
 for m in f4_bank_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
 upper_eleven_modules = ['H452NextUpperConnectors', 'H452NextUpperJoin', 'H452NextUpperArithmetic', 'H452NextUpperExact', 'H452NextUpperPhysical', 'H452NextUpperSweep', 'H452NextUpperBudgetSeed']
 for m in upper_eleven_modules:
+    shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
+
+gap_modules = ['H452NextElevenVector', 'H452NextGapLiteral', 'H452NextGapJoin', 'H452NextGapEntry', 'H452NextUpperGapEdges', 'H452NextGapBudget', 'H452NextTallPaid', 'H452NextGapSources', 'H452NextGapInterior', 'H452NextGapRawAffine', 'H452NextGapBoundaryReads']
+for m in gap_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
 if args.generate_only:
@@ -139,7 +143,7 @@ if args.generate_only:
 env = {**os.environ, "LEAN_PATH": str(work)}
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 names = []
-for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules + calibrated_modules + entry_modules + strip_modules + thin_modules + thin_broad_modules + thin_protected_modules + startup_modules + local_f4_modules + quarter_f4_modules + f4_bank_modules + upper_eleven_modules:
+for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules + calibrated_modules + entry_modules + strip_modules + thin_modules + thin_broad_modules + thin_protected_modules + startup_modules + local_f4_modules + quarter_f4_modules + f4_bank_modules + upper_eleven_modules + gap_modules:
     print("Checking", m, flush=True)
     r = subprocess.run([args.lean, "-j1", "-o", m + ".olean", m + ".lean"], cwd=work,
                        env=env, text=True, capture_output=True)
@@ -176,3 +180,5 @@ assert 'BB6.H452.bH452LaterD2ThroughF4FromPhysicalQuarters' in names
 assert 'BB6.H452.bH452LaterD2ThroughSecondBankFromPhysicalQuarters' in names
 assert 'BB6.H452.bH452LaterD2ToElevenFromPhysicalQuarters' in names
 assert 'BB6.H452.bH452AfterElevenFromUpper' in names
+assert 'BB6.H452.bH452GapEntryAfterUpper' in names
+assert 'BB6.H452.bH452RunFromGapEntry' in names

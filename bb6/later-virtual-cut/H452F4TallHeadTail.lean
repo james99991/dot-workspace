@@ -1,4 +1,4 @@
-import H452NextElevenTail
+import H452NextTallRetired
 import ThinNextStartup8
 import H452F4RightDebit
 namespace BB6.H452
@@ -52,7 +52,7 @@ theorem bH452NormalizeTallRunToFourWithHeadTail {n : Nat}
       S.length+1=R.length ∧ S≠[] ∧
       2*p+23=A.getLast?.getD 0-16*(4^j-1) ∧
       (2*r+7)::clockSweep 592 S=clockSweep 148 (clockSweep (256*(4^j-1)) R) ∧
-      (∃ W : List Nat, W.length=j ∧
+      (∃ W : List Nat, W.length=j ∧ (0<j → W.getLast?=some (b+2)) ∧
         (.Z,0)::(.W,0)::U=h452NormalizeElevenLeft W ((.Z,0)::(.W,0)::T)) ∧
       MacroAt (n+t+2*coreCount (S.length+2)+coreCount (S.length+1)+coreCount S.length+59)
         ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*p+14)::(.Z,0)::(.W,2*x+7)::
@@ -64,7 +64,7 @@ theorem bH452NormalizeTallRunToFourWithHeadTail {n : Nat}
   have B := h452NormalizeTallRunToMarked j a A R L N HA G
   have E := h452NormalizeTallRunVector j a b V T B (by omega)
   have F := h452NormalizeTallRunClock j a b V T B
-  have Shape := h452TallRunElevenShape j a b V T B
+  obtain ⟨SL0,Shape⟩ := h452TallRetiredShape j a b V T B
   have C := bH452NormalizeTallRun j a b V T B H
   obtain ⟨p,r,S,SN,BR,RR⟩ := h452NormalizeTallMarkedReady j A R L LR G
   cases X : h452NormalizeTallRun j a b V T with
@@ -89,6 +89,26 @@ theorem bH452NormalizeTallRunToFourWithHeadTail {n : Nat}
       | cons s S =>
         change (2*r+7)::clockSweep 592 (s::S)=((2*r+155)-148)::clockSweep (4*148) (s::S)
         rw [show 2*r+155-148=2*r+7 by omega]
-    exact ⟨t,x,y,p,r,U,S,T1,SL,SN,h452NormalizeTallMarkedReadyHead j p r A R S L RR,X,Shape,bH452NormalizeMarkedExitToFour x y p r S U SN BR C⟩
+    have Last : 0<j → (h452TallRetired j a b V).reverse.getLast?=some (b+2) := by
+      intro J
+      rw [List.getLast?_reverse]
+      have BV : h452NormalizeTallRunBudget j a V := B
+      cases j with
+      | zero => omega
+      | succ j =>
+        cases E : V with
+        | nil =>
+          rw [E] at BV
+          exact False.elim BV
+        | cons p V' =>
+          cases V' with
+          | nil =>
+            rw [E] at BV
+            exact False.elim BV
+          | cons q R' => rfl
+    have Sh : ∃ W : List Nat, W.length=j ∧ (0<j → W.getLast?=some (b+2)) ∧
+        (.Z,0)::(.W,0)::U=h452NormalizeElevenLeft W ((.Z,0)::(.W,0)::T) :=
+      ⟨_,by simpa only [List.length_reverse] using SL0,Last,Shape⟩
+    exact ⟨t,x,y,p,r,U,S,T1,SL,SN,h452NormalizeTallMarkedReadyHead j p r A R S L RR,X,Sh,bH452NormalizeMarkedExitToFour x y p r S U SN BR C⟩
 #print axioms bH452NormalizeTallRunToFourWithHeadTail
 end BB6.H452
