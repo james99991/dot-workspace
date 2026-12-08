@@ -85,3 +85,13 @@ Reproduction:
   episode comparison; disjoint ledger files also work.
 - Run `node bb6/h452-aged-fourth-replay.cjs --ledger LEDGER 10 280`
   for the detailed replay of the larger W2 bypass.
+
+### Verified entry from blank
+
+`dTwoRootDonorMacroAt` starts with the authentic all-zero input
+(after A's first transition in the macro model) and checks the
+D2 packet with widths `[53,2]`, (N=64), at macro boundary
+3,357. The direct transition-table checker independently
+replays the same start and verifies this exact tape after
+66,921 literal steps. This anchors the first small D2 packet
+but does not by itself link it to the later calendar checkpoint.
