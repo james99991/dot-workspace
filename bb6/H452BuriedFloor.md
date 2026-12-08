@@ -183,3 +183,34 @@ stronger guard. The conditional join typechecked against the precise
 interfaces of the verified lemmas and is in the integrated workflow.
 The complete ordinary peel and the qualifying incoming D2-to-cut
 transition are still separate proof obligations.
+
+## Through the first full peel, and the incoming marked rail
+
+[Integrated CI run 48075981209](https://github.com/james99991/dot-workspace/actions/runs/48075981209)
+verified the cut-to-restart theorem with standard axioms. A stronger
+[cut-to-peel theorem](renewal/buried-floor-descent-peel.inc) is now in
+verification. It uses old-prefix reserve 28 instead of 12, an explicit
+right-tail bill for residual 26, and a lower bound on the original terminal
+rail. Paying 10 for the terminal leaves reserve 16 for the first ordinary
+peel. The short chain restores the original left-head parameter. The
+conclusion is the exact settled B frame with the one-token right side, not
+just the restart before the peel. The new joins typechecked locally against
+the known operational interfaces.
+
+For the other direction, the [marked-rail lemmas](renewal/buried-floor-marked-cut.inc)
+prove how to replace a single interior marked rail in a paid tall or short
+core without changing the macro duration, the unmarked rails, or the left
+output. If the measured pre-cut schedule is the right one, the preceding
+maximum is `45*e+4`, the blocked tall core requires `46*e+2`, and the
+cut has spent exactly `45*e`, with `e=4^(j+14)`. The arithmetic lemma
+proves that the genuine width given by `3*m+76250530=136*e` lies in this
+interval and becomes precisely the residue needed by the recovery.
+
+The [counted-model audit](h452-later-cut-guard-audit.cjs) checked the
+pulled-back guards on the actual-size scale-2^784 input and the prepared
+scale-2^2298 input. Both had the same 79 side changes of the marked rail
+and the same offsets at those changes when expressed in units of `e`.
+There were only paid tall/short B cores and literal macros in those
+schedules. This is a strategy for proving incoming transport under
+parametric guards, not a proof that every late buried donor follows
+the measured schedule. The full D2-to-D2 and all-time invariants remain open.

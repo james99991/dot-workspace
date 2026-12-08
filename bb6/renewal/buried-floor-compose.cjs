@@ -194,4 +194,63 @@ theorem bBuriedFloorSharpThroughRestart {n : Nat} (${args} : Nat)
 
 #print axioms bBuriedFloorSharpThroughRestart`);
 
+  console.log(`
+/-- The guarded floor through a complete ordinary peel. Reserve 26
+covers the ten-unit W1 recovery and leaves sixteen units for the
+reversed peel. The large old terminal rail supplies its separate clock. -/
+theorem bBuriedFloorSharpThroughFirstPeel {n : Nat} (${args} : Nat)
+    (ps R : List Nat) (L : 3≤R.length)
+    (B : ClockBudget (1122497440+dTwoShortWithResidual 26 ps.length*4^15) R)
+    (D : dTwoFloorDepositBudget (dTwoShortWithResidual 26 ps.length) ${ns(p)})
+    (DS : dTwoShortDepositsWithResidual 26 w41 ps)
+    (U : 2≤(w41::ps).getLast?.getD 0)
+    (Pivot : 16*4^(R.length+ps.length+14)+1≤R.getLast?.getD 0)
+    (H : MacroAt n ${pre}) :
+    ∃ (t : Nat) (W : List Nat), n≤t ∧
+      MacroAt t ⟨.mBR,passWidthStack W [(.W,1),(.O,1)],[(.O,0)]⟩ := by
+  let P : List Nat := ${ns(p)}
+  let Q := P++clockSweep 1122497440 R
+  let G := dTwoShortWithResidual 26 ps.length
+  have E : P.length=15 := rfl
+  have NR : R≠[] := by intro Z; simp [Z] at L
+  have K : ClockBudget G Q := (dTwoFloorCoreBudgetPullback 1122497440 G P R NR (by decide)).2
+    ⟨D, by simpa only [E,G] using B⟩
+  have KL : 2≤Q.length := by simp only [Q,List.length_append,E]; omega
+  have BF : ClockBudget 1122497440 R := clockBudgetMono (by omega) _ B
+  have HF := bBuriedFloorSharpThroughShort ${args} (${leftTail}) R NR BF H
+  let f := agedShortChainResult w41 ps Q
+  obtain ⟨c,S,EQ,B16,LL,At⟩ := bAgedShortChainThroughTerminalReserve 26 w41 ps Q
+    (by decide) KL K DS (by simpa only [agedShortChainLeft,Q,P] using HF)
+  change clockSweep 10 f.2.1=c::S at EQ
+  have Tail := dTwoFloorTerminalOldTail w41 ps P R NR E
+  change (clockSweep 10 f.2.1).drop (ps.length+15)=_ at Tail
+  rw [EQ] at Tail
+  have NT : (c::S).drop (ps.length+15)≠[] := by
+    rw [Tail]
+    intro Z
+    have H := clockSweep_length (1122497440+dTwoShortWithResidual 10 ps.length*4^15) R
+    rw [Z] at H
+    exact NR (List.length_eq_zero_iff.mp H.symm)
+  have BT : ClockBudget 2 ((c::S).drop (ps.length+15)) :=
+    clockBudgetMono (by decide : 2≤16) _ (dTwoFloorBudgetDrop 16 _ _ NT B16)
+  obtain ⟨x,y,z,T,Rev⟩ := dTwoFloorTerminalReverse (c::S) R (ps.length+15) _
+    L (by omega) Tail BT
+  have TL := congrArg List.length Rev
+  simp only [List.length_reverse,List.length_cons] at TL
+  have XL : T.length+2=R.length+ps.length+14 := by
+    change (c::S).length=Q.length+ps.length at LL
+    simp only [Q,E,List.length_append,clockSweep_length,List.length_cons] at LL
+    omega
+  have XP : peelNeed (T.length+2)≤2*x :=
+    dTwoFloorPivotFromSuffix _ R T _ _ x y z NR Tail Rev (by rwa [XL])
+  have U' : 2≤f.1 := by
+    have Z := dTwoFloorShortRetainsAnchor w41 ps Q
+    change some f.1=(w41::ps).getLast? at Z
+    rw [←Z] at U
+    exact U
+  have Res := bH452TerminalThroughFirstPeel f.1 c x y z S T B16 Rev XP U' At
+  exact ⟨_,_,by omega,Res⟩
+
+#print axioms bBuriedFloorSharpThroughFirstPeel`);
+
 }
