@@ -190,3 +190,13 @@ retain the later reserves. The inherited terminal pair supplies the
 first peel's pivot exactly. This factors those guard calculations
 out of the machine proof; establishing the raw packet bounds on
 every authentic recurrence remains a separate requirement.
+
+The calibrated peel head now feeds the literal restart and second cut
+directly in Lean. The only remaining entrance premises for that
+conditional path are the left payment ledger and the terminal lower
+bounds. The audit `h452-normalization-guard-audit.cjs` takes the
+repository's bb6 directory and JSONL ledgers from the depletion
+calendar; it replays the selected D2 rows to the bare first peel and
+checks the seven predicted widths and every payment. Runs on rows
+2, 12, 21, and 30 all show the same minimum slope, 255. This is
+finite counted evidence; the repo does not claim a blank-tape verdict.

@@ -505,3 +505,203 @@ theorem bH452NormalizeRestartThroughSecondCutFromLedger {n : Nat}
   simpa only [Len] using S
 #print axioms bH452NormalizeRestartThroughSecondCutFromLedger
 end
+section
+/-- Rewrite the bare alternating peel tape in the orientation
+used by the regular sweep. Its unpaired final W2 becomes input 0. -/
+theorem h452NormalizePeelPack (V : List Nat) :
+    (.Z,1)::passWidthStack (V.map (fun v => 2*v+1)) [(.W,1),(.O,1)] =
+      (V++[0]).foldr (fun d U => (.Z,1)::(.W,2*d+1)::U) [(.O,1)] := by
+  induction V with
+  | nil => rfl
+  | cons h V ih =>
+    simpa only [List.map_cons,passWidthStack,List.foldr_cons,List.cons_append] using
+      congrArg (fun U : List (TokL × Nat) => (.Z,1)::(.W,2*h+1)::U) ih
+
+theorem bH452NormalizePeelToTallShortFrame {n : Nat}
+    (a b c d p : Nat) (V : List Nat)
+    (H : MacroAt n ⟨.mBR,passWidthStack
+      ([2*p+17,2*a+5,2*b+3,2*c+3,2*d+1]++V.map (fun v => 2*v+1))
+      [(.W,1),(.O,1)],[(.O,0)]⟩) :
+    MacroAt (n+332) (h452Normalize33Frame ⟨a,b,c,d,p,[17]⟩ (V++[0]) [(.O,1)]) := by
+  let T := (.Z,1)::(.W,2*d+1)::(.Z,1)::
+    passWidthStack (V.map (fun v => 2*v+1)) [(.W,1),(.O,1)]
+  have Q : MacroAt n ⟨.mBR,(.W,2*(p+6)+5)::(.Z,1)::(.W,2*(a+1)+3)::(.Z,1)::
+      (.W,2*(b+1)+1)::(.Z,1)::(.W,2*(c+1)+1)::T,[(.O,0)]⟩ := by
+    simpa only [T,passWidthStack,List.cons_append,List.foldr_cons,List.nil_append,
+      show 2*(p+6)+5=2*p+17 by omega,show 2*(a+1)+3=2*a+5 by omega,
+      show 2*(b+1)+1=2*b+3 by omega,show 2*(c+1)+1=2*c+3 by omega] using H
+  have E := bH452NormalizeBarePeelThroughRestart (p+6) (a+1) (b+1) (c+1) T Q
+  simpa only [T,h452NormalizePeelPack,h452Normalize33Frame,
+    show 2*(p+6)+1=2*p+13 by omega,show 2*(a+1)+2=2*a+4 by omega,
+    show 2*(b+1)+1=2*b+3 by omega,show 2*(c+1)=2*c+2 by omega] using E
+#print axioms h452NormalizePeelPack
+#print axioms bH452NormalizePeelToTallShortFrame
+end
+section
+set_option exponentiation.threshold 4096
+/-- Start the complete second-cut path at the bare first-peel
+configuration rather than at an independently prepared restart. -/
+theorem bH452NormalizeBareThroughSecondCutFromLedger {n : Nat}
+    (a b c d p : Nat) (V : List Nat) (v w x y : Nat)
+    (V0 : 96≤v) (W0 : 32≤w) (X0 : 9≤x) (Y0 : 2≤y)
+    (K0 : 366≤V.length+6)
+    (P0 : 2*p+13=16*4^(V.length+7)-3)
+    (M0 : 2*a+1=64*4^(V.length+5)-76250534*4^353-3)
+    (L : h452Normalize33LeftPaidTo 188 a b c d (V++[v,w,x,y,0]))
+    (H : MacroAt n ⟨.mBR,passWidthStack
+      ([2*p+17,2*a+5,2*b+3,2*c+3,2*d+1]++(V++[v,w,x,y]).map (fun v => 2*v+1))
+      [(.W,1),(.O,1)],[(.O,0)]⟩) :
+    let k := V.length+6
+    let D0 : Nat := 4^(k+1)
+    let mark : Nat := D0-76250534*4^353+1
+    ∃ (t : Nat) (A : List Nat), n≤t ∧ A.length=k ∧
+      MacroAt t ⟨.mBR,(.O,2)::(.W,2*(y-2)+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::[],
+        oddRelayFeed (A++[mark,4*D0+1,48*D0+1])⟩ := by
+  let X : H452Normalize33Tape := ⟨a,b,c,d,p,[17]⟩
+  have K := bH452NormalizePeelToTallShortFrame a b c d p (V++[v,w,x,y]) H
+  have K' : MacroAt (n+332) (h452Normalize33Frame X (V++[v,w,x,y,0]) [(.O,1)]) := by
+    simpa only [X,List.append_assoc,List.cons_append,List.nil_append] using K
+  obtain ⟨t,A,Pos,Len,At⟩ := bH452NormalizeRestartThroughSecondCutFromLedger X V v w x y
+    V0 W0 X0 Y0 rfl K0 P0 M0 L K'
+  exact ⟨t,A,by omega,Len,At⟩
+
+#print axioms bH452NormalizeBareThroughSecondCutFromLedger
+end
+section
+/-- Look ahead four shifts. Each currently visible half-count and
+each future input word has an independent geometric threshold. -/
+def h452Normalize33NeedA : Nat → Nat
+  | 0 => 0
+  | k+1 => 96*4^k-2
+def h452Normalize33NeedB : Nat → Nat
+  | 0 => 0
+  | k+1 => 1+h452Normalize33NeedA k
+def h452Normalize33NeedC : Nat → Nat
+  | 0 => 0
+  | k+1 => h452Normalize33NeedB k
+def h452Normalize33NeedD : Nat → Nat
+  | 0 => 0
+  | k+1 => 1+h452Normalize33NeedC k
+def h452Normalize33WordThreshold : List Nat → Prop
+  | [] => True
+  | h::W => h452Normalize33NeedD W.length≤h ∧ h452Normalize33WordThreshold W
+
+theorem h452Normalize33LedgerOfThreshold (a b c d : Nat) (W : List Nat)
+    (A : h452Normalize33NeedA W.length≤a) (B : h452Normalize33NeedB W.length≤b)
+    (C : h452Normalize33NeedC W.length≤c) (D : h452Normalize33NeedD W.length≤d)
+    (T : h452Normalize33WordThreshold W) :
+    h452Normalize33LeftPaidTo 188 a b c d W := by
+  induction W generalizing a b c d with
+  | nil => trivial
+  | cons e W ih =>
+    obtain ⟨H,T⟩ := T
+    simp only [List.length_cons,h452Normalize33NeedA] at A
+    simp only [List.length_cons,h452Normalize33NeedB] at B
+    simp only [List.length_cons,h452Normalize33NeedC] at C
+    simp only [List.length_cons,h452Normalize33NeedD] at D
+    have N : 1≤(4:Nat)^W.length := Nat.one_le_pow _ _ (by decide)
+    have P := h452Normalize33ReserveClosed W.length
+    exact ⟨by omega,by omega,by omega,by omega,ih _ _ _ _ (by omega) C (by omega) H T⟩
+
+theorem h452Normalize33NeedDExplicit :
+    h452Normalize33NeedD 0=0 ∧ h452Normalize33NeedD 1=1 ∧ h452Normalize33NeedD 2=1 ∧
+    h452Normalize33NeedD 3=2 ∧ ∀ k, h452Normalize33NeedD (k+4)=96*4^k := by
+  refine ⟨rfl,rfl,rfl,rfl,?_⟩
+  intro k
+  simp only [h452Normalize33NeedD,h452Normalize33NeedC,h452Normalize33NeedB,h452Normalize33NeedA]
+  have N : 1≤(4:Nat)^k := Nat.one_le_pow _ _ (by decide)
+  omega
+
+#print axioms h452Normalize33LedgerOfThreshold
+#print axioms h452Normalize33NeedDExplicit
+end
+section
+/-- Convert the seven calibrated peel widths to the exact
+half-count parameters of the forward regular-normalization frame. -/
+theorem h452PeelHeadHalfCounts (n C : Nat)
+    (N : 881249≤n) (C0 : C≤16*n) (Even : C%2=0) :
+    let p := 131072*n-8
+    let a := 32768*n-512*C-2
+    let b := 8192*n+128*C+1391619
+    let c := 116736*n+32*C-440626
+    let d := 12800*n+8*C-17401
+    let e := 4224*n+2*C-159
+    let f := 32*n+C/2-13
+    [262144*n+1,65536*n+1-1024*C,16384*n+256*C+2783241,
+     233472*n+64*C-881249,25600*n+16*C-34801,8448*n+4*C-317,64*n+C-25] =
+      [2*p+17,2*a+5,2*b+3,2*c+3,2*d+1,2*e+1,2*f+1] ∧
+    2*p+13=262144*n-3 ∧ 2*a+1=65536*n-1024*C-3 := by
+  dsimp only
+  simp only [List.cons.injEq,and_true]
+  repeat' apply And.intro
+  all_goals omega
+#print axioms h452PeelHeadHalfCounts
+end
+section
+set_option exponentiation.threshold 4096
+/-- The calibrated peel head automatically supplies the initial
+clock and marked rail identities. Only the left ledger and terminal
+bounds are still needed to execute the second-cut route. -/
+theorem bH452NormalizeCalibratedPeelThroughSecondCut {n : Nat}
+    (V : List Nat) (v w x y : Nat)
+    (V0 : 96≤v) (W0 : 32≤w) (X0 : 9≤x) (Y0 : 2≤y)
+    (K0 : 360≤V.length)
+    (L :
+      let N := 4^V.length
+      let C := 76250534*4^348
+      h452Normalize33LeftPaidTo 188 (32768*N-512*C-2)
+        (8192*N+128*C+1391619) (116736*N+32*C-440626) (12800*N+8*C-17401)
+        (V++[v,w,x,y,0]))
+    (H :
+      let N := 4^V.length
+      let C := 76250534*4^348
+      MacroAt n ⟨.mBR,passWidthStack
+        ([262144*N+1,65536*N+1-1024*C,16384*N+256*C+2783241,
+          233472*N+64*C-881249,25600*N+16*C-34801]++(V++[v,w,x,y]).map (fun d => 2*d+1))
+        [(.W,1),(.O,1)],[(.O,0)]⟩) :
+    let k := V.length+6
+    let D0 : Nat := 4^(k+1)
+    let mark : Nat := D0-76250534*4^353+1
+    ∃ (t : Nat) (A : List Nat), n≤t ∧ A.length=k ∧
+      MacroAt t ⟨.mBR,(.O,2)::(.W,2*(y-2)+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::[],
+        oddRelayFeed (A++[mark,4*D0+1,48*D0+1])⟩ := by
+  let N := 4^V.length
+  let C := 76250534*4^348
+  let p := 131072*N-8
+  let a := 32768*N-512*C-2
+  let b := 8192*N+128*C+1391619
+  let c := 116736*N+32*C-440626
+  let d := 12800*N+8*C-17401
+  have P : 881249≤N :=
+    Nat.le_trans (by decide : 881249≤(4:Nat)^10)
+      (Nat.pow_le_pow_right (by decide : 0<(4:Nat)) (by omega))
+  have C0 : C≤16*N := by
+    have B : 76250534*4^348≤16*4^360 := by decide
+    exact Nat.le_trans B (Nat.mul_le_mul_left _
+      (Nat.pow_le_pow_right (by decide : 0<(4:Nat)) K0))
+  have Even : C%2=0 := by dsimp only [C]
+  obtain ⟨E,E0,E1⟩ := h452PeelHeadHalfCounts N C P C0 Even
+  have J := congrArg (List.take 5) E
+  change [262144*N+1,65536*N+1-1024*C,16384*N+256*C+2783241,
+    233472*N+64*C-881249,25600*N+16*C-34801]=[2*p+17,2*a+5,2*b+3,2*c+3,2*d+1] at J
+  change MacroAt n ⟨.mBR,passWidthStack
+    ([262144*N+1,65536*N+1-1024*C,16384*N+256*C+2783241,
+          233472*N+64*C-881249,25600*N+16*C-34801]++(V++[v,w,x,y]).map (fun d => 2*d+1))
+        [(.W,1),(.O,1)],[(.O,0)]⟩ at H
+  rw [J] at H
+  change 2*p+13=262144*N-3 at E0
+  change 2*a+1=65536*N-1024*C-3 at E1
+  have P0 : 2*p+13=16*4^(V.length+7)-3 := by
+    rw [E0,Nat.pow_add,show (4:Nat)^7=16384 by decide]
+    change 262144*N-3=16*(N*16384)-3
+    rw [show ∀ x : Nat, 16*(x*16384)=262144*x by intro x; omega]
+  have F : 1024*C=76250534*4^353 := by
+    dsimp only [C]
+  have M0 : 2*a+1=64*4^(V.length+5)-76250534*4^353-3 := by
+    rw [E1,F,Nat.pow_add,show (4:Nat)^5=1024 by decide]
+    change 65536*N-76250534*4^353-3=64*(N*1024)-76250534*4^353-3
+    rw [show ∀ x : Nat, 64*(x*1024)=65536*x by intro x; omega]
+  exact bH452NormalizeBareThroughSecondCutFromLedger a b c d p V v w x y
+    V0 W0 X0 Y0 (by omega) P0 M0 L H
+#print axioms bH452NormalizeCalibratedPeelThroughSecondCut
+end
