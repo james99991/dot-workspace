@@ -1,0 +1,201 @@
+name: Verify both H452 scale-1080 boundaries from blank
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bb6/through1080/**'
+      - 'bb6/late-thin/emit.cjs'
+      - '.github/workflows/h452-through1080.yml'
+permissions:
+  contents: read
+  actions: read
+env:
+  ROOT_RUN: '48058735385'
+  ROOT_SHA: c3e8acbf1126adcc561dbb77011e14453250b28a
+jobs:
+  boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm the certified root artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          uri="repos/$GITHUB_REPOSITORY/actions/runs/$ROOT_RUN"
+          test "$(gh api "$uri" --jq .head_sha)" = "$ROOT_SHA"
+          for attempt in {1..60}; do
+            state="$(gh api "$uri" --jq '.status + ":" + (.conclusion // "")')"
+            if test "$state" = completed:success; then exit 0; fi
+            test "${state%%:*}" != completed
+            sleep 25
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank1078
+          path: /tmp/h452proof
+          run-id: ${{ env.ROOT_RUN }}
+          github-token: ${{ github.token }}
+      - name: Generate the exact endpoint proposal
+        run: node bb6/through1080/propose.cjs /tmp/h452proof/thin1076-donors.jsonl > /tmp/through1080-donors.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-through1080-input
+          path: /tmp/through1080-donors.jsonl
+          if-no-files-found: error
+  verify:
+    needs: boundary
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {part: 0, start: 0, stop: 1, sub: 0, parts: 2}
+          - {part: 1, start: 0, stop: 1, sub: 1, parts: 2}
+          - {part: 2, start: 1, stop: 2, sub: 0, parts: 3}
+          - {part: 3, start: 1, stop: 2, sub: 1, parts: 3}
+          - {part: 4, start: 1, stop: 2, sub: 2, parts: 3}
+    env:
+      PART: ${{ matrix.part }}
+      START: ${{ matrix.start }}
+      STOP: ${{ matrix.stop }}
+      SUB: ${{ matrix.sub }}
+      PARTS: ${{ matrix.parts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank658
+          path: /tmp/h452proof
+          run-id: '48045269809'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-through1080-input
+          path: /tmp/h452proof
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank784
+          path: /tmp/h452proof
+          run-id: '48050504534'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank786
+          path: /tmp/h452proof
+          run-id: '48055391172'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank1076
+          path: /tmp/h452proof
+          run-id: '48056326560'
+          github-token: ${{ github.token }}
+      - name: Kernel check of exact macro batches
+        run: |
+          set -euo pipefail
+          {
+            echo 'import H452Ordinary786'
+            echo 'namespace BB6.H452'
+            node bb6/late-thin/emit.cjs /tmp/h452proof/through1080-donors.jsonl "$START" "$STOP" "through1080Part$PART" 512 "$SUB" "$PARTS"
+            echo 'end BB6.H452'
+          } > "/tmp/h452proof/H452Through1080Batch$PART.lean"
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o "H452Through1080Batch$PART.olean" "H452Through1080Batch$PART.lean" | tee through1080-audit.log
+          grep -F "'BB6.H452.through1080Part$PART'" through1080-audit.log
+          ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' through1080-audit.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-through1080-${{ matrix.part }}
+          path: /tmp/h452proof/H452Through1080Batch${{ matrix.part }}.olean
+          if-no-files-found: error
+  link:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank658
+          path: /tmp/h452proof
+          run-id: '48045269809'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-through1080-input
+          path: /tmp/h452proof
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: checked-through1080-*
+          merge-multiple: true
+          path: /tmp/h452proof
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank1078
+          path: /tmp/h452proof
+          run-id: ${{ env.ROOT_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank784
+          path: /tmp/h452proof
+          run-id: '48050504534'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank786
+          path: /tmp/h452proof
+          run-id: '48055391172'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank1076
+          path: /tmp/h452proof
+          run-id: '48056326560'
+          github-token: ${{ github.token }}
+      - name: Join every boundary from the blank tape
+        run: |
+          set -euo pipefail
+          python3 bb6/through1080/link.py /tmp/h452proof/through1080-donors.jsonl > /tmp/h452proof/H452Through1080Linked.lean
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o H452Through1080Linked.olean H452Through1080Linked.lean | tee through1080-audit.log
+          python3 - <<'PYAX'
+          import re
+          from pathlib import Path
+          log = Path("through1080-audit.log").read_text()
+          for label in ("First", "Second"):
+              m = re.search(r"'BB6\.H452\.blankH452Through1080" + label +
+                            r"' depends on axioms: \[([^]]+)\]", log)
+              assert m and set(m[1].replace("\n", "").replace(" ", "").split(",")) <= {
+                  "propext", "Classical.choice", "Quot.sound"}
+          PYAX
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-checked-blank1080-second
+          path: |
+            /tmp/h452proof/H452Through1080*.olean
+            /tmp/h452proof/through1080-donors.jsonl
+            /tmp/h452proof/through1080-audit.log
