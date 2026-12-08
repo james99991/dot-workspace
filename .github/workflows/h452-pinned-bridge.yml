@@ -50,6 +50,8 @@ jobs:
           machine=M_1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_HHH1LA
           lake env lean -j1 "BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/$machine/PriorGuarded.lean" | tee bridge-audit.log
           grep -F 'pinnedFourEvenClockConsumesX' bridge-audit.log
+          grep -F 'aged323PreparedThroughBypass' bridge-audit.log
+          grep -F 'bAgedRejoinedTallRuns' bridge-audit.log
           grep -F 'literalHaltIffReachableFive' bridge-audit.log
           grep -F 'literalHaltIffReachableCSweep' bridge-audit.log
           grep -F 'literalHaltImpliesCSweepBirth' bridge-audit.log

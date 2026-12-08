@@ -88,7 +88,7 @@ private theorem bTallDescendRightList {n : Nat} (a b k : Nat) (R : List Nat) (T 
   | cons c R =>
     simpa only [List.length_cons,Nat.add_sub_cancel] using bTallDescendByDigit a b c k R T K B h
 
-private def tallPrefixZ : List (TokL × Nat) → Bool
+def tallPrefixZ : List (TokL × Nat) → Bool
   | (.Z,0)::_ => true
   | _ => false
 
