@@ -72,3 +72,32 @@ theorem dTwoRegrownQuartersLowerBound (j a b gain loss : Nat)
   omega
 
 #print axioms dTwoRegrownQuartersLowerBound
+/-- For an exact affine packet update, the residue decides the carry
+after the four-fold renewal. This lemma classifies the carry-one band
+by two inequalities, without discretizing or approximating the tape. -/
+theorem dTwoRegrownQuartersCarryOne (j a b gain loss : Nat)
+    (H : b-2+loss=4*(a-2)+gain*4^j)
+    (L : 4^j+loss≤4*((a-2)%4^j))
+    (U : 4*((a-2)%4^j)<2*4^j+loss) :
+    dTwoUsableQuarters j b=4*dTwoUsableQuarters j a+gain+1 := by
+  let D : Nat := 4^j
+  let p := dTwoUsableQuarters j a
+  let e := (a-2)%D
+  have P : 0<D := Nat.pow_pos (by decide)
+  have decomposition : e+p*D=a-2 := by
+    dsimp [e,p,dTwoUsableQuarters,D]
+    exact Nat.mod_add_div' _ _
+  have split : (4*p+gain+1)*D = 4*(p*D)+gain*D+D := by
+    rw [Nat.add_mul,Nat.add_mul,Nat.mul_assoc,Nat.one_mul]
+  have target : b-2=(4*e-loss-D)+(4*p+gain+1)*D := by
+    change b-2+loss=4*(a-2)+gain*D at H
+    change D+loss≤4*e at L
+    rw [split]
+    omega
+  have small : 4*e-loss-D < D := by
+    change 4*e<2*D+loss at U
+    omega
+  change (b-2)/D=4*p+gain+1
+  rw [target,Nat.add_mul_div_right _ _ P,Nat.div_eq_of_lt small,Nat.zero_add]
+
+#print axioms dTwoRegrownQuartersCarryOne

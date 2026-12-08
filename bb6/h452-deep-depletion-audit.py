@@ -36,8 +36,13 @@ def audit(row):
         if remainder:
             exceptions.append(j)
         else:
+            loss=scaled_defect+15250100
+            e=(a[-1-j]-2)%4**j
+            assert 4**j+loss<=4*e<2*4**j+loss
+            assert credit(b[-1-j],j)==4*credit(a[-1-j],j)+q+1
             bands[q]+=1
     assert bands=={12:28,180:61,3540:959,14292:275,229332:1587}
+    assert set(bands)=={56*4**r-44 for r in (0,1,3,4,6)}
     assert len(exceptions)==102
     digest=hashlib.sha256(json.dumps([row["afterScale"],row["relativeTime"],row["after"]],
         separators=(",",":")).encode()).hexdigest()

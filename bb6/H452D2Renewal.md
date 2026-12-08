@@ -336,3 +336,30 @@ input fails only the stronger certification guard at left index
 counted model. The extra certificate takes the 2^390 donor as
 a hypothesis; it does not certify ancestry across the six earlier
 gaps or the one later thin return to 2^648.
+
+### What follows the prepared renewal
+
+On the 2,910 fitted positions the coefficients share the exact form
+K = 56·4^r − 44, for r in {0, 1, 3, 4, 6}, and the checked
+fractional residue produces carry +1 in every one of those positions.
+If p is the old usable-quarter count, the new usable-quarter count
+is exactly 4p + 56·4^r − 43 on these sampled bands. The Lean lemma
+`dTwoRegrownQuartersCarryOne` proves the arithmetic implication from
+the exact word update and two residue inequalities. This does not yet
+identify a local machine operation that causes the band parameter r.
+
+The same prepared run then recovers twice from the short-head
+condition (events 59 and 60), returning to scale 2^8320, again with
+4,159 words. At right index 1,146 those two repairs each spend
+exactly three quarter units, leaving 3,575. The next 255 ordinary
+counted returns spend a further 3,570. The first failing coordinate
+is again right index 1,146, now with five usable quarters at scale
+2^8830. This sets up a second test of the same deep-renewal route.
+No prepared-path result establishes that the authentic blank run
+reaches this situation.
+
+The [first thin-width blank-root bridge](https://github.com/james99991/dot-workspace/actions/runs/48025024582)
+now passes at row 33, scale 2^88 and macro index
+3093612158174165312294144265239. [Five subsequent Lean jobs](https://github.com/james99991/dot-workspace/actions/runs/48025303914)
+each check an exact conditional transition up to row 38. The linked
+proof through the following guarded blocks is a separate CI check.
