@@ -1,0 +1,24 @@
+# H452: linked finite prefix and prepared older-reserve return
+
+The [linked blank-tape proof](https://github.com/james99991/dot-workspace/actions/runs/48028123773) checks the exact tape and time at every join. Lean verified `blankH452Through390` and `blankH452Through646` with only its standard axioms. The [opening and eight segments of the next return](https://github.com/james99991/dot-workspace/actions/runs/48028433566) pass separately. Their [linked blank-tape proof through scale 2^648](https://github.com/james99991/dot-workspace/actions/runs/48034403991) is a separate check. All of these are finite. None rules out a halt after its endpoint.
+
+## A prepared tape rules out reusing the same four-fold renewal
+
+On the replay starting from the fitted event-58 tape, the older word at right index 1146 recovered from 10 to 3581 usable quarters. Two intervening repairs spent three each and 255 ordinary returns spent 14 each, leaving five. The prepared event 61 then returned after 2,238,297 counted calls. The scale **decreased** from 2^8830 to 2^8818 and the same word rose from **5 to 57,341** quarters. The earlier four-fold regeneration rule doesn't describe this case. This is a prepared replay, not an observation of the blank orbit at that scale.
+
+Let `D=4^j` at right index `j`, and write each width minus two as `pD+e`, with `0≤e<D`. At all 1,144 protected positions the width loss is exactly `8D`. The adjacent edge satisfies `3*(new-old)+57368D=15250106`. For 2,856 inherited active coordinates, the residual follows one common loss after a five-quarter carry, and the usable quarters obey `p'=16p+K`. Four shifts occur: −50259, 57261, 401325 and 7282605. There are 405 unfitted active coordinates, excluding the new head.
+
+At 2,842 positions shared by this repeat and event 58, if the earlier event added `G` after multiplying the original usable quarters by four, then `K=32G−56051`. The 3,576 intervening quarters yield a measured combined map `p'=64p_original+48G−113267` there. [The Lean arithmetic](renewal/signed-carry.inc) proves how to transfer the carry and combine the two maps **given** the width identities; it doesn't prove the machine takes these branches in general.
+
+## Reproduce the prepared fixture
+
+```sh
+# Generate counted-model rows 0 through 36, then use their fitted continuation.
+# Use clean paths so the append-only ledgers don't duplicate rows.
+H452_EVENT_CALLS=5000000 H452_PACKET_LEDGER=/tmp/h452-base.jsonl node bb6/h452-depletion-calendar.cjs 37
+python3 bb6/h452-repeat-shear-seed.py /tmp/h452-base.jsonl > /tmp/h452-prepared-seed.jsonl
+H452_EVENT_CALLS=5000000 H452_RESUME_LEDGER=/tmp/h452-prepared-seed.jsonl H452_PACKET_LEDGER=/tmp/h452-prepared-rows.jsonl node bb6/h452-depletion-calendar.cjs 62
+python3 bb6/h452-repeat-shear-audit.py /tmp/h452-prepared-rows.jsonl
+```
+
+The forecast-generated seed was compared at every coordinate against the earlier frozen prepared fixture. The audit checks the full event-61 clock-and-width digest. The outcome of this fixture does not establish that blank reaches the seed.
