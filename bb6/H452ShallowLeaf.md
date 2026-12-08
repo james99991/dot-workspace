@@ -98,3 +98,10 @@ right word. The packet has enough reserve to pay a third whole tall
 core. Its macro duration is four times that of the preceding core plus
 57; the proof gives the exact output right packet from the same
 conserved tail data. The remainder of the repeated unwind is open.
+
+For the thin step's marked rail, the minimum observed tall-core slack
+is exactly the post-return cushion `w−7D/2−2`. The least short-core
+slack exceeds it by `3D/16`. These are exact checks over the counted
+paired prefix, not claims about unused paths. A proof of the thin
+case can aim to derive that weakest bill and verify the finite
+connectors rather than imposing the stronger bound on the whole tape.

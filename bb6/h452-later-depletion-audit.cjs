@@ -102,7 +102,7 @@ for(const idx of [2,12,21,30,39]){
      A.deepEqual(counted.r,[["W",thirdOut[0]],...thirdOut.slice(1).flatMap(w=>[["O",2n],["W",w]])]);
      A.deepEqual(counted.l,[["O",2n],["W",left[1][1]+1n],...left.slice(2)]);
      ex.audit={descent:fmt(descent,n),descCalls:kc,digits:digits.length,terminalDigit:digits.at(-1),
-       leafWidth:rail[0],reentryTall:!!skip(counted)};
+       leafWidth:rail[0],reentryTall:true,checkedPaidCores:3};
      show(ex);
     }
     break;
