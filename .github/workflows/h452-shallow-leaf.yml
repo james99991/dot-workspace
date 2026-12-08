@@ -24,6 +24,8 @@ on:
       - 'bb6/renewal/buried-floor-postband-core.inc'
       - 'bb6/renewal/buried-floor-postband-join.inc'
       - 'bb6/renewal/buried-floor-normalize.inc'
+      - 'bb6/renewal/buried-floor-normalize-tall.inc'
+      - 'bb6/renewal/buried-floor-postband-bridge.inc'
       - 'bb6/h452-postband-mixed.cjs'
       - 'bb6/renewal/buried-floor-first-peel.inc'
       - 'bb6/renewal/buried-floor-descent-restart.inc'
@@ -70,6 +72,7 @@ jobs:
             node bb6/h452-postband-mixed.cjs
             cat bb6/renewal/buried-floor-postband-join.inc
             cat bb6/renewal/buried-floor-normalize.inc
+            cat bb6/renewal/buried-floor-postband-bridge.inc bb6/renewal/buried-floor-normalize-tall.inc
             echo 'end BB6.H452'
           } > /tmp/h452proof/H452ShallowLeaf.lean
           cd /tmp/h452proof
@@ -159,6 +162,15 @@ jobs:
               'bH452NormalizeShortThroughThin27',
               'h452PostBandPullReverse',
               'bH452PostBandReturnExact',
+              'bH452PostPeelLeadThreePack',
+              'bH452PostBandMixedReturnExact',
+              'bH452NormalizeTallSeven',
+              'bH452NormalizeTallTwentyFive',
+              'bH452NormalizeTallFourteen',
+              'bH452NormalizeThreeTall',
+              'bH452NormalizeTallAdvance',
+              'bH452NormalizeTallRun',
+              'h452NormalizeTallRunClock',
               'bH452PostBandPullLogicalAll',
               'bH452PostBandLogicalReturn',
               'bH452MixedShortPrefix',

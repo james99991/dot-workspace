@@ -342,3 +342,20 @@ operational relay and the clock are different. In both counted traces,
 The architecture permits arbitrary strip lengths; the exact depletion
 continuation, not another application of the strip rule, is the next
 obligation. This is not a blank-tape verdict.
+
+[CI run 48095221717](https://github.com/james99991/dot-workspace/actions/runs/48095221717)
+checks the guard-to-mixed join, exact rotation vector, paid-strip
+normalization opening, and the 27-step relay after the first short
+payment. That relay reaches a new tall entrance, not a normalized donor.
+
+The [three-tall normalization cell](renewal/buried-floor-normalize-tall.inc)
+then provides a guarded route for the long descending stretch. Each
+cell pays three tall cores, executes 7, 25 and 14 literal steps, and
+consumes one right width. It charges the surviving right suffix a
+48-unit sweep. For a finite guarded run of `k` such cells, with
+`r` initial and `r-k` final rails, its elapsed time `t` satisfies
+`t + 11*k + 72*4^(r-k) = 72*4^r`. In two full counted fixtures,
+a 344-cell run has exact matching clocks and configurations at every
+cell, starting with 353 rails and ending with 9. The intervening
+startup, thin terminal variants, and later normalization stages are
+still needed before this guarded proof yields a new normalized donor.
