@@ -2,7 +2,7 @@
 // Project the ordinary law, then replay its first exceptional input
 // as a prepared tape. The projection is not a blank-orbit proof.
 const A=require("node:assert/strict");
-const {step}=require("./h452-frontier-big.cjs"),{skip}=require("./h452-fast-counted.cjs");
+const {step}=require("./h452-frontier-big.cjs"),{skipCountOnly:skip}=require("./h452-fast-counted.cjs");
 const cfg=require("./H452Checkpoint-6.994e120-macro.json");
 const L=v=>v.map(([t,w])=>[t,BigInt(w)]);
 const O=x=>["O",x],W=x=>["W",x],Z=x=>["Z",x];
