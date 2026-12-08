@@ -75,3 +75,13 @@ for positive `m`. For any intervening deposit prefix, the kernel also verifies
 exactly how its own guard separates from the old-packet reserve. Thus in
 composing the complete operational theorem no old-packet rail needs a
 step-by-step check; only the finite deposit and control stencils remain.
+
+[Integrated CI](https://github.com/james99991/dot-workspace/actions/runs/48066372448)
+verified all connectors, the exact old-tail reserve, and the clock formula
+using only standard Lean axioms. The [opening theorem](renewal/buried-floor-opening.inc)
+joins the first two paid cores and their connectors for arbitrary right tails
+satisfying the reserve: the old packet pays 8 and gains exactly one leading
+deposit, with no restriction to a particular power of two. This theorem and a
+uniform interface to both paid cores passed the local Lean kernel. Joining
+the other sixteen verified pieces to the corresponding paid cores is the
+remaining step in this fixed-floor proof.
