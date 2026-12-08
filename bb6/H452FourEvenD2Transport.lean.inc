@@ -35,3 +35,52 @@ theorem dTwoSuffixSpentComp {a b k l : Nat} {xs ys zs : List Nat}
 
 #print axioms dTwoDebitFromRight
 #print axioms dTwoSuffixSpentComp
+/-- If a suffix position is never regenerated, positive cumulative
+debits at that position are bounded by its original reserve. -/
+theorem dTwoSuffixSpentBound {q l j w : Nat} {xs ys : List Nat}
+    (H : DTwoSuffixSpent q l xs ys) (J : 1≤j) (K : j≤l)
+    (X : xs.reverse[j]?=some w) :
+    q≤4*w/4^(j+1) := by
+  obtain ⟨a,b,A,_,E⟩ := H j J K
+  have C : w=a := Option.some.inj (X.symm.trans A)
+  rw [←C] at E
+  apply (Nat.le_div_iff_mul_le (Nat.pow_pos (by decide))).2
+  omega
+
+/-- An infinite schedule of donor returns cannot keep charging a
+fixed right coordinate forever. Either some transfer is not of the
+assumed debit form, or that coordinate is replaced, or the schedule
+fails. This lemma makes no assumption about growth of the prefix. -/
+theorem dTwoFiniteInheritedReserve (packets : Nat → List Nat)
+    (q j w : Nat) (Q : 1≤q) (J : 1≤j)
+    (X : (packets 0).reverse[j]?=some w) :
+    ∃ k, k≤4*w/4^(j+1) ∧
+      ¬DTwoSuffixSpent q j (packets k) (packets (k+1)) := by
+  classical
+  apply Classical.byContradiction
+  intro Abs
+  let m := 4*w/4^(j+1)
+  have H (k : Nat) (K : k≤m) :
+      DTwoSuffixSpent q j (packets k) (packets (k+1)) := by
+    apply Classical.byContradiction
+    intro missing
+    exact Abs ⟨k,K,missing⟩
+  have I : ∀ k, k≤m+1 → DTwoSuffixSpent (k*q) j (packets 0) (packets k) := by
+    intro k
+    induction k with
+    | zero =>
+      intro _ i lo hi
+      obtain ⟨a,_,E,_,_⟩ := H 0 (Nat.zero_le m) i lo hi
+      exact ⟨a,a,E,E,by simp⟩
+    | succ k ih =>
+      intro K
+      have L : k≤m := by omega
+      have A := dTwoSuffixSpentComp (ih (Nat.le_succ_of_le L)) (H k L)
+      simpa only [Nat.min_self,Nat.succ_mul] using A
+  have B := dTwoSuffixSpentBound (I (m+1) (Nat.le_refl _)) J (Nat.le_refl _) X
+  have C : (m+1)*1≤(m+1)*q := Nat.mul_le_mul_left _ Q
+  change (m+1)*q≤m at B
+  omega
+
+#print axioms dTwoSuffixSpentBound
+#print axioms dTwoFiniteInheritedReserve

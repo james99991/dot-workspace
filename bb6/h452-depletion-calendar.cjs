@@ -27,15 +27,31 @@ function stepUp(s,cap=null){
  if(j&&(!cap||j.ms<=cap))return [j,j.ms];
  const q=step(s);A(q,"no literal macro successor");return [q,1n];
 }
-let N=2n**390n, s={q:cfg.s.q,l:L(cfg.s.l),r:L(cfg.s.r)}, i=BigInt(cfg.i);
-let j=0;
-for(;j<1000000&&!((d2(s))&&s.r[2][1]===N);j++){
- const [q,t]=stepUp(s);s=q;i+=t;
+// A resumed run starts from an explicit prepared return, never from a
+// claimed blank checkpoint. Indices continue from the ledger row.
+const fs=require("node:fs");
+let N, ws, firstIndex=0;
+if(process.env.H452_RESUME_LEDGER) {
+ const rows=fs.readFileSync(process.env.H452_RESUME_LEDGER,"utf8").trim().split("\n").map(JSON.parse);
+ const last=rows.at(-1);
+ A(Number.isSafeInteger(last.index)&&last.index>=0);
+ N=BigInt(last.afterScale);
+ ws=last.after.map(BigInt);
+ firstIndex=last.index+1;
+ A.equal(N,4n**BigInt(ws.length+1));
+ A(d2(mode4(ws,{w:[2n,N,10n]})));
+} else {
+ N=2n**390n;
+ let s={q:cfg.s.q,l:L(cfg.s.l),r:L(cfg.s.r)}, i=BigInt(cfg.i);
+ let j=0;
+ for(;j<1000000&&!(d2(s)&&s.r[2][1]===N);j++){
+  const [q,t]=stepUp(s);s=q;i+=t;
+ }
+ A(j<1000000);
+ A.equal(i,25207197052106189709180242229826276070116932719844646713139913015605775028984711505388608662906128765040854412765495920654n);
+ ws=w(s);
+ A.equal(ws.length,194);
 }
-A(j<1000000);
-A.equal(i,25207197052106189709180242229826276070116932719844646713139913015605775028984711505388608662906128765040854412765495920654n);
-let ws=w(s);
-A.equal(ws.length,194);
 
 const rev=(width,threshold,charge)=>width<threshold?0n:charge===0n?null:(width-threshold)/charge+1n;
 const newHead=N=>2303n*N/8n+4824759n;
@@ -62,7 +78,7 @@ function project(N,ws){
  });
  const one=guards.sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:a.k-b.k)[0]?.at;
  // Fresh head: injected on cycle 1, retires on cycle 2.
- const t=one===undefined||one>281n?281n:Number(one);
+ const t=one===undefined||one>281n?281:Number(one);
  for(let c=0;c<t;c++){
   ws=ordinaryCycle(N,ws);
   N*=4n;
@@ -129,7 +145,7 @@ function verifyInterval(N,ws,c,index){
 const hashes=new Map();
 const sha=s=>require("node:crypto").createHash("sha256").update(json(s)).digest("hex");
 const limit=Number(process.argv[2]??7);
-for(let index=0;index<limit;index++){
+for(let index=firstIndex;index<limit;index++){
  const c=project(N,ws), exp=c.N.toString(2).length-1;
  if(index===0){
   A.equal(c.t,129);A.equal(exp,648);A.equal(c.ws.length,323);
@@ -160,7 +176,8 @@ for(let index=0;index<limit;index++){
  A.deepEqual({q:q.s.q,l:q.s.l,r:q.s.r},mode4(ws,{w:[2n,q.s.r[2][1],10n]}));
  N=q.s.r[2][1];
  const afterExp=N.toString(2).length-1;
- const expected=[[652,325],[658,328],[786,392],[1080,539],[1080,539],[1090,544],[1084,541]][index];
+ const expected=[[652,325],[658,328],[786,392],[1080,539],[1080,539],[1090,544],[1084,541],
+   [1094,546],[1278,638],[1600,799],[2166,1082]][index];
  if(expected)A.deepEqual([afterExp,ws.length],expected);
  const mass=v=>v.reduce((x,y)=>x+y,0n);
  console.log(json({index,event:"counted-return",exp:afterExp,deltaExp:afterExp-exp,words:ws.length,
