@@ -2,6 +2,14 @@
 
 The objective is a reproducible, unconditional blank-tape halt or nonhalt proof for **one** of these exact tables. None has a verdict here yet.
 
+## Active checkpoint: 8 December 2026
+
+**H452 remains undecided.** Lean verified the authentic blank run through the second depletion at scale (2^658) and through 63 subsequent ordinary returns to the next depletion input at (2^784). [Blank-to-658 CI](https://github.com/james99991/dot-workspace/actions/runs/48045269809) · [Blank-to-784 CI](https://github.com/james99991/dot-workspace/actions/runs/48050504534). These are finite certified prefixes, not a nonhalting argument.
+
+The leading structural route is a shared recovery from one unpaid tall-core word. In two distinct depletion families, once the specified entry frame is known reachable, the exact descent reduces the marked word to W2, preserves the right tail by a calculable debit, and passes two complete paid cores. [Proof and counted checks](H452ShallowLeaf.md) · [Lean audit](https://github.com/james99991/dot-workspace/actions/runs/48056326460). The entry frame, the later unwind, and coverage of all future depletion families remain open.
+
+The next exact link, (2^784) to (2^786), is being checked independently of the parametric recovery. The 145 following ordinary inputs pass the strong guards in the proposal. At (2^1076), one word fails that sufficient guard, but a paired counted replay matches the ordinary return exactly. That thin step is not yet a Lean certificate.
+
 | Target | mxdys roster group | Literal table |
 | --- | ---: | --- |
 | F368 | 265 | `1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD` |
