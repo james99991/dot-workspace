@@ -123,3 +123,10 @@ To reproduce the base case, set `H452_REENTRY_OUT_PREFIX` to an output
 prefix in the later-depletion audit. Pass the resulting `<prefix>2.json`
 to `node bb6/h452-aged-short-chain-audit.cjs`. Its optional second
 argument is the number of short-core iterations (27 for event 2).
+
+The deeper prepared packet at scale 2^2298 has the same 298 counted-call
+opening, the same core types and right lengths, then 784 consecutive
+short-core iterations corresponding to its 784 high digits. The
+separate audit checks all deposits, the initial reserve, exact macro time,
+and the complete packet from 367 to 1151 right words. This tests the same
+conditional section at substantially greater depth, not blank reachability.
