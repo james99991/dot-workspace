@@ -145,6 +145,20 @@ function verifyAgedPath(initial,N,j){
  A.deepEqual(rejoined,[1,[O(3n),W(g.s.l[1][1]+2n),...g.s.l.slice(2)],expectedRight]);
  A.equal(tallEnter+g.elapsed+576n*Q+1n,
    258n*N+5856038976n*Q+12n*BigInt(h)+5n*BigInt(j)+2117n);
+ // The last 0,3,3 descents leave exactly two Z1/W1/Z1/word
+ // motifs followed by O2. Pay the first tall core, then verify the
+ // two-motif deposit and O2 turn in one 29-relay exact comparison.
+ const first=skip(toState(rejoined));
+ A(first,"first post-bypass tall core unpaid");
+ const [L,R]=[first.l,first.r];
+ const c=L[5][1],v2=L[9][1],x=L[11][1];
+ A(v2%2n===0n);
+ A.deepEqual(L.slice(2,12),[Z(1n),W(1n),Z(1n),W(c),Z(1n),W(1n),Z(1n),W(v2),O(2n),W(x)]);
+ const next=toState(reach(first,29n));
+ A.deepEqual(next,{q:1,l:[O(3n),W(v2+1n),Z(1n),W(x),...L.slice(12)],
+   r:[O(1n),Z(1n),O(1n),W(c+1n),O(2n),W(L[1][1]),O(2n),W(R[0][1]-1n),...R.slice(1)]});
+ A.deepEqual(fails(relayWidths(next),4n),[]);
+ A(skip(next),"second post-bypass tall core unpaid");
  if(process.env.H452_TRACE==="1")
    console.log(JSON.stringify({h,j,elapsed:String(g.elapsed),trace:g.trace.join(""),head:String(g.head),
      leftHead:g.s.l.slice(0,8).map(([k,v])=>[k,String(v)]),

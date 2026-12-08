@@ -66,5 +66,7 @@ jobs:
         run: node bb6/h452-dfour-normal-replay.cjs
       - name: Replay H452 fourth-sweep exhaustion on a projected packet
         run: node bb6/h452-fourth-sweep-exhaustion.cjs
+      - name: Replay H452 unwind connectors on the original table
+        run: node bb6/h452-aged-unwind-replay.cjs
       - name: Replay H452 splice and C-sweep witnesses
         run: node bb6/h452-correlations.cjs

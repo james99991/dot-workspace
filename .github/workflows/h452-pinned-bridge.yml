@@ -52,6 +52,7 @@ jobs:
           grep -F 'pinnedFourEvenClockConsumesX' bridge-audit.log
           grep -F 'aged323PreparedThroughBypass' bridge-audit.log
           grep -F 'bAgedRejoinedTallRuns' bridge-audit.log
+          grep -F 'aged323PreparedThroughUnwind' bridge-audit.log
           grep -F 'literalHaltIffReachableFive' bridge-audit.log
           grep -F 'literalHaltIffReachableCSweep' bridge-audit.log
           grep -F 'literalHaltImpliesCSweepBirth' bridge-audit.log
