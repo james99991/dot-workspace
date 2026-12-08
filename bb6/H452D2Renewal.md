@@ -232,3 +232,28 @@ macro steps. The standalone workflow composes the stages
 from blank. This supplies the starting fact for the first
 block of thirty guarded ordinary returns, not a proof of
 those thirty returns or of the subsequent thin edge.
+
+### Ordinary ancestry: kernel reduction and the thin-word guard
+
+The exact ninth and tenth donors are checked from blank in
+[standalone Lean CI](https://github.com/james99991/dot-workspace/actions/runs/48007806111).
+For the next ordinary stretch, the certificate generator now transports
+between concrete and geometric configurations using closed kernel
+decisions instead of asking the elaborator to find definitional equality
+of large stacks. The default certificate composes the existing exact
+D2 and D4 theorems for the 30 returns from the tenth donor to the thin
+D2 donor at scale 2^86, with 42 words and absolute macro index
+773403039543541332064323433949. Check it in the standalone workflow.
+
+The f=28 non-head threshold is 4w ≥ 19D+8 for an even width at scale
+D divisible by 16, omitting the terminal W2. A born-on-line retired
+head at scale D > 12,200,080 crosses below this threshold at age 278
+while it can still pay the full ordinary debit and leave W2. This
+distinguishes a failure of the sufficient Lean guard from a physical
+depletion. For a finite ordinary span, every inherited word has fixed
+D and maximal accumulated debit at its last pre-return appearance.
+The endpoint guard therefore implies earlier guards for that word;
+fresh heads satisfy the separate recharge inequality. Lean checks the
+arithmetic facts in H452FourEvenD2StrongGuard.lean.inc, not a generic
+iterated macro theorem yet. The thin 2^86 transition still needs its
+own proof and the blank-tape verdict is open.

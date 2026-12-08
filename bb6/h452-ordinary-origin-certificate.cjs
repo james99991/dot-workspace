@@ -55,6 +55,14 @@ const conf=({N,w})=>`⟨.mEL,[(.O,2),${fmt(w)},(.O,1)],[(.W,1),(.O,1),(.W,${N-1n
 const half=v=>{A(v>=0n && v%2n===0n);return v/2n;};
 console.log("section\nset_option maxHeartbeats 0\nset_option maxRecDepth 65536");
 for(let j=first;j<=end;j++)console.log(`def ${h0(j)} : Config := ${conf(vals(data[j]))}\n`);
+console.log(`local instance : DecidableEq Config := by
+  letI : ∀ (M L R : Type) [DecidableEq M] [DecidableEq L] [DecidableEq R],
+      DecidableEq (GLCState M L R) := @fun _ _ _ _ _ _ a b =>
+    decidable_of_iff (a.mode=b.mode ∧ a.L=b.L ∧ a.R=b.R) (by cases a; cases b; simp)
+  infer_instance
+private theorem ordinaryCast {i j : Nat} {s t : Config} (h : MacroAt i s)
+    (hi : i=j) (hs : s=t) : MacroAt j t := hi ▸ hs ▸ h
+`);
 for(let j=first;j<end;j++){
  const p=vals(data[j]),q=vals(data[j+1]),{N,w,i}=p,h=w.length,P=pow(h-3);
  const f=28n,x=half(w[0]-64n*P-1n);
@@ -72,13 +80,20 @@ for(let j=first;j<end;j++){
  A.deepEqual(q.w,out);
  A.equal(q.N,4n*N);
  const t1=115200n*P+24n*BigInt(xs.length+1)+4510n;
+ const mid=`⟨.mEL,[(.O,2),${fmt(w.map((v,j)=>j===w.length-1?v:v-N/pow(j+1)+(j===0?2n:0n)))},(.O,1)],
+      [(.W,1),(.O,1),(.W,${2n*N-27n}),(.O,1),(.W,97),(.O,1),(.W,${16n*N-31n}),(.O,1),(.W,129)]⟩`;
+ const mIdx=i+t1;
  const t2=29538n*N+60n*BigInt(U.length)+137247092n;
  A.equal(q.i,i+t1+t2);
  console.log(`private theorem ${h0(j)}_to_next (H : MacroAt ${i} ${h0(j)}) :
     MacroAt ${q.i} ${h0(j+1)} := by
-  have K := dTwoToDFourGeometric ${x} ${y} ${z} ${nums(xs)} H
-  exact dFourDeepOrdinaryToD2 ${f} ${x1} ${y1} ${z1} ${u} ${v} ${t} ${a} ${b} ${c} ${g} ${l} ${s0} ${t0} ${nums(U)} ${nums(Ast)}
-    (by decide) (by rfl) (by decide) K
+  have F := dTwoToDFourGeometric (n:=${i}) ${x} ${y} ${z} ${nums(xs)}
+    (ordinaryCast H rfl (by decide +kernel))
+  have K : MacroAt ${mIdx} ${mid} := ordinaryCast F (by decide +kernel) (by decide +kernel)
+  have G := dFourDeepOrdinaryToD2 (n:=${mIdx}) ${f} ${x1} ${y1} ${z1} ${u} ${v} ${t} ${a} ${b} ${c} ${g} ${l} ${s0} ${t0} ${nums(U)} ${nums(Ast)}
+    (by decide) (by decide +kernel)
+    (by decide +kernel) (ordinaryCast K rfl (by decide +kernel))
+  exact ordinaryCast G (by decide +kernel) (by decide +kernel)
 `);
 }
 const binder=come==="--seed"?` (seed : MacroAt ${vals(data[first]).i} ${h0(first)})`:"";
