@@ -1,4 +1,4 @@
-name: H452 later thin donor certificate
+name: H452 blank-root ancestry through scale 2^648
 on:
   push:
     branches: [h452-late-thin]
@@ -10,7 +10,7 @@ permissions:
 jobs:
   base:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned Lean
@@ -28,11 +28,21 @@ jobs:
             cat bb6/H452.lean
             python3 bb6/h452_append_four_even.py
             echo 'namespace BB6.H452'
-            cat bb6/thin-bridge/core-checker.inc /tmp/h452proof/opening.inc
+            for stage in second third fourth fifth sixth seventh eighth ninth tenth; do
+              node bb6/h452-donor-second-certificate.cjs "$stage"
+            done
+            node bb6/h452-ordinary-origin-certificate.cjs
+            cat bb6/thin-bridge/core-checker.inc bb6/thin-bridge/opening.inc bb6/thin-bridge/chunk-*.inc bb6/thin-bridge/final.inc
+            for gap in 1 2 3 4 5; do
+              node bb6/early-gaps/emit.cjs bb6/early-gaps/donors.jsonl "$gap" "$((gap+1))" "dTwoEarlyGap$gap"
+            done
+            cat bb6/H452FourEvenD2CheckedIntervals.lean.inc
+            cat bb6/early-gaps/ordinary128.inc bb6/early-gaps/rooted-chain.inc /tmp/h452proof/opening.inc
             echo 'end BB6.H452'
           } > /tmp/h452proof/H452LateBase.lean
           cd /tmp/h452proof
           lean +leanprover/lean4:v4.36.0-rc2 -j1 -o H452LateBase.olean H452LateBase.lean | tee lean-audit.log
+          grep -F "'BB6.H452.blankH452Through646'" lean-audit.log
           grep -F "'BB6.H452.thin646ThroughFive'" lean-audit.log
           ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' lean-audit.log
       - uses: actions/upload-artifact@v4
@@ -72,8 +82,39 @@ jobs:
             echo 'namespace BB6.H452'
             node bb6/late-thin/emit.cjs /tmp/h452proof/donors.jsonl 0 1 "lateThinPart$PART" 256 "$PART" 8
             echo 'end BB6.H452'
-          } > /tmp/h452proof/H452LateBatch.lean
+          } > /tmp/h452proof/H452LateBatch$PART.lean
           cd /tmp/h452proof
-          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 "H452LateBatch.lean" | tee lean-audit.log
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o "H452LateBatch$PART.olean" "H452LateBatch$PART.lean" | tee lean-audit.log
           grep -F "'BB6.H452.lateThinPart$PART'" lean-audit.log
+          ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' lean-audit.log
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-checked-part-${{ matrix.part }}
+          path: /tmp/h452proof/H452LateBatch${{ matrix.part }}.olean
+          if-no-files-found: error
+  link:
+    needs: [base, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: h452-checked-*
+          merge-multiple: true
+          path: /tmp/h452proof
+      - name: Check linked blank-tape proof
+        run: |
+          set -euo pipefail
+          python3 bb6/late-thin/link.py /tmp/h452proof/donors.jsonl > /tmp/h452proof/H452LateLinked.lean
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 H452LateLinked.lean | tee lean-audit.log
+          grep -F "'BB6.H452.blankH452Through648'" lean-audit.log
           ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' lean-audit.log
