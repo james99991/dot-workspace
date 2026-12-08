@@ -1,0 +1,72 @@
+name: Stitch H452 blank-root proof through 2^648
+on:
+  push:
+    branches: [h452-late-link]
+    paths:
+      - 'bb6/late-thin/link.py'
+      - '.github/workflows/h452-late-link.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stitch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PRODUCER: '48034403991'
+      PRODUCER_SHA: a7e590051b891f818ddee1fd73595d28ebe1bfd9
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Wait for the checked base and all eight checked modules
+        run: |
+          set -euo pipefail
+          uri="repos/$GITHUB_REPOSITORY/actions/runs/$PRODUCER"
+          test "$(gh api "$uri" --jq .head_sha)" = "$PRODUCER_SHA"
+          for attempt in {1..70}; do
+            names="$(gh api "$uri/artifacts" --jq '.artifacts[] | select(.expired == false) | .name')"
+            if grep -qx 'h452-checked-base' <<< "$names" &&
+               test "$(grep -Ec '^h452-checked-part-[0-7]$' <<< "$names")" = 8; then
+              exit 0
+            fi
+            test "$(gh api "$uri" --jq .status)" != completed
+            sleep 25
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: h452-checked-*
+          merge-multiple: true
+          path: /tmp/h452proof
+          run-id: ${{ env.PRODUCER }}
+          github-token: ${{ github.token }}
+      - name: Check linked blank-tape proof
+        run: |
+          set -euo pipefail
+          python3 bb6/late-thin/link.py /tmp/h452proof/donors.jsonl > /tmp/h452proof/H452LateLinked.lean
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o H452LateLinked.olean H452LateLinked.lean | tee lean-audit.log
+          python3 - <<'PYAX'
+          import re
+          from pathlib import Path
+          log = Path("lean-audit.log").read_text()
+          m = re.search(r"'BB6\.H452\.blankH452Through648' depends on axioms: \[([^]]+)\]", log)
+          assert m and set(m[1].replace("\n", "").replace(" ", "").split(",")) <= {
+              "propext", "Classical.choice", "Quot.sound"}
+          PYAX
+          ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' lean-audit.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-checked-blank648
+          path: |
+            /tmp/h452proof/*.olean
+            /tmp/h452proof/donors.jsonl
+            /tmp/h452proof/lean-audit.log

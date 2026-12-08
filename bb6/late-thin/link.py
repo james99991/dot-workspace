@@ -10,7 +10,8 @@ modes = {0: "mAR", 1: "mBR", 2: "mCL", 4: "mEL", 5: "mFL"}
 def stack(xs):
     return "[" + ",".join(f"(.{tag},{int(width)-1})" for tag, width in xs) + "]"
 
-print("import " + " ".join(f"H452LateBatch{i}" for i in range(8)))
+for i in range(8):
+    print(f"import H452LateBatch{i}")
 print("""namespace BB6.H452
 set_option maxHeartbeats 0
 set_option maxRecDepth 8192
