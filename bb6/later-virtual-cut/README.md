@@ -28,3 +28,18 @@ This is conditional. The separate [counted half-count audit](../h452-d2-half-cou
 checks five observed later depletion packets. It does not prove that
 every reachable D2 frame satisfies these premises, or that all the
 other exceptional families are safe. There is no blank-tape verdict.
+
+## Ordinary returns at the actual width debit
+
+The same build checks `dTwoOrdinaryWidthsWeak` and
+`dTwoCheckedOrdinaryRunWeak_sound`. For donors with at least nine
+nonterminal inherited widths, an ordinary return needs each such
+width to cover only its debit plus two cells. In physical coordinates
+that is `56 * 4^k + 2` at depth `k` from the last nonterminal width,
+instead of `76 * 4^k + 2`. This is a simultaneous bound on all inherited
+widths, not an allowance for one thin width at a time. The head guard,
+exact return time, and output configuration are unchanged.
+The proof weakens the first right-rail requirement in sweep six when
+a second rail is present, and weakens the restart budget in sweep
+seven. A failed check is not a halt: it means the ordinary theorem
+is inapplicable and the exception needs a separate proof.

@@ -48,7 +48,10 @@ module("ShallowD2Core", ["CanonicalRenewal", "CanonicalD2LowReserve5"],
     + concat(renewal / "buried-floor-descent-join.inc", renewal / "buried-floor-descent-restart.inc",
         here / "HighPenultimateAnchor.inc", renewal / "buried-floor-descent-peel.inc",
         here / "DescentReserve32.inc"))
-for m in ["ShallowD2CapsBase", "ShallowD2Caps", "CalibratedD2Peel", "TerminalSecondCut", "LaterD2Coverage"]:
+late_modules = ["ShallowD2CapsBase", "ShallowD2Caps", "CalibratedD2Peel", "TerminalSecondCut",
+                "LaterD2Coverage"]
+weak_modules = ["SixthOrdinaryWeak", "SeventhRechargeWeak", "OrdinaryWeak", "OrdinaryWeakRun"]
+for m in late_modules + weak_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
 if args.generate_only:
@@ -57,9 +60,7 @@ if args.generate_only:
 env = {**os.environ, "LEAN_PATH": str(work)}
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 names = []
-for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core",
-          "ShallowD2CapsBase", "ShallowD2Caps", "CalibratedD2Peel", "TerminalSecondCut",
-          "LaterD2Coverage"]:
+for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules:
     print("Checking", m, flush=True)
     r = subprocess.run([args.lean, "-j1", "-o", m + ".olean", m + ".lean"], cwd=work,
                        env=env, text=True, capture_output=True)
@@ -74,3 +75,4 @@ for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core",
             raise SystemExit(f"{name}: unexpected axioms {unknown}")
         names.append(name)
 assert "BB6.H452.bH452LaterD2ThroughVirtualSecondCutOfHalfCounts" in names
+assert "BB6.H452.dTwoCheckedOrdinaryRunWeak_sound" in names
