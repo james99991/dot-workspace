@@ -1,30 +1,39 @@
 section
+set_option linter.unusedSimpArgs false
+macro "h452_normal_literal" : tactic =>
+  `(tactic| first
+      | core_step
+      | (simp [stepMacro,pushOL,pushWL,pushZ1L,pushZL,pushOR,pushZ1R,pushWR,
+          push01PairsR,repZOR,tailOL,tailWL,tailZL,tailOR,tailZR,tailWR,
+          Nat.add_mod,Nat.mul_mod,Nat.add_assoc] <;> first
+            | omega
+            | (split <;> simp only [List.cons.injEq,Prod.mk.injEq,and_true,true_and,Nat.reduceAdd] <;> omega)))
 theorem bH452NormalizeRelay13 {n : Nat} (a b c p : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat))
     (H0 : MacroAt n ⟨.mBR,(.O,1)::(.W,2*a+4)::(.O,0)::(.W,2*b+4)::(.Z,1)::(.W,2*c+5)::T,(.W,2*p+2)::(.O,1)::R⟩) :
     MacroAt (n+13) ⟨.mBR,(.O,2)::(.W,2*a+4)::(.Z,0)::(.W,2*b+5)::(.O,0)::(.W,2*c+4)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*p+1)::(.O,1)::R⟩ := by
-  have H1 : MacroAt (n+1) ⟨.mCL,(.O,1)::(.W,2*a+4)::(.O,0)::(.W,2*b+4)::(.Z,1)::(.W,2*c+5)::T,(.O,2)::(.W,2*p+1)::(.O,1)::R⟩ := .next H0 (by core_step)
-  have H2 : MacroAt (n+2) ⟨.mEL,(.W,2*a+4)::(.O,0)::(.W,2*b+4)::(.Z,1)::(.W,2*c+5)::T,(.W,0)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H1 (by core_step)
-  have H3 : MacroAt (n+3) ⟨.mEL,(.O,0)::(.W,2*b+4)::(.Z,1)::(.W,2*c+5)::T,(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H2 (by core_step)
-  have H4 : MacroAt (n+4) ⟨.mEL,(.Z,1)::(.W,2*c+5)::T,(.W,2*b+4)::(.Z,0)::(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H3 (by core_step)
-  have H5 : MacroAt (n+5) ⟨.mAR,(.O,0)::(.W,2*c+5)::T,(.O,0)::(.W,2*b+4)::(.Z,0)::(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H4 (by core_step)
-  have H6 : MacroAt (n+6) ⟨.mFL,(.O,0)::(.W,2*c+5)::T,(.Z,0)::(.W,2*b+4)::(.Z,0)::(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H5 (by core_step)
-  have H7 : MacroAt (n+7) ⟨.mBR,(.O,2)::(.W,2*c+4)::T,(.O,0)::(.Z,0)::(.W,2*b+4)::(.Z,0)::(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H6 (by core_step)
-  have H8 : MacroAt (n+8) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,2*c+4)::T,(.W,2*b+4)::(.Z,0)::(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H7 (by core_step)
-  have H9 : MacroAt (n+9) ⟨.mBR,(.W,2*b+5)::(.O,0)::(.W,2*c+4)::T,(.O,0)::(.Z,0)::(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H8 (by core_step)
-  have H10 : MacroAt (n+10) ⟨.mAR,(.O,0)::(.Z,0)::(.W,2*b+5)::(.O,0)::(.W,2*c+4)::T,(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H9 (by core_step)
-  have H11 : MacroAt (n+11) ⟨.mAR,(.O,0)::(.W,2*a+5)::(.Z,0)::(.W,2*b+5)::(.O,0)::(.W,2*c+4)::T,(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H10 (by core_step)
-  have H12 : MacroAt (n+12) ⟨.mFL,(.O,0)::(.W,2*a+5)::(.Z,0)::(.W,2*b+5)::(.O,0)::(.W,2*c+4)::T,(.Z,0)::(.O,0)::(.W,2*p+1)::(.O,1)::R⟩ := .next H11 (by core_step)
-  exact .next H12 (by core_step)
+  have H1 : MacroAt (n+1) ⟨.mCL,(.O,1)::(.W,2*a+4)::(.O,0)::(.W,2*b+4)::(.Z,1)::(.W,2*c+5)::T,(.O,2)::(.W,2*p+1)::(.O,1)::R⟩ := .next H0 (by h452_normal_literal)
+  have H2 : MacroAt (n+2) ⟨.mEL,(.W,2*a+4)::(.O,0)::(.W,2*b+4)::(.Z,1)::(.W,2*c+5)::T,(.W,0)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H1 (by h452_normal_literal)
+  have H3 : MacroAt (n+3) ⟨.mEL,(.O,0)::(.W,2*b+4)::(.Z,1)::(.W,2*c+5)::T,(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H2 (by h452_normal_literal)
+  have H4 : MacroAt (n+4) ⟨.mEL,(.Z,1)::(.W,2*c+5)::T,(.W,2*b+4)::(.Z,0)::(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H3 (by h452_normal_literal)
+  have H5 : MacroAt (n+5) ⟨.mAR,(.O,0)::(.W,2*c+5)::T,(.O,0)::(.W,2*b+4)::(.Z,0)::(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H4 (by h452_normal_literal)
+  have H6 : MacroAt (n+6) ⟨.mFL,(.O,0)::(.W,2*c+5)::T,(.Z,0)::(.W,2*b+4)::(.Z,0)::(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H5 (by h452_normal_literal)
+  have H7 : MacroAt (n+7) ⟨.mBR,(.O,2)::(.W,2*c+4)::T,(.O,0)::(.Z,0)::(.W,2*b+4)::(.Z,0)::(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H6 (by h452_normal_literal)
+  have H8 : MacroAt (n+8) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,2*c+4)::T,(.W,2*b+4)::(.Z,0)::(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H7 (by h452_normal_literal)
+  have H9 : MacroAt (n+9) ⟨.mBR,(.W,2*b+5)::(.O,0)::(.W,2*c+4)::T,(.O,0)::(.Z,0)::(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H8 (by h452_normal_literal)
+  have H10 : MacroAt (n+10) ⟨.mAR,(.O,0)::(.Z,0)::(.W,2*b+5)::(.O,0)::(.W,2*c+4)::T,(.W,2*a+5)::(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H9 (by h452_normal_literal)
+  have H11 : MacroAt (n+11) ⟨.mAR,(.O,0)::(.W,2*a+5)::(.Z,0)::(.W,2*b+5)::(.O,0)::(.W,2*c+4)::T,(.O,1)::(.W,2*p+1)::(.O,1)::R⟩ := .next H10 (by h452_normal_literal)
+  have H12 : MacroAt (n+12) ⟨.mFL,(.O,0)::(.W,2*a+5)::(.Z,0)::(.W,2*b+5)::(.O,0)::(.W,2*c+4)::T,(.Z,0)::(.O,0)::(.W,2*p+1)::(.O,1)::R⟩ := .next H11 (by h452_normal_literal)
+  exact .next H12 (by h452_normal_literal)
 
 #print axioms bH452NormalizeRelay13
 
 theorem bH452NormalizeOpening {n : Nat} (a b p : Nat) (T : List (TokL × Nat))
     (H0 : MacroAt n ⟨.mEL,(.O,1)::(.W,2*a+3)::(.O,0)::(.W,2*b+4)::T,(.W,1)::(.O,1)::(.W,2*p+1)::(.O,1)::(.W,9)::[]⟩) :
     MacroAt (n+4) ⟨.mBR,(.O,2)::(.W,0)::(.Z,0)::(.W,2*a+3)::(.O,0)::(.W,2*b+4)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*p+1)::(.O,1)::(.W,9)::[]⟩ := by
-  have H1 : MacroAt (n+1) ⟨.mAR,(.O,0)::(.Z,0)::(.W,2*a+3)::(.O,0)::(.W,2*b+4)::T,(.W,1)::(.O,1)::(.W,2*p+1)::(.O,1)::(.W,9)::[]⟩ := .next H0 (by core_step)
-  have H2 : MacroAt (n+2) ⟨.mAR,(.O,0)::(.W,1)::(.Z,0)::(.W,2*a+3)::(.O,0)::(.W,2*b+4)::T,(.O,1)::(.W,2*p+1)::(.O,1)::(.W,9)::[]⟩ := .next H1 (by core_step)
-  have H3 : MacroAt (n+3) ⟨.mFL,(.O,0)::(.W,1)::(.Z,0)::(.W,2*a+3)::(.O,0)::(.W,2*b+4)::T,(.Z,0)::(.O,0)::(.W,2*p+1)::(.O,1)::(.W,9)::[]⟩ := .next H2 (by core_step)
-  exact .next H3 (by core_step)
+  have H1 : MacroAt (n+1) ⟨.mAR,(.O,0)::(.Z,0)::(.W,2*a+3)::(.O,0)::(.W,2*b+4)::T,(.W,1)::(.O,1)::(.W,2*p+1)::(.O,1)::(.W,9)::[]⟩ := .next H0 (by h452_normal_literal)
+  have H2 : MacroAt (n+2) ⟨.mAR,(.O,0)::(.W,1)::(.Z,0)::(.W,2*a+3)::(.O,0)::(.W,2*b+4)::T,(.O,1)::(.W,2*p+1)::(.O,1)::(.W,9)::[]⟩ := .next H1 (by h452_normal_literal)
+  have H3 : MacroAt (n+3) ⟨.mFL,(.O,0)::(.W,1)::(.Z,0)::(.W,2*a+3)::(.O,0)::(.W,2*b+4)::T,(.Z,0)::(.O,0)::(.W,2*p+1)::(.O,1)::(.W,9)::[]⟩ := .next H2 (by h452_normal_literal)
+  exact .next H3 (by h452_normal_literal)
 
 #print axioms bH452NormalizeOpening
 
@@ -204,4 +213,110 @@ theorem bH452NormalizeOpeningThroughStrip {n : Nat} (a b p : Nat) (W : List Nat)
   exact bH452NormalizeStrip a b W [2*p+1,9] T (Nat.le_refl 2) B K
 #print axioms h452NormalizeStripBudgetIff
 #print axioms bH452NormalizeOpeningThroughStrip
+end
+section
+theorem bH452NormalizeThinAvoid27 {n : Nat} (a b p q r u c : Nat) (T : List (TokL × Nat)) (R : List (TokR × Nat))
+    (H0 : MacroAt n ⟨.mBR,(.O,1)::(.W,2*a+8)::(.O,0)::(.W,2*b+8)::(.Z,1)::(.W,2*c+7)::T,(.W,2*p+8)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩) :
+    MacroAt (n+27) ⟨.mBR,(.O,2)::(.W,2*q+7)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := by
+  have H1 : MacroAt (n+1) ⟨.mCL,(.O,1)::(.W,2*a+8)::(.O,0)::(.W,2*b+8)::(.Z,1)::(.W,2*c+7)::T,(.O,2)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H0 (by h452_normal_literal)
+  have H2 : MacroAt (n+2) ⟨.mEL,(.W,2*a+8)::(.O,0)::(.W,2*b+8)::(.Z,1)::(.W,2*c+7)::T,(.W,0)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H1 (by h452_normal_literal)
+  have H3 : MacroAt (n+3) ⟨.mEL,(.O,0)::(.W,2*b+8)::(.Z,1)::(.W,2*c+7)::T,(.W,2*a+9)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H2 (by h452_normal_literal)
+  have H4 : MacroAt (n+4) ⟨.mEL,(.Z,1)::(.W,2*c+7)::T,(.W,2*b+8)::(.Z,0)::(.W,2*a+9)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H3 (by h452_normal_literal)
+  have H5 : MacroAt (n+5) ⟨.mAR,(.O,0)::(.W,2*c+7)::T,(.O,0)::(.W,2*b+8)::(.Z,0)::(.W,2*a+9)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H4 (by h452_normal_literal)
+  have H6 : MacroAt (n+6) ⟨.mFL,(.O,0)::(.W,2*c+7)::T,(.Z,0)::(.W,2*b+8)::(.Z,0)::(.W,2*a+9)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H5 (by h452_normal_literal)
+  have H7 : MacroAt (n+7) ⟨.mBR,(.O,2)::(.W,2*c+6)::T,(.O,0)::(.Z,0)::(.W,2*b+8)::(.Z,0)::(.W,2*a+9)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H6 (by h452_normal_literal)
+  have H8 : MacroAt (n+8) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,2*c+6)::T,(.W,2*b+8)::(.Z,0)::(.W,2*a+9)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H7 (by h452_normal_literal)
+  have H9 : MacroAt (n+9) ⟨.mBR,(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.O,0)::(.Z,0)::(.W,2*a+9)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H8 (by h452_normal_literal)
+  have H10 : MacroAt (n+10) ⟨.mAR,(.O,0)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.W,2*a+9)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H9 (by h452_normal_literal)
+  have H11 : MacroAt (n+11) ⟨.mAR,(.O,0)::(.W,2*a+9)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H10 (by h452_normal_literal)
+  have H12 : MacroAt (n+12) ⟨.mFL,(.O,0)::(.W,2*a+9)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.Z,0)::(.O,0)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H11 (by h452_normal_literal)
+  have H13 : MacroAt (n+13) ⟨.mBR,(.O,2)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H12 (by h452_normal_literal)
+  have H14 : MacroAt (n+14) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.O,0)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H13 (by h452_normal_literal)
+  have H15 : MacroAt (n+15) ⟨.mFL,(.O,0)::(.W,0)::(.O,0)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.Z,0)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H14 (by h452_normal_literal)
+  have H16 : MacroAt (n+16) ⟨.mBR,(.O,3)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.O,0)::(.Z,0)::(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H15 (by h452_normal_literal)
+  have H17 : MacroAt (n+17) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.W,2*p+7)::(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H16 (by h452_normal_literal)
+  have H18 : MacroAt (n+18) ⟨.mAR,(.O,0)::(.W,2*p+8)::(.O,1)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.O,1)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H17 (by h452_normal_literal)
+  have H19 : MacroAt (n+19) ⟨.mFL,(.O,0)::(.W,2*p+8)::(.O,1)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.Z,0)::(.O,0)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H18 (by h452_normal_literal)
+  have H20 : MacroAt (n+20) ⟨.mBR,(.O,2)::(.W,2*p+7)::(.O,1)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H19 (by h452_normal_literal)
+  have H21 : MacroAt (n+21) ⟨.mAR,(.O,0)::(.W,0)::(.O,0)::(.W,2*p+7)::(.O,1)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.O,0)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H20 (by h452_normal_literal)
+  have H22 : MacroAt (n+22) ⟨.mFL,(.O,0)::(.W,0)::(.O,0)::(.W,2*p+7)::(.O,1)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.Z,0)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H21 (by h452_normal_literal)
+  have H23 : MacroAt (n+23) ⟨.mBR,(.O,3)::(.W,2*p+7)::(.O,1)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.O,0)::(.Z,0)::(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H22 (by h452_normal_literal)
+  have H24 : MacroAt (n+24) ⟨.mAR,(.O,0)::(.W,0)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.W,2*q+7)::(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H23 (by h452_normal_literal)
+  have H25 : MacroAt (n+25) ⟨.mAR,(.O,0)::(.W,2*q+8)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.O,1)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H24 (by h452_normal_literal)
+  have H26 : MacroAt (n+26) ⟨.mFL,(.O,0)::(.W,2*q+8)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*a+8)::(.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,(.Z,0)::(.O,0)::(.W,2*r+7)::(.O,1)::(.W,2*u+7)::R⟩ := .next H25 (by h452_normal_literal)
+  exact .next H26 (by h452_normal_literal)
+
+#print axioms bH452NormalizeThinAvoid27
+
+end
+section
+/-- The incomplete normalization pair does not need its failed tall guard.
+After the short core, a different literal relay drops the right scale
+three slots and exposes the next ordinary tall entrance. -/
+theorem bH452NormalizeShortThroughThin27 {n : Nat} (a b p q r u c : Nat)
+    (T : List (TokL × Nat)) (R : List Nat) (N : R≠[])
+    (B : ClockBudget 2 ((2*p+9)::(2*q+15)::(2*r+39)::(2*u+135)::R))
+    (H : MacroAt n ⟨.mBR,(.O,2)::(.W,0)::(.Z,0)::(.W,2*a+7)::(.O,0)::
+          (.W,2*b+8)::(.Z,1)::(.W,2*c+7)::T,
+        oddRelayFeed ((2*p+9)::(2*q+15)::(2*r+39)::(2*u+135)::R)⟩) :
+    MacroAt (n+shortCount (R.length+3)+27)
+      ⟨.mBR,(.O,2)::(.W,2*q+7)::(.O,1)::(.W,2*p+7)::(.O,1)::(.W,2*a+8)::
+          (.Z,0)::(.W,2*b+9)::(.O,0)::(.W,2*c+6)::T,
+        oddRelayFeed ((2*r+7)::(2*u+7)::clockSweep 512 R)⟩ := by
+  let L : List (TokL × Nat) := (.O,0)::(.W,2*b+8)::(.Z,1)::(.W,2*c+7)::T
+  let V := (2*q+15)::(2*r+39)::(2*u+135)::R
+  let U := (2*p+9)::V
+  have C := bBuriedFloorShortCore (2*a+7) (2*p+9) V L B H
+  have G : clockSweep 2 U=(2*p+7)::(2*q+7)::(2*r+7)::(2*u+7)::clockSweep 512 R := by
+    cases R with
+    | nil => exact (N rfl).elim
+    | cons h R => simp only [U,V,clockSweep,Nat.reduceMul,List.cons.injEq,and_true,true_and] <;> omega
+  change MacroAt (n+shortCount V.length)
+    ⟨.mBR,(.O,1)::(.W,2*a+8)::L,dTwoBuriedCoreOutput (clockSweep 2 U)⟩ at C
+  rw [G] at C
+  have F := bH452NormalizeThinAvoid27 a b p q r u c T (corePack (clockSweep 512 R)) (by
+    simpa only [L,dTwoBuriedCoreOutput,corePack] using C)
+  simpa only [V,List.length_cons,Nat.add_assoc,oddRelayFeed,corePack] using F
+#print axioms bH452NormalizeShortThroughThin27
+end
+section
+/-- The pull phase does not scramble the payload. On returning to the
+left, its rail addresses are the old right addresses in reverse order,
+the two carry registers, and then the original left widths. -/
+theorem h452PostBandPullReverse (a c : Nat) (R W : List Nat) :
+    let (b,d,S) := h452PostBandPullLogical a c R W
+    ((b-1)::(d-1)::S).reverse=R.reverse++[c-1,a-1]++W := by
+  induction W generalizing a c R with
+  | nil => simp [h452PostBandPullLogical,List.reverse_cons,List.append_assoc]
+  | cons w W ih =>
+    change (let (u,v,L) := h452PostBandPullLogical (w+1) a ((c-1)::R) W;
+      ((u-1)::(v-1)::L).reverse=R.reverse++[c-1,a-1]++w::W)
+    simpa [List.reverse_cons,List.append_assoc] using ih (w+1) a ((c-1)::R)
+
+theorem bH452PostBandReturnExact {n : Nat} (a c p q z : Nat) (W R U : List Nat)
+    (A : 1≤a) (B : 1≤c) (N : R≠[])
+    (E : R.reverse++[c-1,a-1]++W=p::q::z::U)
+    (H : MacroAt n ⟨.mBR,(.O,1)::(.W,2*a+1)::
+      h452PostBandPullSlots W [(.Z,0),(.W,0),(.Z,0),(.O,0)],
+      (.W,2*c+2)::corePack (h452PostBandOddSlots R)⟩) :
+    MacroAt (n+18*W.length+229+7*R.length)
+      ⟨.mEL,(.O,1)::(.W,2*q+1)::(.O,0)::(.W,2*z+2)::(.Z,1)::
+        h452PostBandTurnStack U [(.W,1),(.O,1)],
+        [(.W,1),(.O,1),(.W,2*p+1),(.O,1),(.W,9)]⟩ := by
+  have C := bH452PostBandPullLogicalAll a c W R [(.Z,0),(.W,0),(.Z,0),(.O,0)] A B N H
+  have F := h452PostBandPullReverse a c R W
+  cases V : h452PostBandPullLogical a c R W with
+  | mk b P =>
+    cases P with
+    | mk d S =>
+      rw [V] at C F
+      obtain ⟨BH,DH,LS,HH⟩ := C
+      have AD : 2*(b-1)+3=2*b+1 := by omega
+      have BD : 2*(d-1)+4=2*d+2 := by omega
+      have G := bH452PostBandLast11ToDonor (b-1) (d-1) p q z S U (F.trans E) (by
+        simpa only [AD,BD,h452PostBandOddSlots] using HH)
+      rw [show n+11*W.length+229+7*S.length=n+18*W.length+229+7*R.length by omega] at G
+      exact G
+#print axioms h452PostBandPullReverse
+#print axioms bH452PostBandReturnExact
 end
