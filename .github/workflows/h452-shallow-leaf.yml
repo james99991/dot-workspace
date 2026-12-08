@@ -1,0 +1,52 @@
+name: Verify H452 shallow-depletion tall-core descent
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bb6/renewal/shallow-leaf.inc'
+      - '.github/workflows/h452-shallow-leaf.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank648
+          path: /tmp/h452proof
+          run-id: '48035494535'
+          github-token: ${{ github.token }}
+      - name: Check parametric shallow-leaf lemmas against actual macro semantics
+        run: |
+          set -euo pipefail
+          {
+            echo 'import H452LateBase'
+            echo 'namespace BB6.H452'
+            echo 'set_option exponentiation.threshold 4096'
+            cat bb6/renewal/shallow-trigger.inc bb6/renewal/shallow-leaf.inc
+            echo 'end BB6.H452'
+          } > /tmp/h452proof/H452ShallowLeaf.lean
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 H452ShallowLeaf.lean | tee lean-audit.log
+          python3 - <<'PYAX'
+          import re
+          from pathlib import Path
+          log = Path("lean-audit.log").read_text()
+          for name in ("dTwoShallowLeafDigits", "dTwoShallowLeafArithmetic",
+                       "bTallShallowReachLeaf", "bTallTwoWordReentry"):
+              m = re.search(r"'BB6\.H452\." + name + r"' depends on axioms: \[([^]]+)\]", log)
+              assert m and set(m[1].replace("\n", "").replace(" ", "").split(",")) <= {
+                  "propext", "Classical.choice", "Quot.sound"}
+          PYAX
