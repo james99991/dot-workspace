@@ -699,6 +699,7 @@ The hypothesis is the exact prepared checkpoint, not blank reachability. -/
 theorem aged323PreparedThroughBypass {n : Nat}
     (H : MacroAt n aged323Prepared) :
     ∃ b p q S V, S.length=282 ∧
+      ClockBudget 4 ((2*p+1)::clockSweep 8 ((2*q+1)::S)) ∧
       MacroAt (n+(59904*arcPow (aged323Z::aged323Xs)+17*(aged323Z::aged323Xs).length+2116)+
         agedDescentTime (aged323RawTail.length+1) (List.replicate 29 1++[2,2,0,2,3,2,1,2,0,3,3])+
         (2*coreCount 282+39))
@@ -708,7 +709,7 @@ theorem aged323PreparedThroughBypass {n : Nat}
     have B : (((aged323X+1)::aged323Y::aged323Z::aged323Xs).all (fun a => decide (1≤a)))=true := rfl
     intro a Ha
     exact of_decide_eq_true (List.all_eq_true.mp B a Ha)
-  obtain ⟨b,p,q,S,V,LS,_,K⟩ := dTwoAgedThroughBypass aged323X aged323Y aged323Z
+  obtain ⟨b,p,q,S,V,LS,B,K⟩ := dTwoAgedThroughBypass aged323X aged323Y aged323Z
     aged323LastJ aged323LastU 29 aged323C aged323Xs aged323RawA aged323RawTail
     (by decide) (by decide) P aged323FourthInput.1 aged323FourthInput.2
     (by decide) rfl (by decide) (by decide) aged323VirtualBudget aged323RawCoordinates H
@@ -717,7 +718,7 @@ theorem aged323PreparedThroughBypass {n : Nat}
     rw [H0] at LS
     omega
   rw [S282] at K
-  exact ⟨b,p,q,S,V,S282,K⟩
+  exact ⟨b,p,q,S,V,S282,B,K⟩
 
 #print axioms aged323PreparedThroughBypass
 

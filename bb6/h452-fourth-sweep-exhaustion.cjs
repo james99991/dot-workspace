@@ -88,5 +88,53 @@ console.log("H452: the recovered donor's next first arc matches the proved ordin
 const agedPath=require("./h452-aged-fourth-replay.cjs").verifyAgedPath;
 agedPath(ws.slice(0,-1),N,280);
 console.log("H452: the projected 323-word input matches the exact aged tall descent and F split");
+// Check the entire fitted exceptional return, rather than only
+// the two inherited runs. This is a finite counted-model test.
+function fittedReturn(start,w,N,j){
+ const D=price(N,j),Q=N/D,h=BigInt(w.length);
+ const target=97992n*N+5390246999482464672n*Q+132n*h-6240339086238n;
+ const want=[3284n*N+221293577722636440n*Q-256193631229n,
+   330n*N-21654799958943270n*Q+25069961384n,N-7625051n*Q/2n-22n];
+ for(let k=0;k<w.length;k++){
+  if(k===j)continue;
+  const debit=k===0?N/2n+7625051n*Q/8n-5n:
+    k<j?2n*price(N,k)+15250102n*4n**BigInt(j-1-k):
+    k===j+1?11n*D/8n-2n:k+1===w.length?0n:11n*price(N,k)/2n;
+  want.push(w[k]-debit);
+ }
+ let s=start,t=0n,calls=0;
+ while(t<target&&calls++<3000000){
+  const a=skip(s,target-t);
+  const [next,dt]=a&&a.ms<=target-t?[a,a.ms]:[step(s),1n];
+  A(next,"halt prior to fitted timestamp");s=next;t+=dt;
+ }
+ A.equal(t,target);
+ const ref=mode4(want,{w:[2n,16n*N,10n]});
+ const match=(s.q===ref.q&&
+   s.l.length===ref.l.length&&s.r.length===ref.r.length&&
+   s.l.every(([k,v],i)=>k===ref.l[i][0]&&v===ref.l[i][1])&&
+   s.r.every(([k,v],i)=>k===ref.r[i][0]&&v===ref.r[i][1]));
+ return {match,s,nonpositive:want.filter(x=>x<=0n).length};
+}
+A(fittedReturn(base,ws,N,280).match);
+for(const [size,index] of [[31,7],[48,18],[65,24]]){
+ const clock=4n**BigInt(size+1),debit=price(clock,index);
+ for(const high of size===31?[true,false]:[true]){
+  const words=Array.from({length:size-1},(_,i)=>
+   (high?7n*price(clock,i):7n*price(clock,i)/2n)+2n);
+  words[0]+=2n*clock-1n;
+  words[index]=(5n*debit/2n+15250106n)/3n;
+  agedPath(words,clock,index);
+  words.push(2n);
+  const witness=fittedReturn(mode4(words,{w:[2n,clock,10n]}),words,clock,index);
+  A.equal(witness.match,high);
+  if(!high){
+   A(witness.nonpositive>0);
+   A.equal(witness.s.q,1);
+   A.deepEqual(witness.s.r,[]);
+  }
+ }
+}
+console.log("H452: checked the entire fitted D2(16N) return and a low-reserve counterexample");
 if (process.env.H452_PRINT_AGED_INPUT === "1")
  console.log(JSON.stringify({N:String(N),j:280,ws:ws.slice(0,-1).map(String)}));

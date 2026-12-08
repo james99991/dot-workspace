@@ -211,7 +211,7 @@ theorem bAgedTallDescentAndBypass {n : Nat} (a m : Nat) (A R : List Nat) (T : Li
     (BV : ClockBudget 4 (A++(4*4^A.length+1)::R))
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,
       oddRelayFeed (A++agedTallWord (4^A.length)::R)⟩) :
-    ∃ b c d S V, S.length+2=R.length ∧ ClockBudget 8 ((2*d+1)::S) ∧
+    ∃ b c d S V, S.length+2=R.length ∧ ClockBudget 4 ((2*c+1)::clockSweep 8 ((2*d+1)::S)) ∧
       MacroAt (n+agedDescentTime R.length (List.replicate m 1++[2,2,0,2,3,2,1,2,0,3,3])+
           (2*coreCount S.length+39))
         ⟨.mBR,(.O,2)::(.W,2*b+4)::(.Z,0)::V,
@@ -253,9 +253,21 @@ theorem bAgedTallDescentAndBypass {n : Nat} (a m : Nat) (A R : List Nat) (T : Li
       have D0 : d0=2*c+3 := by dsimp [c]; omega
       obtain ⟨d,rfl⟩ := clockOddHead 64 e0 S B1
       have BS : ClockBudget 8 ((2*d+1)::S) := clockBudgetMono (by decide : 8≤64) _ B1
+      have BG : ClockBudget 16 (clockSweep 8 ((2*d+1)::S)) :=
+        clockBudgetSweep 8 16 _ (by decide)
+          (clockBudgetMono (by decide : 8+16≤64) _ B1)
+      have BN : ClockBudget 4 ((2*c+1)::clockSweep 8 ((2*d+1)::S)) := by
+        cases ES : clockSweep 8 ((2*d+1)::S) with
+        | nil =>
+          change (2*c+1)%2=1
+          omega
+        | cons e R =>
+          change (2*c+1)%2=1 ∧ 5≤2*c+1 ∧ ClockBudget 16 (e::R)
+          rw [ES] at BG
+          exact ⟨by omega,by omega,BG⟩
       rw [U0,D0] at HF
       exact ⟨b,c,d,S,V,by simpa only [List.length_cons,Nat.add_assoc] using LF,
-        BS,bAgedHeadTwoRejoinsTall b c d V S BS HF⟩
+        BN,bAgedHeadTwoRejoinsTall b c d V S BS HF⟩
 
 #print axioms bAgedTallDescentAndBypass
 private def agedDigitValue : List Nat → Nat
@@ -336,7 +348,7 @@ theorem bAgedRawSealToBypass {n : Nat} (a z m c : Nat) (A R : List Nat) (T : Lis
          let w := agedFourthStored (4*P)-(2*P-2)
          MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,
            oddRelayFeed (z::clockSweep 14 (A++w::c::R))⟩) :
-    ∃ b p q S V, S.length+1=R.length ∧ ClockBudget 8 ((2*q+1)::S) ∧
+    ∃ b p q S V, S.length+1=R.length ∧ ClockBudget 4 ((2*p+1)::clockSweep 8 ((2*q+1)::S)) ∧
       MacroAt (n+agedDescentTime (R.length+1) (List.replicate m 1++[2,2,0,2,3,2,1,2,0,3,3])+
           (2*coreCount S.length+39))
         ⟨.mBR,(.O,2)::(.W,2*b+4)::(.Z,0)::V,
@@ -399,7 +411,7 @@ theorem dTwoAgedThroughBypass {n : Nat} (x y z j u m c : Nat) (xs A R : List Nat
     (h : MacroAt n ⟨.mEL,(.O,2)::(.W,48*arcPow (z::xs)+2*x)::(.Z,1)::
         passWidthStack (geoWidths 12 (y::z::xs)) passBase,
       [(.W,1),(.O,1),(.W,256*arcPow (z::xs)-1),(.O,1),(.W,9)]⟩) :
-    ∃ b p q S V, S.length+1=R.length ∧ ClockBudget 8 ((2*q+1)::S) ∧
+    ∃ b p q S V, S.length+1=R.length ∧ ClockBudget 4 ((2*p+1)::clockSweep 8 ((2*q+1)::S)) ∧
       MacroAt (n+(59904*arcPow (z::xs)+17*(z::xs).length+2116)+
           agedDescentTime (R.length+1) (List.replicate m 1++[2,2,0,2,3,2,1,2,0,3,3])+
           (2*coreCount S.length+39))
@@ -447,3 +459,18 @@ theorem checkAgedInsertSound (j p q : Nat) (U : List Nat)
   | cons a U ih =>
     simp only [checkAgedInsert,Bool.and_eq_true,decide_eq_true_eq] at H
     exact ⟨H.1,ih q a H.2⟩
+
+/-- Once the W2 bypass rejoins, its first full tall core needs
+no additional reserve: the aged descent preserved enough to pay
+it. This one core does not yet unwind the rest of the exception. -/
+theorem bAgedRejoinedTallRuns {n : Nat} (a p : Nat) (R : List Nat)
+    (V : List (TokL × Nat)) (B : ClockBudget 4 ((2*p+1)::R))
+    (H : MacroAt n ⟨.mBR,(.O,2)::(.W,2*a+4)::(.Z,0)::V,
+      oddRelayFeed ((2*p+1)::R)⟩) :
+    ∃ d S, clockSweep 4 ((2*p+1)::R)=d::S ∧
+      MacroAt (n+coreCount R.length)
+        ⟨.mBR,(.O,1)::(.W,2*a+3)::(.Z,0)::V,(.W,d+1)::corePack S⟩ := by
+  obtain ⟨d,S,DS,P⟩ := corePlanOfBudget (2*p+1) R B
+  exact ⟨d,S,DS,(P.runWithNoEThree (2*a+2) n ((.Z,0)::V) H).1⟩
+
+#print axioms bAgedRejoinedTallRuns
