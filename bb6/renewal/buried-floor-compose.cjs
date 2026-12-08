@@ -160,4 +160,38 @@ theorem bBuriedFloorSharpThroughTerminal {n : Nat} (${args} : Nat)
       (by simpa only [agedShortChainLeft,Q,P] using HF)
 
 #print axioms bBuriedFloorSharpThroughTerminal`);
+  console.log(`
+/-- The guarded floor through redistribution and restart. Spare
+reserve is required only on the inherited suffix, not on the
+temporary deposits introduced by the recovery. -/
+theorem bBuriedFloorSharpThroughRestart {n : Nat} (${args} : Nat)
+    (ps R : List Nat) (N : 3≤R.length)
+    (B : ClockBudget (1122497440+dTwoShortWithResidual 10 ps.length*4^15) R)
+    (BT : ClockBudget 2 (clockSweep (1122497440+dTwoShortWithResidual 10 ps.length*4^15) R))
+    (D : dTwoFloorDepositBudget (dTwoShortWithResidual 10 ps.length) ${ns(p)})
+    (DS : dTwoShortDepositsWithResidual 10 w41 ps)
+    (H : MacroAt n ${pre}) :
+    ∃ (t x y z u : Nat) (S : List Nat), n≤t ∧
+      MacroAt t ⟨.mBR,(.O,2)::(.W,0)::(.Z,0)::(.W,2*y+1)::(.O,0)::(.W,2*z)::
+        (.Z,1)::passWidthStack (S++[2*u+1]) [(.W,1),(.O,1)],
+        [(.O,0),(.Z,0),(.O,0),(.W,2*x+1),(.O,1),(.W,9)]⟩ := by
+  let P : List Nat := ${ns(p)}
+  let Q := P++clockSweep 1122497440 R
+  let G := dTwoShortWithResidual 10 ps.length
+  have E : P.length=15 := rfl
+  have NR : R≠[] := by intro Z; simp [Z] at N
+  have NQ : Q≠[] := by intro Z; have L := congrArg List.length Z; simp [Q,E] at L
+  have K : ClockBudget G Q := (dTwoFloorCoreBudgetPullback 1122497440 G P R NR (by decide)).2
+    ⟨D, by simpa only [E,G] using B⟩
+  let f := agedShortChainResult w41 ps Q
+  have C : ClockBudget 10 f.2.1 := (dTwoShortResidualIff 10 w41 ps Q NQ).2 ⟨K,DS⟩
+  obtain ⟨c,S,EQ,At⟩ := bBuriedFloorSharpThroughTerminal ${args} ps R NR B D DS H
+  change clockSweep 10 f.2.1=c::S at EQ
+  have CC := clockBudgetSweep 10 0 f.2.1 (by decide) C
+  rw [EQ] at CC
+  obtain ⟨x,y,z,T,Final⟩ := bBuriedFloorTerminalIntoRestart w41 f.1 c ps P R S N E CC BT EQ At
+  exact ⟨_,x,y,z,f.1,T,by omega,Final⟩
+
+#print axioms bBuriedFloorSharpThroughRestart`);
+
 }

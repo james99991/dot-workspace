@@ -10,6 +10,8 @@ on:
       - 'bb6/renewal/buried-floor-sharp-rails.inc'
       - 'bb6/renewal/buried-floor-descent-join.inc'
       - 'bb6/renewal/buried-floor-terminal-tail.inc'
+      - 'bb6/renewal/buried-floor-restart.inc'
+      - 'bb6/renewal/buried-floor-descent-restart.inc'
       - 'bb6/renewal/buried-floor-compose.cjs'
       - 'bb6/renewal/fixtures/post-w2-2.json.gz'
       - '.github/workflows/h452-shallow-leaf.yml'
@@ -43,11 +45,11 @@ jobs:
             echo 'import H452LateBase'
             echo 'namespace BB6.H452'
             echo 'set_option exponentiation.threshold 4096'
-            cat bb6/renewal/shallow-trigger.inc bb6/renewal/shallow-leaf.inc bb6/renewal/buried-floor.inc bb6/renewal/buried-floor-budget.inc bb6/renewal/buried-floor-opening.inc bb6/renewal/buried-floor-sharp-rails.inc
+            cat bb6/renewal/shallow-trigger.inc bb6/renewal/shallow-leaf.inc bb6/renewal/buried-floor.inc bb6/renewal/buried-floor-budget.inc bb6/renewal/buried-floor-opening.inc bb6/renewal/buried-floor-sharp-rails.inc bb6/renewal/buried-floor-terminal-tail.inc bb6/renewal/buried-floor-restart.inc
             gzip -dc bb6/renewal/fixtures/post-w2-2.json.gz > /tmp/h452-post-w2.json
             node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json
             node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json --sharp
-            cat bb6/renewal/buried-floor-descent-join.inc bb6/renewal/buried-floor-terminal-tail.inc
+            cat bb6/renewal/buried-floor-descent-join.inc bb6/renewal/buried-floor-descent-restart.inc
             echo 'end BB6.H452'
           } > /tmp/h452proof/H452ShallowLeaf.lean
           cd /tmp/h452proof
@@ -93,6 +95,8 @@ jobs:
                        "bAgedShortChainThroughTerminalReserve", "dTwoFloorSweepDrop",
                        "dTwoFloorTerminalOldTail", "dTwoFloorTerminalReverse",
                        "dTwoFloorTerminalOldTailSpare",
+                       "bBuriedFloorTerminalIntoRestart", "bBuriedFloorSharpThroughRestart",
+                       "dTwoFloorVirtualRightReserveSpare", "bH452LaterBuriedCutThroughRestart",
                        *(f"bBuriedFloorSharpPart{i}" for i in range(18)),
                        *(f"bBuriedFloorPart{i}" for i in range(18)),
                        *(f"bBuriedFloorLink{i}" for i in range(11))):

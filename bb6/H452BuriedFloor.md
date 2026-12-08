@@ -170,3 +170,16 @@ deposits, ensures that the last three reversed rails have the shape needed
 by the existing redistribution theorem. Two extra units in the original
 right packet suffice; the virtual-core slack above is much larger. These
 lemmas do not themselves join the remaining restart to the donor map.
+
+## Through redistribution and restart
+
+The [cut-to-restart theorem](renewal/buried-floor-descent-restart.inc) extends
+the same conditional cut through redistribution and the 226-offset restart
+to the entrance of the first ordinary peel. It needs at least five
+original right rails, so three inherited rails survive after the two
+leading ones are removed. The virtual core supplies all the extra
+reserve needed for the restart; the transient deposits need no
+stronger guard. The conditional join typechecked against the precise
+interfaces of the verified lemmas and is in the integrated workflow.
+The complete ordinary peel and the qualifying incoming D2-to-cut
+transition are still separate proof obligations.
