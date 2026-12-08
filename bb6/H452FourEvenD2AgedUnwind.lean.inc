@@ -126,6 +126,15 @@ theorem bAgedTwoPairsThroughTall {n : Nat} (a c d v x : Nat)
 
 #print axioms bAgedTwoPairsThroughTall
 
+/-- The first paid rejoin core and the two-motif turn determine
+the second full-core feed, preserving every remaining coordinate. -/
+def agedSecondEntryData (f : Nat × List Nat × List (TokL × Nat)) :
+    Nat × List Nat × List (TokL × Nat) :=
+  match f with
+  | (a,R,(.Z,0)::(.W,0)::(.Z,0)::(.W,c)::(.Z,0)::(.W,0)::(.Z,0)::(.W,v)::(.O,1)::(.W,x)::L) =>
+    (v-1,(c+1)::(a+1)::clockSweep 4 R,(.Z,0)::(.W,x)::L)
+  | _ => f
+
 /-- The suffix forced by the W2 branch discharges the first
 rejoined core and reaches the next entry 29 relays later.
 The second feed is explicit; paying it is a separate guard. -/
@@ -135,6 +144,8 @@ theorem bAgedRejoinedThroughUnwind {n : Nat} (a p : Nat) (R : List Nat)
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,2*a+4)::(.Z,0)::V,
       oddRelayFeed ((2*p+1)::R)⟩) :
     ∃ c v x L d S, clockSweep 4 ((2*p+1)::R)=d::S ∧
+      agedSecondEntryData (2*a+2, (2*p+1)::R, (.Z,0)::V)=
+        (2*v,(c+1)::(2*a+3)::d::S,(.Z,0)::(.W,x)::L) ∧
       MacroAt (n+coreCount R.length+29)
         ⟨.mBR,(.O,2)::(.W,2*v+2)::(.Z,0)::(.W,x)::L,
           oddRelayFeed ((c+1)::(2*a+3)::d::S)⟩ := by
@@ -145,7 +156,9 @@ theorem bAgedRejoinedThroughUnwind {n : Nat} (a p : Nat) (R : List Nat)
         (.W,d+1)::corePack S⟩ := by
     change MacroAt _ ⟨.mBR,(.O,1)::(.W,2*a+3)::_,_⟩ at K
     simpa only [agedUnwindLeft,List.foldr_cons,List.foldr_nil,←UP] using K
-  exact ⟨c,v,x,L,d,S,DS,bAgedTwoPairsToTall (2*a+3) c d v x L S K'⟩
+  refine ⟨c,v,x,L,d,S,DS,?_,bAgedTwoPairsToTall (2*a+3) c d v x L S K'⟩
+  rw [UP]
+  simp [agedSecondEntryData,DS]
 
 #print axioms bAgedRejoinedThroughUnwind
 
@@ -157,20 +170,51 @@ still takes the prepared checkpoint as a reachability hypothesis. -/
 theorem aged323PreparedThroughUnwind {n : Nat}
     (H : MacroAt n aged323Prepared) :
     ∃ c v x L a d S, S.length=283 ∧
+      agedSecondEntryData aged323RejoinData=(2*v,(c+1)::(2*a+3)::d::S,(.Z,0)::(.W,x)::L) ∧
       MacroAt (n+aged323BypassTime+coreCount 283+29)
         ⟨.mBR,(.O,2)::(.W,2*v+2)::(.Z,0)::(.W,x)::L,
           oddRelayFeed ((c+1)::(2*a+3)::d::S)⟩ := by
-  obtain ⟨a,p,q,S,V,LS,B,U,K⟩ := aged323PreparedThroughBypass H
+  obtain ⟨a,p,q,S,V,LS,B,U,ER,K⟩ := aged323PreparedThroughBypass H
   have shift (x y z : Nat) : n+x+y+z=n+(x+y+z) := by omega
   rw [shift] at K
   change MacroAt (n+aged323BypassTime) _ at K
   let R := clockSweep 8 ((2*q+1)::S)
   have LR : R.length=283 := by simp [R,LS]
-  obtain ⟨c,v,x,L,d,S',E,J⟩ := bAgedRejoinedThroughUnwind a p R V B U K
+  obtain ⟨c,v,x,L,d,S',E,ED,J⟩ := bAgedRejoinedThroughUnwind a p R V B U K
   have LL := clockSweep_length 4 ((2*p+1)::R)
   rw [E,List.length_cons,List.length_cons] at LL
   have LL' : S'.length=283 := by omega
   rw [LR] at J
-  exact ⟨c,v,x,L,a,d,S',LL',J⟩
+  refine ⟨c,v,x,L,a,d,S',LL',?_,J⟩
+  rw [ER]
+  exact ED
 
 #print axioms aged323PreparedThroughUnwind
+
+set_option maxRecDepth 131072 in
+set_option maxHeartbeats 0 in
+theorem aged323SecondTallBudget :
+    ClockBudget 4 (agedSecondEntryData aged323RejoinData).2.1 := by
+  apply checkClockBudgetAgedSound
+  rfl
+
+#print axioms aged323SecondTallBudget
+
+/-- The second post-bypass tall core pays on the exact prepared
+323-word packet. No new reachability hypothesis is introduced. -/
+theorem aged323PreparedThroughSecondTall {n : Nat}
+    (H : MacroAt n aged323Prepared) :
+    ∃ c v x L a d S e Q,
+      clockSweep 4 ((c+1)::(2*a+3)::d::S)=e::Q ∧
+      MacroAt (n+aged323BypassTime+coreCount 283+29+coreCount 285)
+        ⟨.mBR,(.O,1)::(.W,2*v+1)::(.Z,0)::(.W,x)::L,(.W,e+1)::corePack Q⟩ := by
+  obtain ⟨c,v,x,L,a,d,S,LS,E,K⟩ := aged323PreparedThroughUnwind H
+  have B := aged323SecondTallBudget
+  rw [E] at B
+  obtain ⟨e,Q,EQ,P⟩ := corePlanOfBudget (c+1) ((2*a+3)::d::S) B
+  have J := (P.runWithNoEThree (2*v) _ ((.Z,0)::(.W,x)::L) K).1
+  have LQ : ((2*a+3)::d::S).length=285 := by simp [LS]
+  rw [LQ] at J
+  exact ⟨c,v,x,L,a,d,S,e,Q,EQ,J⟩
+
+#print axioms aged323PreparedThroughSecondTall

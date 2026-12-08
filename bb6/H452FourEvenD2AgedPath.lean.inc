@@ -152,6 +152,32 @@ theorem agedLeftPathEnd033 {a T ks b V}
         simp [tallChildSuffix]
         omega
 
+/-- Exact arithmetic coordinates of the descent leaf. Fuel equals
+the length of the right-clock prefix before the marked word. -/
+def agedLeafData : Nat → Nat → Nat → List Nat → List Nat →
+    List (TokL × Nat) → Nat × List Nat × List (TokL × Nat)
+  | 0,a,_,_,R,T => (a,R,T)
+  | m+1,a,w,c::A,R,T =>
+    let k := agedNextDigit (m+1) w
+    let d := (4*k)*4^m
+    agedLeafData m (2*((c-5)/2)+3-k) (w-d) (sweepOlderPrefix (4*k) A)
+      (clockSweep (4*d) R) (tallChildSuffix a T k)
+  | _+1,a,_,[],R,T => (a,R,T)
+
+/-- The W2 bypass only changes the leading right word, sweeps
+its tail, and increments the left head. -/
+def agedRejoinData (f : Nat × List Nat × List (TokL × Nat)) :
+    Nat × List Nat × List (TokL × Nat) :=
+  match f with
+  | (a,c::d::R,T) => (a+2,(c-2)::clockSweep 8 (d::R),T)
+  | _ => f
+
+def agedTallRejoinData (a : Nat) (A R : List Nat) (T : List (TokL × Nat)) :=
+  agedRejoinData (agedLeafData A.length a (agedTallWord (4^A.length)) A R T)
+
+def agedRawRejoinData (a z c : Nat) (A R : List Nat) (T : List (TokL × Nat)) :=
+  agedTallRejoinData a (z::sweepOlderPrefix 14 A) (clockSweep (4*(14*4^A.length)) (c::R)) T
+
 /-- Descend through the distinguished clock's exact digit sequence.
 The other clocks retain a payable virtual full-core packet at each
 level. The real packet only has to pay for completed siblings. -/
@@ -164,13 +190,14 @@ theorem bTallAgedDescent {n : Nat} (a w : Nat) (A R : List Nat) (T : List (TokL 
       b%2=(agedTallDigits A.length w).1.foldl (fun _ k => (3-k)%2) (a%2) ∧
       tallPrefixZ V=(agedTallDigits A.length w).1.foldl (fun _ k => ((k==1)||(k==3))) (tallPrefixZ T) ∧
       AgedLeftPath a T (agedTallDigits A.length w).1 b V ∧
+      agedLeafData A.length a w A R T=(b,S,V) ∧
       MacroAt (n+agedDescentTime R.length (agedTallDigits A.length w).1)
         ⟨.mBR,(.O,2)::(.W,b+2)::V,oddRelayFeed ((agedTallDigits A.length w).2::S)⟩ := by
   generalize EL : A.length=m
   induction m generalizing A n a w R T with
   | zero =>
     cases A with
-    | nil => exact ⟨a,R,T,rfl,NR,BV,rfl,rfl,.nil _ _,H⟩
+    | nil => exact ⟨a,R,T,rfl,NR,BV,rfl,rfl,.nil _ _,rfl,H⟩
     | cons c A => simp at EL
   | succ m ih =>
     cases A with
@@ -221,7 +248,7 @@ theorem bTallAgedDescent {n : Nat} (a w : Nat) (A R : List Nat) (T : List (TokL 
           have D0 : d%2=0 := by dsimp [d]; rw [Nat.mul_assoc]; omega
           dsimp only [w']
           omega
-        obtain ⟨f,F,V,LF,NF,BF,PF,ZF,AH,HF⟩ := ih (A:=A') (R:=S) (n:=n+(k*coreCount (A.length+(r::R).length)+tallChildOffset k))
+        obtain ⟨f,F,V,LF,NF,BF,PF,ZF,AH,EF,HF⟩ := ih (A:=A') (R:=S) (n:=n+(k*coreCount (A.length+(r::R).length)+tallChildOffset k))
           (a:=2*b+3-k) (w:=w') (T:=tallChildSuffix a T k) NS Onew Bnew HC (LA.trans EA)
         have E : agedTallDigits (c::A).length w=
             (k::(agedTallDigits A.length w').1,(agedTallDigits A.length w').2) := by
@@ -230,7 +257,7 @@ theorem bTallAgedDescent {n : Nat} (a w : Nat) (A R : List Nat) (T : List (TokL 
             ((agedNextDigit (A.length+1) w)::(agedTallDigits A.length (w-k*4^(A.length+1))).1,
               (agedTallDigits A.length (w-k*4^(A.length+1))).2) := rfl
           rw [J,ED]
-        refine ⟨f,F,V,LF.trans LS,NF,BF,?_,?_,?_,?_⟩
+        refine ⟨f,F,V,LF.trans LS,NF,BF,?_,?_,?_,?_,?_⟩
         · rw [←EL,E,List.foldl_cons]
           have Bpar : (2*b+3-k)%2=(3-k)%2 := by omega
           rw [←EA,←LA] at PF
@@ -241,6 +268,9 @@ theorem bTallAgedDescent {n : Nat} (a w : Nat) (A R : List Nat) (T : List (TokL 
         · rw [←EL,E]
           rw [EA]
           exact .cons a b k T AH
+        · rw [←EL]
+          change agedLeafData (A.length+1) a w (c::A) (r::R) T=_
+          simpa only [agedLeafData,←EA] using EF
         · rw [←EL,E]
           simp only [agedDescentTime,agedDigitsLength]
           rw [←EA,←LA,LS] at HF
@@ -259,6 +289,7 @@ theorem bAgedTallDescentAndBypass {n : Nat} (a m : Nat) (A R : List Nat) (T : Li
       oddRelayFeed (A++agedTallWord (4^A.length)::R)⟩) :
     ∃ b c d S V, S.length+2=R.length ∧ ClockBudget 4 ((2*c+1)::clockSweep 8 ((2*d+1)::S)) ∧
       AgedUnwindPrefix ((.Z,0)::V) ∧
+      agedTallRejoinData a A R T=(2*b+2,(2*c+1)::clockSweep 8 ((2*d+1)::S),(.Z,0)::V) ∧
       MacroAt (n+agedDescentTime R.length (List.replicate m 1++[2,2,0,2,3,2,1,2,0,3,3])+
           (2*coreCount S.length+39))
         ⟨.mBR,(.O,2)::(.W,2*b+4)::(.Z,0)::V,
@@ -276,7 +307,7 @@ theorem bAgedTallDescentAndBypass {n : Nat} (a m : Nat) (A R : List Nat) (T : Li
         rw [ih]
     unfold agedTallWord
     omega
-  obtain ⟨u,F,V,LF,NF,BF,PF,ZF,AH,HF⟩ := bTallAgedDescent a (agedTallWord (4^A.length)) A R T NR OW BV H
+  obtain ⟨u,F,V,LF,NF,BF,PF,ZF,AH,EF,HF⟩ := bTallAgedDescent a (agedTallWord (4^A.length)) A R T NR OW BV H
   rw [LA,agedTallDigitsFull] at HF PF
   simp only [Prod.fst,Prod.snd,List.foldl_append] at PF
   have PU : u%2=0 := PF
@@ -316,9 +347,13 @@ theorem bAgedTallDescentAndBypass {n : Nat} (a m : Nat) (A R : List Nat) (T : Li
           change (2*c+1)%2=1 ∧ 5≤2*c+1 ∧ ClockBudget 16 (e::R)
           rw [ES] at BG
           exact ⟨by omega,by omega,BG⟩
+      have ER : agedTallRejoinData a A R T=(2*b+2,(2*c+1)::clockSweep 8 ((2*d+1)::S),(.Z,0)::V) := by
+        unfold agedTallRejoinData
+        rw [EF,U0,D0]
+        simp [agedRejoinData]
       rw [U0,D0] at HF
       exact ⟨b,c,d,S,V,by simpa only [List.length_cons,Nat.add_assoc] using LF,
-        BN,AP,bAgedHeadTwoRejoinsTall b c d V S BS HF⟩
+        BN,AP,ER,bAgedHeadTwoRejoinsTall b c d V S BS HF⟩
 
 #print axioms bAgedTallDescentAndBypass
 private def agedDigitValue : List Nat → Nat
@@ -401,6 +436,7 @@ theorem bAgedRawSealToBypass {n : Nat} (a z m c : Nat) (A R : List Nat) (T : Lis
            oddRelayFeed (z::clockSweep 14 (A++w::c::R))⟩) :
     ∃ b p q S V, S.length+1=R.length ∧ ClockBudget 4 ((2*p+1)::clockSweep 8 ((2*q+1)::S)) ∧
       AgedUnwindPrefix ((.Z,0)::V) ∧
+      agedRawRejoinData a z c A R T=(2*b+2,(2*p+1)::clockSweep 8 ((2*q+1)::S),(.Z,0)::V) ∧
       MacroAt (n+agedDescentTime (R.length+1) (List.replicate m 1++[2,2,0,2,3,2,1,2,0,3,3])+
           (2*coreCount S.length+39))
         ⟨.mBR,(.O,2)::(.W,2*b+4)::(.Z,0)::V,
@@ -437,10 +473,10 @@ theorem bAgedRawSealToBypass {n : Nat} (a z m c : Nat) (A R : List Nat) (T : Lis
   have AP : 4^A'.length=4*P := by rw [AL,Nat.pow_succ,Nat.mul_comm]
   change MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,oddRelayFeed (A'++(w-14*P)::R')⟩ at H0
   rw [EW,←AP] at H0
-  obtain ⟨b,p,q,S,V,LS,BS,AP,Z⟩ := bAgedTallDescentAndBypass a m A' R' T
+  obtain ⟨b,p,q,S,V,LS,BS,AP,ER,Z⟩ := bAgedTallDescentAndBypass a m A' R' T
     (by rwa [AL]) (by rw [RL]; omega) B4 H0
   rw [RL] at LS Z
-  exact ⟨b,p,q,S,V,by omega,BS,AP,Z⟩
+  exact ⟨b,p,q,S,V,by omega,BS,AP,ER,Z⟩
 
 #print axioms bAgedRawSealToBypass
 /-- The guarded D2 exceptional prefix, recursive aged descent, and
@@ -465,6 +501,8 @@ theorem dTwoAgedThroughBypass {n : Nat} (x y z j u m c : Nat) (xs A R : List Nat
       [(.W,1),(.O,1),(.W,256*arcPow (z::xs)-1),(.O,1),(.W,9)]⟩) :
     ∃ b p q S V, S.length+1=R.length ∧ ClockBudget 4 ((2*p+1)::clockSweep 8 ((2*q+1)::S)) ∧
       AgedUnwindPrefix ((.Z,0)::V) ∧
+      agedRawRejoinData (2*u+2) (2*j+1-2) c A R [(.Z,0),(.W,0)]=
+        (2*b+2,(2*p+1)::clockSweep 8 ((2*q+1)::S),(.Z,0)::V) ∧
       MacroAt (n+(59904*arcPow (z::xs)+17*(z::xs).length+2116)+
           agedDescentTime (R.length+1) (List.replicate m 1++[2,2,0,2,3,2,1,2,0,3,3])+
           (2*coreCount S.length+39))

@@ -73,7 +73,7 @@ theorem clockBudget_middle (j b c : Nat) (A R : List Nat)
     have K : j*(4^A.length*4)=(4*j)*4^A.length := by ac_rfl
     rwa [K]
 
-private def sweepOlderPrefix (j : Nat) : List Nat → List Nat
+def sweepOlderPrefix (j : Nat) : List Nat → List Nat
   | [] => []
   | a::A => (a-j)::sweepOlderPrefix (4*j) A
 

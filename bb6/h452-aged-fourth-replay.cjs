@@ -71,6 +71,53 @@ function descendUntilHead(s,ix){
  A(head===2n||head===4n);
  return {s,elapsed,trace,head};
 }
+// Evaluate the pure Lean coordinate equations independently of step/skip.
+function clockSweepStored(k,R){
+ return R.map((v,i)=>v+(i+1===R.length?1n:-1n)*k*4n**BigInt(i));
+}
+function leafCoordinates(a,w,A,R,T){
+ while(A.length){
+   const power=4n**BigInt(A.length);
+   const k=[3n,2n,1n,0n].find(k=>w>=k*power+1n);
+   const d=k*power;
+   const prefix=k<2n?[k===0n?O(2n):Z(1n),W(a+3n)]:
+     [k===2n?O(2n):Z(1n),W(1n),Z(1n),W(a+1n)];
+   T=prefix.concat(T);
+   a=2n*((A[0]-5n)/2n)+3n-k;
+   w-=d;
+   A=A.slice(1).map((v,i)=>v-4n*k*4n**BigInt(i));
+   R=clockSweepStored(4n*d,R);
+ }
+ return {a,w,R,T};
+}
+// Finite replay only: check the longer short phase beyond the
+// certified second core on the 323-word geometry.
+function verifyShortChain(initial){
+ let s=initial;
+ for(let i=0;i<220;i++){s=skip(s)??step(s);A(s);}
+ const reserve=i=>2n*(4n**BigInt(i)-1n)/3n;
+ A.deepEqual(fails(relayWidths(s),reserve(28)),[]);
+ for(let k=0;k<28;k++){
+   const L=s.l,R=relayWidths(s);
+   A.equal(R.length,296+k);
+   const p=L[3][1],q=L[5][1];
+   A(p>=3n&&p%2n===1n&&q>=5n&&q%2n===1n,"short chain at "+k+" p="+p+" q="+q);
+   A(p>=reserve(27-k)+1n);
+   A.deepEqual(L.slice(0,6),[O(3n),W(1n),Z(1n),W(p),Z(1n),W(q)]);
+   A.deepEqual(fails(R,2n),[]);
+   const core=skip(s);
+   A(core&&core.ms===9n*4n**BigInt(R.length)-13n);
+   const next=toState(reach(core,18n)),out=clockSweepStored(2n,R.map(w=>w-1n));
+   A.deepEqual(next,{q:1,l:[O(3n),W(1n),Z(1n),W(q-2n),...L.slice(6)],
+    r:[O(1n),Z(1n),O(1n),W(p+1n),...out.flatMap(w=>[O(2n),W(w+1n)])]});
+   s=next;
+ }
+ // The final short core pays too, but the next width is W1:
+ // its exit is not another instance of the 18-relay connector.
+ A.equal(relayWidths(s).length,324);
+ A.deepEqual(s.l.slice(4,6),[Z(1n),W(1n)]);
+ A.equal(skip(s)?.ms,9n*4n**324n-13n);
+}
 function verifyAgedPath(initial,N,j){
  const h=initial.length+1, D=4n**BigInt(h-j), P=D/64n;
  A.equal(N,4n**BigInt(h+1));
@@ -139,6 +186,10 @@ function verifyAgedPath(initial,N,j){
  // Rejoin after the 12-macro F connector. Compare the entire
  // returned tape with the exact two-core post-leaf equation.
  const leafR=relayWidths(g.s);
+ const stored=Wt.map(w=>w-1n);
+ const M=leafCoordinates(v[1][1][1]-3n,stored[ix],stored.slice(0,ix),stored.slice(ix+1),v[1].slice(2));
+ A.deepEqual(g.s.l,[O(3n),W(M.a+3n),...M.T]);
+ A.deepEqual(leafR,[M.w,...M.R].map(w=>w+1n));
  const rejoined=reach(g.s,576n*Q+1n);
  const older=leafR.slice(2).map((w,i,arr)=>w+(i+1===arr.length?1n:-1n)*8n*4n**BigInt(i));
  const expectedRight=[O(1n),Z(1n),O(1n),W(leafR[1]-2n),...older.flatMap(w=>[O(2n),W(w)])];
@@ -158,7 +209,13 @@ function verifyAgedPath(initial,N,j){
  A.deepEqual(next,{q:1,l:[O(3n),W(v2+1n),Z(1n),W(x),...L.slice(12)],
    r:[O(1n),Z(1n),O(1n),W(c+1n),O(2n),W(L[1][1]),O(2n),W(R[0][1]-1n),...R.slice(1)]});
  A.deepEqual(fails(relayWidths(next),4n),[]);
- A(skip(next),"second post-bypass tall core unpaid");
+ const second=skip(next);
+ A(second,"second post-bypass tall core unpaid");
+ const paid=clockSweepStored(4n,relayWidths(next).map(w=>w-1n));
+ A.deepEqual([second.q,second.l,second.r],
+  [1,[O(2n),W(v2),Z(1n),W(x),...L.slice(12)],
+   [W(paid[0]+2n),...paid.slice(1).flatMap(w=>[O(2n),W(w+1n)])]]);
+ if(h===323&&j===280)verifyShortChain(toState(rejoined));
  if(process.env.H452_TRACE==="1")
    console.log(JSON.stringify({h,j,elapsed:String(g.elapsed),trace:g.trace.join(""),head:String(g.head),
      leftHead:g.s.l.slice(0,8).map(([k,v])=>[k,String(v)]),

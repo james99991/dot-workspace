@@ -691,6 +691,10 @@ def aged323BypassTime : Nat :=
     agedDescentTime (aged323RawTail.length+1) (List.replicate 29 1++[2,2,0,2,3,2,1,2,0,3,3])+
     (2*coreCount 282+39)
 
+def aged323RejoinData : Nat × List Nat × List (TokL × Nat) :=
+  agedRawRejoinData (2*aged323LastU+2) (2*aged323LastJ+1-2) aged323C
+    aged323RawA aged323RawTail [(.Z,0),(.W,0)]
+
 set_option maxRecDepth 131072 in
 set_option maxHeartbeats 0 in
 /-- Starting at the projected 323-word D2 tape, the exceptional
@@ -701,6 +705,7 @@ theorem aged323PreparedThroughBypass {n : Nat}
     ∃ b p q S V, S.length=282 ∧
       ClockBudget 4 ((2*p+1)::clockSweep 8 ((2*q+1)::S)) ∧
       AgedUnwindPrefix ((.Z,0)::V) ∧
+      aged323RejoinData=(2*b+2,(2*p+1)::clockSweep 8 ((2*q+1)::S),(.Z,0)::V) ∧
       MacroAt (n+(59904*arcPow (aged323Z::aged323Xs)+17*(aged323Z::aged323Xs).length+2116)+
         agedDescentTime (aged323RawTail.length+1) (List.replicate 29 1++[2,2,0,2,3,2,1,2,0,3,3])+
         (2*coreCount 282+39))
@@ -710,7 +715,7 @@ theorem aged323PreparedThroughBypass {n : Nat}
     have B : (((aged323X+1)::aged323Y::aged323Z::aged323Xs).all (fun a => decide (1≤a)))=true := rfl
     intro a Ha
     exact of_decide_eq_true (List.all_eq_true.mp B a Ha)
-  obtain ⟨b,p,q,S,V,LS,B,U,K⟩ := dTwoAgedThroughBypass aged323X aged323Y aged323Z
+  obtain ⟨b,p,q,S,V,LS,B,U,ER,K⟩ := dTwoAgedThroughBypass aged323X aged323Y aged323Z
     aged323LastJ aged323LastU 29 aged323C aged323Xs aged323RawA aged323RawTail
     (by decide) (by decide) P aged323FourthInput.1 aged323FourthInput.2
     (by decide) rfl (by decide) (by decide) aged323VirtualBudget aged323RawCoordinates H
@@ -719,7 +724,7 @@ theorem aged323PreparedThroughBypass {n : Nat}
     rw [H0] at LS
     omega
   rw [S282] at K
-  exact ⟨b,p,q,S,V,S282,B,U,K⟩
+  exact ⟨b,p,q,S,V,S282,B,U,ER,K⟩
 
 #print axioms aged323PreparedThroughBypass
 
