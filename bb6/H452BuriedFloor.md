@@ -289,3 +289,10 @@ the two one-word tall cores that reach a D2 entrance. These prove the
 finish from its explicit pull input. The mixed-band passage to that
 input, seen in the first 264 counted calls after the homogeneous
 transfer, is not yet linked in Lean. No unconditional verdict follows.
+
+The [preserved reserve](renewal/buried-floor-postband-reserve.inc)
+at the 354-rail output is 305002134. This is exactly the sum of
+the sixteen observed core charges pulled back to an old rail
+before any new deposits. The proof carries the reserve through all
+351 transfer pairs; the bill identity does not itself verify the
+mixed-band schedule or the guards for its thirteen new deposits.
