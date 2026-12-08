@@ -396,3 +396,10 @@ prior right vector as an aged reverse list of deposits and an old
 suffix with an explicit sweep. Connecting those shape and reserve
 conditions back to an authentic donor, and normalizing the later
 F-four/A phases, remain open. No halt or nonhalt verdict follows.
+
+The next F-four block pays exactly 7,266 uniform repeats on the
+two counted witnesses. Its fourth right width drops from 2,790,155
+to 11 (stored counts). The [guarded F-four theorem](H452FourEvenNormalizeFStart.lean.inc)
+checks that repeat and its exact exit for any packet satisfying the
+stated budget. It also checks that the next uniform repeat cannot
+pay. A failed repeat guard is not a halt.
