@@ -269,3 +269,13 @@ right reserve at the start of the 352-zero descent. It gives the
 exact resulting right packet and duration. It does not assume each
 pair independently, nor does it cover the next phase after the
 homogeneous transfer.
+
+The [prefix join](renewal/buried-floor-postpeel-prefix.inc) derives
+the extra reserve from the earlier descent itself: consuming a
+digit `k` changes the virtual reserve `j` to `4*(j-k)`.
+The repeated threes keep reserve 4; the first fixed 2 doubles
+it to 8. This is enough to prove the last slot of the following
+zero band is not too short. Thus the second marked cut, under the
+original reserve-4 premise, reaches the 354-right-rail output of
+the homogeneous transfer. The route from that output back to a
+renewed donor and its all-time recurrence are still separate.
