@@ -26,3 +26,7 @@ python3 bb6/h452-repeat-shear-audit.py /tmp/h452-prepared-rows.jsonl
 ```
 
 The forecast-generated seed was compared at every coordinate against the earlier frozen prepared fixture. The audit checks the full event-61 clock-and-width digest. The outcome of this fixture does not establish that blank reaches the seed.
+
+## The single-depletion class is not closed either
+
+A [prepared-tape probe](h452-d2-single-gap-probe.cjs) starts with one interior word below the weaker opening guard and all other interior words above the stronger ordinary guard. All 700 prepared seeds reached a D2-shaped boundary six times: 4,200 counted returns, with no modeled stop or cap. But 119 returns broke the link between clock scale and tape length, eight paths still had not recovered it at the sixth boundary, and some exact-geometry outputs had five words below the weaker opening guard. Even this seemingly favorable starting class isn't preserved by the return. These checks do not replace a proof that the reachable depletion cases are safe.
