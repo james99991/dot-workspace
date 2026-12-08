@@ -68,4 +68,8 @@ jobs:
           grep -F 'h452NormalizeFirstALongControlAtDepth' bridge-audit.log
           grep -F 'bH452NormalizeElevenSweep' bridge-audit.log
           grep -F 'bH452NormalizeTallShortSweep' bridge-audit.log
+          grep -F 'h452Normalize33Vector' bridge-audit.log
+          grep -F 'bH452NormalizeSweepThroughEmpty' bridge-audit.log
+          grep -F 'bH452NormalizeEmptyThroughRestart' bridge-audit.log
+          grep -F 'bH452NormalizeEmptyThroughDonor' bridge-audit.log
           ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' bridge-audit.log

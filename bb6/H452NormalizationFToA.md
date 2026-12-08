@@ -59,3 +59,18 @@ normalization:
 
 These are not a full normalized return certificate. The connectors,
 all-time budget ancestry, and coverage of exceptional returns remain open.
+
+For the tall/short sweep, a single initial reserve on old widths and
+explicit bounds on each deposited width suffice for all its intermediate
+guards. The final right packet is the aged deposits in reverse order,
+followed by the old geometrically debited packet. The shared top connector
+then takes exactly 270·4^r+14 macros for r right widths and leads into the
+seven-macro-per-width reversal. The joined guarded theorem checks the
+whole sweep and reversal, including the terminal W2 left cell.
+
+The first two empty-right turns use the common 331-macro restart. The
+third, with second left width W2, uses the 183-macro exit to the
+normalized donor. The finite replay now checks each of the three whole
+rounds, producing donor widths 2^786 and 2^2300 in the respective
+prepared geometries. This is not a demonstration that the entry guards
+hold in every authentic run or that all later exceptional rounds return.
