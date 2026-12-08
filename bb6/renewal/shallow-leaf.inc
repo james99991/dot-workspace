@@ -793,37 +793,37 @@ set_option maxRecDepth 8192 in
 /-- The chain ends on Z1 W1, not another narrow word. After the
 last paid short core, this exact connector opens the tall feed again. -/
 theorem bAgedShortTerminalTurn {n : Nat} (a d : Nat) (R : List (TokR × Nat))
-    (h0 : MacroAt n ⟨.mBR,[(.O,1),(.W,a),(.Z,0),(.W,0)],(.W,d+1)::(.O,1)::R⟩) :
-    MacroAt (n+29) ⟨.mBR,[(.O,2),(.W,a),(.O,1),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.O,0)::(.W,d)::(.O,1)::R⟩ := by
-  have h1 : MacroAt (n+1) ⟨.mCL,[(.O,1),(.W,a),(.Z,0),(.W,0)],(.O,2)::(.W,d)::(.O,1)::R⟩ := .next h0 (by core_step)
-  have h2 : MacroAt (n+2) ⟨.mEL,[(.W,a),(.Z,0),(.W,0)],(.W,0)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h1 (by core_step)
-  have h3 : MacroAt (n+3) ⟨.mEL,[(.Z,0),(.W,0)],(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h2 (by core_step)
-  have h4 : MacroAt (n+4) ⟨.mCL,[(.W,0)],(.O,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h3 (by core_step)
-  have h5 : MacroAt (n+5) ⟨.mAR,[(.O,2)],(.O,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h4 (by core_step)
-  have h6 : MacroAt (n+6) ⟨.mFL,[(.O,2)],(.Z,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h5 (by core_step)
-  have h7 : MacroAt (n+7) ⟨.mBR,[(.O,0)],(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h6 (by core_step)
-  have h8 : MacroAt (n+8) ⟨.mAR,[(.O,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h7 (by core_step)
-  have h9 : MacroAt (n+9) ⟨.mFL,[(.O,0),(.Z,0),(.O,0)],(.Z,1)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h8 (by core_step)
-  have h10 : MacroAt (n+10) ⟨.mBR,[(.O,1)],(.O,0)::(.Z,1)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h9 (by core_step)
-  have h11 : MacroAt (n+11) ⟨.mBR,[(.O,1),(.W,0)],(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h10 (by core_step)
-  have h12 : MacroAt (n+12) ⟨.mCL,[(.O,1),(.W,0)],(.O,2)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h11 (by core_step)
-  have h13 : MacroAt (n+13) ⟨.mEL,[(.W,0)],(.W,0)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h12 (by core_step)
-  have h14 : MacroAt (n+14) ⟨.mEL,[],(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h13 (by core_step)
-  have h15 : MacroAt (n+15) ⟨.mCL,[],(.O,0)::(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h14 (by core_step)
-  have h16 : MacroAt (n+16) ⟨.mAR,[(.O,0)],(.O,0)::(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h15 (by core_step)
-  have h17 : MacroAt (n+17) ⟨.mFL,[(.O,0)],(.Z,0)::(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h16 (by core_step)
-  have h18 : MacroAt (n+18) ⟨.mBR,[(.O,0)],(.O,0)::(.Z,0)::(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h17 (by core_step)
-  have h19 : MacroAt (n+19) ⟨.mAR,[(.O,0),(.Z,0),(.O,0)],(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h18 (by core_step)
-  have h20 : MacroAt (n+20) ⟨.mAR,[(.O,0),(.W,1),(.Z,0),(.O,0)],(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h19 (by core_step)
-  have h21 : MacroAt (n+21) ⟨.mFL,[(.O,0),(.W,1),(.Z,0),(.O,0)],(.Z,0)::(.O,0)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h20 (by core_step)
-  have h22 : MacroAt (n+22) ⟨.mBR,[(.O,2),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.O,0)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h21 (by core_step)
-  have h23 : MacroAt (n+23) ⟨.mAR,[(.O,0),(.W,0),(.O,0),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h22 (by core_step)
-  have h24 : MacroAt (n+24) ⟨.mFL,[(.O,0),(.W,0),(.O,0),(.W,0),(.Z,0),(.O,0)],(.Z,0)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h23 (by core_step)
-  have h25 : MacroAt (n+25) ⟨.mBR,[(.O,3),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h24 (by core_step)
-  have h26 : MacroAt (n+26) ⟨.mAR,[(.O,0),(.W,0),(.O,1),(.W,0),(.Z,0),(.O,0)],(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h25 (by core_step)
-  have h27 : MacroAt (n+27) ⟨.mAR,[(.O,0),(.W,a+1),(.O,1),(.W,0),(.Z,0),(.O,0)],(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h26 (by core_step)
-  have h28 : MacroAt (n+28) ⟨.mFL,[(.O,0),(.W,a+1),(.O,1),(.W,0),(.Z,0),(.O,0)],(.Z,0)::(.O,0)::(.W,d)::(.O,1)::R⟩ := .next h27 (by core_step)
-  have h29 : MacroAt (n+29) ⟨.mBR,[(.O,2),(.W,a),(.O,1),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.O,0)::(.W,d)::(.O,1)::R⟩ := .next h28 (by core_step)
+    (h0 : MacroAt n ⟨.mBR,[(.O,1),(.W,2*a+3),(.Z,0),(.W,0)],(.W,d+1)::(.O,1)::R⟩) :
+    MacroAt (n+29) ⟨.mBR,[(.O,2),(.W,2*a+3),(.O,1),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.O,0)::(.W,d)::(.O,1)::R⟩ := by
+  have h1 : MacroAt (n+1) ⟨.mCL,[(.O,1),(.W,2*a+3),(.Z,0),(.W,0)],(.O,2)::(.W,d)::(.O,1)::R⟩ := .next h0 (by core_step)
+  have h2 : MacroAt (n+2) ⟨.mEL,[(.W,2*a+3),(.Z,0),(.W,0)],(.W,0)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h1 (by core_step)
+  have h3 : MacroAt (n+3) ⟨.mEL,[(.Z,0),(.W,0)],(.W,2*a+4)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h2 (by core_step)
+  have h4 : MacroAt (n+4) ⟨.mCL,[(.W,0)],(.O,0)::(.W,2*a+4)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h3 (by core_step)
+  have h5 : MacroAt (n+5) ⟨.mAR,[(.O,2)],(.O,0)::(.W,2*a+4)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h4 (by core_step)
+  have h6 : MacroAt (n+6) ⟨.mFL,[(.O,2)],(.Z,0)::(.W,2*a+4)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h5 (by core_step)
+  have h7 : MacroAt (n+7) ⟨.mBR,[(.O,0)],(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*a+4)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h6 (by core_step)
+  have h8 : MacroAt (n+8) ⟨.mAR,[(.O,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.W,2*a+4)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h7 (by core_step)
+  have h9 : MacroAt (n+9) ⟨.mFL,[(.O,0),(.Z,0),(.O,0)],(.Z,1)::(.W,2*a+4)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h8 (by core_step)
+  have h10 : MacroAt (n+10) ⟨.mBR,[(.O,1)],(.O,0)::(.Z,1)::(.W,2*a+4)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h9 (by core_step)
+  have h11 : MacroAt (n+11) ⟨.mBR,[(.O,1),(.W,0)],(.W,2*a+4)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h10 (by core_step)
+  have h12 : MacroAt (n+12) ⟨.mCL,[(.O,1),(.W,0)],(.O,2)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h11 (by core_step)
+  have h13 : MacroAt (n+13) ⟨.mEL,[(.W,0)],(.W,0)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h12 (by core_step)
+  have h14 : MacroAt (n+14) ⟨.mEL,[],(.W,1)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h13 (by core_step)
+  have h15 : MacroAt (n+15) ⟨.mCL,[],(.O,0)::(.W,1)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h14 (by core_step)
+  have h16 : MacroAt (n+16) ⟨.mAR,[(.O,0)],(.O,0)::(.W,1)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h15 (by core_step)
+  have h17 : MacroAt (n+17) ⟨.mFL,[(.O,0)],(.Z,0)::(.W,1)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h16 (by core_step)
+  have h18 : MacroAt (n+18) ⟨.mBR,[(.O,0)],(.O,0)::(.Z,0)::(.W,1)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h17 (by core_step)
+  have h19 : MacroAt (n+19) ⟨.mAR,[(.O,0),(.Z,0),(.O,0)],(.W,1)::(.O,1)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h18 (by core_step)
+  have h20 : MacroAt (n+20) ⟨.mAR,[(.O,0),(.W,1),(.Z,0),(.O,0)],(.O,1)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h19 (by core_step)
+  have h21 : MacroAt (n+21) ⟨.mFL,[(.O,0),(.W,1),(.Z,0),(.O,0)],(.Z,0)::(.O,0)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h20 (by core_step)
+  have h22 : MacroAt (n+22) ⟨.mBR,[(.O,2),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.O,0)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h21 (by core_step)
+  have h23 : MacroAt (n+23) ⟨.mAR,[(.O,0),(.W,0),(.O,0),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h22 (by core_step)
+  have h24 : MacroAt (n+24) ⟨.mFL,[(.O,0),(.W,0),(.O,0),(.W,0),(.Z,0),(.O,0)],(.Z,0)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h23 (by core_step)
+  have h25 : MacroAt (n+25) ⟨.mBR,[(.O,3),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h24 (by core_step)
+  have h26 : MacroAt (n+26) ⟨.mAR,[(.O,0),(.W,0),(.O,1),(.W,0),(.Z,0),(.O,0)],(.W,2*a+3)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h25 (by core_step)
+  have h27 : MacroAt (n+27) ⟨.mAR,[(.O,0),(.W,2*a+4),(.O,1),(.W,0),(.Z,0),(.O,0)],(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h26 (by core_step)
+  have h28 : MacroAt (n+28) ⟨.mFL,[(.O,0),(.W,2*a+4),(.O,1),(.W,0),(.Z,0),(.O,0)],(.Z,0)::(.O,0)::(.W,d)::(.O,1)::R⟩ := .next h27 (by core_step)
+  have h29 : MacroAt (n+29) ⟨.mBR,[(.O,2),(.W,2*a+3),(.O,1),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.O,0)::(.W,d)::(.O,1)::R⟩ := .next h28 (by core_step)
   exact h29
 #print axioms bAgedShortTerminalTurn
 section
@@ -852,11 +852,12 @@ theorem bAgedShortTerminalThroughTall {n : Nat} (a : Nat) (R : List Nat)
       omega
     | cons p P =>
       have LP : (p::P).length=R.length := by simpa using ELen
-      have Turn := bAgedShortTerminalTurn (a+1) d ((.W,p)::corePack P)
-        (by simpa only [corePack] using Short)
+      have HA : 2*((a-2)/2)+3=a+1 := by omega
+      have Turn := bAgedShortTerminalTurn ((a-2)/2) d ((.W,p)::corePack P)
+        (by simpa only [corePack,HA] using Short)
       have Tin : MacroAt (n+shortCount R.length+29)
           ⟨.mBR,(.O,2)::(.W,(a-1)+2)::[(.O,1),(.W,0),(.Z,0),(.O,0)],oddRelayFeed (d::p::P)⟩ := by
-        simpa only [oddRelayFeed,corePack,show a-1+2=a+1 by omega] using Turn
+        simpa only [oddRelayFeed,corePack,HA,show a-1+2=a+1 by omega] using Turn
       obtain ⟨e,Q,F,tp⟩ := corePlanOfBudget d (p::P) (clockBudgetMono (by decide : 4≤8) _ B8)
       have Tall := (tp.runWithNoEThree (a-1) (n+shortCount R.length+29)
           [(.O,1),(.W,0),(.Z,0),(.O,0)] Tin).1
@@ -926,7 +927,11 @@ theorem bAgedTerminalRedistributeRestart {n : Nat} (u c x y z : Nat)
     MacroAt (n+(7*(c::R).length+89))
       ⟨.mBR,(.O,2)::(.W,2*x+3)::(.O,0)::(.W,2*y+2)::(.Z,1)::(.W,2*z+1)::
         (.Z,1)::passWidthStack (T++[2*u+1]) [(.W,1),(.O,1)],
-        [(.O,0),(.Z,0),(.O,0),(.W,1)]⟩ := by
+        [(.O,0),(.Z,0),(.O,0),(.W,1)]⟩ ∧
+    MacroAt (n+(7*(c::R).length+226))
+      ⟨.mBR,(.O,2)::(.W,0)::(.Z,0)::(.W,2*y+1)::(.O,0)::(.W,2*z)::
+        (.Z,1)::passWidthStack (T++[2*u+1]) [(.W,1),(.O,1)],
+        [(.O,0),(.Z,0),(.O,0),(.W,2*x+1),(.O,1),(.W,9)]⟩ := by
   have C : c%2=1 := by cases R <;> first | exact B | exact B.1
   have HC : 2*(c/2)+1=c := by omega
   have H0 := (bEndRedistribute u (c/2) (corePack R) (by
@@ -941,11 +946,46 @@ theorem bAgedTerminalRedistributeRestart {n : Nat} (u c x y z : Nat)
     change ((c::R).map (fun k => 2*(k/2)+1)).reverse++[2*u+1]=_
     rw [agedTerminalRestoreHalf 0 (c::R) B]
   rw [redistributeLeft_widths,E,Rev] at HH
-  have H1 := (bRedistributedRestart x y z
-    ((.Z,1)::passWidthStack (T++[2*u+1]) [(.W,1),(.O,1)])
-    (by simpa only [List.cons_append,passWidthStack,List.foldr_cons] using HH)).1
-  simpa only [List.length_map,Nat.add_assoc,
-    show 31+7*((c::R).length+1)+51=7*(c::R).length+89 by omega] using H1
+  let tail := (.Z,1)::passWidthStack (T++[2*u+1]) [(.W,1),(.O,1)]
+  have HT : MacroAt (n+(31+7*((c::R).length+1)))
+      ⟨.mBR,(.W,2*x+3)::(.Z,1)::(.W,2*y+3)::(.Z,1)::(.W,2*z+1)::tail,[(.O,0)]⟩ := by
+    simpa only [tail,List.cons_append,passWidthStack,List.foldr_cons,List.length_map,Nat.add_assoc] using HH
+  have H1 := (bRedistributedRestart x y z tail HT).1
+  have H2 := (bRestartPeel x y z tail HT).1
+  constructor
+  · have eq : n+(31+7*((c::R).length+1))+51=n+(7*(c::R).length+89) := by omega
+    rw [eq] at H1
+    exact H1
+  · have eq : n+(31+7*((c::R).length+1))+188=n+(7*(c::R).length+226) := by omega
+    rw [eq] at H2
+    exact H2
 
 #print axioms bAgedTerminalRedistributeRestart
+end
+
+section
+/-- The restarted packet's first full ordinary peel uses only
+the two original right words. This is the explicit special case
+of the older generic normal-arc theorem. -/
+theorem bAgedRestartPeelSettles {n : Nat} (p q c : Nat) (xs : List Nat)
+    (I : peelInsertBudget p q xs)
+    (B : ClockBudget (peelNeed (xs.length+1)) [c,9])
+    (H : MacroAt n (peelFrame p q (peelLeft [(.Z,1),(.W,1),(.O,1)] xs) [c,9])) :
+    MacroAt (n+(4608*4^xs.length+6*xs.length-110))
+      ⟨.mBR,passWidthStack
+        ((256*4^xs.length+1)::(c-(64*4^xs.length-2))::sealedDebit (p::q::xs))
+        [(.W,1),(.O,1)],[(.O,0)]⟩ := by
+  have K := shortFrameSettles p q c xs [9] I B H
+  have P : 1≤(4:Nat)^xs.length := Nat.one_le_pow _ _ (by decide)
+  have E : 288*4^(1+xs.length+1)-36*4^1+6*xs.length+7+27=
+      4608*4^xs.length+6*xs.length-110 := by
+    rw [show 1+xs.length+1=xs.length+2 by omega,Nat.pow_add]
+    change 288*(4^xs.length*16)-144+6*xs.length+7+27=_
+    omega
+  have J : 9+4*(64*4^xs.length-2)=256*4^xs.length+1 := by omega
+  change MacroAt (n+(288*4^(1+xs.length+1)-36*4^1+6*xs.length+7+27)) _ at K
+  rw [E] at K
+  simpa only [clockSweep,List.reverse_cons,List.reverse_nil,List.nil_append,List.cons_append,J] using K
+
+#print axioms bAgedRestartPeelSettles
 end

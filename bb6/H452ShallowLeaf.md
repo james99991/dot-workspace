@@ -162,3 +162,14 @@ the second width by one. Both full counted checks agree exactly
 odd stored right widths and the restart shape on the reversed top
 three widths. Use `H452_TERMINAL_END` with the terminal audit and
 pass its JSON to `h452-aged-redistribute-audit.cjs` to reproduce.
+
+The restart is followed by 137 more macros to the existing normal peel
+frame. The full next peel's budget conditions hold in both counted
+specimens, including all 392 or 1,149 individual left width checks.
+Its elapsed clock is `4608·4^m+6m−110` and every returned width matches
+the sealed debit formula in the counted replay. The restart connector
+and the peel theorem cover variable packet lengths; applying their
+guards uniformly throughout the authentic orbit is a separate task.
+To reproduce, save the restart packet as the optional second argument
+to the redistribution audit and pass it to
+`h452-aged-restart-peel-audit.cjs`.

@@ -12,4 +12,5 @@ A(r[0]>=4n&&r[1]>=4n&&r[2]>=2n);
 const left=[O(3n),W(r[0]),O(1n),W(r[1]-1n),Z(2n),...r.slice(2).flatMap(w=>[W(w),Z(2n)]),W(2n),O(2n)];
 A.deepEqual([s.q,s.l,s.r],[1,left,[O(1n),Z(1n),O(1n),W(2n)]]);
 A(skip(s));
+if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify({s,k},(_,v)=>typeof v==="bigint"?String(v):v));
 console.log(JSON.stringify({macro:k,rightWords:r.length-1,checked:"reverse packet and 7n+89 restart"}));
