@@ -95,6 +95,12 @@ for(const idx of [2,12,21,30,39]){
      const expectR=[["W",tailV[0]+1n],...tailV.slice(1).flatMap(w=>[["O",2n],["W",w]])];
      const expectL=[["O",2n],["W",rail[1]-2n],["Z",1n],["W",2n],["O",2n],...left.slice(1)];
      A.deepEqual([counted.q,counted.l,counted.r],[1,expectL,expectR]);
+     for(let q=0;q<18;q++)counted=step(counted);
+     counted=skip(counted); A.equal(counted?.ms,4n*paidClock+57n);
+     const thirdV=[rail[1]-2n,tailV[0],...tailV.slice(1)];
+     const thirdOut=thirdV.map((w,j)=>w+(j===thirdV.length-1?4n:-4n)*4n**BigInt(j)+(j===0?1n:0n));
+     A.deepEqual(counted.r,[["W",thirdOut[0]],...thirdOut.slice(1).flatMap(w=>[["O",2n],["W",w]])]);
+     A.deepEqual(counted.l,[["O",2n],["W",left[1][1]+1n],...left.slice(2)]);
      ex.audit={descent:fmt(descent,n),descCalls:kc,digits:digits.length,terminalDigit:digits.at(-1),
        leafWidth:rail[0],reentryTall:!!skip(counted)};
      show(ex);

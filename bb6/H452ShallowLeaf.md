@@ -92,3 +92,9 @@ guard in Lean; it isolates a concrete place to prove a tighter guard.
 
 Run `node bb6/h452-thin1076-coupling.cjs <784-to-786-donor-ledger>`
 to reproduce; pass an optional second path to save both candidate endpoints.
+
+There is then an eighteen-macro turn that exposes one additional
+right word. The packet has enough reserve to pay a third whole tall
+core. Its macro duration is four times that of the preceding core plus
+57; the proof gives the exact output right packet from the same
+conserved tail data. The remainder of the repeated unwind is open.

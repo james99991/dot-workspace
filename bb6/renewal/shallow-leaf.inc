@@ -542,3 +542,74 @@ theorem bTallResidueNineAcrossSecond {n : Nat} (a w m : Nat) (A R : List Nat)
 
 #print axioms bTallResidueNineAcrossSecond
 end
+set_option maxRecDepth 8192 in
+/-- After two paying cores, this exact eighteen-macro turn returns
+the failed-rail path to a tall B frame, preserving both tails. -/
+theorem bResidueNineSecondToThird {n : Nat} (a b d : Nat)
+    (T : List (TokL × Nat)) (Q : List (TokR × Nat))
+    (h0 : MacroAt n ⟨.mBR,(.O,1)::(.W,a)::(.Z,0)::(.W,1)::(.O,1)::(.W,b)::T,(.W,d+1)::(.O,1)::Q⟩) :
+    MacroAt (n+18) ⟨.mBR,(.O,2)::(.W,b+2)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := by
+  have h1 : MacroAt (n+1) ⟨.mCL,(.O,1)::(.W,a)::(.Z,0)::(.W,1)::(.O,1)::(.W,b)::T,(.O,2)::(.W,d)::(.O,1)::Q⟩ := .next h0 (by core_step)
+  have h2 : MacroAt (n+2) ⟨.mEL,(.W,a)::(.Z,0)::(.W,1)::(.O,1)::(.W,b)::T,(.W,0)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h1 (by core_step)
+  have h3 : MacroAt (n+3) ⟨.mEL,(.Z,0)::(.W,1)::(.O,1)::(.W,b)::T,(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h2 (by core_step)
+  have h4 : MacroAt (n+4) ⟨.mCL,(.W,1)::(.O,1)::(.W,b)::T,(.O,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h3 (by core_step)
+  have h5 : MacroAt (n+5) ⟨.mAR,(.O,2)::(.W,0)::(.O,1)::(.W,b)::T,(.O,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h4 (by core_step)
+  have h6 : MacroAt (n+6) ⟨.mFL,(.O,2)::(.W,0)::(.O,1)::(.W,b)::T,(.Z,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h5 (by core_step)
+  have h7 : MacroAt (n+7) ⟨.mBR,(.O,4)::(.W,b)::T,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h6 (by core_step)
+  have h8 : MacroAt (n+8) ⟨.mAR,(.O,0)::(.W,0)::(.O,2)::(.W,b)::T,(.O,0)::(.Z,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h7 (by core_step)
+  have h9 : MacroAt (n+9) ⟨.mFL,(.O,0)::(.W,0)::(.O,2)::(.W,b)::T,(.Z,1)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h8 (by core_step)
+  have h10 : MacroAt (n+10) ⟨.mBR,(.O,5)::(.W,b)::T,(.O,0)::(.Z,1)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h9 (by core_step)
+  have h11 : MacroAt (n+11) ⟨.mBR,(.O,1)::(.W,0)::(.O,3)::(.W,b)::T,(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h10 (by core_step)
+  have h12 : MacroAt (n+12) ⟨.mCL,(.O,1)::(.W,0)::(.O,3)::(.W,b)::T,(.O,2)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h11 (by core_step)
+  have h13 : MacroAt (n+13) ⟨.mEL,(.W,0)::(.O,3)::(.W,b)::T,(.W,0)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h12 (by core_step)
+  have h14 : MacroAt (n+14) ⟨.mEL,(.O,3)::(.W,b)::T,(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h13 (by core_step)
+  have h15 : MacroAt (n+15) ⟨.mAR,(.O,0)::(.W,b+1)::T,(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h14 (by core_step)
+  have h16 : MacroAt (n+16) ⟨.mAR,(.O,0)::(.W,b+3)::T,(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h15 (by core_step)
+  have h17 : MacroAt (n+17) ⟨.mFL,(.O,0)::(.W,b+3)::T,(.Z,0)::(.O,0)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h16 (by core_step)
+  have h18 : MacroAt (n+18) ⟨.mBR,(.O,2)::(.W,b+2)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::Q⟩ := .next h17 (by core_step)
+  exact h18
+#print axioms bResidueNineSecondToThird
+section
+/-- The eighteen-macro turn supplies a real paying third tall core.
+Its packet has one additional word, the transported left head. -/
+theorem bTallResidueNineAcrossThird {n : Nat} (a w m : Nat) (A R : List Nat)
+    (T : List (TokL × Nat)) (L : A.length=m+1) (LR : 3≤R.length)
+    (Bound : w≤4^(m+2)) (M : w%16=9)
+    (V : ClockBudget 4 (A++(4*4^A.length+1)::R))
+    (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,oddRelayFeed (A++w::R)⟩) :
+    let start := n+agedDescentTime R.length (agedTallDigits A.length w).1+14
+    let time := coreCount (R.length-2)
+    ∃ b p c U v Zs, 17≤p ∧
+      clockSweep 4 ((p-2)::clockSweep 8 ((clockSweep (4*(w-1)) R).drop 1))=v::Zs ∧
+      MacroAt (start+time+7+time+18+coreCount (R.length-1))
+        ⟨.mBR,(.O,1)::(.W,b+3)::(.O,1)::(.W,0)::(.Z,0)::(.W,c)::U,
+          (.W,v+1)::corePack Zs⟩ := by
+  obtain ⟨b,p,c,U,v,Zs,P,O,B56,E,H2⟩ :=
+    bTallResidueNineAcrossSecond a w m A R T L LR Bound M V H
+  have Len : (v::Zs).length=R.length-1 := by
+    have Q := clockSweep_length 8 ((clockSweep (4*(w-1)) R).drop 1)
+    rw [E,List.length_drop,clockSweep_length] at Q
+    exact Q
+  cases Zs with
+  | nil => simp at Len; omega
+  | cons u Zs =>
+    let tail := (.O,1)::(.W,0)::(.Z,0)::(.W,c)::U
+    let Q := (.W,u)::corePack Zs
+    let start := n+agedDescentTime R.length (agedTallDigits A.length w).1+14
+    let time := coreCount (R.length-2)
+    have Turn := bResidueNineSecondToThird (p-2) (b+2) v tail Q (by
+      simpa only [tail,Q,corePack] using H2)
+    have Tin : MacroAt (start+time+7+time+18)
+        ⟨.mBR,(.O,2)::(.W,(b+2)+2)::tail,oddRelayFeed ((p-2)::v::u::Zs)⟩ := by
+      simpa only [tail,Q,oddRelayFeed,corePack] using Turn
+    have B : ClockBudget 4 ((p-2)::v::u::Zs) := by
+      change (p-2)%2=1 ∧ 4+1≤p-2 ∧ ClockBudget (4*4) (v::u::Zs)
+      exact ⟨by omega,by omega,clockBudgetMono (by decide : 4*4≤56) _ B56⟩
+    obtain ⟨z,Wz,F,plan⟩ := corePlanOfBudget (p-2) (v::u::Zs) B
+    have Run := (plan.runWithNoEThree (b+2) (start+time+7+time+18) tail Tin).1
+    refine ⟨b,p,c,U,z,Wz,P,?_,?_⟩
+    · simpa only [E] using F
+    · simpa only [tail,start,time,Len,Nat.add_assoc] using Run
+
+#print axioms bTallResidueNineAcrossThird
+end
