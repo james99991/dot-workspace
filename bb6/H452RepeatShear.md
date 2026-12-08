@@ -38,3 +38,30 @@ The forecast-generated seed was compared at every coordinate against the earlier
 ## The single-depletion class is not closed either
 
 A [prepared-tape probe](h452-d2-single-gap-probe.cjs) starts with one interior word below the weaker opening guard and all other interior words above the stronger ordinary guard. All 700 prepared seeds reached a D2-shaped boundary six times: 4,200 counted returns, with no modeled stop or cap. But 119 returns broke the link between clock scale and tape length, eight paths still had not recovered it at the sixth boundary, and some exact-geometry outputs had five words below the weaker opening guard. Even this seemingly favorable starting class isn't preserved by the return. These checks do not replace a proof that the reachable depletion cases are safe.
+
+## Why the apparent nine-event phase must eventually change
+
+At fixed depth d from the bottom of the tape (bottom marker at d=1),
+put D=4^d. Comparing phase-aligned ledger rows 28 through 35 with
+37 through 44, the retained protected suffix loses exactly 2119D per
+nine-event return, with the bottom marker unchanged. The entire
+1,990-word older suffix matches. This is a finite identity check,
+not a proof of the next return law.
+
+Under the fitted continuation past row 57, with three such debits
+taken from row 30's output, depth 1147 has 430 usable quarters and
+is the first protected width that cannot pay another ordinary cycle:
+after 30 cycles at 14 quarters each it has 10 left. Depth 1148
+can fund 94 cycles; the next six verified depths extend the same
+64-cycle staircase. Thus the protected tail itself cuts the usual
+146-cycle gap short. This independently predicts the older
+position and the 10-quarter input in the separately prepared row-58
+fixture. It does not show that the blank-tape run reaches that
+fixture or that no other guard interrupts the fitted continuation
+earlier.
+
+`h452-protected-tail-phase.cjs` reproduces the comparisons from
+JSONL calendar ledgers covering rows 28–44.
+`H452ProtectedTailHorizon.lean` checks the arithmetic statement:
+no finite width can keep paying 2119D indefinitely at fixed depth
+and the 896-quarter staircase separates ordinary horizons by 64.
