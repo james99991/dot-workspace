@@ -1,6 +1,10 @@
 # H452: linked finite prefix and prepared older-reserve return
 
-The [linked blank-tape proof](https://github.com/james99991/dot-workspace/actions/runs/48028123773) checks the exact tape and time at every join. Lean verified `blankH452Through390` and `blankH452Through646` with only its standard axioms. The [opening and eight segments of the next return](https://github.com/james99991/dot-workspace/actions/runs/48028433566) pass separately. Their [linked blank-tape proof through scale 2^648](https://github.com/james99991/dot-workspace/actions/runs/48034403991) is a separate check. All of these are finite. None rules out a halt after its endpoint.
+The [linked blank-tape proof](https://github.com/james99991/dot-workspace/actions/runs/48028123773) checks the exact tape and time at every join. Lean verified `blankH452Through390` and `blankH452Through646` with only its standard axioms. The [opening and eight segments of the next return](https://github.com/james99991/dot-workspace/actions/runs/48028433566) pass separately. Their [linked blank-tape proof through scale 2^648](https://github.com/james99991/dot-workspace/actions/runs/48035494535) reuses the checked artifacts and verifies all eight joins. All of these are finite. None rules out a halt after its endpoint.
+
+## No ordinary-only proof can continue indefinitely
+
+The [ordinary-horizon lemmas](renewal/ordinary-horizon.inc), checked with Lean's standard axioms, prove that the stronger checked ordinary recurrence fails its guard no later than its 282nd attempted return from any packet, or the 281st at the larger scales (`q≥16384`). The proof marks the new head, follows it after retirement, and charges its unchanged right-index debit until it can't meet the ordinary guard. This doesn't say the machine halts or that a weaker guard cannot extend the same numerical recurrence. It forces any proof based on the stronger ordinary recurrence to cover exceptions.
 
 ## A prepared tape rules out reusing the same four-fold renewal
 
