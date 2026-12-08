@@ -63,3 +63,16 @@ theorem bH452MixedTallPrefix {n : Nat} (a p u spent after k : Nat) (P Q R : List
 #print axioms bH452MixedShortPrefix
 #print axioms bH452MixedTallPrefix
 end
+
+section
+/-- Generic affine proofs keep the long certificate independent
+of a tactic's treatment of large closed arithmetic. -/
+theorem h452MixedDepositRail (q c x : Nat) (O : c%2=1) (B : q+1≤c) :
+    (2*x+c)%2=1 ∧ q+1≤2*x+c := by omega
+
+theorem h452MixedAffineSub (x v q u : Nat) (E : q+u=v) :
+    2*x+v-q=2*x+u := by omega
+
+#print axioms h452MixedDepositRail
+#print axioms h452MixedAffineSub
+end

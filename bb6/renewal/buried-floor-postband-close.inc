@@ -327,3 +327,90 @@ theorem bH452PostBandRotateToDonor {n : Nat}
 
 #print axioms bH452PostBandRotateToDonor
 end
+
+section
+def h452PostBandOddSlots (R : List Nat) := R.map (fun x => 2*x+3)
+
+def h452PostBandPullLogical : Nat → Nat → List Nat → List Nat → Nat × Nat × List Nat
+  | a,c,R,[] => (a,c,R)
+  | a,c,R,b::W => h452PostBandPullLogical (b+1) a ((c-1)::R) W
+
+/-- A positive first and second carry ensure each slot rotated to
+the right remains an odd width of at least three. -/
+theorem bH452PostBandPullLogicalAll {n : Nat} (a c : Nat) (W R : List Nat)
+    (T : List (TokL × Nat)) (A : 1≤a) (B : 1≤c) (N : R≠[])
+    (H : MacroAt n ⟨.mBR,(.O,1)::(.W,2*a+1)::h452PostBandPullSlots W T,
+      (.W,2*c+2)::corePack (h452PostBandOddSlots R)⟩) :
+    let (b,d,S) := h452PostBandPullLogical a c R W
+    1≤b ∧ 1≤d ∧ S.length=R.length+W.length ∧
+      MacroAt (n+11*W.length)
+        ⟨.mBR,(.O,1)::(.W,2*b+1)::T,(.W,2*d+2)::corePack (h452PostBandOddSlots S)⟩ := by
+  induction W generalizing n a c R with
+  | nil => exact ⟨A,B,rfl,H⟩
+  | cons b W ih =>
+    cases R with
+    | nil => exact (N rfl).elim
+    | cons h R =>
+      have C := bH452PostBandPull11 a b c (h452PostBandPullSlots W T)
+        ((.W,2*h+3)::corePack (h452PostBandOddSlots R)) H
+      have E : 2*(c-1)+3=2*c+1 := by omega
+      have D := ih (b+1) a ((c-1)::h::R) (by omega) A (by simp) (by
+        simpa only [h452PostBandOddSlots,List.map_cons,corePack,E,
+          show 2*(b+1)+1=2*b+3 by omega] using C)
+      cases V : h452PostBandPullLogical (b+1) a ((c-1)::h::R) W with
+      | mk d S =>
+        cases S with
+        | mk e S =>
+          rw [V] at D
+          obtain ⟨DA,DB,DL,DH⟩ := D
+          change (let (u,v,L) := h452PostBandPullLogical (b+1) a ((c-1)::h::R) W
+            1≤u ∧ 1≤v ∧ L.length=(h::R).length+(b::W).length ∧ _) 
+          rw [V]
+          dsimp only
+          refine ⟨DA,DB,by simp only [List.length_cons] at DL ⊢; omega,?_⟩
+          simpa only [show n+11+11*W.length=n+11*(b::W).length by simp only [List.length_cons]; omega] using DH
+
+/-- The suffix after the fixed mixed band returns to D2 from
+any positive paired-zero strip and any nonempty right packet
+of odd widths at least three. -/
+theorem bH452PostBandLogicalReturn {n : Nat} (a c : Nat) (W R : List Nat)
+    (A : 1≤a) (B : 1≤c) (N : R≠[])
+    (H : MacroAt n ⟨.mBR,(.O,1)::(.W,2*a+1)::
+        h452PostBandPullSlots W [(.Z,0),(.W,0),(.Z,0),(.O,0)],
+        (.W,2*c+2)::corePack (h452PostBandOddSlots R)⟩) :
+    ∃ (p q z : Nat) (S : List Nat),
+      MacroAt (n+18*W.length+229+7*R.length)
+        ⟨.mEL,(.O,1)::(.W,2*q+1)::(.O,0)::(.W,2*z+2)::(.Z,1)::
+          h452PostBandTurnStack S [(.W,1),(.O,1)],
+          [(.W,1),(.O,1),(.W,2*p+1),(.O,1),(.W,9)]⟩ := by
+  have C := bH452PostBandPullLogicalAll a c W R [(.Z,0),(.W,0),(.Z,0),(.O,0)] A B N H
+  cases E : h452PostBandPullLogical a c R W with
+  | mk b P =>
+    cases P with
+    | mk d S =>
+      rw [E] at C
+      obtain ⟨BH,DH,LS,HH⟩ := C
+      have L3 : ((b-1)::(d-1)::S).reverse.length≥3 := by
+        have L : 1≤R.length := by cases R <;> simp_all
+        simp only [List.length_reverse,List.length_cons]
+        omega
+      cases Z : ((b-1)::(d-1)::S).reverse with
+      | nil => simp [Z] at L3
+      | cons p V =>
+        cases V with
+        | nil => simp [Z] at L3
+        | cons q V =>
+          cases V with
+          | nil => simp [Z] at L3
+          | cons z U =>
+            have AD : 2*(b-1)+3=2*b+1 := by omega
+            have BD : 2*(d-1)+4=2*d+2 := by omega
+            have F := bH452PostBandLast11ToDonor (b-1) (d-1) p q z S U Z (by
+              simpa only [AD,BD,h452PostBandOddSlots] using HH)
+            refine ⟨p,q,z,U,?_⟩
+            rw [show n+11*W.length+229+7*S.length=n+18*W.length+229+7*R.length by omega] at F
+            exact F
+
+#print axioms bH452PostBandPullLogicalAll
+#print axioms bH452PostBandLogicalReturn
+end

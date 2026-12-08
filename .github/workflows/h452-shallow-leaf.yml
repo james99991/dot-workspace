@@ -71,7 +71,7 @@ jobs:
             echo 'end BB6.H452'
           } > /tmp/h452proof/H452ShallowLeaf.lean
           cd /tmp/h452proof
-          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 H452ShallowLeaf.lean | tee lean-audit.log
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j2 H452ShallowLeaf.lean | tee lean-audit.log
           python3 - <<'PYAX'
           import re
           from pathlib import Path
@@ -142,6 +142,11 @@ jobs:
               'bH452PostBandLast11ToDonor',
               'bH452PostBandRotateToDonor',
               'bH452PostBandMixed',
+              'dTwoPostBandMixedTimeExact',
+              'h452MixedDepositRail',
+              'h452MixedAffineSub',
+              'bH452PostBandPullLogicalAll',
+              'bH452PostBandLogicalReturn',
               'bH452MixedShortPrefix',
               'bH452MixedTallPrefix',
               'bH452MarkedPrefixReserveDetail',

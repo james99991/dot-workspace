@@ -154,12 +154,22 @@ function literal(i){
  recipe[i]={nm,app,empty,tail:tail.R};
 }
 for(let i=0;i<264;i++)if(s[i].kind==="L")literal(i);
-console.log("section\nset_option maxRecDepth 8192\nset_option maxHeartbeats 400000\nset_option linter.unusedSimpArgs false");
+console.log("section\nset_option maxRecDepth 65536\nset_option maxHeartbeats 1500000\nset_option linter.unusedSimpArgs false");
 for(const [ty,{nm,len,empty}] of stencils){const p=Array.from({length:len},(_,j)=>`u${j}`).concat(empty?["p"]:[]);
  console.log(`theorem ${nm} ${p.length?`(${p.join(" ")} : Nat)`:""} (LT : List (TokL × Nat)) (RT : List (TokR × Nat)) :
     ${ty} := ${litTac}`);
 }
 console.log("def h452PostBandMixedTime (R : List Nat) : Nat :=\n  "+time.join("+"));
+console.log(`theorem dTwoPostBandMixedTimeExact (R : List Nat) :
+    h452PostBandMixedTime R+8=1372509603*4^(R.length+1) := by`);
+for(const [i,K] of cix.entries()){
+  const x=s[K], op=x.kind==="T"?"coreCount":"shortCount";
+  console.log(`  have E${i} := ${op}_formula (R.length+${x.coreLen-1})`);
+}
+console.log(`  simp only [Nat.pow_add,Nat.reducePow] at ${cix.map((_,i)=>"E"+i).join(" ")}
+  simp only [h452PostBandMixedTime,Nat.pow_succ]
+  omega
+#print axioms dTwoPostBandMixedTimeExact`);
 console.log(`def h452PostBandMixedResult (${names} : Nat) (T : List (TokL × Nat)) (R : List Nat) : Config :=
   ${st(s[264])}`);
 const parts=[];
@@ -205,10 +215,18 @@ for(let j=0;j<cix.length;j++){
   const cap=BigInt(q)*4n**BigInt(P.length);
   A.equal(spent(x)+cap,spent(y));
   if(count){timeExpr+="+"+count;count=0;}
-  console.log(`  have b${i} : ClockBudget ${q} (${D}++${rhs}) := by
-    apply (dTwoFloorCoreBudgetPullback ${x.spent} ${q} ${D} R NR (by decide)).2
-    refine ⟨by simp only [dTwoFloorDepositBudget]; exact ⟨${Array(P.length*2).fill('by omega').join(',')},trivial⟩,?_⟩
-    change ClockBudget ${y.spent} R
+  const dep=P.map((v,j)=>{
+    A(v[2]>=0);
+    const qj=BigInt(q)*4n**BigInt(j), c=BigInt(v[1])-1n;
+    return `(h452MixedDepositRail ${qj} ${c} ${vs[v[2]]} rfl (Nat.le_of_ble_eq_true rfl))`;
+  });
+  const numProofs=dep.flatMap(a=>[`${a}.1`,`${a}.2`]).join(",");
+  console.log(`  have s${i} : ${x.spent}+${q}*4^${D}.length=${y.spent} := by
+    simp only [List.length_cons,List.length_nil,Nat.reduceAdd,Nat.reduceMul,Nat.reducePow]
+  have b${i} : ClockBudget ${q} (${D}++${rhs}) := by
+    apply (dTwoFloorCoreBudgetPullback ${x.spent} ${q} ${D} R NR rfl).2
+    refine ⟨by simp only [dTwoFloorDepositBudget,Nat.reduceAdd,Nat.reduceMul]; exact ⟨${numProofs},trivial⟩,?_⟩
+    rw [s${i}]
     exact clockBudgetMono (Nat.le_of_ble_eq_true rfl : ${y.spent}≤${budget}) R B`);
   let a,side;
   if(x.kind==="T"){
@@ -221,13 +239,18 @@ for(let j=0;j<cix.length;j++){
   const dOut=natlist(post.map((v,j)=>wt(v,j===0?-1n:0n)));
   const rightOut=natlist(post.slice(1));
   const tail=natlist(P.slice(1));
+  for(let j=0;j<P.length;j++){
+    const v=P[j],w=post[j],cost=BigInt(q)*4n**BigInt(j);
+    A(v[2]>=0&&v[2]===w[2]);
+    console.log(`  have a${i}_${j} : ${wt(v)}-${cost}=${wt(w,j===0?-1n:0n)} :=
+    h452MixedAffineSub ${vs[v[2]]} ${BigInt(v[1])-1n} ${cost} ${BigInt(w[1])-1n-(j===0?1n:0n)} rfl`);
+  }
   console.log(`  have d${i} : dTwoFloorDepositSweep ${q} ${D} = ${dOut} := by
-    simp only [dTwoFloorDepositSweep,List.cons.injEq,and_true]
-    all_goals omega`);
+    simp only [dTwoFloorDepositSweep,Nat.reduceMul,${P.map((_,j)=>`a${i}_${j}`).join(',')}]`);
   const clockterm=`${op} (R.length+${P.length-1})`;
   console.log(`  have c${i} := bH452Mixed${x.kind==="T"?"Tall":"Short"}Prefix (${a}) (${wt(P[0])}) (${wt(post[0],-1n)})
     ${x.spent} ${y.spent} ${P.length-1} ${tail} ${rightOut} R (${chain(side,"T")})
-    NR b${i} d${i} (by simp only [List.length_cons,List.length_nil] <;> decide) rfl
+    NR b${i} d${i} s${i} rfl
     (by simpa only [corePack,List.cons_append,List.nil_append,Nat.add_assoc,Nat.reduceAdd] using ${old})
   have h${i+1} : MacroAt (${timeExpr}+${clockterm}) ${st(y)} := by
     simpa only [corePack,List.cons_append,List.nil_append,Nat.add_assoc,Nat.reduceAdd] using c${i}`);

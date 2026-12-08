@@ -319,3 +319,12 @@ cut to the input of the long return rotations; applying those
 rotations still needs the exact high-digit strip and minimum widths
 on the surviving right packet. It does not settle blank-tape
 reachability or the all-time recurrence.
+
+The exact mixed-band clock is `1372509603*4^m - 8` for `m`
+initial right rails. The final rotations end at a **pre-donor**:
+its right side has the D2 token pattern, but the scale is not a
+power of two and the left packet is not the geometric D2 packet.
+On the size-2^784 fixture, 69,534 further counted calls reach the
+first normalized donor at scale 2^786; on the size-2^2298 fixture
+the corresponding continuation takes 160,374 counted calls.
+These are model replays, not a proof of the normalization stage.
