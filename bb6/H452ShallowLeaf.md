@@ -130,3 +130,24 @@ short-core iterations corresponding to its 784 high digits. The
 separate audit checks all deposits, the initial reserve, exact macro time,
 and the complete packet from 367 to 1151 right words. This tests the same
 conditional section at substantially greater depth, not blank reachability.
+
+## Exact budget and terminal connector
+
+The short-chain budget is an equivalence on odd stored right widths
+and at least two rails. Each original nonfinal rail i must retain at
+least one after `A(m)·4^i`; each deposit of age j must retain at least
+one after `A(j)`, where `A(j)=(2·4^j−2)/3`. The output front is the
+deposits newest-first minus their age charges. See the 10,000-case
+cross-check in `h452-short-chain-budget-audit.cjs`.
+
+At the two recorded entrances, the first old-rail limit would permit
+30 or 787 moves, respectively, in a hypothetically continuing frame.
+The left shape leaves the short-chain family earlier (27 or 784),
+at Z1 W1. Original zero-based rails 361 and 365 tie for the minimum.
+The actual terminal packet has reserve 42, so its final short sweep,
+29-macro W1 branch, first tall sweep, 7-macro turn and second tall sweep
+all pay, with residual reserve 32. Both exact counted replays agree on
+the endpoint and time. The theorem needs reserve ten and the precise W1
+frame, not an assumption that the short chain continues another step.
+To replay the terminal connector, use `H452_SHORT_END` with the
+short-chain audit, then pass that JSON to `h452-aged-terminal-audit.cjs`.

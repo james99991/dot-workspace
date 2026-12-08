@@ -678,3 +678,209 @@ theorem dTwoAgedShortChainTail (p : Nat) (ps R : List Nat) (NR : R≠[]) :
       rw [E,←J,clockSweep_add]
 #print axioms dTwoAgedShortChainTail
 end
+section
+/-- An even sweep can be pulled back through a budget check. The
+positive residual condition rules out truncated Nat subtractions. -/
+theorem dTwoClockBudgetSweepIff (a b : Nat) (R : List Nat) (E : a%2=0) :
+    ClockBudget b (clockSweep a R) ↔ ClockBudget (a+b) R := by
+  refine ⟨?_,clockBudgetSweep a b R E⟩
+  induction R generalizing a b with
+  | nil => exact id
+  | cons c R ih =>
+    cases R with
+    | nil =>
+      change (c+a)%2=1 → c%2=1
+      omega
+    | cons d R =>
+      have N : clockSweep (4*a) (d::R) ≠ [] := by
+        intro Z
+        have L := clockSweep_length (4*a) (d::R)
+        simp [Z] at L
+      cases S : clockSweep (4*a) (d::R) with
+      | nil => exact (N S).elim
+      | cons h U =>
+        intro B
+        change ClockBudget b ((c-a)::clockSweep (4*a) (d::R)) at B
+        rw [S] at B
+        have B' : ClockBudget (4*b) (clockSweep (4*a) (d::R)) := S.symm ▸ B.2.2
+        have K := ih (4*a) (4*b) (by omega) B'
+        change c%2=1 ∧ a+b+1≤c ∧ ClockBudget (4*(a+b)) (d::R)
+        exact ⟨by have H := B.1; have F := B.2.1; omega, by have F := B.2.1; omega,
+          by simpa only [Nat.mul_add] using K⟩
+
+/-- The two inequalities in the combined short-chain check are
+both necessary and sufficient on an odd stored input of length at
+least two. The hypothesis on the left chain is still separate. -/
+theorem dTwoAgedShortChainBudgetIff (p : Nat) (ps R : List Nat)
+    (L : 2≤R.length) (Odd : ClockBudget 0 R) :
+    agedShortChainBudget p ps R ↔
+      ClockBudget (agedShortReserve ps.length) R ∧ agedShortDeposits p ps := by
+  induction ps generalizing p R with
+  | nil => simp [agedShortChainBudget,agedShortReserve,agedShortDeposits,Odd]
+  | cons q qs ih =>
+    let S := agedShortChainOne p R
+    have SL : 2≤S.length := by simp [S,agedShortChainOne]; omega
+    have N : clockSweep 2 R≠[] := by
+      intro Z
+      have K := clockSweep_length 2 R
+      simp [Z] at K
+      omega
+    constructor
+    · rintro ⟨_,B,C⟩
+      have E : ClockBudget 0 (clockSweep 2 R) := clockBudgetSweep 2 0 R (by decide) B
+      have OS : ClockBudget 0 S := by
+        cases J : clockSweep 2 R with
+        | nil => exact (N J).elim
+        | cons h U =>
+          rw [J] at E
+          change ClockBudget 0 ((2*p+3)::clockSweep 2 R)
+          rw [J]
+          exact ⟨by omega,by omega,E⟩
+      obtain ⟨BS,D⟩ := (ih q S SL OS).1 C
+      change ClockBudget (agedShortReserve qs.length) ((2*p+3)::clockSweep 2 R) at BS
+      cases J : clockSweep 2 R with
+      | nil => exact (N J).elim
+      | cons h U =>
+        rw [J] at BS
+        have K : ClockBudget (4*agedShortReserve qs.length) (clockSweep 2 R) := J.symm ▸ BS.2.2
+        exact ⟨(dTwoClockBudgetSweepIff 2 (4*agedShortReserve qs.length) R (by decide)).1 K,
+          BS.2.1,D⟩
+    · rintro ⟨B,D⟩
+      exact agedShortChainBudgetOfReserve p (q::qs) R L B D
+
+#print axioms dTwoClockBudgetSweepIff
+#print axioms dTwoAgedShortChainBudgetIff
+end
+section
+/-- Deposits are emitted newest first; an older deposit pays
+exactly the short reserve of its age. -/
+def dTwoAgedShortDepositedFront : Nat → List Nat → List Nat
+  | _,[] => []
+  | p,q::qs => dTwoAgedShortDepositedFront q qs ++ [2*p+3-agedShortReserve qs.length]
+
+/-- Exact full output packet, including the deposited front. As
+arithmetic this also holds for truncated Nat subtraction; use the
+budget iff to ensure the output corresponds to real macro steps. -/
+theorem dTwoAgedShortFullVector (p : Nat) (ps R : List Nat) (N : R≠[]) :
+    (agedShortChainResult p ps R).2.1 =
+      dTwoAgedShortDepositedFront p ps++clockSweep (agedShortReserve ps.length) R := by
+  induction ps generalizing p R with
+  | nil => simp [agedShortChainResult,dTwoAgedShortDepositedFront,agedShortReserve,leafClockSweepZero]
+  | cons q qs ih =>
+    let S := agedShortChainOne p R
+    have NS : S≠[] := by simp [S,agedShortChainOne]
+    have K := ih q S NS
+    have NE : clockSweep 2 R≠[] := by
+      intro Z
+      have l := clockSweep_length 2 R
+      rw [Z,List.length_nil] at l
+      exact N (List.length_eq_zero_iff.mp l.symm)
+    change (agedShortChainResult q qs S).2.1 =
+      (dTwoAgedShortDepositedFront q qs++[2*p+3-agedShortReserve qs.length])++
+        clockSweep (2+4*agedShortReserve qs.length) R
+    rw [K]
+    have A :
+        clockSweep (agedShortReserve qs.length) S =
+          (2*p+3-agedShortReserve qs.length)::clockSweep (4*agedShortReserve qs.length) (clockSweep 2 R) := by
+      dsimp only [S,agedShortChainOne]
+      cases J : clockSweep 2 R with
+      | nil => exact False.elim (NE J)
+      | cons h U => rfl
+    simp only [A,clockSweep_add,List.append_assoc,List.cons_append,List.nil_append]
+#print axioms dTwoAgedShortFullVector
+end
+set_option maxRecDepth 8192 in
+/-- The chain ends on Z1 W1, not another narrow word. After the
+last paid short core, this exact connector opens the tall feed again. -/
+theorem bAgedShortTerminalTurn {n : Nat} (a d : Nat) (R : List (TokR × Nat))
+    (h0 : MacroAt n ⟨.mBR,[(.O,1),(.W,a),(.Z,0),(.W,0)],(.W,d+1)::(.O,1)::R⟩) :
+    MacroAt (n+29) ⟨.mBR,[(.O,2),(.W,a),(.O,1),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.O,0)::(.W,d)::(.O,1)::R⟩ := by
+  have h1 : MacroAt (n+1) ⟨.mCL,[(.O,1),(.W,a),(.Z,0),(.W,0)],(.O,2)::(.W,d)::(.O,1)::R⟩ := .next h0 (by core_step)
+  have h2 : MacroAt (n+2) ⟨.mEL,[(.W,a),(.Z,0),(.W,0)],(.W,0)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h1 (by core_step)
+  have h3 : MacroAt (n+3) ⟨.mEL,[(.Z,0),(.W,0)],(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h2 (by core_step)
+  have h4 : MacroAt (n+4) ⟨.mCL,[(.W,0)],(.O,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h3 (by core_step)
+  have h5 : MacroAt (n+5) ⟨.mAR,[(.O,2)],(.O,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h4 (by core_step)
+  have h6 : MacroAt (n+6) ⟨.mFL,[(.O,2)],(.Z,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h5 (by core_step)
+  have h7 : MacroAt (n+7) ⟨.mBR,[(.O,0)],(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h6 (by core_step)
+  have h8 : MacroAt (n+8) ⟨.mAR,[(.O,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h7 (by core_step)
+  have h9 : MacroAt (n+9) ⟨.mFL,[(.O,0),(.Z,0),(.O,0)],(.Z,1)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h8 (by core_step)
+  have h10 : MacroAt (n+10) ⟨.mBR,[(.O,1)],(.O,0)::(.Z,1)::(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h9 (by core_step)
+  have h11 : MacroAt (n+11) ⟨.mBR,[(.O,1),(.W,0)],(.W,a+1)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h10 (by core_step)
+  have h12 : MacroAt (n+12) ⟨.mCL,[(.O,1),(.W,0)],(.O,2)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h11 (by core_step)
+  have h13 : MacroAt (n+13) ⟨.mEL,[(.W,0)],(.W,0)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h12 (by core_step)
+  have h14 : MacroAt (n+14) ⟨.mEL,[],(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h13 (by core_step)
+  have h15 : MacroAt (n+15) ⟨.mCL,[],(.O,0)::(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h14 (by core_step)
+  have h16 : MacroAt (n+16) ⟨.mAR,[(.O,0)],(.O,0)::(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h15 (by core_step)
+  have h17 : MacroAt (n+17) ⟨.mFL,[(.O,0)],(.Z,0)::(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h16 (by core_step)
+  have h18 : MacroAt (n+18) ⟨.mBR,[(.O,0)],(.O,0)::(.Z,0)::(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h17 (by core_step)
+  have h19 : MacroAt (n+19) ⟨.mAR,[(.O,0),(.Z,0),(.O,0)],(.W,1)::(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h18 (by core_step)
+  have h20 : MacroAt (n+20) ⟨.mAR,[(.O,0),(.W,1),(.Z,0),(.O,0)],(.O,1)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h19 (by core_step)
+  have h21 : MacroAt (n+21) ⟨.mFL,[(.O,0),(.W,1),(.Z,0),(.O,0)],(.Z,0)::(.O,0)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h20 (by core_step)
+  have h22 : MacroAt (n+22) ⟨.mBR,[(.O,2),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.O,0)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h21 (by core_step)
+  have h23 : MacroAt (n+23) ⟨.mAR,[(.O,0),(.W,0),(.O,0),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h22 (by core_step)
+  have h24 : MacroAt (n+24) ⟨.mFL,[(.O,0),(.W,0),(.O,0),(.W,0),(.Z,0),(.O,0)],(.Z,0)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h23 (by core_step)
+  have h25 : MacroAt (n+25) ⟨.mBR,[(.O,3),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h24 (by core_step)
+  have h26 : MacroAt (n+26) ⟨.mAR,[(.O,0),(.W,0),(.O,1),(.W,0),(.Z,0),(.O,0)],(.W,a)::(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h25 (by core_step)
+  have h27 : MacroAt (n+27) ⟨.mAR,[(.O,0),(.W,a+1),(.O,1),(.W,0),(.Z,0),(.O,0)],(.O,1)::(.W,d)::(.O,1)::R⟩ := .next h26 (by core_step)
+  have h28 : MacroAt (n+28) ⟨.mFL,[(.O,0),(.W,a+1),(.O,1),(.W,0),(.Z,0),(.O,0)],(.Z,0)::(.O,0)::(.W,d)::(.O,1)::R⟩ := .next h27 (by core_step)
+  have h29 : MacroAt (n+29) ⟨.mBR,[(.O,2),(.W,a),(.O,1),(.W,0),(.Z,0),(.O,0)],(.O,0)::(.Z,0)::(.O,0)::(.W,d)::(.O,1)::R⟩ := .next h28 (by core_step)
+  exact h29
+#print axioms bAgedShortTerminalTurn
+section
+/-- The terminal W1 changes the left shape, not the available
+right budget. A reserve of ten pays the final short sweep and
+both tall sweeps after its two exact turns. -/
+theorem bAgedShortTerminalThroughTall {n : Nat} (a : Nat) (R : List Nat)
+    (AL : 2≤a) (AE : a%2=0) (RL : 2≤R.length) (B : ClockBudget 10 R)
+    (H : MacroAt n ⟨.mBR,[(.O,2),(.W,0),(.Z,0),(.W,a),(.Z,0),(.W,0)],oddRelayFeed R⟩) :
+    let k := R.length-1
+    ∃ c S, clockSweep 10 R=c::S ∧
+      MacroAt (n+shortCount k+29+coreCount k+7+coreCount k)
+        ⟨.mBR,[(.O,1),(.W,a-1),(.Z,0),(.W,0),(.Z,0),(.O,0)],(.W,c+1)::corePack S⟩ := by
+  cases R with
+  | nil => exact False.elim B
+  | cons r R =>
+    obtain ⟨d,P,E,plan⟩ := shortCorePlanOfBudget r R (clockBudgetMono (by decide : 2≤10) _ B)
+    have Short := (plan.run a n [(.Z,0),(.W,0)] H).1
+    have B8 := clockBudgetSweep 2 8 (r::R) (by decide) B
+    have ELen := clockSweep_length 2 (r::R)
+    rw [E] at B8 ELen
+    cases P with
+    | nil =>
+      change 1=R.length+1 at ELen
+      change 2≤R.length+1 at RL
+      omega
+    | cons p P =>
+      have LP : (p::P).length=R.length := by simpa using ELen
+      have Turn := bAgedShortTerminalTurn (a+1) d ((.W,p)::corePack P)
+        (by simpa only [corePack] using Short)
+      have Tin : MacroAt (n+shortCount R.length+29)
+          ⟨.mBR,(.O,2)::(.W,(a-1)+2)::[(.O,1),(.W,0),(.Z,0),(.O,0)],oddRelayFeed (d::p::P)⟩ := by
+        simpa only [oddRelayFeed,corePack,show a-1+2=a+1 by omega] using Turn
+      obtain ⟨e,Q,F,tp⟩ := corePlanOfBudget d (p::P) (clockBudgetMono (by decide : 4≤8) _ B8)
+      have Tall := (tp.runWithNoEThree (a-1) (n+shortCount R.length+29)
+          [(.O,1),(.W,0),(.Z,0),(.O,0)] Tin).1
+      rw [LP] at Tall
+      have B4 := clockBudgetSweep 4 4 (d::p::P) (by decide) B8
+      have FLen := clockSweep_length 4 (d::p::P)
+      rw [F] at B4 FLen
+      cases Q with
+      | nil => simp at FLen
+      | cons q Q =>
+        have LQ : (q::Q).length=R.length := by
+          change (q::Q).length+1=(p::P).length+1 at FLen
+          omega
+        have Turn' := bAgedUnwindToTall (a/2) 0 e [(.Z,0),(.O,0)] ((.W,q)::corePack Q) (by
+          simpa only [corePack,show 2*(a/2)=a by omega,show a-1+1=a by omega] using Tall)
+        have Tin' : MacroAt (n+shortCount R.length+29+coreCount R.length+7)
+            ⟨.mBR,(.O,2)::(.W,(a-2)+2)::[(.Z,0),(.W,0),(.Z,0),(.O,0)],oddRelayFeed (e::q::Q)⟩ := by
+          simpa only [oddRelayFeed,corePack,show 2*(a/2)=a by omega,show a-2+2=a by omega] using Turn'
+        obtain ⟨c,S,G,lp⟩ := corePlanOfBudget e (q::Q) B4
+        have Run := (lp.runWithNoEThree (a-2) (n+shortCount R.length+29+coreCount R.length+7)
+            [(.Z,0),(.W,0),(.Z,0),(.O,0)] Tin').1
+        refine ⟨c,S,?_,?_⟩
+        · rw [show (10:Nat)=2+4+4 by decide,←clockSweep_add,←clockSweep_add,E,F,G]
+        · simpa only [List.length_cons,Nat.add_sub_cancel,LQ,show a-2+1=a-1 by omega] using Run
+
+#print axioms bAgedShortTerminalThroughTall
+end

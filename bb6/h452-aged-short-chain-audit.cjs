@@ -22,6 +22,12 @@ function budget(r,k){return r.length>=2&&r.every((w,i)=>w%2n===1n&&(i===r.length
 function sweep(k,rs){return rs.map((w,i)=>w+(i===rs.length-1?k:-k)*4n**BigInt(i))}
 function feed(R){return [O(1n),Z(1n),O(1n),...R.flatMap((w,i)=>i===0?[W(w+1n)]:[O(2n),W(w+1n)])]}
 A(budget(R,need(j)));
+const inputs=[p,...ws], deps=inputs.map(x=>2n*x+3n);
+const J=c=>Math.floor((((3n*c+2n)/2n).toString(2).length-1)/2);
+const oo=rail.slice(0,-1).map((w,i)=>({i,at:J((w-1n)/4n**BigInt(i))}));
+const dd=deps.map((v,i)=>({i,at:i+1+J(v-1n)}));
+const report=(xs)=>{const a=Math.min(...xs.map(x=>x.at));return {deadline:a,rails:xs.filter(x=>x.at===a).map(x=>x.i)}};
+console.log(JSON.stringify({planned:j,old:report(oo),deposits:report(dd),leftSuffix:T.slice(0,6)},(_,v)=>typeof v==="bigint"?String(v):v));
 let pred=0n;
 for(let z=0;z<j;z++){
  A(need(j-z-1)+1n<=2n*p+3n);
@@ -36,4 +42,7 @@ A.equal(t-out,pred);
 A.equal(pred,12n*4n**BigInt(rail.length-1)*(4n**BigInt(j)-1n)+5n*BigInt(j));
 A.deepEqual(R.slice(j),sweep(need(j),rail));
 A.deepEqual([s.q,s.l,s.r],[1,[O(3n),W(1n),Z(1n),W(2n*p+3n),...T],feed(R)]);
+console.log(JSON.stringify({extraBudget:budget(R,2n),extraIsSameShape:T[0]?.[0]==="Z"&&T[0][1]===1n&&T[1]?.[0]==="W"&&T[1][1]>=5n&&T[1][1]%2n===1n}));
+A.deepEqual(R.slice(0,j),deps.slice(0,j).reverse().map((w,i)=>w-need(i)));
+if(process.env.H452_SHORT_END)fs.writeFileSync(process.env.H452_SHORT_END,JSON.stringify({s,t},(_,v)=>typeof v==="bigint"?String(v):v));
 console.log("Paid reserve, deposit bounds, complete packet and macro time checked for",j,"cycles;",rail.length,"→",R.length,"right words; time",String(pred));
