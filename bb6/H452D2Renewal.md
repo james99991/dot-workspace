@@ -106,3 +106,34 @@ count is certified, not the separate counted-model primitive
 clock. The standalone Lean workflow generates and verifies
 this certificate; the pinned-machine workflow continues to
 check the earlier entry and local theorems.
+
+### Third blank-derived donor and a finite limit on repeated episodes
+
+The generator also certifies the next donor from blank, at macro
+boundary 7,042,284: clock 65,536 and widths
+`[127113,29664,14564,10656,13088,208,2]`. The additional long A
+jump uses the proved `aLongRepeat` rule and a kernel-checked
+budget. The standalone workflow checks this along with the
+earlier donors.
+
+The measured scale and word-count shift of (2^{1514}) and 757
+words continues through events 14–18 (matching 4–8), covering
+nine exceptional returns. The next projected deadline differs:
+event 9 consumed right index 5 after 183 ordinary cycles, whereas
+event 19 starts at a freshly aged word at left index 280 after
+281 ordinary cycles. Events 19–25 then match 10–16 again with
+a different scale and word-count shift, (2^{1192}) and 596
+words. None of these comparisons establishes whole-packet
+equality, a universal cycle, or reachability from blank.
+
+On the inherited part, each ordinary return costs (14/4) times
+a word's right-aligned debit. The nine measured exceptional
+costs in quarter-units are `22,26,17,3,4,22,10,14,14`. With
+596 ordinary returns, one whole proposed episode costs 8,476
+quarter-units per inherited coordinate. The right coordinate
+1146 after event 18 has only 39,229 complete units left. Thus,
+if that coordinate inherits the same fixed debit in each later
+episode, it cannot pay a fifth one. The kernel-checked
+`dTwoRepeatedDebitDeadline` proves that upper bound from
+the assumed transfers. The finite audit does not predict
+whether the divergence is a renewal or a different outcome.

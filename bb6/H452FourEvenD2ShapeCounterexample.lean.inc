@@ -12,7 +12,7 @@ section
 set_option maxRecDepth 65536
 set_option maxHeartbeats 0
 
-private def dTwoShapeStopAt0 : Config := ⟨.mEL,[(.O,2),(.W,24),(.Z,1),(.W,7),(.Z,1),(.W,1),(.Z,1),(.W,1),(.O,1)],[(.W,1),(.O,1),(.W,1023),(.O,1),(.W,9)]⟩
+def dTwoShapeStopAt0 : Config := ⟨.mEL,[(.O,2),(.W,24),(.Z,1),(.W,7),(.Z,1),(.W,1),(.Z,1),(.W,1),(.O,1)],[(.W,1),(.O,1),(.W,1023),(.O,1),(.W,9)]⟩
 
 private def dTwoShapeStopAt256 : Config := ⟨.mAR,[(.O,0),(.W,25),(.Z,0),(.W,0),(.Z,0),(.W,1018),(.Z,0),(.W,0),(.Z,0),(.W,25),(.O,0),(.W,6),(.Z,1),(.W,1),(.Z,1),(.W,1),(.O,1)],[]⟩
 

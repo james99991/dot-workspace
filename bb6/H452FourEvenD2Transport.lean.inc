@@ -84,3 +84,39 @@ theorem dTwoFiniteInheritedReserve (packets : Nat → List Nat)
 
 #print axioms dTwoSuffixSpentBound
 #print axioms dTwoFiniteInheritedReserve
+
+/-- The budget bound sharpened to whole repetitions of a fixed
+positive debit. The first coordinate regeneration or change in
+debit must occur by this index if the same-width suffix persists. -/
+theorem dTwoRepeatedDebitDeadline (packets : Nat → List Nat)
+    (q j w : Nat) (Q : 0<q) (J : 1≤j)
+    (X : (packets 0).reverse[j]?=some w) :
+    ∃ k, k≤(4*w/4^(j+1))/q ∧
+      ¬DTwoSuffixSpent q j (packets k) (packets (k+1)) := by
+  classical
+  apply Classical.byContradiction
+  intro Abs
+  let m := (4*w/4^(j+1))/q
+  have H (k : Nat) (K : k≤m) :
+      DTwoSuffixSpent q j (packets k) (packets (k+1)) := by
+    apply Classical.byContradiction
+    intro missing
+    exact Abs ⟨k,K,missing⟩
+  have I : ∀ k, k≤m+1 → DTwoSuffixSpent (k*q) j (packets 0) (packets k) := by
+    intro k
+    induction k with
+    | zero =>
+      intro _
+      intro i lo hi
+      obtain ⟨a,_,E,_,_⟩ := H 0 (Nat.zero_le m) i lo hi
+      exact ⟨a,a,E,E,by simp⟩
+    | succ k ih =>
+      intro K
+      have L : k≤m := by omega
+      have A := dTwoSuffixSpentComp (ih (Nat.le_succ_of_le L)) (H k L)
+      simpa only [Nat.min_self,Nat.succ_mul] using A
+  have B := dTwoSuffixSpentBound (I (m+1) (Nat.le_refl _)) J (Nat.le_refl _) X
+  have C : m+1 ≤ m := (Nat.le_div_iff_mul_le Q).2 B
+  omega
+
+#print axioms dTwoRepeatedDebitDeadline

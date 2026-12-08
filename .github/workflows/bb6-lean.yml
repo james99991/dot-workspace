@@ -32,11 +32,13 @@ jobs:
             python3 bb6/h452_append_four_even.py
             echo 'namespace BB6.H452'
             node bb6/h452-donor-second-certificate.cjs
+            node bb6/h452-donor-second-certificate.cjs third
             echo 'end BB6.H452'
           } > /tmp/H452PlusFourEven.lean
           lean +leanprover/lean4:v4.36.0-rc2 -j1 /tmp/H452PlusFourEven.lean | tee -a lean-audit.log
           grep -F 'fourEvenClockConsumesX' lean-audit.log
           grep -F 'dTwoSecondDonorMacroAt' lean-audit.log
+          grep -F 'dTwoThirdDonorMacroAt' lean-audit.log
           lean +leanprover/lean4:v4.36.0-rc2 bb6/H452Backward.lean | tee -a lean-audit.log
           if grep -Eq 'sorryAx|ofReduceBool|implemented_by' lean-audit.log; then
             echo "Unexpected proof trust dependency"
