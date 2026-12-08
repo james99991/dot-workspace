@@ -251,8 +251,8 @@ theorem bH452NormalizeThinAvoid27 {n : Nat} (a b p q r u c : Nat) (T : List (Tok
 end
 section
 /-- The incomplete normalization pair does not need its failed tall guard.
-After the short core, a different literal relay drops the right scale
-three slots and exposes the next ordinary tall entrance. -/
+After the short core, a different literal relay consumes the first
+two right words and exposes the next ordinary tall entrance. -/
 theorem bH452NormalizeShortThroughThin27 {n : Nat} (a b p q r u c : Nat)
     (T : List (TokL × Nat)) (R : List Nat) (N : R≠[])
     (B : ClockBudget 2 ((2*p+9)::(2*q+15)::(2*r+39)::(2*u+135)::R))

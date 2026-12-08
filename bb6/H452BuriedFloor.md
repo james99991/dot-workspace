@@ -356,9 +356,8 @@ consumes one right width. It charges the surviving right suffix a
 `r` initial and `r-k` final rails, its elapsed time `t` satisfies
 `t + 11*k + 72*4^(r-k) = 72*4^r`. In two full counted fixtures,
 a 344-cell run has exact matching clocks and configurations at every
-cell, starting with 353 rails and ending with 9. The intervening
-startup, thin terminal variants, and later normalization stages are
-still needed before this guarded proof yields a new normalized donor.
+cell, starting with 353 rails and ending with 9. The next theorem below connects this run to the startup and
+its marked terminal variant; subsequent stages still need proofs.
 
 [CI run 48095919996](https://github.com/james99991/dot-workspace/actions/runs/48095919996)
 checked the exact mixed-to-rotation join under its explicit positive
@@ -373,3 +372,27 @@ is second, at exactly width 39. The separate exit can then pay four
 cores and execute 59 literal steps to the next F-four entrance.
 Reaching the guarded startup shape and finishing the later
 normalization stages remain separate proof obligations.
+
+[CI run 48097256450](https://github.com/james99991/dot-workspace/actions/runs/48097256450)
+checks the exact right-packet debit, the width-39 guard, and the
+guarded descent and marked exit into F-four.
+
+The [startup generator](h452-normalization-startup.cjs) covers the
+427 counted calls between the first paid post-fork tall entrance
+and the start of the long marked descent. It emits proofs for 24
+paid tall cores and 403 literal calls, with 19 affine width
+parameters, an untouched left suffix, and an arbitrary protected
+right suffix. For a suffix of length `m`, the exact clock `t`
+satisfies `t + 53 = 2632800888*4^(m+1)`. The protected packet pays
+`2340267456` at its first position; deeper positions scale by four.
+Both counted fixtures match every boundary, including the temporary
+change to the separator of the first surviving right word.
+
+The [startup join](renewal/buried-floor-normalize-startup.inc)
+connects this proof and the marked run to the F-four entrance,
+when the incoming right widths satisfy the stated healthy-vector
+bounds with one named deficient position. The strip gives the exact
+prior right vector as an aged reverse list of deposits and an old
+suffix with an explicit sweep. Connecting those shape and reserve
+conditions back to an authentic donor, and normalizing the later
+F-four/A phases, remain open. No halt or nonhalt verdict follows.
