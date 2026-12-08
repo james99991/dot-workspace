@@ -45,7 +45,9 @@ jobs:
           from pathlib import Path
           log = Path("lean-audit.log").read_text()
           for name in ("dTwoShallowLeafDigits", "dTwoShallowLeafArithmetic",
-                       "bTallShallowReachLeaf", "bTallTwoWordReentry"):
+                       "bTallShallowReachLeaf", "bTallTwoWordReentry",
+                       "dTwoShallowRepeatedDigit", "dTwoShallowRepeatedTime",
+                       "bTallShallowReachPaying"):
               m = re.search(r"'BB6\.H452\." + name + r"' depends on axioms: \[([^]]+)\]", log)
               assert m and set(m[1].replace("\n", "").replace(" ", "").split(",")) <= {
                   "propext", "Classical.choice", "Quot.sound"}

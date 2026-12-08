@@ -106,3 +106,88 @@ theorem bTallTwoWordReentry {n : Nat} (a b c : Nat)
   exact h14
 
 #print axioms bTallTwoWordReentry
+
+section
+set_option exponentiation.threshold 4096
+set_option maxRecDepth 8192
+
+/-- All deeper instances repeat child 3 before a single fixed finite
+descent word. The tail has 291 digits, independent of the scale. -/
+theorem dTwoShallowRepeatedDigit (j : Nat) :
+    agedTallDigits (j+291) (4^(j+292)-dTwoShallowDeficit-1) =
+      let base := agedTallDigits 291 (4^292-dTwoShallowDeficit-1)
+      (List.replicate j 3 ++ base.1,base.2) := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    let P : Nat := 4^(j+292)
+    let w : Nat := 4*P-dTwoShallowDeficit-1
+    have H : dTwoShallowDeficit+2≤P := by
+      exact Nat.le_trans (by decide : dTwoShallowDeficit+2≤4^292)
+        (Nat.pow_le_pow_right (by decide : 0<4) (by omega))
+    have D : 3*P+1≤w := by dsimp only [w]; omega
+    have E : w-3*P=P-dTwoShallowDeficit-1 := by dsimp only [w]; omega
+    have Ew : 4^(j+1+292)-dTwoShallowDeficit-1=w := by
+      rw [show j+1+292=(j+292)+1 by omega,Nat.pow_succ,Nat.mul_comm]
+    rw [Ew]
+    change (let k := if 3*P+1≤w then 3 else if 2*P+1≤w then 2 else if P+1≤w then 1 else 0
+            let F := agedTallDigits (j+291) (w-k*P)
+            (k::F.1,F.2)) = _
+    simp only [if_pos D,E,show P-dTwoShallowDeficit-1=4^(j+292)-dTwoShallowDeficit-1 from rfl,ih,
+      List.replicate_succ,List.cons_append]
+#print axioms dTwoShallowRepeatedDigit
+end
+
+section
+/-- The extra high base-four digits have a geometric clock.
+The identity is stated in a form that cannot truncate a subtraction. -/
+theorem dTwoShallowRepeatedTime (r j : Nat) (tail : List Nat) :
+    agedDescentTime r (List.replicate j 3++tail)+11*j+72*4^(r+tail.length)=
+      72*4^(r+tail.length+j)+agedDescentTime r tail := by
+  induction j with
+  | zero => simp [Nat.add_comm]
+  | succ j ih =>
+    simp only [List.replicate_succ,List.cons_append,agedDescentTime,tallChildOffset,
+      List.length_append,List.length_replicate]
+    have K := coreCount_formula (j+tail.length+r)
+    rw [show j+tail.length+r=r+tail.length+j by omega] at K ⊢
+    rw [show r+tail.length+(j+1)=(r+tail.length+j)+1 by omega,Nat.pow_succ]
+    have M : 72*(4^(r+tail.length+j)*4)=4*(72*4^(r+tail.length+j)) := by ac_rfl
+    rw [M]
+    omega
+#print axioms dTwoShallowRepeatedTime
+end
+
+section
+/-- The descended W2 leaf consumes two right words and exposes a tall
+packet whose *real* budget pays. This is still only one local reentry,
+not the unwind or complete return to the donor section. -/
+theorem bTallShallowReachPaying {n : Nat} (a w m : Nat) (A R : List Nat)
+    (T : List (TokL × Nat)) (L : A.length=m+1) (LR : 2≤R.length)
+    (E : w+dTwoShallowDeficit+1=4^(m+2))
+    (V : ClockBudget 4 (A++(4*4^A.length+1)::R))
+    (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,oddRelayFeed (A++w::R)⟩) :
+    ∃ b p c U S, 17≤p ∧ S.length+1=R.length ∧ ClockBudget 4 S ∧
+      MacroAt (n+agedDescentTime R.length (agedTallDigits A.length w).1+14)
+        ⟨.mBR,(.O,2)::(.W,p)::(.O,1)::(.W,1)::(.O,1)::(.W,b+2)::
+          (.O,1)::(.W,0)::(.Z,0)::(.W,c)::U,oddRelayFeed S⟩ := by
+  obtain ⟨b,c,S,U,_Odd,LS,_NS,B,At⟩ :=
+    bTallShallowReachLeaf a w m A R T L (by intro Z; simp [Z] at LR) E V H
+  cases S with
+  | nil => simp at LS; omega
+  | cons p S =>
+    cases S with
+    | nil => simp at LS; omega
+    | cons q S =>
+      have B16 : ClockBudget 16 (p::q::S) := B.2.2
+      have P : p%2=1 ∧ 17≤p := ⟨B16.1,B16.2.1⟩
+      have B64 : ClockBudget 64 (q::S) := B16.2.2
+      have Q : q%2=1 := by cases S <;> first | exact B64 | exact B64.1
+      have Ep : 2*((p-3)/2)+3=p := by omega
+      have Eq : 2*(q/2)+1=q := by omega
+      refine ⟨b,p,c,U,q::S,P.2,by simpa using LS,clockBudgetMono (by decide : 4≤64) _ B64,?_⟩
+      have K := bTallTwoWordReentry b ((p-3)/2) (q/2) ((.O,1)::(.W,0)::(.Z,0)::(.W,c)::U)
+        (corePack S) (by simpa only [Ep,Eq,oddRelayFeed,corePack] using At)
+      simpa only [Ep,Eq,oddRelayFeed] using K
+#print axioms bTallShallowReachPaying
+end
