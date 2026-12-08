@@ -72,4 +72,5 @@ jobs:
           grep -F 'bH452NormalizeSweepThroughEmpty' bridge-audit.log
           grep -F 'bH452NormalizeEmptyThroughRestart' bridge-audit.log
           grep -F 'bH452NormalizeEmptyThroughDonor' bridge-audit.log
+          grep -F 'bH452NormalizeRestartThroughSecondCut' bridge-audit.log
           ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' bridge-audit.log

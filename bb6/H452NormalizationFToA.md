@@ -121,3 +121,21 @@ under exact divisibility and companion bounds, not hypotheses
 established for all incoming tapes. The second-cut arithmetic further
 shows that an old rail 4D+1, on paying 4(D−76250534·4^353), leaves the
 scale-independent middle bootstrap width 1220008544·4^352+1.
+
+## Provenance of the controlling width
+
+The same tall/short sweep occurs earlier, between the first peel and
+the second buried cut. Under its explicit guards the new composition
+identifies the three right widths at the end of the marked prefix:
+stored widths (D−C+1, 4D+1, 48D+1), where D=4^(k+1), C=76250534·4^353,
+and k is the number of tall/short repeats. The oldest two inherited
+widths start at 16D−3 and 17. First the regular sweep pays 4(4^k−1),
+then the 68-call top connector pays another weighted 44. That fixes
+the middle bootstrap width after the marked descent. The strengthened
+zero-band theorem tracks it through the 351 deposits and identifies
+the original penultimate survivor as 1220008542·4^352−1.
+
+The closed second-cut replay independently matches the entire tape
+and macro clock on both available peel-end fixtures. These reductions
+still need the authentic entrance and sufficient reserve, not just
+a prepared configuration with the stated widths.

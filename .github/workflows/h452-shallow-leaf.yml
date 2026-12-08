@@ -19,6 +19,8 @@ on:
       - 'bb6/renewal/buried-floor-postpeel-bootstrap.inc'
       - 'bb6/renewal/buried-floor-postpeel-zero-band.inc'
       - 'bb6/renewal/buried-floor-postpeel-prefix.inc'
+      - 'bb6/renewal/normalize-second-cut-ledger.inc'
+      - 'bb6/renewal/normalize-bootstrap-middle.inc'
       - 'bb6/renewal/buried-floor-postband-close.inc'
       - 'bb6/renewal/buried-floor-postband-reserve.inc'
       - 'bb6/renewal/buried-floor-postband-core.inc'
@@ -79,6 +81,7 @@ jobs:
             cat bb6/renewal/buried-floor-normalize-marked.inc
             node bb6/h452-normalization-startup.cjs
             cat bb6/renewal/buried-floor-normalize-startup.inc
+            cat bb6/renewal/normalize-bootstrap-middle.inc bb6/renewal/normalize-second-cut-ledger.inc
             echo 'end BB6.H452'
           } > /tmp/h452proof/H452ShallowLeaf.lean
           cd /tmp/h452proof
@@ -190,6 +193,8 @@ jobs:
               'h452NormalizeStartupProtected',
               'bH452NormalizeStartupToFour',
               'h452NormalizeStripVector',
+              'bH452MarkedPrefixReserveExact',
+              'bH452PostPeelCutThroughZeroBandControl',
               'bH452PostBandPullLogicalAll',
               'bH452PostBandLogicalReturn',
               'bH452MixedShortPrefix',
