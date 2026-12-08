@@ -79,13 +79,17 @@ return_modules = ["MixedZeroPrefix", "MixedUniformBudget", "MixedUniformMark",
 for m in return_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
+calibrated_modules = ['MixedUniformNeeds', 'MixedUniformInitial', 'MixedTerminalUniform', 'MixedUniformReach', 'MixedCalibratedUniform', 'MixedCalibratedToPreDonor']
+for m in calibrated_modules:
+    shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
+
 if args.generate_only:
     raise SystemExit(0)
 
 env = {**os.environ, "LEAN_PATH": str(work)}
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 names = []
-for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules:
+for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules + calibrated_modules:
     print("Checking", m, flush=True)
     r = subprocess.run([args.lean, "-j1", "-o", m + ".olean", m + ".lean"], cwd=work,
                        env=env, text=True, capture_output=True)
@@ -104,3 +108,4 @@ assert "BB6.H452.dTwoCheckedOrdinaryRunWeak_sound" in names
 assert "BB6.H452.bH452LaterD2ThroughMixedBandOfHalfCounts" in names
 assert "BB6.H452.bH452PostPeelCutToPreDonorExactWithUniformMargin" in names
 assert "BB6.H452.h452MixedCutUniformFromRaw" in names
+assert "BB6.H452.bH452CalibratedTerminalThroughPreDonorUniform" in names

@@ -70,3 +70,11 @@ positive in the indicated coordinates.
 arithmetic ledger of the words written in the preceding normalization.
 Proving that the reachable D2 inputs supply that stronger ledger, and
 proving the rest of the return, remain separate obligations.
+
+`bH452CalibratedTerminalThroughPreDonorUniform` moves the input
+back to the calibrated terminal tape from the **first** peel.
+It derives the second-cut margin before taking the exact marked
+descent and closing rotation. The extra premise at the first peel
+is two cells of uniform slack above the existing debit on each
+nonterminal width. Proving that premise from the original D2
+frame and composing the subsequent restart remain open.
