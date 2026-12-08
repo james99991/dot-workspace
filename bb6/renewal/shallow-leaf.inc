@@ -275,3 +275,53 @@ theorem bTallResidueNineReachPaying {n : Nat} (a w m : Nat) (A R : List Nat)
 
 #print axioms bTallResidueNineReachLeaf
 #print axioms bTallResidueNineReachPaying
+
+section
+/-- The later buried family has a homogeneous second-child corridor
+above its fixed 13-digit floor. This is exact clock-width arithmetic. -/
+theorem dTwoLaterBuriedRepeatedDigit (j : Nat) :
+    agedTallDigits (j+13) ((4^(j+14)-76250530)/3-1) =
+      (List.replicate j 1++[0,3,3,1,0,1,2,0,0,0,3,0,2],1) := by
+  induction j with
+  | zero => decide
+  | succ j ih =>
+    let P : Nat := 4^(j+14)
+    let w : Nat := (4*P-76250530)/3-1
+    have H : 76250536≤P :=
+      Nat.le_trans (by decide : 76250536≤4^14)
+        (Nat.pow_le_pow_right (by decide : 0<4) (by omega))
+    have D1 : P+1≤w := by dsimp only [w]; omega
+    have D2 : ¬2*P+1≤w := by dsimp only [w]; omega
+    have D3 : ¬3*P+1≤w := by dsimp only [w]; omega
+    have E : w-P=(P-76250530)/3-1 := by dsimp only [w]; omega
+    have Ew : (4^(j+1+14)-76250530)/3-1=w := by
+      rw [show j+1+14=(j+14)+1 by omega,Nat.pow_succ,Nat.mul_comm]
+    rw [Ew]
+    change (let k := if 3*P+1≤w then 3 else if 2*P+1≤w then 2 else if P+1≤w then 1 else 0
+            let F := agedTallDigits (j+13) (w-k*P)
+            (k::F.1,F.2)) = _
+    simp only [if_neg D3,if_neg D2,if_pos D1,Nat.one_mul,E,
+      show (P-76250530)/3-1=(4^(j+14)-76250530)/3-1 from rfl,ih,
+      List.replicate_succ,List.cons_append]
+#print axioms dTwoLaterBuriedRepeatedDigit
+end
+
+section
+/-- The extra high base-four digits have a geometric clock.
+The identity is stated in a form that cannot truncate a subtraction. -/
+theorem dTwoLaterBuriedRepeatedTime (r j : Nat) (tail : List Nat) :
+    agedDescentTime r (List.replicate j 1++tail)+5*j+24*4^(r+tail.length)=
+      24*4^(r+tail.length+j)+agedDescentTime r tail := by
+  induction j with
+  | zero => simp [Nat.add_comm]
+  | succ j ih =>
+    simp only [List.replicate_succ,List.cons_append,agedDescentTime,tallChildOffset,Nat.one_mul,
+      List.length_append,List.length_replicate]
+    have K := coreCount_formula (j+tail.length+r)
+    rw [show j+tail.length+r=r+tail.length+j by omega] at K ⊢
+    rw [show r+tail.length+(j+1)=(r+tail.length+j)+1 by omega,Nat.pow_succ]
+    have M : 24*(4^(r+tail.length+j)*4)=4*(24*4^(r+tail.length+j)) := by ac_rfl
+    rw [M]
+    omega
+#print axioms dTwoLaterBuriedRepeatedTime
+end

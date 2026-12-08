@@ -38,3 +38,23 @@ machine steps; these experiments do not establish authentic reachability
 of the deeper donors. The paired opening has been observed at scales
 2^654, 2^2168, 2^3360, 2^4552 and 2^5744. A parametric proof of that opening and the
 full shallow return after reentry remain separate obligations.
+
+## The later buried phase
+
+For the distinct donor at scale 2^784 (and corresponding prepared
+phases), the marked left rail is index 348. Put D=N/4^349.
+Its initial width w obeys 3w=17D/2−76250530 in all five known packets
+of this phase. At the first two compared split frames, the paired replay
+finds the first different core at 10314N+65h+50404961, with the mark
+at right token 2h−699 of a feed of length 2h+10. The raised control pays
+a tall core of 1152N−19 macros. At the authentic-scale specimen the
+marked width satisfies 3w=D/16−76250530 at that frame. Its stored value
+again has residue 9 mod 16. The exact digit arithmetic now has a string
+of 1s above a fixed 13-digit floor (as opposed to the string of 3s for
+the shallow phase). The first specimen independently replays the
+whole descent to the same W2 leaf and 14-macro live reentry.
+
+Pass packet ledgers to `node bb6/h452-later-depletion-audit.cjs` to
+check the fuller formulas in subsequent specimens. Neither the cut
+formula nor the later rejoin after the paying B core is proved uniformly
+by these replay checks.
