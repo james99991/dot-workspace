@@ -139,3 +139,31 @@ The closed second-cut replay independently matches the entire tape
 and macro clock on both available peel-end fixtures. These reductions
 still need the authentic entrance and sufficient reserve, not just
 a prepared configuration with the stated widths.
+
+## Affine ancestry and the remaining closure test
+
+The mixed-band ledger preserves the full surviving deposited prefix and
+tracks the exact penultimate reserve from the second cut through the
+mixed band. Reversing the paid packet makes the first pre-donor left
+width `228751602*4^353-3` in stored coordinates. The reset-seven
+statement exposes the complete first-cut packet, rather than hiding
+the important inherited tail in an existential.
+
+For the next upper-bank arithmetic, let `N` be the original buried
+D2 scale. With the stated older-rail ancestry and recorded debits, the
+first three physical upper widths simplify to `8N-43804`,
+`24N-208752`, and `224N-1577056`. The bound package checks the
+upper-bank inequalities from these three widths, the fixed controller
+and explicit bounds on the remaining banks. It does not derive those
+remaining banks from the authentic trajectory. The exact final-rail
+formula cancels the three later repeat counts, making sufficiently
+large fourth-rail ancestry at the first peel imply the terminal
+headroom needed by the third late round. The exact return clock,
+including both exceptional restarts, is
+`6048*4^q-18*4^r+19*r+18*k+354`, with `q=r+k`, under the
+respective guarded round hypotheses.
+
+No blank-tape halt or nonhalt verdict follows from these conditional
+statements. In particular, the first peel's stronger left reserve,
+the remaining initial upper-bank bounds, and coverage of the repeated
+exception calendar still need to be established from the original tape.

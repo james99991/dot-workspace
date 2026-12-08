@@ -20,6 +20,8 @@ on:
       - 'bb6/renewal/buried-floor-postpeel-zero-band.inc'
       - 'bb6/renewal/buried-floor-postpeel-prefix.inc'
       - 'bb6/renewal/normalize-second-cut-ledger.inc'
+      - 'bb6/renewal/normalize-mixed-control-ledger.inc'
+      - 'bb6/renewal/normalize-affine-controls.inc'
       - 'bb6/renewal/normalize-bootstrap-middle.inc'
       - 'bb6/renewal/buried-floor-postband-close.inc'
       - 'bb6/renewal/buried-floor-postband-reserve.inc'
@@ -82,6 +84,7 @@ jobs:
             node bb6/h452-normalization-startup.cjs
             cat bb6/renewal/buried-floor-normalize-startup.inc
             cat bb6/renewal/normalize-bootstrap-middle.inc bb6/renewal/normalize-second-cut-ledger.inc
+            cat bb6/renewal/normalize-mixed-control-ledger.inc bb6/renewal/normalize-affine-controls.inc
             echo 'end BB6.H452'
           } > /tmp/h452proof/H452ShallowLeaf.lean
           cd /tmp/h452proof
@@ -91,6 +94,30 @@ jobs:
           from pathlib import Path
           log = Path("lean-audit.log").read_text()
           new_names = (
+              'bH452MarkedPrefixReserveDetailExact',
+              'bH452PostPeelCutThroughMixedBandControl',
+              'h452PeelPrefixSweepAdd',
+              'h452PeelPrefixSweepDrop',
+              'h452PeelPrefixSweepLast',
+              'bH452MarkedPrefixReserveDetailSuffix',
+              'h452NormalizeMixedControlAfterSweep',
+              'h452NormalizeMixedExtractControl',
+              'bH452PostBandMixedReturnControl',
+              'bH452LaterBuriedResetSevenToFirstCut',
+              'h452LateThreeRoundEdges',
+              'h452LateMarkedDepositIff',
+              'h452LateThreeRoundClock',
+              'h452UpperLastRailCancellation',
+              'h452LateAncestralTerminalHeadroom',
+              'h452UpperThreeAffineWidths',
+              'h452DebitPrefixLast',
+              'h452FirstCutThirdInherited',
+              'h452FirstCutLastInherited',
+              'h452FirstPeelFourthWidth',
+              'h452FirstPeelSixWidths',
+              'h452UpperFixedControl',
+              'h452UpperControlBelowScale',
+              'h452UpperAffineGuards',
               'dTwoMarkedLiteral0',
               'dTwoMarkedLiteral1',
               'dTwoMarkedLiteral2',
