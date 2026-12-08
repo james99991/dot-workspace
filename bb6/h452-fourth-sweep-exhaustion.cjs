@@ -85,3 +85,6 @@ const expected=mode4(v.map((z,k)=>k===v.length-1?z:z-price(nextN,k)+(k===0?2n:0n
  {w:[2n,2n*nextN-26n,98n,16n*nextN-30n,130n]});
 A.deepEqual([s.q,s.l,s.r],[expected.q,expected.l,expected.r]);
 console.log("H452: the recovered donor's next first arc matches the proved ordinary arc exactly");
+const agedPath=require("./h452-aged-fourth-replay.cjs").verifyAgedPath;
+agedPath(ws.slice(0,-1),N,280);
+console.log("H452: the projected 323-word input matches the exact aged tall descent and F split");

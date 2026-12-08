@@ -42,6 +42,7 @@ def four_even_source():
         "H452FourEvenSeventhOrdinaryArc.lean.inc",
         "H452FourEvenW12Rollover.lean.inc",
         "H452FourEvenW12Whole.lean.inc",
+        "H452FourEvenD2AgedSeal.lean.inc",
     ])
 
 
