@@ -78,3 +78,21 @@ descent and closing rotation. The extra premise at the first peel
 is two cells of uniform slack above the existing debit on each
 nonterminal width. Proving that premise from the original D2
 frame and composing the subsequent restart remain open.
+
+## From canonical D2 to the next pre-donor
+
+`bH452LaterD2ThroughPreDonorOfHalfCounts` links the whole segment.
+The extra reserve is expressed on the **D2 input**, not as a
+first-peel hypothesis. Compared with the second-cut theorem, it
+requires one extra half-count in each width of the newer packet and
+raises the lower anchor from 6 to 7. The bounds on the older packet,
+head, and marked residue are unchanged. Physical widths and clock
+routines keep their original interpretation.
+
+The inherited part of the terminal tape already had enough margin.
+The proof carries two spare cells on the newly deposited prefix through
+the ordinary short chain, without requiring the same geometric boost
+on the entire packet. `audit-pre-donor-guards.cjs` checks the resulting
+input conditions on supplied counted-model ledgers. This proof ends
+at the pre-donor, not at a renewed D2 boundary, and does not establish
+blank-tape coverage or a verdict.
