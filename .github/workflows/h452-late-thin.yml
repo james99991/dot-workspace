@@ -1,0 +1,79 @@
+name: H452 later thin donor certificate
+on:
+  push:
+    branches: [h452-late-thin]
+    paths:
+      - 'bb6/late-thin/**'
+      - '.github/workflows/h452-late-thin.yml'
+permissions:
+  contents: read
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Check shared macros and exact opening
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/h452proof
+          python3 bb6/late-thin/generate.py bb6/early-gaps/ordinary128.inc /tmp/h452proof
+          {
+            cat bb6/H452.lean
+            python3 bb6/h452_append_four_even.py
+            echo 'namespace BB6.H452'
+            cat bb6/thin-bridge/core-checker.inc /tmp/h452proof/opening.inc
+            echo 'end BB6.H452'
+          } > /tmp/h452proof/H452LateBase.lean
+          cd /tmp/h452proof
+          lean +leanprover/lean4:v4.36.0-rc2 -j1 -o H452LateBase.olean H452LateBase.lean | tee lean-audit.log
+          grep -F "'BB6.H452.thin646ThroughFive'" lean-audit.log
+          ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' lean-audit.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-checked-base
+          path: |
+            /tmp/h452proof/H452LateBase.olean
+            /tmp/h452proof/donors.jsonl
+  verify:
+    needs: base
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-base
+          path: /tmp/h452proof
+      - name: Check exact counted-to-kernel batch
+        run: |
+          set -euo pipefail
+          {
+            echo 'import H452LateBase'
+            echo 'namespace BB6.H452'
+            node bb6/late-thin/emit.cjs /tmp/h452proof/donors.jsonl 0 1 "lateThinPart$PART" 256 "$PART" 8
+            echo 'end BB6.H452'
+          } > /tmp/h452proof/H452LateBatch.lean
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 "H452LateBatch.lean" | tee lean-audit.log
+          grep -F "'BB6.H452.lateThinPart$PART'" lean-audit.log
+          ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' lean-audit.log
