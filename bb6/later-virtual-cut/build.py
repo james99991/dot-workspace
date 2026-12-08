@@ -54,13 +54,32 @@ weak_modules = ["SixthOrdinaryWeak", "SeventhRechargeWeak", "OrdinaryWeak", "Ord
 for m in late_modules + weak_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
+# Split the existing generated literal mixed-band certificate across small
+# modules to bound Lean's peak memory. Keep the same macro-clock semantics.
+mixed = (here / "MixedSupport.inc").read_text() + subprocess.check_output(
+    ["node", str(bb / "h452-postband-mixed.cjs")], text=True) + (here / "MixedFinish.inc").read_text()
+mixed = re.sub(r"^private (def|theorem)", r"\1", mixed, flags=re.M)
+cuts = [m.start() for m in re.finditer(r"^theorem bH452PostBandMixedPart(?:0|20|40|60|80) ", mixed, re.M)]
+assert len(cuts) == 5
+options = ("set_option maxHeartbeats 6000000\nset_option maxRecDepth 8192\n"
+           "set_option exponentiation.threshold 4096\n")
+mixed_modules = ["UnifiedMixedPrefix"]
+for i, (start, stop) in enumerate(zip([0]+cuts, cuts+[len(mixed)])):
+    name = f"UnifiedMixedSuffix{i}"
+    body = re.sub(r"^(?:section|end)\s*$", "", mixed[start:stop], flags=re.M)
+    module(name, [mixed_modules[-1]], options + body)
+    mixed_modules.append(name)
+mixed_modules.append("MixedD2Compose")
+for m in ("UnifiedMixedPrefix", "MixedD2Compose"):
+    shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
+
 if args.generate_only:
     raise SystemExit(0)
 
 env = {**os.environ, "LEAN_PATH": str(work)}
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 names = []
-for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules:
+for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules:
     print("Checking", m, flush=True)
     r = subprocess.run([args.lean, "-j1", "-o", m + ".olean", m + ".lean"], cwd=work,
                        env=env, text=True, capture_output=True)
@@ -76,3 +95,4 @@ for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_
         names.append(name)
 assert "BB6.H452.bH452LaterD2ThroughVirtualSecondCutOfHalfCounts" in names
 assert "BB6.H452.dTwoCheckedOrdinaryRunWeak_sound" in names
+assert "BB6.H452.bH452LaterD2ThroughMixedBandOfHalfCounts" in names

@@ -43,3 +43,13 @@ The proof weakens the first right-rail requirement in sweep six when
 a second rail is present, and weakens the restart budget in sweep
 seven. A failed check is not a halt: it means the ordinary theorem
 is inapplicable and the exception needs a separate proof.
+
+## Through the fixed mixed band
+
+`bH452LaterD2ThroughMixedBandOfHalfCounts` uses the same D2 input
+hypotheses and continues past the second cut through the fixed mixed
+band. It identifies the remaining 351-word right prefix and the exact
+following control width, and preserves the left-stack ledger. There
+are no extra cut or mixed-band conditions. The conditional statement
+does not yet prove the subsequent return to D2, or that the blank run
+always meets these input hypotheses.
