@@ -94,13 +94,36 @@ thin_protected_modules = ['ThinOldRailAffineFirst', 'ThinStartupFixedHealth', 'T
 for m in strip_modules + thin_modules + thin_broad_modules + thin_protected_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
+# The 427 counted startup calls include 403 explicit table steps.
+# Reuse the repository generator and keep the kernel's working set
+# bounded by splitting at whole theorem declarations.
+for m in ["ThinNextTall", "ThinNextMarked", "ThinLeadArithmetic", "ThinReadyToF4", "ThinAfterStripToF4"]:
+    shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
+startup = subprocess.check_output(["node", str(bb / "h452-normalization-startup.cjs")], text=True)
+suffix = (renewal / "buried-floor-normalize-startup.inc").read_text()
+suffix = suffix[:suffix.rfind("\nsection\n", 0, suffix.index("def h452NormalizeStripWrites"))]
+suffix = suffix.replace("postPeelSweepOlderLength", "h452SweepOlderPrefixLength")
+startup = re.sub(r"^(?:section|end)\s*\n", "", startup + suffix + "\n", flags=re.M)
+cuts = [m.start() for m in re.finditer(r"^theorem bH452NormalizeStartupPart(?:0|20|40|60|80|100|120) |^theorem bH452NormalizeStartup ", startup, re.M)]
+assert len(cuts) == 8
+startup_modules = ["ThinNextTall", "ThinNextMarked"]
+startup_options = (
+    "set_option maxHeartbeats 6500000\nset_option maxRecDepth 65536\n"
+    "set_option exponentiation.threshold 4096\nset_option linter.unusedSimpArgs false\n"
+)
+for i, (start, stop) in enumerate(zip([0]+cuts, cuts+[len(startup)])):
+    name = f"ThinNextStartup{i}"
+    module(name, [startup_modules[-1]], startup_options + startup[start:stop])
+    startup_modules.append(name)
+startup_modules += ["ThinLeadArithmetic", "ThinReadyToF4", "ThinAfterStripToF4"]
+
 if args.generate_only:
     raise SystemExit(0)
 
 env = {**os.environ, "LEAN_PATH": str(work)}
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 names = []
-for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules + calibrated_modules + entry_modules + strip_modules + thin_modules + thin_broad_modules + thin_protected_modules:
+for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules + calibrated_modules + entry_modules + strip_modules + thin_modules + thin_broad_modules + thin_protected_modules + startup_modules:
     print("Checking", m, flush=True)
     r = subprocess.run([args.lean, "-j1", "-o", m + ".olean", m + ".lean"], cwd=work,
                        env=env, text=True, capture_output=True)
@@ -130,3 +153,4 @@ assert 'BB6.H452.bH452PreDonorThrough366AndThin' in names
 assert 'BB6.H452.bH452LaterD2ThroughThinOfHalfCounts' in names
 assert 'BB6.H452.bH452LaterD2ThroughThinBroadOfHalfCounts' in names
 assert 'BB6.H452.bH452LaterD2ThroughThinProtectedOfHalfCounts' in names
+assert 'BB6.H452.bH452AfterStripThroughF4WithLeadingBounds' in names

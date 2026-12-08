@@ -176,3 +176,15 @@ The protected packet is ready under the same conditional D2
 entry bounds as the first-344 result. The next join still needs
 the sizes of the 19 leading control words. This does not resolve
 blank-tape halting or prove that the D2 entry bounds persist.
+
+### Startup through its first completed marked descent
+
+`bH452AfterStripThroughF4WithLeadingBounds` checks the combined
+normalization, short exit, startup, and marked descent to the
+first F4 boundary from the pre-donor. In addition to the protected
+word payments, it requires the 19 pre-donor coordinates
+`U[348..366]` to be at least `4,294,967,296`. The bound gives
+all left and right control widths of the startup. These are
+sufficient, not necessary, and the theorem does not show that
+every H452 D2 arrival pays them. The generator is rechecked in
+nine separate Lean modules.
