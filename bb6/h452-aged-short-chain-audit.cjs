@@ -21,8 +21,14 @@ const need=e=>(2n*4n**BigInt(e)-2n)/3n;
 function budget(r,k){return r.length>=2&&r.every((w,i)=>w%2n===1n&&(i===r.length-1||w>=k*4n**BigInt(i)+1n))}
 function sweep(k,rs){return rs.map((w,i)=>w+(i===rs.length-1?k:-k)*4n**BigInt(i))}
 function feed(R){return [O(1n),Z(1n),O(1n),...R.flatMap((w,i)=>i===0?[W(w+1n)]:[O(2n),W(w+1n)])]}
-A(budget(R,need(j)));
+const chooseResidual=(k,reserve)=>need(k)+reserve*4n**BigInt(k);
 const inputs=[p,...ws], deps=inputs.map(x=>2n*x+3n);
+const residualFits=(reserve)=>budget(rail,chooseResidual(j,reserve))&&
+  deps.slice(0,j).every((v,a)=>v>=chooseResidual(j-1-a,reserve)+1n);
+A(residualFits(42n));
+A(!residualFits(43n));
+console.log(JSON.stringify({exactResidual:42,terminalPayment:10}));
+A(budget(R,need(j)));
 const J=c=>Math.floor((((3n*c+2n)/2n).toString(2).length-1)/2);
 const oo=rail.slice(0,-1).map((w,i)=>({i,at:J((w-1n)/4n**BigInt(i))}));
 const dd=deps.map((v,i)=>({i,at:i+1+J(v-1n)}));

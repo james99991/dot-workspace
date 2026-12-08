@@ -173,3 +173,11 @@ guards uniformly throughout the authentic orbit is a separate task.
 To reproduce, save the restart packet as the optional second argument
 to the redistribution audit and pass it to
 `h452-aged-restart-peel-audit.cjs`.
+
+For any desired reserve b after m short moves, the exact entrance
+reserve on the old rails is `A(m)+b·4^m`; a deposit of age j likewise
+needs `A(j)+b·4^j+1` stored units. These checks are an equivalence
+on the output budget. Taking b=10 pays the entire conditional short
+chain through the W1 connector and its two tall cores. Both counted
+specimens accept b=42 and reject b=43 directly from the entrance,
+without unrolling the short chain to find the binding rail.

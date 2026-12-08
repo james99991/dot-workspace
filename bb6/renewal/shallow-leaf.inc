@@ -989,3 +989,108 @@ theorem bAgedRestartPeelSettles {n : Nat} (p q c : Nat) (xs : List Nat)
 
 #print axioms bAgedRestartPeelSettles
 end
+section
+/-- Pull a terminal reserve back through m short deposits.
+Every surviving older word is one position deeper after each step. -/
+def dTwoShortWithResidual (b : Nat) : Nat → Nat
+  | 0 => b
+  | m+1 => 2+4*dTwoShortWithResidual b m
+
+def dTwoShortDepositsWithResidual (b : Nat) : Nat → List Nat → Prop
+  | _,[] => True
+  | p,q::qs =>
+      dTwoShortWithResidual b qs.length+1≤2*p+3 ∧ dTwoShortDepositsWithResidual b q qs
+
+theorem dTwoShortWithResidualClosed (b m : Nat) :
+    dTwoShortWithResidual b m=agedShortReserve m+4^m*b := by
+  induction m with
+  | zero => simp [dTwoShortWithResidual,agedShortReserve]
+  | succ m ih =>
+    simp only [dTwoShortWithResidual,agedShortReserve,ih,Nat.pow_succ,Nat.mul_add]
+    rw [show 4*(4^m*b)=4^m*4*b by ac_rfl]
+    omega
+
+/-- Exact, non-iterative budget for a chosen reserve after the
+short chain. A final residual check also implies payment along
+the chain; no intermediate vector needs to be constructed. -/
+theorem dTwoShortResidualIff (b p : Nat) (ps R : List Nat) (N : R≠[]) :
+    ClockBudget b (agedShortChainResult p ps R).2.1 ↔
+      ClockBudget (dTwoShortWithResidual b ps.length) R ∧
+        dTwoShortDepositsWithResidual b p ps := by
+  induction ps generalizing p R with
+  | nil => simp [agedShortChainResult,dTwoShortWithResidual,dTwoShortDepositsWithResidual]
+  | cons q qs ih =>
+    let S := agedShortChainOne p R
+    have NS : S≠[] := by simp [S,agedShortChainOne]
+    have K := ih q S NS
+    have NE : clockSweep 2 R≠[] := by
+      intro Z
+      have l := clockSweep_length 2 R
+      rw [Z,List.length_nil] at l
+      exact N (List.length_eq_zero_iff.mp l.symm)
+    change ClockBudget b (agedShortChainResult q qs S).2.1 ↔ _
+    rw [K]
+    change (ClockBudget (dTwoShortWithResidual b qs.length) ((2*p+3)::clockSweep 2 R) ∧
+        dTwoShortDepositsWithResidual b q qs) ↔ _
+    have T := dTwoClockBudgetSweepIff 2 (4*dTwoShortWithResidual b qs.length) R (by decide)
+    cases J : clockSweep 2 R with
+    | nil => exact False.elim (NE J)
+    | cons h U =>
+      rw [J] at T
+      change (( (2*p+3)%2=1 ∧ dTwoShortWithResidual b qs.length+1≤2*p+3 ∧
+          ClockBudget (4*dTwoShortWithResidual b qs.length) (h::U)) ∧ _) ↔ _
+      rw [T]
+      change _ ↔ ClockBudget (2+4*dTwoShortWithResidual b qs.length) R ∧
+          (dTwoShortWithResidual b qs.length+1≤2*p+3 ∧ dTwoShortDepositsWithResidual b q qs)
+      constructor
+      · rintro ⟨⟨_,A,B⟩,C⟩
+        exact ⟨B,A,C⟩
+      · rintro ⟨A,B,C⟩
+        exact ⟨⟨by omega,B,A⟩,C⟩
+#print axioms dTwoShortWithResidualClosed
+#print axioms dTwoShortResidualIff
+end
+section
+private theorem dTwoShortResidualDepositsUse (b p : Nat) (ps : List Nat)
+    (H : dTwoShortDepositsWithResidual b p ps) : agedShortDeposits p ps := by
+  induction ps generalizing p with
+  | nil => trivial
+  | cons q qs ih =>
+    obtain ⟨A,C⟩ := H
+    change agedShortReserve qs.length+1≤2*p+3 ∧ agedShortDeposits q qs
+    rw [dTwoShortWithResidualClosed] at A
+    exact ⟨by omega,ih q C⟩
+
+/-- A single initial and deposited reserve check guarantees every
+short move and the complete W1 terminal recovery. This theorem
+does not assert which entrance the blank orbit reaches. -/
+theorem bAgedShortChainThroughTerminal {n : Nat} (p : Nat) (ps R : List Nat)
+    (L : 2≤R.length)
+    (B : ClockBudget (dTwoShortWithResidual 10 ps.length) R)
+    (D : dTwoShortDepositsWithResidual 10 p ps)
+    (H : MacroAt n ⟨.mBR,agedShortChainLeft p ps [(.Z,0),(.W,0)],oddRelayFeed R⟩) :
+    let f := agedShortChainResult p ps R
+    let k := R.length+ps.length-1
+    ∃ c S, clockSweep 10 f.2.1=c::S ∧
+      MacroAt (n+f.2.2+shortCount k+29+coreCount k+7+coreCount k)
+        ⟨.mBR,[(.O,1),(.W,2*f.1+1),(.Z,0),(.W,0),(.Z,0),(.O,0)],
+          (.W,c+1)::corePack S⟩ := by
+  let f := agedShortChainResult p ps R
+  have N : R≠[] := by intro Z; simp [Z] at L
+  have E := (dTwoAgedShortChainClock p ps R N).1
+  have L' : 2≤f.2.1.length := by change f.2.1.length=R.length+ps.length at E; omega
+  have B' : ClockBudget 10 f.2.1 := (dTwoShortResidualIff 10 p ps R N).2 ⟨B,D⟩
+  have P : agedShortChainBudget p ps R := by
+    have B0 : ClockBudget (agedShortReserve ps.length) R := by
+      apply clockBudgetMono _ _ B
+      rw [dTwoShortWithResidualClosed]
+      omega
+    exact agedShortChainBudgetOfReserve p ps R L B0 (dTwoShortResidualDepositsUse 10 p ps D)
+  have Seed := bAgedShortChain p ps R [(.Z,0),(.W,0)] P H
+  obtain ⟨c,S,C,At⟩ := bAgedShortTerminalThroughTall (2*f.1+2) f.2.1
+    (by omega) (by omega) L' B' (by simpa only [agedShortChainLeft,List.foldr_nil,f] using Seed)
+  rw [E] at At
+  exact ⟨c,S,C,by simpa only [show 2*f.1+2-1=2*f.1+1 by omega] using At⟩
+
+#print axioms bAgedShortChainThroughTerminal
+end
