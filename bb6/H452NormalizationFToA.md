@@ -102,3 +102,22 @@ output rail and the exact macro clock for input scales 2^784, 2^2298,
 2^3490, and 2^4682. The corresponding normalized sizes are 2^786,
 2^2300, 2^3492, and 2^4684. This numerical agreement on four inputs
 does not establish the guards for the infinite family.
+
+The large fixed bridge following the 11-macro sweep now has a local
+Lean proof too: 275 counted calls, 13 paid cores, and an exact clock
+of 13,837,314,384·4^r+57 for r protected right words. One initial
+protected-tail budget of 3,074,958,752 suffices; the other guards are
+the explicit leading widths. h452-normalization-gap.cjs recreates
+the checked source (run with --emit for the 14 literal blocks, then
+with --join for the weighted core composition) from its stated
+symbolic prototype, not a saved live trace. These files are locally
+checked, not yet added to the original pinned workflow.
+
+The four large repeat counts in the upper banks also reduce to
+direct arithmetic from the first-F exit rails (a,b,c,12,d,e,f):
+j1=(d−46)/6, j5=(b−48)/24, j3=(a−12−6j5)/2,
+and j2=(c−200−2j1−96j5−6j3)/6. These are branch formulas
+under exact divisibility and companion bounds, not hypotheses
+established for all incoming tapes. The second-cut arithmetic further
+shows that an old rail 4D+1, on paying 4(D−76250534·4^353), leaves the
+scale-independent middle bootstrap width 1220008544·4^352+1.
