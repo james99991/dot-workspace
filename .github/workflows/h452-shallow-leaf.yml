@@ -9,6 +9,7 @@ on:
       - 'bb6/renewal/buried-floor-opening.inc'
       - 'bb6/renewal/buried-floor-sharp-rails.inc'
       - 'bb6/renewal/buried-floor-descent-join.inc'
+      - 'bb6/renewal/buried-floor-terminal-tail.inc'
       - 'bb6/renewal/buried-floor-compose.cjs'
       - 'bb6/renewal/fixtures/post-w2-2.json.gz'
       - '.github/workflows/h452-shallow-leaf.yml'
@@ -46,7 +47,7 @@ jobs:
             gzip -dc bb6/renewal/fixtures/post-w2-2.json.gz > /tmp/h452-post-w2.json
             node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json
             node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json --sharp
-            cat bb6/renewal/buried-floor-descent-join.inc
+            cat bb6/renewal/buried-floor-descent-join.inc bb6/renewal/buried-floor-terminal-tail.inc
             echo 'end BB6.H452'
           } > /tmp/h452proof/H452ShallowLeaf.lean
           cd /tmp/h452proof
@@ -89,10 +90,17 @@ jobs:
                        "dTwoFloorThirteenRailsCoordinates", "dTwoFloorDepositAppend",
                        "dTwoFloorVirtualReserveSlack", "dTwoFloorVirtualRightReserve",
                        "bH452LaterBuriedCutThroughTerminal",
+                       "bAgedShortChainThroughTerminalReserve", "dTwoFloorSweepDrop",
+                       "dTwoFloorTerminalOldTail", "dTwoFloorTerminalReverse",
+                       "dTwoFloorTerminalOldTailSpare",
                        *(f"bBuriedFloorSharpPart{i}" for i in range(18)),
                        *(f"bBuriedFloorPart{i}" for i in range(18)),
                        *(f"bBuriedFloorLink{i}" for i in range(11))):
-              m = re.search(r"'BB6\.H452\." + name + r"' depends on axioms: \[([^]]+)\]", log)
-              assert m and set(m[1].replace("\n", "").replace(" ", "").split(",")) <= {
-                  "propext", "Classical.choice", "Quot.sound"}
+              label = r"'BB6\.H452\." + name + "'"
+              m = re.search(label + r" depends on axioms: \[([^]]+)\]", log)
+              if not m:
+                  assert re.search(label + " does not depend on any axioms", log), name
+              else:
+                  assert set(m[1].replace("\n", "").replace(" ", "").split(",")) <= {
+                      "propext", "Classical.choice", "Quot.sound"}, (name, m[1])
           PYAX

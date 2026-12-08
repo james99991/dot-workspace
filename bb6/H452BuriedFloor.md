@@ -156,3 +156,17 @@ type-checked locally against the precise interfaces of the already verified
 operational lemmas. Integrated CI checks the full join against the actual
 verified imports. This does not yet connect every genuine D2 donor to the
 cut or establish a closed return invariant from blank.
+
+[Integrated Lean job 147495411725](https://github.com/james99991/dot-workspace/actions/runs/48071550065/job/147495411725)
+printed `bH452LaterBuriedCutThroughTerminal` with only the three standard
+Lean axioms. The job's audit initially rejected two auxiliary facts because
+Lean reported that they used **no** axioms; the audit now recognizes that
+output as well as an explicit list of permitted axioms.
+
+The [terminal-tail lemmas](renewal/buried-floor-terminal-tail.inc) isolate
+the restart guard. The original right suffix survives as one exact sweep
+of the combined debit. Spare reserve on just that suffix, not on all new
+deposits, ensures that the last three reversed rails have the shape needed
+by the existing redistribution theorem. Two extra units in the original
+right packet suffice; the virtual-core slack above is much larger. These
+lemmas do not themselves join the remaining restart to the donor map.
