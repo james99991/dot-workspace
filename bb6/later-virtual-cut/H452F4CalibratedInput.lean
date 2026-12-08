@@ -1,3 +1,4 @@
+import MixedInheritedCutAt
 import H452F4ExactLeftRail
 import ThinCalibratedWideLead
 import ThinStartupTailAffine
@@ -54,6 +55,8 @@ theorem bH452CalibratedPeelThroughStripSecondCutF4Accurate {n : Nat} {G : Prop}
       (G → ∀ (k : Nat) (I : j+13+k<A.length), 4≤k → k≤347 →
         4*4^(j+13+k)+76250534*4^k+9≤A[j+13+k]) ∧
       (∀ (i : Nat) (I : i<A.length), j-2≤i → i≤j+16 → 4*4^i+8589934595≤A[i]) ∧
+      (∀ i : Nat, 1≤i → i+4≤j+366 → 32*4^i+1≤(a::b::c::R)[i]?.getD 0 →
+        A[i]?.getD 0=(a::b::c::R)[i]?.getD 0-28*4^i) ∧
       MacroAt t ⟨.mBR,(.O,2)::(.W,2*(u-4)+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::[],
         oddRelayFeed (A++[mark,4*D0+1,48*D0+1])⟩ := by
   let V := (dTwoFloorDepositSweep 1024 R).reverse.drop 3
@@ -252,12 +255,21 @@ theorem bH452CalibratedPeelThroughStripSecondCutF4Accurate {n : Nat} {G : Prop}
       exact ⟨h452BudgetAllOdd 32 (a::b::c::R++[x]) B _ (List.mem_append.mpr (Or.inl (List.getElem_mem I))),
         Wide i I M K⟩
   rw [←Layout] at SS
-  refine ⟨t,V,Pos,by simpa only [LK] using Len,by simpa only [LK] using B0,AM,SS,Last,ReadV,?_,?_,?_,?_,Bwide,LAwide,
+  refine ⟨t,V,Pos,by simpa only [LK] using Len,by simpa only [LK] using B0,AM,SS,Last,ReadV,?_,?_,?_,?_,Bwide,LAwide,?_,
     by simpa only [LK,EY] using Out⟩
   · simpa only [List.getElem?_eq_getElem (by omega : j+360<V.length),Option.getD_some] using FL
   · simpa only [List.getElem?_eq_getElem (by omega : j+362<V.length),Option.getD_some] using F4
   · simpa only [List.getElem?_eq_getElem (by omega : j+363<V.length),Option.getD_some] using F5
   · simpa only [List.getElem?_eq_getElem (by omega : j+364<V.length),Option.getD_some] using F6
+  · intro i I0 I1 Pay
+    have IC : i<(a::b::c::R).length := by omega
+    have IV : i<V.length := by omega
+    simp only [List.getElem?_eq_getElem IC,Option.getD_some] at Pay
+    have OddI := h452BudgetAllOdd 32 (a::b::c::R++[x]) B _ (List.mem_append.mpr (Or.inl (List.getElem_mem IC)))
+    have HH := h452InheritedCutAt (z-9) aa bb cc dd u (a::b::c::R) W i EWL I0
+      (by omega) WExact OddI Pay
+    rw [List.getElem?_eq_getElem IC,List.getElem?_eq_getElem IV,Option.getD_some,Option.getD_some]
+    simpa only [Layout] using HH
 theorem bH452StripSecondCutOfCalibratedTerminalF4Accurate {n : Nat} {G : Prop}
     (j u x0 : Nat) (cS : List Nat)
     (Ju : 3≤j) (U : 4≤u) (L : cS.length=j+367)
@@ -294,6 +306,8 @@ theorem bH452StripSecondCutOfCalibratedTerminalF4Accurate {n : Nat} {G : Prop}
       (G → ∀ (k : Nat) (I : j+13+k<A.length), 4≤k → k≤347 →
         4*4^(j+13+k)+76250534*4^k+9≤A[j+13+k]) ∧
       (∀ (i : Nat) (I : i<A.length), j-2≤i → i≤j+16 → 4*4^i+8589934595≤A[i]) ∧
+      (∀ i : Nat, 1≤i → i+4≤j+366 → 32*4^i+1≤(cS)[i]?.getD 0 →
+        A[i]?.getD 0=(cS)[i]?.getD 0-28*4^i) ∧
       MacroAt t ⟨.mBR,(.O,2)::(.W,2*(u-4)+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::[],
         oddRelayFeed (A++[mark,4*D0+1,48*D0+1])⟩ := by
   rcases List.eq_nil_or_concat cS with E | ⟨V,x,E⟩
@@ -352,7 +366,17 @@ theorem bH452StripSecondCutOfCalibratedTerminalF4Accurate {n : Nat} {G : Prop}
             have H := Wide i IO K M
             simpa only [E,List.getElem_append_left I] using H
           have O := bH452CalibratedPeelThroughStripSecondCutF4Accurate j u a b c x x0 R Ju U HA (by omega) B RL Old F Odd Head' RD RLeft R4 Cw W0 H
-          simpa only [show R.length+3=j+366 by omega,show R.length+2=j+365 by omega] using O
+          obtain ⟨t,A,nt,LA,B0,B1,DS,Last,MRail,FL,F4,F5,F6,AWide,Lead,Read,At⟩ := O
+          have K : R.length+3=j+366 := by omega
+          have KL : R.length+2=j+365 := by omega
+          refine ⟨t,A,nt,by simpa only [K] using LA,by simpa only [K] using B0,
+            B1,DS,by simpa only [KL] using Last,MRail,FL,F4,F5,F6,AWide,Lead,?_,
+            by simpa only [K] using At⟩
+          intro i I0 I1 Pay
+          have I : i<(a::b::c::R).length := by simp only [List.length_cons]; omega
+          have Raw := Read i I0 I1
+          simp only [E,List.getElem?_append_left I] at Pay ⊢
+          exact Raw Pay
 
 #print axioms bH452StripSecondCutOfCalibratedTerminalF4Accurate
 end BB6.H452

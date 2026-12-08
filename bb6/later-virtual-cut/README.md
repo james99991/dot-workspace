@@ -319,3 +319,16 @@ the full width and clock formulas independently on 756 prepared tapes.
 The machine-level composition of the three rounds, the ancestry link
 for the exact raw reads, and the return invariant remain open. No
 blank-tape verdict follows from these arithmetic lemmas.
+
+### Preserve indexed ancestry through the machine's strip
+
+`bH452LaterD2ThroughIndexedStripFromPhysicalQuarters` starts with
+the actual guarded D2 machine configuration. Lean identifies original
+raw coordinates 3 through 346 in the actual post-strip witness:
+raw coordinate `r` becomes predonor slot `351-r`, with its exact
+affine decoder and subtraction, and the witness keeps the exact strip
+control scale. The ordinary route to the second bank remains available.
+The protected-read and starter lemmas identify the downstream stored
+widths once the next witness exposes their startup coordinates. This
+does not yet prove the 348-entry budget at the long gap or return to D2,
+and makes no blank-tape halting claim.

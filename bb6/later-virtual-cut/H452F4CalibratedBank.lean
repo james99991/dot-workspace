@@ -51,7 +51,7 @@ theorem bH452CalibratedTerminalThroughSecondBank {n : Nat}
     (H : MacroAt n ⟨.mBR,passWidthStack (h452FirstPeelLayout u cS)
           [(.W,1),(.O,1)],[(.O,0)]⟩) :
     H452SecondBankGoal n j x0 := by
-  obtain ⟨t,A,nt,LA,B0,B1,DS,Last,MRail,FL,F4,F5,F6,AWide,Lead,At⟩ :=
+  obtain ⟨t,A,nt,LA,B0,B1,DS,Last,MRail,FL,F4,F5,F6,AWide,Lead,_Read,At⟩ :=
     bH452StripSecondCutOfCalibratedTerminalF4Accurate (G:=True) j u x0 cS J (by omega) L B Top Old Extra Odd Head Rail PL P4 (by intro _; exact Broad) Wide H
   rw [markCalc j] at At
   have Eq : 4*4^A.length=4^(j+366+1) :=

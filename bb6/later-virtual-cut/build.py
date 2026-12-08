@@ -133,7 +133,7 @@ upper_eleven_modules = ['H452NextUpperConnectors', 'H452NextUpperJoin', 'H452Nex
 for m in upper_eleven_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
-gap_modules = ['H452NextElevenVector', 'H452NextGapLiteral', 'H452NextGapJoin', 'H452NextGapEntry', 'H452NextUpperGapEdges', 'H452NextGapBudget', 'H452NextTallPaid', 'H452NextGapSources', 'H452NextGapInterior', 'H452NextGapRawAffine', 'H452NextGapBoundaryReads', 'H452NextGapCutReads', 'H452NextGapLaunch', 'H452NextGapCombined', 'H452NextGapCombinedInterior', 'H452NextGapCombinedEdges', 'H452NextGapSweepReserve', 'H452NextNormalizationArithmetic']
+gap_modules = ['H452NextElevenVector', 'H452NextGapLiteral', 'H452NextGapJoin', 'H452NextGapEntry', 'H452NextUpperGapEdges', 'H452NextGapBudget', 'H452NextTallPaid', 'H452NextGapSources', 'H452NextGapInterior', 'H452NextGapRawAffine', 'H452NextGapBoundaryReads', 'H452NextGapCutReads', 'H452NextGapLaunch', 'H452NextGapCombined', 'H452NextGapCombinedInterior', 'H452NextGapCombinedEdges', 'H452NextGapSweepReserve', 'H452NextNormalizationArithmetic', 'H452NextGapFirstCombined', 'H452NextGapStartupCombinedReads', 'H452NextGapActualSlots', 'H452NextGapRawFirstRead', 'H452NextGapActualStrip', 'H452NextGapCalibratedStrip', 'H452NextGapD2Strip', 'H452NextGapPhysicalStrip']
 for m in gap_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
@@ -191,3 +191,11 @@ assert 'BB6.H452.h452CombinedFinalPayers' in names
 assert 'BB6.H452.h452GapSweepCombinedPayer' in names
 assert 'BB6.H452.h452GapSweepTerminal' in names
 assert 'BB6.H452.h452LateRestartFront' in names
+
+assert 'BB6.H452.h452GapFirstCombinedRaw' in names
+assert 'BB6.H452.h452GapStartupTwoReads' in names
+assert 'BB6.H452.h452GapProtectedSlotsRead' in names
+assert 'BB6.H452.bH452PostPeelCutThroughStripWithIndexedAncestry' in names
+assert 'BB6.H452.bH452CalibratedTerminalThroughRawIndexedStrip' in names
+assert 'BB6.H452.bH452LaterD2ThroughRawIndexedStrip' in names
+assert 'BB6.H452.bH452LaterD2ThroughIndexedStripFromPhysicalQuarters' in names

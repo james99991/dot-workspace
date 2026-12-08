@@ -42,6 +42,8 @@ theorem bH452QuarterResetToF4CalibratedPeel {n : Nat} {G : Prop}
         32*4^(j+13+r)+76250534*4^r+9≤(cS.drop (j+13+r)).head?.getD 0) ∧
       (∀ i : Nat, j-2≤i → i≤j+16 → 32*4^i+8589934595≤(cS.drop i).head?.getD 0) ∧
       (∀ w∈h452FirstPeelLayout u cS, w%2=1) ∧
+      (cS.drop (j+15)=(clockSweep (16*4^(j+13)-76250534)
+        ((debitPrefix (16*4^(j+13)-2) Q)++[48*4^(j+365)+2783241,64*4^(j+365)+1])).drop 2) ∧
       MacroAt t ⟨.mBR,passWidthStack (h452FirstPeelLayout u cS)
         [(.W,1),(.O,1)],[(.O,0)]⟩ := by
   let U' := b0::b1::b2::b3::U
@@ -122,7 +124,7 @@ theorem bH452QuarterResetToF4CalibratedPeel {n : Nat} {G : Prop}
   have QxL : Q[347]'(by omega)=512*4^(j+360)+2*x0+1 := by
     simpa only [List.getElem?_eq_getElem (by omega : 347<Q.length),Option.getD_some] using Q347
   have PL := h452CalibratedF4LeftRail j x0 Q cS _ LQ (by simp) Anc' QxL
-  exact ⟨t,cS,Pos,Len,Cut,B32,Extra,Top,H5,Rail,PL,P4,Ewide,Full,Odd,At⟩
+  exact ⟨t,cS,Pos,Len,Cut,B32,Extra,Top,H5,Rail,PL,P4,Ewide,Full,Odd,Anc',At⟩
 
 #print axioms bH452QuarterResetToF4CalibratedPeel
 end
