@@ -125,13 +125,17 @@ quarter_f4_modules = ['H452QuarterMargin', 'H452QuarterPullback', 'H452QuarterSh
 for m in quarter_f4_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
+f4_bank_modules = ['H452F4RightDebit', 'H452F4TallTail', 'H452F4StartupTail', 'H452F4TallHeadTail', 'H452F4StartupHeadTail', 'H452F4ExactDeposits', 'H452F4Controls', 'H452F4RefinedReady', 'H452F4ExactLeftRail', 'H452F4LeftBudget', 'H452F4EndExact', 'H452F4EndBudget', 'H452F4FirstBank', 'H452F4SecondBank', 'H452F4AfterStrip', 'H452F4CutThroughBank', 'H452F4CalibratedInput', 'H452F4CalibratedBank', 'H452F4ResetFull', 'H452F4LaterD2ThroughBank', 'H452F4PhysicalBank']
+for m in f4_bank_modules:
+    shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
+
 if args.generate_only:
     raise SystemExit(0)
 
 env = {**os.environ, "LEAN_PATH": str(work)}
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 names = []
-for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules + calibrated_modules + entry_modules + strip_modules + thin_modules + thin_broad_modules + thin_protected_modules + startup_modules + local_f4_modules + quarter_f4_modules:
+for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules + calibrated_modules + entry_modules + strip_modules + thin_modules + thin_broad_modules + thin_protected_modules + startup_modules + local_f4_modules + quarter_f4_modules + f4_bank_modules:
     print("Checking", m, flush=True)
     r = subprocess.run([args.lean, "-j1", "-o", m + ".olean", m + ".lean"], cwd=work,
                        env=env, text=True, capture_output=True)
@@ -165,3 +169,4 @@ assert 'BB6.H452.bH452AfterStripThroughF4WithLeadingBounds' in names
 assert 'BB6.H452.bH452CalibratedTerminalThroughF4OfLocalMargin' in names
 assert 'BB6.H452.bH452LaterD2ThroughF4FromQuarters' in names
 assert 'BB6.H452.bH452LaterD2ThroughF4FromPhysicalQuarters' in names
+assert 'BB6.H452.bH452LaterD2ThroughSecondBankFromPhysicalQuarters' in names

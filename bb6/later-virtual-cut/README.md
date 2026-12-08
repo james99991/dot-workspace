@@ -225,3 +225,32 @@ conditions on three existing counted-model fixtures.
 The next proof obligation is to show that the authentic
 trajectory preserves these quarter credits and the fixed
 bottom checks. This is not a blank-tape halt/nonhalt verdict.
+
+## Through both F-four banks and the intervening A-long bank
+
+`H452F4PhysicalBank.lean` proves
+`bH452LaterD2ThroughSecondBankFromPhysicalQuarters` from the same
+canonical D2 input, two quarter-credit families, and 13 bottom checks
+as the preceding F4 entrance theorem. It does not impose a new guard
+on the F4 bank. The tape alignment is in stored coordinates (physical
+W width is stored count plus one).
+
+The exact head and surviving seven-word tail are carried through the
+marked startup. At the first F-four entrance, the first four right
+widths are `8192N−209, 24576N−34369, 229376N−879521, 2790155` for
+`N=4^(j+360)`. The first four lose respectively
+`43596,174384,697536,2790144` in 7266 F-four loops. In particular,
+the fourth becomes stored W11 (physical W12), and the first three
+become stored `8192N−43805,24576N−208753,229376N−1577057`.
+The physical fifth width on that exit is
+`39040273408·4^349−11132928`, which fixes the exact number of
+A-long repeats and its W6 exit. The checked composition includes both
+bridges and the last 432-macro F-four repeat.
+
+This is still a guarded local theorem. It neither assumes nor proves that
+blank tape reaches the guarded input for every exceptional repair, nor
+that the remaining upper banks and three late rounds return with the
+required guards. Separately, the finite blank-tape proof
+`blankH452Through1644` passed [all shards and the final link](https://github.com/james99991/dot-workspace/actions/runs/48142601615/job/147795911159);
+it certifies a run longer than 10^498 macro transitions, not an
+infinite run.

@@ -1,0 +1,74 @@
+import ThinNextStartup8
+import H452F4RightDebit
+namespace BB6.H452
+set_option exponentiation.threshold 4096
+set_option maxHeartbeats 1500000
+set_option maxRecDepth 8192
+
+theorem h452NormalizeTallMarkedReadyTail
+    (j p r : Nat) (A R S : List Nat) (L : A.length=j+1) (N : R≠[])
+    (E : clockSweep (16*(4^j-1)) ((A++(16*4^A.length-25)::R).drop j)=
+      (2*p+23)::39::(2*r+155)::S) :
+    (2*r+155)::S=clockSweep (256*(4^j-1)) R := by
+  obtain ⟨x,EX⟩ : ∃ x,A.drop j=[x] := List.length_eq_one_iff.mp
+    (by simp only [List.length_drop,L]; omega)
+  rw [List.drop_append_of_le_length (by omega),EX] at E
+  let k := 16*(4^j-1)
+  let m := 16*4^A.length-25
+  change clockSweep k ([x,m]++R)=(2*p+23)::39::(2*r+155)::S at E
+  rw [h452ClockSweepPrefix k [x,m] R N] at E
+  have P := congrArg (List.drop 2) E
+  have LX : (sweepOlderPrefix k [x,m]).length=2 := by rw [h452SweepOlderPrefixLength]; rfl
+  rw [←LX,List.drop_left,LX] at P
+  simp only [List.length_cons,List.length_nil,List.drop_succ_cons,List.drop_zero] at P
+  have K : k*4^2=256*(4^j-1) := by dsimp only [k]; omega
+  rw [K] at P
+  exact P.symm
+
+theorem bH452NormalizeTallRunToFourWithTail {n : Nat}
+    (j a b : Nat) (A R : List Nat) (T : List (TokL × Nat))
+    (L : A.length=j+1) (LR : 2≤R.length) (HA : 1≤a)
+    (G : h452NormalizeTallHealth 16 (A++(16*4^A.length+9)::R))
+    (H : MacroAt n ⟨.mBR,h452NormalizeTallFrame a b T,
+      oddRelayFeed (A++(16*4^A.length-25)::R)⟩) :
+    ∃ (t x y p r : Nat) (U : List (TokL × Nat)) (S : List Nat),
+      t + 11*j + 72*4^(R.length+2)=72*4^(R.length+2+j) ∧
+      S.length+1=R.length ∧ S≠[] ∧
+      (2*r+7)::clockSweep 592 S=clockSweep 148 (clockSweep (256*(4^j-1)) R) ∧
+      MacroAt (n+t+2*coreCount (S.length+2)+coreCount (S.length+1)+coreCount S.length+59)
+        ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*p+14)::(.Z,0)::(.W,2*x+7)::
+          (.O,1)::(.W,0)::(.Z,0)::(.W,2*y+6)::(.Z,0)::(.W,0)::U,
+          (.Z,0)::(.O,0)::(.W,2*r+7)::corePack (clockSweep 592 S)⟩ := by
+  let V := A++(16*4^A.length-25)::R
+  have LD : V.length=R.length+2+j := by simp only [V,List.length_append,List.length_cons,L]; omega
+  have N : R≠[] := by intro E; simp [E] at LR
+  have B := h452NormalizeTallRunToMarked j a A R L N HA G
+  have E := h452NormalizeTallRunVector j a b V T B (by omega)
+  have F := h452NormalizeTallRunClock j a b V T B
+  have C := bH452NormalizeTallRun j a b V T B H
+  obtain ⟨p,r,S,SN,BR,RR⟩ := h452NormalizeTallMarkedReady j A R L LR G
+  cases X : h452NormalizeTallRun j a b V T with
+  | mk x P =>
+    rcases P with ⟨y,W,U,t⟩
+    rw [X] at E F C
+    change W=clockSweep (16*(4^j-1)) (V.drop j) at E
+    rw [RR] at E
+    rw [E,LD] at F
+    rw [E] at C
+    obtain ⟨S1,T1⟩ := F
+    have SL : S.length+1=R.length := by simp only [List.length_cons] at S1; omega
+    have EQ : ((2*p+23)::39::(2*r+155)::S).length=R.length+2 := by
+      simp only [List.length_cons]
+      omega
+    rw [EQ] at T1
+    have Tail := h452NormalizeTallMarkedReadyTail j p r A R S L N RR
+    have X : (2*r+7)::clockSweep 592 S=clockSweep 148 (clockSweep (256*(4^j-1)) R) := by
+      rw [←Tail]
+      cases S with
+      | nil => exact (SN rfl).elim
+      | cons s S =>
+        change (2*r+7)::clockSweep 592 (s::S)=((2*r+155)-148)::clockSweep (4*148) (s::S)
+        rw [show 2*r+155-148=2*r+7 by omega]
+    exact ⟨t,x,y,p,r,U,S,T1,SL,SN,X,bH452NormalizeMarkedExitToFour x y p r S U SN BR C⟩
+#print axioms bH452NormalizeTallRunToFourWithTail
+end BB6.H452

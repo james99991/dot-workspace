@@ -1,0 +1,78 @@
+import H452F4StartupTail
+import H452F4TallHeadTail
+namespace BB6.H452
+set_option exponentiation.threshold 4096
+set_option maxHeartbeats 1500000
+set_option maxRecDepth 8192
+
+theorem h452StartupOlderPrefixExact (d w v : Nat) (A R U V : List Nat)
+    (L : U.length=A.length) (E : clockSweep d (A++w::R)=U++v::V) :
+    U=sweepOlderPrefix d A := by
+  rw [h452ClockSweepPrefix d A (w::R) (by simp)] at E
+  have K : (sweepOlderPrefix d A).length=U.length := by
+    simp only [h452SweepOlderPrefixLength,L]
+  exact (List.append_inj_left E K).symm
+
+theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} (l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 : Nat)
+    (T : List (TokL × Nat)) (A R : List Nat)
+    (AN : A≠[]) (LR : 2≤R.length)
+    (G : h452NormalizeTallHealth (2340267456+64) (A++((2340267456+64)*4^A.length+9)::R))
+    (H : MacroAt n ⟨.mBR,(.O,2)::(.W,2*l1+4294967295)::(.O,1)::(.W,2*l3+4294967295)::(.O,1)::(.W,2*l5+4294967296)::(.Z,0)::(.W,2*l7+4294967295)::(.O,0)::(.W,2*l9+4294967296)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*r3+4294967295)::(.O,1)::(.W,2*r5+4294967295)::(.O,1)::(.W,2*r7+4294967295)::(.O,1)::(.W,2*r9+4294967295)::(.O,1)::(.W,2*r11+4294967295)::(.O,1)::(.W,2*r13+4294967295)::(.O,1)::(.W,2*r15+4294967295)::(.O,1)::(.W,2*r17+4294967295)::(.O,1)::(.W,2*r19+4294967295)::(.O,1)::(.W,2*r21+4294967295)::(.O,1)::(.W,2*r23+4294967295)::(.O,1)::(.W,2*r25+4294967295)::(.O,1)::(.W,2*r27+4294967295)::(.O,1)::(.W,2*r29+4294967295)::(corePack (clockSweep 0 (A++((2340267456+64)*4^A.length-25)::R)))⟩) :
+    ∃ (t x y p r : Nat) (U : List (TokL × Nat)) (S : List Nat),
+      t+11*A.length+72*4^(R.length+2)=72*4^(R.length+2+A.length) ∧
+      S.length+1=R.length ∧ S≠[] ∧
+      2*p+23=A.getLast?.getD 0-(2340267520*4^(A.length-1)-16) ∧
+      (2*r+7)::clockSweep 592 S =
+        clockSweep 148 (clockSweep (256*(4^A.length-1)) (clockSweep (2340267456*4^(A.length+1)) R)) ∧
+      MacroAt (n+h452NormalizeStartupTime (A++((2340267456+64)*4^A.length-25)::R)+
+        t+2*coreCount (S.length+2)+coreCount (S.length+1)+coreCount S.length+59)
+        ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*p+14)::(.Z,0)::(.W,2*x+7)::
+          (.O,1)::(.W,0)::(.Z,0)::(.W,2*y+6)::(.Z,0)::(.W,0)::U,
+          (.Z,0)::(.O,0)::(.W,2*r+7)::corePack (clockSweep 592 S)⟩ := by
+  let W := A++((2340267456+64)*4^A.length-25)::R
+  have NR : R≠[] := by intro E; simp [E] at LR
+  obtain ⟨B,A',R',LA,LQ,EP,VP⟩ := h452NormalizeStartupProtected 2340267456 A R (by decide) NR G
+  let a := r27+2074350285
+  let b := r25+2129200304
+  let p := 2*r29+3709900431
+  let L' := h452NormalizeStartupTail l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 T
+  have HA : 1≤a := by dsimp [a]; omega
+  have PP : h452NormalizeTallHealth 16 ((p::A')++(16*4^((p::A').length)+9)::R') := by
+    have EX : 16*4^((p::A').length)=64*4^A'.length := by
+      simp only [List.length_cons,Nat.pow_succ]
+      omega
+    rw [EX]
+    cases A' <;> exact ⟨by dsimp [p]; omega,by dsimp [p]; omega,VP⟩
+  have LR' : 2≤R'.length := LQ.symm ▸ LR
+  have ST := bH452NormalizeStartup l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 T W B H
+  have C : MacroAt (n+h452NormalizeStartupTime W) 
+      ⟨.mBR,h452NormalizeTallFrame a b L',oddRelayFeed ((p::A')++(16*4^((p::A').length)-25)::R')⟩ := by
+    have AX : 16*4^((p::A').length)=64*4^A'.length := by
+      simp only [List.length_cons,Nat.pow_succ]
+      omega
+    simpa only [h452NormalizeTallFrame,h452NormalizeStartupTail,h452NormalizeStartupResult,
+      a,b,p,L',W,AX,EP,oddRelayFeed,List.cons_append,Nat.mul_add,Nat.add_assoc,Nat.reduceMul,Nat.reduceAdd] using ST
+  have Z := bH452NormalizeTallRunToFourWithHeadTail A.length a b (p::A') R' L'
+    (by simp only [List.length_cons,LA]) LR' HA PP C
+  have T0 := h452StartupOlderTailExact 2340267456 ((2340267456+64)*4^A.length-25)
+    (64*4^A'.length-25) A R A' R' NR LA EP
+  have T1 := h452StartupOlderPrefixExact 2340267456 ((2340267456+64)*4^A.length-25)
+    (64*4^A'.length-25) A R A' R' LA EP
+  have AN' : A'≠[] := by
+    intro E
+    have H := List.length_eq_zero_iff.mp (by simpa only [E,List.length_nil] using LA.symm)
+    exact AN H
+  have TT : (p::A').getLast?.getD 0=A.getLast?.getD 0-2340267456*4^(A.length-1) := by
+    rw [List.getLast?_cons_of_ne_nil AN',T1,h452SweepOlderPrefixLast _ _ AN]
+  have NX : 1≤A.length := List.length_pos_iff.mpr AN
+  have DS : 2340267456*4^(A.length-1)+16*(4^A.length-1)=2340267520*4^(A.length-1)-16 := by
+    have P := Nat.pow_succ (4:Nat) (A.length-1)
+    change (4:Nat)^(A.length-1+1)=4^(A.length-1)*4 at P
+    rw [show A.length-1+1=A.length by omega] at P
+    rw [P]
+    have V : 1≤(4:Nat)^(A.length-1) := Nat.one_le_pow _ _ (by decide)
+    omega
+  simpa only [LQ,W,T0,clockSweep_length,TT,Nat.sub_sub,DS] using Z
+
+#print axioms bH452NormalizeStartupToFourWithHeadTail
+end BB6.H452
