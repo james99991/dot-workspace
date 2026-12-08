@@ -74,3 +74,22 @@ normalized donor. The finite replay now checks each of the three whole
 rounds, producing donor widths 2^786 and 2^2300 in the respective
 prepared geometries. This is not a demonstration that the entry guards
 hold in every authentic run or that all later exceptional rounds return.
+
+## Middle bank connectors
+
+`renewal/normalize-upper-banks.inc` contains seven locally Lean-checked
+lemmas covering the F-five, F-three, and second A-long banks and the
+four links between them. The fixed transfers at counted positions
+29604→29789, 29790→29846, 29847→29998, and 29999→30157 take exactly
+27,213, 24,188, 5,483, and 2,864 macro transitions, respectively.
+The stopping residue of the F-five repeat is W24, F-three exhausts
+its marked left fuel, and the second A-long loop leaves W4. None of
+these is a machine halt.
+
+To replay the finite affine checks, run h452-normalization-upper-banks.cjs
+with one or more complete pre-donor JSON files. To reproduce the proof
+check, append the include inside namespace BB6.H452 in the same Lean
+translation unit as the canonical macro/core, F-four, A-long, and
+normalization sweep lemmas. This include is not yet a prerequisite of
+the original pinned CI. The link after the 345-cell literal sweep and
+entry guard ancestry still need certification.
