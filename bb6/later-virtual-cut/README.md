@@ -203,3 +203,25 @@ Three counted-model fixtures (rows 21, 30 and 39) meet the
 second-cut form of this guard on every position; the fixture
 audit is not a blank-tape proof. The preceding D2 transformation
 must still imply that local margin and the all-time entry bounds.
+
+### Quarter credits now pay the F4 window from D2
+
+`bH452LaterD2ThroughF4FromPhysicalQuarters` starts at the
+original canonical D2 macro state, not the calibrated peel.
+It derives all 19 additional F4 payments from the same
+scale-relative separation: 13 quarters on older words, 15
+quarters on newer words at physical depth at least 15.
+Only depths 4 through 14 and the two anchors use the separate
+absolute bottom-width tests. The marked identity and initial
+head requirements remain explicit. The theorem covers
+`j≥17` (physical width count at least 381).
+
+The proof uses the fixed-floor debit bounds, the high/short
+vector identities including the first two written words,
+and both old borrowed-word identities. It pays the last
+fixed rail without relying on the favorable two-cell
+correction. `audit-quarter-guards.cjs` confirms the new
+conditions on three existing counted-model fixtures.
+The next proof obligation is to show that the authentic
+trajectory preserves these quarter credits and the fixed
+bottom checks. This is not a blank-tape halt/nonhalt verdict.

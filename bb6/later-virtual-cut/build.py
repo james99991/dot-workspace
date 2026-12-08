@@ -121,13 +121,17 @@ local_f4_modules = ['ThinWideLedger', 'ThinWideLedgerSplit', 'ThinWideLedgerSuff
 for m in local_f4_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
+quarter_f4_modules = ['H452QuarterMargin', 'H452QuarterPullback', 'H452QuarterShortVector', 'H452QuarterHighVector', 'H452QuarterFixedRail', 'H452QuarterBorrowedFirst', 'H452QuarterPeelWindow', 'H452QuarterSharpVector', 'H452QuarterCutVector', 'H452QuarterRawMargin', 'H452QuarterResetFirst', 'H452QuarterResetFull', 'H452D2QuarterToF4', 'H452QuarterPhysical']
+for m in quarter_f4_modules:
+    shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
+
 if args.generate_only:
     raise SystemExit(0)
 
 env = {**os.environ, "LEAN_PATH": str(work)}
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 names = []
-for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules + calibrated_modules + entry_modules + strip_modules + thin_modules + thin_broad_modules + thin_protected_modules + startup_modules + local_f4_modules:
+for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules + calibrated_modules + entry_modules + strip_modules + thin_modules + thin_broad_modules + thin_protected_modules + startup_modules + local_f4_modules + quarter_f4_modules:
     print("Checking", m, flush=True)
     r = subprocess.run([args.lean, "-j1", "-o", m + ".olean", m + ".lean"], cwd=work,
                        env=env, text=True, capture_output=True)
@@ -159,3 +163,5 @@ assert 'BB6.H452.bH452LaterD2ThroughThinBroadOfHalfCounts' in names
 assert 'BB6.H452.bH452LaterD2ThroughThinProtectedOfHalfCounts' in names
 assert 'BB6.H452.bH452AfterStripThroughF4WithLeadingBounds' in names
 assert 'BB6.H452.bH452CalibratedTerminalThroughF4OfLocalMargin' in names
+assert 'BB6.H452.bH452LaterD2ThroughF4FromQuarters' in names
+assert 'BB6.H452.bH452LaterD2ThroughF4FromPhysicalQuarters' in names

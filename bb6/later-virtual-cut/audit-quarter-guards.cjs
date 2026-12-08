@@ -1,0 +1,36 @@
+// Usage: node audit-quarter-guards.cjs projected-ledger.jsonl ...
+// Finite counted-model checks, not authentic reachability.
+"use strict";
+const A=require("node:assert/strict"), fs=require("node:fs");
+const F=d=>4n**BigInt(d);
+const files=process.argv.slice(2);
+A(files.length>0);
+for(const f of files) for(const line of fs.readFileSync(f,"utf8").trim().split("\n")){
+ const r=JSON.parse(line),w=r.before.map(BigInt),h=w.length,j=h-364;
+ A(j>=17);
+ const raw=w.slice(1,-1).map((w,k)=>{
+  const t=w-44n*F(h-3-k)-2n;
+  A(t>=0n&&t%2n===0n);
+  return t/2n;
+ });
+ const y=raw[0], L=raw.slice(1,347).reverse(), R=raw.slice(348,-2).reverse();
+ const g=raw.at(-2),l=raw.at(-1),mark=raw[347];
+ A(L.length===346&&R.length===j+12);
+ A(y>=8n*F(j+360)+4n);
+ A(3n*(44n*F(j+14)+2n*mark+2n)+76250530n===136n*F(j+14));
+ A.equal(w[h-3],44n*4n+2n*g+2n);
+ A.equal(w[h-2],44n+2n*l+2n);
+ A(w[h-3]>=67109090n&&w[h-2]>=66n);
+ for(let i=0;i<L.length;i++){
+  const d=j+17+i,k=347-i;
+  A.equal(w[k],44n*F(d-2)+2n*L[i]+2n);
+  A(4n*(w[k]-2n)>=13n*F(d));
+ }
+ for(let i=0;i<R.length;i++){
+  const d=i+4,k=h-d;
+  A.equal(w[k],44n*F(d-2)+2n*R[i]+2n);
+  A(i<11?w[k]>=7n*F(d)/2n+67108868n:4n*(w[k]-2n)>=15n*F(d));
+ }
+ console.log(JSON.stringify({row:r.index,h,olderQuarterWords:L.length,
+   newerQuarterWords:R.length-11,absoluteBottomChecks:13,verified:true}));
+}
