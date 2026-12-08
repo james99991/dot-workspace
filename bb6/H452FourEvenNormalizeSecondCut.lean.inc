@@ -373,3 +373,135 @@ theorem bH452NormalizeRestartThroughSecondCut {n : Nat}
   exact ⟨_,Head,by omega,Len,Turn⟩
 #print axioms bH452NormalizeRestartThroughSecondCut
 end
+section
+/-- Each deposited rail covers the remaining regular calls and the
+chosen terminal reserve. For end reserve 188 the final right tail
+gets 752, precisely the reserve for the extra 33 calls and top cut. -/
+def h452Normalize33LeftPaidTo (q a b c d : Nat) : List Nat → Prop
+  | [] => True
+  | e::W =>
+    6≤a ∧ 1≤b ∧ 1≤d ∧ h452Normalize33Reserve W.length+q*4^W.length≤2*a ∧
+    h452Normalize33LeftPaidTo q (b-1) c (d-1) e W
+
+theorem h452Normalize33GuardsAndEndBudget (q : Nat)
+    (X : H452Normalize33Tape) (W : List Nat)
+    (N : X.R≠[])
+    (B : ClockBudget (h452Normalize33Reserve W.length+q*4^W.length) ((2*X.p+13)::X.R))
+    (L : h452Normalize33LeftPaidTo q X.a X.b X.c X.d W) :
+    let Y := h452Normalize33Result X W
+    h452Normalize33Guards X W ∧ Y.R≠[] ∧ ClockBudget (4*q) Y.R := by
+  induction W generalizing X with
+  | nil =>
+    have H : ClockBudget q ((2*X.p+13)::X.R) := by simpa [h452Normalize33Reserve] using B
+    cases C : X.R with
+    | nil => exact (N C).elim
+    | cons h R =>
+      rw [C] at H
+      change True ∧ X.R≠[] ∧ ClockBudget (4*q) X.R
+      refine ⟨trivial,N,?_⟩
+      rw [C]
+      exact H.2.2
+  | cons e W ih =>
+    obtain ⟨A,C,D,Pay,Left⟩ := L
+    let V := (2*X.p+13)::X.R
+    let J := h452Normalize33Reserve W.length+q*4^W.length
+    have B' : ClockBudget (12+4*J) V := by
+      have E : h452Normalize33Reserve (e::W).length+q*4^(e::W).length=12+4*J := by
+        dsimp only [J]
+        simp only [List.length_cons,h452Normalize33Reserve,Nat.pow_succ]
+        rw [show q*(4^W.length*4)=4*(q*4^W.length) by ac_rfl]
+        omega
+      change ClockBudget _ V at B
+      rwa [E] at B
+    have B48 : ClockBudget 48 X.R := by
+      cases C : X.R with
+      | nil => exact (N C).elim
+      | cons h R =>
+        dsimp only [V] at B'
+        rw [C] at B'
+        exact clockBudgetMono (by omega : 48≤4*(12+4*J)) _ B'.2.2
+    have Surv := clockBudgetSweep 12 (4*J) V (by decide) B'
+    change ClockBudget (4*J) (clockSweep 12 ((2*X.p+13)::X.R)) at Surv
+    rw [h452Normalize33Debit X.p X.R N] at Surv
+    let Y := h452Normalize33Advance X e
+    have NY : Y.R≠[] := by simp [Y,h452Normalize33Advance]
+    have BY : ClockBudget J ((2*Y.p+13)::Y.R) := by
+      have K : 2*(X.a-6)+13=2*X.a+1 := by omega
+      change ClockBudget J ((2*(X.a-6)+13)::(2*X.p+1)::clockSweep 48 X.R)
+      rw [K]
+      exact ⟨by omega,by dsimp only [J]; omega,Surv⟩
+    obtain ⟨M,Rest,Final⟩ := ih Y NY BY Left
+    exact ⟨⟨⟨N,B48,A,C,D⟩,M⟩,Rest,Final⟩
+
+theorem h452Normalize33InitialBudget188 (p k : Nat) (E : 2*p+13=16*4^(k+2)-3) :
+    ClockBudget (h452Normalize33Reserve k+188*4^k) [2*p+13,17] := by
+  have B := h452Normalize33ReserveClosed k
+  have P : 16*4^(k+2)=256*4^k := by
+    rw [Nat.pow_add,show (4:Nat)^2=16 by decide]
+    omega
+  have N : 1≤(4:Nat)^k := Nat.one_le_pow _ _ (by decide)
+  change (2*p+13)%2=1 ∧ h452Normalize33Reserve k+188*4^k+1≤2*p+13 ∧ 17%2=1
+  omega
+
+#print axioms h452Normalize33GuardsAndEndBudget
+#print axioms h452Normalize33InitialBudget188
+end
+section
+/-- After five shifts the terminal left coordinates and the new
+right head depend exclusively on the final five input words. -/
+theorem h452Normalize33FiveFinal (X : H452Normalize33Tape) (W : List Nat)
+    (v w x y z : Nat) :
+    let Y := h452Normalize33Result X (W++[v,w,x,y,z])
+    Y.a=w-2 ∧ Y.b=x-1 ∧ Y.c=y-1 ∧ Y.d=z ∧ Y.p=v-8 := by
+  induction W generalizing X with
+  | nil =>
+    simp only [List.nil_append,h452Normalize33Result,h452Normalize33Advance]
+    exact ⟨by omega,trivial,trivial,trivial,by omega⟩
+  | cons h W ih => exact ih _
+
+/-- Suffix-only test for choosing the free parameters of the
+68-call proof after the last regular sweep. -/
+theorem h452Normalize33FiveFinalReady (X : H452Normalize33Tape) (W : List Nat)
+    (v w x y : Nat) (V : 96≤v) (B : 32≤w) (C : 9≤x) (D : 2≤y) :
+    let Y := h452Normalize33Result X (W++[v,w,x,y,0])
+    Y.a=(w-32)+30 ∧ Y.b=(x-9)+8 ∧ Y.c=(y-2)+1 ∧ Y.d=0 ∧ 88≤Y.p := by
+  obtain ⟨A,H,I,J,K⟩ := h452Normalize33FiveFinal X W v w x y 0
+  exact ⟨by omega,by omega,by omega,J,by omega⟩
+#print axioms h452Normalize33FiveFinal
+#print axioms h452Normalize33FiveFinalReady
+end
+section
+set_option exponentiation.threshold 4096
+/-- Reach the marked second cut using one left reserve ledger and
+five terminal word checks; no separate right budget is assumed. -/
+theorem bH452NormalizeRestartThroughSecondCutFromLedger {n : Nat}
+    (X : H452Normalize33Tape) (V : List Nat) (v w x y : Nat)
+    (V0 : 96≤v) (W0 : 32≤w) (X0 : 9≤x) (Y0 : 2≤y)
+    (R : X.R=[17])
+    (K0 : 366≤V.length+6)
+    (P0 : 2*X.p+13=16*4^(V.length+7)-3)
+    (M0 : 2*X.a+1=64*4^(V.length+5)-76250534*4^353-3)
+    (L : h452Normalize33LeftPaidTo 188 X.a X.b X.c X.d (V++[v,w,x,y,0]))
+    (H : MacroAt n (h452Normalize33Frame X (V++[v,w,x,y,0]) [(.O,1)])) :
+    let k := V.length+6
+    let D0 : Nat := 4^(k+1)
+    let mark : Nat := D0-76250534*4^353+1
+    ∃ (t : Nat) (A : List Nat), n≤t ∧ A.length=k ∧
+      MacroAt t ⟨.mBR,(.O,2)::(.W,2*(y-2)+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::[],
+        oddRelayFeed (A++[mark,4*D0+1,48*D0+1])⟩ := by
+  let W := V++[v,w,x,y,0]
+  have Len : W.length=V.length+5 := by simp [W]
+  have NN : X.R≠[] := by rw [R]; simp
+  have E : 2*X.p+13=16*4^(W.length+2)-3 := by rwa [Len]
+  have B : ClockBudget (h452Normalize33Reserve W.length+188*4^W.length) ((2*X.p+13)::X.R) := by
+    rw [R]
+    exact h452Normalize33InitialBudget188 X.p W.length E
+  obtain ⟨G,NY,HR⟩ := h452Normalize33GuardsAndEndBudget 188 X W NN B L
+  obtain ⟨EA,EB,EC,ED,EP⟩ := h452Normalize33FiveFinalReady X V v w x y V0 W0 X0 Y0
+  have W0' : 366≤W.length+1 := by rw [Len]; omega
+  have M0' : 2*X.a+1=64*4^W.length-76250534*4^353-3 := by rwa [Len]
+  have S := bH452NormalizeRestartThroughSecondCut X W (y-2) (x-9) (w-32) G
+    ⟨EA,EB,EC,ED,EP,HR,NY⟩ W0' (by rw [R,E]) M0' H
+  simpa only [Len] using S
+#print axioms bH452NormalizeRestartThroughSecondCutFromLedger
+end

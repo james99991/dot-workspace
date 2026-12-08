@@ -448,3 +448,148 @@ theorem h452UpperAffineGuards (N e d s j1 : Nat)
 #print axioms h452UpperControlBelowScale
 #print axioms h452UpperAffineGuards
 end
+section
+set_option maxRecDepth 8192
+set_option exponentiation.threshold 4096
+/-- Reduce the sharper first peel's downstream bill to one weighted
+prefix bound, leaving the marked-word deficit explicit. -/
+theorem h452FirstPeelExactBill (j w : Nat)
+    (E : 3*(w+1)+76250530=4^(j+14)) :
+    4*(w-1)+(70156090+dTwoShortWithResidual 26 j*4^13)+76250534=
+      32*4^(j+13) := by
+  have P : ∀ i, dTwoShortWithResidual 26 i=dTwoShortWithResidual 10 i+16*4^i := by
+    intro i
+    induction i with
+    | zero => decide
+    | succ i ih => rw [dTwoShortWithResidual,dTwoShortWithResidual,ih,Nat.pow_succ]; omega
+  have B := dTwoFloorVirtualReserveSlack j w E
+  have F : (dTwoShortWithResidual 10 j+16*4^j)*4^13=
+      dTwoShortWithResidual 10 j*4^13+16*4^(j+13) := by
+    rw [Nat.add_mul,Nat.pow_add,←Nat.mul_assoc]
+  rw [P,F]
+  calc
+    _ = (4*(w-1)+(70156090+dTwoShortWithResidual 10 j*4^13)+76250534)+16*4^(j+13) := by ac_rfl
+    _ = 16*4^(j+13)+16*4^(j+13) := by rw [B]
+    _ = _ := by rw [←Nat.add_mul]
+
+theorem h452FirstPeelRightTailBudget (j bill : Nat) (Y : List Nat)
+    (L : Y.length=352) (B : bill≤32*4^(j+13))
+    (BY : dTwoFloorDepositBudget bill Y) :
+    let N := 4^(j+365)
+    let R := Y++[48*N+2783241,64*N+1]
+    ClockBudget bill R ∧ 16*4^(R.length+j+12)+1≤R.getLast?.getD 0 := by
+  let N := 4^(j+365)
+  have D : bill*4^Y.length≤32*N := by
+    rw [L,show N=4^(j+365) from rfl,show j+365=j+13+352 by omega,Nat.pow_add,←Nat.mul_assoc]
+    exact Nat.mul_le_mul_right _ B
+  constructor
+  · apply (dTwoFloorBudgetPrefix bill Y [48*N+2783241,64*N+1] (by simp)).2
+    exact ⟨BY,by
+      change (48*N+2783241)%2=1 ∧ bill*4^Y.length+1≤48*N+2783241 ∧ (64*N+1)%2=1
+      omega⟩
+  · simp only [List.length_append,L,List.length_cons,List.length_nil]
+    have K : 352+2+j+12=j+365+1 := by omega
+    rw [K,Nat.pow_succ]
+    have H : (Y++[48*N+2783241,64*N+1]).getLast?=some (64*N+1) := by
+      simp
+    rw [H]
+    change 16*(N*4)+1≤64*N+1
+    omega
+
+/-- Raw width >= 832*4^i+2 at offset i of the inherited left tape
+pays both the first restart insertion and the sharper 112-unit
+guard on the surviving deposited prefix. -/
+theorem h452FirstPeelRawPrefix (i width : Nat)
+    (W : 832*4^i+2≤width) (O : width%2=0) :
+    let cost := 704*4^i+3
+    let x := width-cost-(16*4^i-2)
+    x%2=1 ∧ 112*4^i+1≤x := by
+  have P : 1≤(4:Nat)^i := Nat.one_le_pow _ _ (by decide)
+  dsimp only
+  constructor <;> omega
+
+#print axioms h452FirstPeelExactBill
+#print axioms h452FirstPeelRightTailBudget
+#print axioms h452FirstPeelRawPrefix
+end
+section
+/-- Removing the predictable restart charge leaves a uniform
+geometric deposit budget. The extra two in the input is carried
+exactly by the recurrence j ↦ 6+4j. -/
+theorem h452DebitPrefixBudgetGeometric (j s : Nat) (A : List Nat)
+    (J : j%2=0) (B : dTwoFloorDepositBudget (s+j+2) A) :
+    dTwoFloorDepositBudget s (debitPrefix j A) := by
+  induction A generalizing j s with
+  | nil => trivial
+  | cons a A ih =>
+    change a%2=1 ∧ s+j+3≤a ∧ dTwoFloorDepositBudget (4*(s+j+2)) A at B
+    change (a-j)%2=1 ∧ s+1≤a-j ∧
+      dTwoFloorDepositBudget (4*s) (debitPrefix (6+4*j) A)
+    refine ⟨by omega,by omega,ih _ _ (by omega) ?_⟩
+    rw [show 4*s+(6+4*j)+2=4*(s+j+2) by omega]
+    exact B.2.2
+
+/-- At the marked split the raw newer and older packets have
+simple sufficient budgets: 128 at the head, and 48 times the
+positional multiplier on the other side. -/
+theorem h452FirstPeelGuardFromRaw (j : Nat) (P Q : List Nat)
+    (LP : P.length=j+12)
+    (BP : dTwoFloorDepositBudget 128 P)
+    (BQ : dTwoFloorDepositBudget (48*4^(j+13)) Q) :
+    dTwoFloorDepositBudget 112 (debitPrefix 14 P) ∧
+    dTwoFloorDepositBudget (32*4^(j+13)-76250534)
+      (debitPrefix (6+4*peelCharge 14 P.length) Q) := by
+  refine ⟨h452DebitPrefixBudgetGeometric 14 112 P (by decide) BP,?_⟩
+  let c := 6+4*peelCharge 14 P.length
+  have E : c+2=16*4^(j+13) := by
+    have N : 1≤(4:Nat)^P.length := Nat.one_le_pow _ _ (by decide)
+    dsimp only [c]
+    rw [peelCharge_formula,←show P.length+1=j+13 by omega,Nat.pow_succ]
+    omega
+  have M : c%2=0 := by dsimp only [c]; omega
+  have K : 32*4^(j+13)+c+2=48*4^(j+13) := by omega
+  have U := h452DebitPrefixBudgetGeometric c (32*4^(j+13)) Q M (by rwa [K])
+  exact dTwoFloorDepositBudgetMono (Nat.sub_le ..) _ U
+#print axioms h452DebitPrefixBudgetGeometric
+#print axioms h452FirstPeelGuardFromRaw
+end
+section
+/-- Four inherited reset rails survive in their exact reverse order.
+The other donors, including the marked one, can be arbitrary. -/
+theorem h452PeelDonorsReverseFour (p q a b c d : Nat) (U : List Nat) :
+    (peelDonors p q (a::b::c::d::U)).reverse =
+      (peelDonors c d U).reverse++[2*b+1,2*a+1,2*q+1,2*p+1] := by
+  simp only [peelDonors,List.reverse_cons,List.nil_append,List.append_assoc,
+    List.cons_append]
+
+theorem h452FirstCutInheritsFour (p q a b c d : Nat) (U : List Nat)
+    (PP : 2*p+3=61440*4^U.length-881249)
+    (PQ : 2*q+3=7168*4^U.length-34801)
+    (PA : 2*a+3=2304*4^U.length-317)
+    (PB : 2*b+3=64*4^U.length-25) :
+    ∃ V, debitPrefix 14 (peelDonors p q (a::b::c::d::U)).reverse=
+      V++[48*4^U.length-25,2240*4^U.length-317,
+          6912*4^U.length-34801,60416*4^U.length-881249] := by
+  rw [h452PeelDonorsReverseFour,dTwoLaterDebitPrefixAppend]
+  let Z := (peelDonors c d U).reverse
+  refine ⟨debitPrefix 14 Z,?_⟩
+  have E : Z.length=U.length := by simp [Z]
+  have N : 1≤(4:Nat)^U.length := Nat.one_le_pow _ _ (by decide)
+  change debitPrefix 14 Z++_ = debitPrefix 14 Z++_
+  apply (List.append_right_inj (debitPrefix 14 Z)).2
+  rw [E,peelCharge_formula]
+  simp only [debitPrefix,List.cons.injEq,and_true]
+  omega
+
+/-- If two prefixes share an exactly positioned trailing list then
+the tail of the shorter prefix still ends in that trailing list. -/
+theorem h452TailSharesSuffix {α : Type} (P Q V S : List α)
+    (E : P++Q=V++S) (L : P.length≤V.length) :
+    Q=V.drop P.length++S := by
+  have D := congrArg (List.drop P.length) E
+  simpa only [List.drop_left,List.drop_append_of_le_length L] using D
+
+#print axioms h452PeelDonorsReverseFour
+#print axioms h452FirstCutInheritsFour
+#print axioms h452TailSharesSuffix
+end

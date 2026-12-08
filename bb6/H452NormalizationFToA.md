@@ -167,3 +167,26 @@ No blank-tape halt or nonhalt verdict follows from these conditional
 statements. In particular, the first peel's stronger left reserve,
 the remaining initial upper-bank bounds, and coverage of the repeated
 exception calendar still need to be established from the original tape.
+
+## Exact entrance tests for the second cut
+
+The regular 33-call repeat ledger now carries an explicit end reserve.
+Choosing 188 for the whole right vector gives exactly 752 on its tail,
+which pays for the last 33 calls and the 68-call connector. The
+initial two-word budget follows from the first inherited width; all
+remaining repeat payments are a single left-tape condition. The
+terminal left coordinates and the right head depend only on the last
+five input words: stored coordinates `(v,w,x,y,0)` give
+`(a,b,c,d,p)=(w-2,x-1,y-1,0,v-8)` on exit. This reduces the five
+shape checks to four explicit lower bounds and the final W2. Two
+separately replayed bare-peel tapes have a minimum repeat slope of
+255, exceeding the sufficient 192. That is finite evidence for the
+ledger, not an induction over the authentic trajectory.
+
+The sharper first peel's downstream bill reduces to
+`32*4^(j+13)-76250534`. The two raw deposited packets respectively
+need geometric budgets 128 and `48*4^(j+13)` to pay the restart and
+retain the later reserves. The inherited terminal pair supplies the
+first peel's pivot exactly. This factors those guard calculations
+out of the machine proof; establishing the raw packet bounds on
+every authentic recurrence remains a separate requirement.
