@@ -289,3 +289,50 @@ symbolic transition or that old widths can continue paying the
 debit indefinitely. Formalize the bounded active portions and the
 uniform tail transport separately; a strategy that assumes all later
 episodes follow this schedule still fails the old-reserve deadline.
+
+### The prepared older-reserve failure regenerates the depleted coordinate
+
+The four prospective forecasts for returns 33–36 matched the counted
+tapes and macro durations exactly; the next phase-0 return (37) also
+matched the whole-tape formula. This alone does not establish that the
+same circuit can be repeated to the projected old-reserve failure.
+
+Starting *as a prepared tape* at the projected old-reserve failure
+(scale 2^8320, 4,159 words), the counted model returned after 2,455,564
+compressed calls at scale 2^8328, with 4,163 words. The depleted
+right-index 1,146 goes from 10 usable quarter-units to 3,581.
+Right indices 1–1,144 instead pay a uniform 13-quarter debit;
+index 1,145 pays 13 × 4^1145 − 2 in width units. The new head is
+short (width exponent 6,773) and the next ordinary guard fails
+immediately, so this is not yet a return to the ordinary circuit.
+
+For 2,910 of the 3,012 old interior positions in the rewritten
+region, the same sampled identity holds. If J is the right index,
+H the new head width and h=4159, its new width is
+
+    4·old_width + K·4^J − (H−2783241)/4^(h+3−J) − 15250106
+
+with K in {12, 180, 3540, 14292, 229332}. The 102 other positions
+cluster into short contiguous bands. The audit script checks all
+identities, the exception set, and the complete output digest of
+this prepared run. It does not assert these rules for other tapes
+or assume authentic ancestry at the projected failure. The exact
+fourfold recharge is a stronger target for a general transport proof
+than another finite simulation horizon.
+
+The separate arithmetic lemma `dTwoRegrownQuartersLowerBound` in
+`renewal/quarter-lemmas.inc` checks that this form of transport
+preserves at least four times the old usable credits plus K−1
+when the combined residual levy fits one quarter-unit. It complements
+the exact credit-translation and 29th/30th threshold lemmas in the
+same include. These are arithmetic implications, not a proof of
+transport beyond the sample.
+
+The optional `renewal/ordinary128.inc` certificate applies the
+checked ordinary interpreter from the exact scale-2^390 donor
+through 128 returns to scale 2^646, with 322 words. The next
+input fails only the stronger certification guard at left index
+279 (uniform f=24 still fits), not the ordinary budget in the
+counted model. The extra certificate takes the 2^390 donor as
+a hypothesis; it does not certify ancestry across the six earlier
+gaps or the one later thin return to 2^648.
