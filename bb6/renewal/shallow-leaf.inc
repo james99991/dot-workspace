@@ -884,3 +884,68 @@ theorem bAgedShortTerminalThroughTall {n : Nat} (a : Nat) (R : List Nat)
 
 #print axioms bAgedShortTerminalThroughTall
 end
+section
+private theorem agedTerminalRightMatches (c : Nat) (R : List Nat)
+    (h : ClockBudget 0 (c::R)) :
+    redistributeRight (c/2) (R.map (· / 2))=(.W,c)::corePack R := by
+  induction R generalizing c with
+  | nil =>
+    have u : c%2=1 := h
+    simp [redistributeRight,corePack]
+    omega
+  | cons r R ih =>
+    obtain ⟨h0,_,ht⟩ := h
+    have hc : 2*(c/2)+1=c := by omega
+    simpa [redistributeRight,corePack,hc,ih r ht]
+
+
+private theorem agedTerminalRestoreHalf (j : Nat) (W : List Nat) (h : ClockBudget j W) :
+    W.map (fun k => 2*(k/2)+1)=W := by
+  induction W generalizing j with
+  | nil => rfl
+  | cons b W ih =>
+    cases W with
+    | nil =>
+      change b%2=1 at h
+      simp only [List.map_cons,List.map_nil,List.cons.injEq,and_true]
+      omega
+    | cons c R =>
+      obtain ⟨hb,_,ht⟩ := h
+      change (2*(b/2)+1)::List.map (fun k => 2*(k/2)+1) (c::R)=b::c::R
+      rw [ih (4*j) ht,show 2*(b/2)+1=b by omega]
+
+
+/-- Shared post-terminal redistribution. All deposited words
+move back left in reverse order. The only size guards for the
+51-macro restart are on the top three of the reversed vector. -/
+theorem bAgedTerminalRedistributeRestart {n : Nat} (u c x y z : Nat)
+    (R T : List Nat) (B : ClockBudget 0 (c::R))
+    (Rev : (c::R).reverse=(2*x+3)::(2*y+3)::(2*z+1)::T)
+    (H : MacroAt n ⟨.mBR,[(.O,1),(.W,2*u+1),(.Z,0),(.W,0),(.Z,0),(.O,0)],
+      (.W,c+1)::corePack R⟩) :
+    MacroAt (n+(7*(c::R).length+89))
+      ⟨.mBR,(.O,2)::(.W,2*x+3)::(.O,0)::(.W,2*y+2)::(.Z,1)::(.W,2*z+1)::
+        (.Z,1)::passWidthStack (T++[2*u+1]) [(.W,1),(.O,1)],
+        [(.O,0),(.Z,0),(.O,0),(.W,1)]⟩ := by
+  have C : c%2=1 := by cases R <;> first | exact B | exact B.1
+  have HC : 2*(c/2)+1=c := by omega
+  have H0 := (bEndRedistribute u (c/2) (corePack R) (by
+    simpa only [show 2*(c/2)+2=c+1 by omega] using H)).1
+  have P := agedTerminalRightMatches c R B
+  have HH := (bRedistributeAll 1 u ((c::R).map (· /2)) [(.O,1)] (by
+    simpa only [List.map_cons,redistributeRight,P,HC] using H0)).1
+  have E : (((u::(c::R).map (· /2)).reverse.map (fun k => 2*k+1))) =
+      (c::R).reverse++[2*u+1] := by
+    rw [List.reverse_cons,List.map_append]
+    rw [←List.map_reverse,List.map_map,List.map_reverse]
+    change ((c::R).map (fun k => 2*(k/2)+1)).reverse++[2*u+1]=_
+    rw [agedTerminalRestoreHalf 0 (c::R) B]
+  rw [redistributeLeft_widths,E,Rev] at HH
+  have H1 := (bRedistributedRestart x y z
+    ((.Z,1)::passWidthStack (T++[2*u+1]) [(.W,1),(.O,1)])
+    (by simpa only [List.cons_append,passWidthStack,List.foldr_cons] using HH)).1
+  simpa only [List.length_map,Nat.add_assoc,
+    show 31+7*((c::R).length+1)+51=7*(c::R).length+89 by omega] using H1
+
+#print axioms bAgedTerminalRedistributeRestart
+end

@@ -4,11 +4,11 @@ The objective is a reproducible, unconditional blank-tape halt or nonhalt proof 
 
 ## Active checkpoint: 8 December 2026
 
-**H452 remains undecided.** Lean verified the authentic blank run through the second depletion at scale (2^658) and through 63 subsequent ordinary returns to the next depletion input at (2^784). [Blank-to-658 CI](https://github.com/james99991/dot-workspace/actions/runs/48045269809) · [Blank-to-784 CI](https://github.com/james99991/dot-workspace/actions/runs/48050504534). These are finite certified prefixes, not a nonhalting argument.
+**H452 remains undecided.** Lean verified the authentic blank run through the later buried depletion, then through 145 ordinary returns to the thin input at scale 2^1076. [Blank-to-786 CI](https://github.com/james99991/dot-workspace/actions/runs/48055391172) · [Blank-to-1076 CI](https://github.com/james99991/dot-workspace/actions/runs/48056326560). These are finite certified prefixes, not a nonhalting argument.
 
-The leading structural route is a shared recovery from one unpaid tall-core word. In two distinct depletion families, once the specified entry frame is known reachable, the exact descent reduces the marked word to W2, preserves the right tail by a calculable debit, and passes two complete paid cores. [Proof and counted checks](H452ShallowLeaf.md) · [Lean audit](https://github.com/james99991/dot-workspace/actions/runs/48056326460). The entry frame, the later unwind, and coverage of all future depletion families remain open.
+The leading structural route is a shared recovery from one unpaid tall-core word. In two depletion families, once the specified entry frame is known reachable, the exact descent reduces the marked word to W2, preserves the right tail by a calculable debit, and passes three complete paid cores. [Proof and counted checks](H452ShallowLeaf.md) · [Lean audit](https://github.com/james99991/dot-workspace/actions/runs/48056617804). The repeated short-core section has an exact clock and tail formula. The entry frames, the remaining renewal path, and coverage of all future depletion families remain open.
 
-The next exact link, (2^784) to (2^786), is being checked independently of the parametric recovery. The 145 following ordinary inputs pass the strong guards in the proposal. At (2^1076), one word fails that sufficient guard, but a paired counted replay matches the ordinary return exactly. That thin step is not yet a Lean certificate.
+At 2^1076 one word fails the sufficient ordinary guard, but a paired counted replay matches the ordinary return exactly. The thin step to 2^1078 is not yet a Lean certificate.
 
 | Target | mxdys roster group | Literal table |
 | --- | ---: | --- |
@@ -61,3 +61,4 @@ two-/four-word recurrence and its real exceptions. No verdict yet.
 **Verified H452 arc:** Lean now proves the exact ordinary D2-to-D4
 transfer under geometric width bounds. The reverse arc and rollovers
 remain open. [Proof and scope](H452.md#the-complete-ordinary-d2-to-d4-arc-is-proved)
+

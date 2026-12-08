@@ -17,4 +17,5 @@ A.equal(t,180n*pow-15n);
 const sweep=odd.map((w,i)=>w+(i===n-1?10n:-10n)*4n**BigInt(i));
 const right=sweep.flatMap((w,i)=>i===0?[["W",w+2n]]:[["O",2n],["W",w+1n]]);
 A.deepEqual([s.q,s.l,s.r],[1,[["O",2n],["W",a],["Z",1n],["W",1n],["Z",1n],["O",1n]],right]);
+if(process.env.H452_TERMINAL_END)fs.writeFileSync(process.env.H452_TERMINAL_END,JSON.stringify({s,t},(_,v)=>typeof v==="bigint"?String(v):v));
 console.log("checked terminal short/tall/tall connector: initial/residual reserve",String(reserve),String(reserve-10n),"right width count",n);

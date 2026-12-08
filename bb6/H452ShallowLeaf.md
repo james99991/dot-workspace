@@ -151,3 +151,14 @@ the endpoint and time. The theorem needs reserve ten and the precise W1
 frame, not an assumption that the short chain continues another step.
 To replay the terminal connector, use `H452_SHORT_END` with the
 short-chain audit, then pass that JSON to `h452-aged-terminal-audit.cjs`.
+
+The next section is the existing 31-macro left-head transfer, a
+seven-macro redistribution per right word (including the transferred
+head), and the existing 51-macro restart. The total is `7n+89` for
+n original right words. The resulting left packet is the reversed
+right packet, then the transferred head, with the restart reducing
+the second width by one. Both full counted checks agree exactly
+(2,847 and 8,146 macros). The conditional Lean connector requires
+odd stored right widths and the restart shape on the reversed top
+three widths. Use `H452_TERMINAL_END` with the terminal audit and
+pass its JSON to `h452-aged-redistribute-audit.cjs` to reproduce.

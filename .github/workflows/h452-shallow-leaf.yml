@@ -56,7 +56,8 @@ jobs:
                        "bTallResidueNineAcrossThird", "dTwoAgedShortChainClock",
                        "dTwoAgedShortChainTail", "dTwoClockBudgetSweepIff",
                        "dTwoAgedShortChainBudgetIff", "dTwoAgedShortFullVector",
-                       "bAgedShortTerminalTurn", "bAgedShortTerminalThroughTall"):
+                       "bAgedShortTerminalTurn", "bAgedShortTerminalThroughTall",
+                       "bAgedTerminalRedistributeRestart"):
               m = re.search(r"'BB6\.H452\." + name + r"' depends on axioms: \[([^]]+)\]", log)
               assert m and set(m[1].replace("\n", "").replace(" ", "").split(",")) <= {
                   "propext", "Classical.choice", "Quot.sound"}
