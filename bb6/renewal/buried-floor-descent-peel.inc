@@ -25,8 +25,11 @@ theorem bH452LaterBuriedCutThroughFirstPeel {n : Nat} (j p w : Nat) (A R : List 
     (UP : 2≤p)
     (Pivot : 16*4^(R.length+j+12)+1≤R.getLast?.getD 0)
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,2*p+4)::[(.Z,0),(.W,0)],oddRelayFeed (A++w::R)⟩) :
-    ∃ (t : Nat) (W : List Nat), n≤t ∧
-      MacroAt t ⟨.mBR,passWidthStack W [(.W,1),(.O,1)],[(.O,0)]⟩ := by
+    ∃ (t : Nat) (cS : List Nat), n≤t ∧
+      cS.drop (j+15)=(clockSweep
+        (4*(w-1)+(70156090+dTwoShortWithResidual 10 j*4^13)) R).drop 2 ∧
+      (∀ w∈h452FirstPeelLayout p cS, w%2=1) ∧
+      MacroAt t ⟨.mBR,passWidthStack (h452FirstPeelLayout p cS) [(.W,1),(.O,1)],[(.O,0)]⟩ := by
   let T : List (TokL × Nat) := [(.Z,0),(.W,0)]
   let g := dTwoShortWithResidual 26 j
   let f := dTwoFloorHighData j p A []
@@ -118,8 +121,31 @@ theorem bH452LaterBuriedCutThroughFirstPeel {n : Nat} (j p w : Nat) (A R : List 
         f.2.2 S L3 BR' (by simpa only [JP,g] using PF) HD AP Piv (by
           simpa only [P1,P2,oddRelayFeed,corePack,leafClockSweepZero,List.cons_append,List.nil_append,U,T,SX,SY,
             E5,E9,E11,E15,E17,E19,E21,E25,E27,E29,E31,E35,E39,Nat.add_assoc] using K)
-      obtain ⟨t,W,Lower,Final⟩ := PK
-      exact ⟨t,W,by omega,Final⟩
+      obtain ⟨t,cS,Lower,Anc,Odd,Final⟩ := PK
+      have LA : (f.1::f.2.2).getLast?.getD 0=p := by
+        have J := dTwoFloorHighRetainsAnchor j p A []
+        change (f.1::f.2.2).getLast?=some p at J
+        exact congrArg (fun o : Option Nat => o.getD 0) J
+      have NR2 : R.drop 2≠[] := by
+        intro Z
+        have J := congrArg List.length Z
+        simp only [List.length_drop,List.length_nil] at J
+        omega
+      have DD : (clockSweep (4*(w-1)) R).drop 2=S :=
+        congrArg (List.drop 2) ST.symm
+      have SS := dTwoFloorSweepDrop (4*(w-1)) 2 R NR2
+      rw [DD] at SS
+      rw [LA] at Odd Final
+      have C' : cS.drop (j+15)=(clockSweep
+          (4*(w-1)+(70156090+dTwoShortWithResidual 10 j*4^13)) R).drop 2 := by
+        rw [←JP,Anc,SS,clockSweep_add,dTwoFloorSweepDrop _ 2 R NR2]
+        have M : (4*(w-1))*4^2+(1122497440+dTwoShortWithResidual 10 f.2.2.length*4^15)=
+            (4*(w-1)+(70156090+dTwoShortWithResidual 10 f.2.2.length*4^13))*4^2 := by
+          simp only [Nat.add_mul,Nat.mul_assoc,
+            show (4:Nat)^13*4^2=4^15 by decide,
+            show (70156090:Nat)*4^2=1122497440 by decide]
+        rw [M]
+      exact ⟨t,cS,by omega,C',Odd,Final⟩
 
 #print axioms bH452LaterBuriedCutThroughFirstPeel
 end

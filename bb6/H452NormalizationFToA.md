@@ -200,3 +200,10 @@ calendar; it replays the selected D2 rows to the bare first peel and
 checks the seven predicted widths and every payment. Runs on rows
 2, 12, 21, and 30 all show the same minimum slope, 255. This is
 finite counted evidence; the repo does not claim a blank-tape verdict.
+
+The guarded reset-seven path now retains both the exact first-peel
+configuration and the identities of all seven of its leading words.
+The older terminal suffix and sealed-debit parity also survive the
+formal composition. The next open step is to derive the terminal
+payment reserve and final small-word bounds uniformly from the
+reachable renewal input, not to check another sampled tape.

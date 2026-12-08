@@ -593,3 +593,442 @@ theorem h452TailSharesSuffix {α : Type} (P Q V S : List α)
 #print axioms h452FirstCutInheritsFour
 #print axioms h452TailSharesSuffix
 end
+section
+/-- The first three post-peel widths depend only on the two oldest
+terminal rails and the total size, even if the remaining rails
+have no closed coordinate expression. -/
+theorem h452FirstPeelLayoutTakeThree (u x y : Nat) (V : List Nat)
+    (NV : V≠[]) (Y : y%2=1) (Y3 : 3≤y) :
+    let N := 4^V.length
+    (h452FirstPeelLayout u (V++[y,x])).take 3 =
+      [256*N+1,(x-2)-(64*N-2),y-16*N] := by
+  have NV' : V.reverse≠[] := by simpa using NV
+  cases E : V.reverse with
+  | nil => exact (NV' E).elim
+  | cons z T =>
+    have L' := congrArg List.length E
+    simp only [List.length_reverse,List.length_cons] at L'
+    have LX : ((T.map (fun v => (v-3)/2))++[u-1]).length=V.length := by simpa only
+      [List.length_append,List.length_map,List.length_cons,List.length_nil] using L'.symm
+    rw [h452FirstPeelLayout]
+    simp only [List.reverse_append,List.reverse_cons,List.reverse_nil,List.nil_append,
+      List.cons_append,List.append_assoc,E]
+    rw [sealedDebit,LX,show 2*((y-3)/2)+3=y by omega]
+    rfl
+#print axioms h452FirstPeelLayoutTakeThree
+end
+section
+set_option exponentiation.threshold 4096
+set_option maxRecDepth 8192
+/-- The first three words on the bare-peel tape, including both
+controlling widths for the second cut, are determined by the
+oldest reset-seven pair, independently of the untracked middle. -/
+theorem h452FirstPeelHeadFromResetTail (j u : Nat) (Y cS : List Nat)
+    (LY : Y.length=352)
+    (Ancestor : cS.drop (j+15)=(clockSweep (16*4^(j+13)-76250534)
+      (Y++[48*4^(j+365)+2783241,64*4^(j+365)+1])).drop 2) :
+    let N := 4^(j+365)
+    let C := 76250534*4^352
+    (h452FirstPeelLayout u cS).take 3 =
+      [256*N+1,64*N+1-4*C,16*N+C+2783241] := by
+  let N := 4^(j+365)
+  let C := 76250534*4^352
+  let bill := 16*4^(j+13)-76250534
+  let V := (cS.take (j+15))++(dTwoFloorDepositSweep bill Y).drop 2
+  have P13 : 76250534≤16*4^(j+13) :=
+    Nat.le_trans (by decide : 76250534≤16*4^13)
+      (Nat.mul_le_mul_left 16 (Nat.pow_le_pow_right (by decide : 0<(4:Nat)) (by omega)))
+  have P : 16*N=16*4^(j+13)*4^352 := by
+    dsimp only [N]
+    rw [show j+365=(j+13)+352 by omega,Nat.pow_add,←Nat.mul_assoc]
+  have E : bill*4^Y.length=16*N-C := by
+    rw [LY,P]
+    dsimp only [bill,C]
+    rw [Nat.sub_mul]
+  have CC : C≤16*N := by
+    rw [P]
+    exact Nat.mul_le_mul_right _ P13
+  have P' : clockSweep (bill*4^Y.length) [48*N+2783241,64*N+1]
+      =[32*N+C+2783241,128*N+1-4*C] := by
+    rw [E]
+    simp only [clockSweep,List.cons.injEq,and_true]
+    constructor <;> omega
+  have Q : ∀ (k : Nat) (A : List Nat), (dTwoFloorDepositSweep k A).length=A.length := by
+    intro k A
+    induction A generalizing k with
+    | nil => rfl
+    | cons a A ih => simp [dTwoFloorDepositSweep,ih]
+  have AA : cS.drop (j+15)=
+      (dTwoFloorDepositSweep bill Y).drop 2++[32*N+C+2783241,128*N+1-4*C] := by
+    change cS.drop (j+15)=(clockSweep bill (Y++[48*N+2783241,64*N+1])).drop 2 at Ancestor
+    rw [dTwoFloorSweepPrefix _ _ _ (by simp),P',List.drop_append_of_le_length (by rw [Q,LY]; decide)] at Ancestor
+    exact Ancestor
+  have L : cS.length=j+367 := by
+    have H := congrArg List.length AA
+    simp only [List.length_drop,List.length_append,List.length_cons,List.length_nil,Q,LY] at H
+    omega
+  have Form : cS=V++[32*N+C+2783241,128*N+1-4*C] := by
+    calc
+      _ = cS.take (j+15)++cS.drop (j+15) := (List.take_append_drop _ _).symm
+      _ = _ := by rw [AA]; simp only [V,List.append_assoc]
+  have VLen : V.length=j+365 := by
+    have S := congrArg List.length Form
+    simp only [List.length_append,List.length_cons,List.length_nil,L] at S
+    omega
+  have NV : V≠[] := by intro Z; simp [Z] at VLen
+  have CE : C%2=0 := by dsimp only [C]
+  have Out := h452FirstPeelLayoutTakeThree u (128*N+1-4*C) (32*N+C+2783241) V NV
+    (by omega) (by omega)
+  change (h452FirstPeelLayout u cS).take 3 = _
+  rw [Form,Out,VLen]
+  change [256*N+1,((128*N+1-4*C)-2)-(64*N-2),32*N+C+2783241-16*N]=_
+  simp only [List.cons.injEq,and_true]
+  have N0 : 1≤N := Nat.one_le_pow _ _ (by decide)
+  constructor <;> omega
+
+#print axioms h452FirstPeelHeadFromResetTail
+end
+section
+/-- The remaining leading normalization coefficients depend only on
+these four further inherited rails. The rest of the tape stays
+opaque while the first seven coordinates are identified exactly. -/
+theorem h452FirstPeelLayoutTakeSeven (u x y z r s t : Nat) (V : List Nat)
+    (HY : y%2=1 ∧ 3≤y) (HZ : z%2=1 ∧ 3≤z)
+    (HR : r%2=1 ∧ 3≤r) (HS : s%2=1 ∧ 3≤s) (HT : t%2=1 ∧ 3≤t) :
+    let N := 4^V.length
+    (h452FirstPeelLayout u (V++[t,s,r,z,y,x])).take 7 =
+      [65536*N+1,(x-2)-(16384*N-2),y-4096*N,z-1024*N,
+        r-256*N,s-64*N,t-16*N] := by
+  let U := (V.reverse.map (fun v => (v-3)/2))++[u-1]
+  have L : U.length=V.length+1 := by simp [U]
+  have E : (V++[t,s,r,z,y,x]).reverse=x::y::z::r::s::t::V.reverse := by simp
+  rw [h452FirstPeelLayout,E]
+  simp only [List.map_cons,List.cons_append,List.length_cons]
+  change ((256*4^(U.length+3)+1)::((x-2)-(64*4^(U.length+3)-2))::
+      sealedDebit (((y-3)/2)::((z-3)/2)::((r-3)/2)::((s-3)/2)::((t-3)/2)::U)).take 7 = _
+  have K : U≠[] := by simp [U]
+  obtain ⟨a,A,EU⟩ := List.exists_cons_of_ne_nil K
+  rw [EU] at L
+  simp only [List.length_cons,Nat.add_right_cancel_iff] at L
+  rw [EU]
+  simp only [sealedDebit,List.take_succ_cons,List.take_zero,List.length_cons,List.cons.injEq,and_true]
+  simp only [L,Nat.pow_succ]
+  repeat' apply And.intro
+  all_goals omega
+#print axioms h452FirstPeelLayoutTakeSeven
+end
+section
+/-- Full seven-coordinate entrance vector in the units of the
+oldest inherited reset-seven suffix. -/
+theorem h452FirstPeelSevenArithmetic (n c u : Nat) (V : List Nat)
+    (N : 881249≤n) (C : c≤64*n) (Even : c%2=0) (NV : 4^V.length=4*n) :
+    let S := clockSweep (64*n-c)
+      [192*n-25,8960*n-317,27648*n-34801,241664*n-881249,
+       49152*n+2783241,65536*n+1]
+    (h452FirstPeelLayout u (V++S)).take 7 =
+      [262144*n+1,65536*n+1-1024*c,16384*n+256*c+2783241,
+       233472*n+64*c-881249,25600*n+16*c-34801,8448*n+4*c-317,64*n+c-25] := by
+  have E : clockSweep (64*n-c)
+      [192*n-25,8960*n-317,27648*n-34801,241664*n-881249,
+       49152*n+2783241,65536*n+1] =
+      [128*n+c-25,8704*n+4*c-317,26624*n+16*c-34801,
+       237568*n+64*c-881249,32768*n+256*c+2783241,131072*n+1-1024*c] := by
+    simp only [clockSweep,List.cons.injEq,and_true]
+    omega
+  dsimp only
+  rw [E,h452FirstPeelLayoutTakeSeven,NV]
+  · simp only [List.cons.injEq,and_true]
+    omega
+  all_goals constructor <;> omega
+#print axioms h452FirstPeelSevenArithmetic
+end
+section
+set_option exponentiation.threshold 4096
+set_option maxRecDepth 8192
+set_option maxHeartbeats 1500000
+/-- Use the four inherited reset rails together with the old terminal
+pair to identify all seven controlling words, despite an arbitrary
+remaining packet at the cut. -/
+theorem h452FirstPeelFullHeadFromResetTail (j u : Nat) (Y0 cS : List Nat)
+    (LY : Y0.length=348)
+    (Ancestor :
+      let n := 4^(j+360)
+      let Y := Y0++[192*n-25,8960*n-317,27648*n-34801,241664*n-881249]
+      cS.drop (j+15)=(clockSweep (16*4^(j+13)-76250534)
+        (Y++[48*4^(j+365)+2783241,64*4^(j+365)+1])).drop 2) :
+    let n := 4^(j+360)
+    let c := 76250534*4^348
+    (h452FirstPeelLayout u cS).take 7 =
+      [262144*n+1,65536*n+1-1024*c,16384*n+256*c+2783241,
+       233472*n+64*c-881249,25600*n+16*c-34801,8448*n+4*c-317,64*n+c-25] := by
+  let n := 4^(j+360)
+  let c := 76250534*4^348
+  let b := 16*4^(j+13)-76250534
+  let Old := [192*n-25,8960*n-317,27648*n-34801,241664*n-881249,
+       49152*n+2783241,65536*n+1]
+  let V := (cS.take (j+15))++(dTwoFloorDepositSweep b Y0).drop 2
+  have P : 4^(j+365)=1024*n := by
+    dsimp only [n]
+    rw [show j+365=(j+360)+5 by omega,Nat.pow_add,show (4:Nat)^5=1024 by decide,Nat.mul_comm]
+  have EE : b*4^Y0.length=64*n-c := by
+    rw [LY]
+    dsimp only [n,c,b]
+    rw [Nat.sub_mul,Nat.mul_assoc 16,←Nat.pow_add,
+      show j+13+348=(j+360)+1 by omega,Nat.pow_succ,
+      show ∀ a : Nat, 16*(a*4)=64*a by intro a; omega]
+  change cS.drop (j+15)=(clockSweep b
+      ((Y0++[192*n-25,8960*n-317,27648*n-34801,241664*n-881249])++
+        [48*4^(j+365)+2783241,64*4^(j+365)+1])).drop 2 at Ancestor
+  have A : (Y0++[192*n-25,8960*n-317,27648*n-34801,241664*n-881249])++
+        [48*4^(j+365)+2783241,64*4^(j+365)+1]=Y0++Old := by
+    have P48 : 48*4^(j+365)=49152*n := by rw [P,←Nat.mul_assoc]
+    have P64 : 64*4^(j+365)=65536*n := by rw [P,←Nat.mul_assoc]
+    simp only [P48,P64,List.append_assoc,List.cons_append,List.nil_append,Old]
+  have Q : ∀ (k : Nat) (A : List Nat), (dTwoFloorDepositSweep k A).length=A.length := by
+    intro k A
+    induction A generalizing k with
+    | nil => rfl
+    | cons a A ih => simp [dTwoFloorDepositSweep,ih]
+  rw [A,dTwoFloorSweepPrefix _ _ _ (by simp [Old]),EE,
+    List.drop_append_of_le_length (by rw [Q,LY]; decide)] at Ancestor
+  have L : cS.length=j+367 := by
+    have H := congrArg List.length Ancestor
+    simp only [List.length_drop,List.length_append,clockSweep_length,Old,List.length_cons,
+      List.length_nil,Q,LY] at H
+    omega
+  have Form : cS=V++clockSweep (64*n-c) Old := by
+    calc
+      _ = cS.take (j+15)++cS.drop (j+15) := (List.take_append_drop _ _).symm
+      _ = _ := by rw [Ancestor]; simp only [V,List.append_assoc]
+  have LL : V.length=j+361 := by
+    have S := congrArg List.length Form
+    simp only [List.length_append,clockSweep_length,Old,List.length_cons,List.length_nil,L] at S
+    omega
+  have NV : 4^V.length=4*n := by simpa only [LL,Nat.pow_succ,n] using Nat.mul_comm (4^(j+360)) 4
+  have NN : 881249≤n := Nat.le_trans (by decide : 881249≤(4:Nat)^10)
+    (Nat.pow_le_pow_right (by decide : 0<(4:Nat)) (by omega))
+  have CC : c≤64*n := by
+    dsimp only [n,c]
+    rw [show j+360=(j+12)+348 by omega,Nat.pow_add,←Nat.mul_assoc]
+    apply Nat.mul_le_mul_right _
+    exact Nat.le_trans (by decide : 76250534≤64*4^12)
+      (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide : 0<(4:Nat)) (by omega)))
+  have Even : c%2=0 := by dsimp only [c]
+  change (h452FirstPeelLayout u cS).take 7 = _
+  rw [Form]
+  exact h452FirstPeelSevenArithmetic n c u V NN CC Even NV
+#print axioms h452FirstPeelFullHeadFromResetTail
+end
+section
+set_option maxRecDepth 8192
+/-- Expose the calibrated suffix of the actual first-cut older
+packet, even though its marked cut changes the inner position. -/
+theorem h452FirstCutOlderDepositSuffix (j p q a b c d mark : Nat)
+    (U P Q : List Nat) (LU : U.length=j+361) (LP : P.length=j+12)
+    (Real : (peelDonors p q (a::b::c::d::U)).reverse=P++mark::Q)
+    (PP : 2*p+3=61440*4^U.length-881249)
+    (PQ : 2*q+3=7168*4^U.length-34801)
+    (PA : 2*a+3=2304*4^U.length-317)
+    (PB : 2*b+3=64*4^U.length-25) :
+    let n := 4^(j+360)
+    ∃ B, B.length=348 ∧
+      debitPrefix (6+4*peelCharge 14 P.length) Q=
+        B++[192*n-25,8960*n-317,27648*n-34801,241664*n-881249] := by
+  let n := 4^(j+360)
+  let X := debitPrefix 14 P
+  let w := mark-peelCharge 14 P.length
+  let Y := debitPrefix (6+4*peelCharge 14 P.length) Q
+  let S := [192*n-25,8960*n-317,27648*n-34801,241664*n-881249]
+  obtain ⟨V,V0⟩ := h452FirstCutInheritsFour p q a b c d U PP PQ PA PB
+  have E : 4^U.length=4*n := by
+    calc
+      _ = 4^((j+360)+1) := congrArg (fun m : Nat => 4^m) LU
+      _ = _ := by rw [Nat.pow_succ]; exact Nat.mul_comm n 4
+  rw [E,show ∀ x : Nat, 48*(4*x)=192*x by intro x; omega,
+    show ∀ x : Nat, 2240*(4*x)=8960*x by intro x; omega,
+    show ∀ x : Nat, 6912*(4*x)=27648*x by intro x; omega,
+    show ∀ x : Nat, 60416*(4*x)=241664*x by intro x; omega] at V0
+  have R : debitPrefix 14 (peelDonors p q (a::b::c::d::U)).reverse=(X++[w])++Y := by
+    rw [Real,dTwoLaterDebitPrefixAppend,List.append_assoc]
+    rfl
+  have DLen : (debitPrefix 14 (peelDonors p q (a::b::c::d::U)).reverse).length=j+365 := by
+    rw [dTwoLaterDebitPrefixLength,List.length_reverse,peelDonors_length]
+    simp only [List.length_cons,LU]
+  have XLen : (X++[w]).length=j+13 := by
+    simp only [X,dTwoLaterDebitPrefixLength,List.length_append,List.length_cons,List.length_nil,LP]
+  have VLen : V.length=j+361 := by
+    rw [V0] at DLen
+    simp only [List.length_append,List.length_cons,List.length_nil] at DLen
+    omega
+  have Suf : Y=V.drop (X++[w]).length++S :=
+    h452TailSharesSuffix (X++[w]) Y V S (R.symm.trans V0) (by omega)
+  refine ⟨V.drop (X++[w]).length,?_ ,Suf⟩
+  rw [List.length_drop,VLen,XLen]
+  omega
+#print axioms h452FirstCutOlderDepositSuffix
+end
+section
+set_option exponentiation.threshold 4096
+set_option maxHeartbeats 3000000
+set_option maxRecDepth 8192
+/-- Reset seven through the first peel under bounds on its two raw
+deposited packets. The old terminal rail supplies the pivot exactly,
+rather than requiring another independent entrance guard. -/
+theorem bH452LaterBuriedResetSevenThroughFirstPeelExact {n : Nat}
+    (j m a p q f u : Nat) (U P Q : List Nat)
+    (W : 3*m+76250530=136*4^(j+14)) (LU : U.length=j+365) (LP : P.length=j+12)
+    (Real : (peelDonors p q U).reverse=P++(m-44*4^(j+14)-3)::Q)
+    (PRaw : dTwoFloorDepositBudget 128 P)
+    (QRaw : dTwoFloorDepositBudget (48*4^(j+13)) Q)
+    (A0 : 2*a+3=64*4^U.length+2783241)
+    (End : peelEnd p q U=(f,u+1)) (F : 15≤f) (UP : 2≤u)
+    (H : MacroAt n ⟨.mBR,(.W,2*a+3)::(.Z,1)::(.W,2*p+3)::(.Z,1)::(.W,2*q+3)::
+         peelLeft [(.Z,1),(.W,1),(.O,1)] U,[(.O,0)]⟩) :
+    let Y := debitPrefix (6+4*peelCharge 14 P.length) Q
+    ∃ (t : Nat) (cS : List Nat), n≤t ∧
+      cS.drop (j+15)=(clockSweep (16*4^(j+13)-76250534)
+        (Y++[48*4^(j+365)+2783241,64*4^(j+365)+1])).drop 2 ∧
+      (h452FirstPeelLayout u cS).take 3 =
+        [256*4^(j+365)+1,64*4^(j+365)+1-4*(76250534*4^352),
+          16*4^(j+365)+76250534*4^352+2783241] ∧
+      (∀ w∈h452FirstPeelLayout u cS, w%2=1) ∧
+      MacroAt t ⟨.mBR,passWidthStack (h452FirstPeelLayout u cS) [(.W,1),(.O,1)],[(.O,0)]⟩ := by
+  let X := debitPrefix 14 P
+  let Y := debitPrefix (6+4*peelCharge 14 P.length) Q
+  let w := (m-44*4^(j+14)-3)-peelCharge 14 P.length
+  let A := ((2*f+1)-2)::X
+  let R := Y++clockSweep (16*4^U.length-2) [2*a+1,9]
+  let bill := 32*4^(j+13)-76250534
+  obtain ⟨BP,BQ⟩ := h452FirstPeelGuardFromRaw j P Q LP PRaw QRaw
+  have SC : 64*4^P.length≤bill := by
+    have N0 : 1191415≤(4:Nat)^(j+12) :=
+      Nat.le_trans (by decide : 1191415≤(4:Nat)^12)
+        (Nat.pow_le_pow_right (by decide : 0<(4:Nat)) (by omega))
+    have E : (4:Nat)^(j+13)=4^(j+12)*4 := by
+      exact Nat.pow_succ 4 (j+12)
+    change 64*4^P.length≤32*4^(j+13)-76250534
+    rw [LP,E]
+    exact (by omega : 64*4^(j+12)≤32*(4^(j+12)*4)-76250534)
+  have Bv : ClockBudget (peelCharge 30 U.length) [2*a+1,9] := by
+    rw [peelCharge_formula]
+    change (2*a+1)%2=1 ∧ (30+2)*4^U.length-2+1≤2*a+1 ∧ 9%2=1
+    omega
+  have FI := bH452LaterBuriedResetSevenToFirstCut j m a p q f u U P Q W LU LP Real
+    (dTwoFloorDepositBudgetMono (by decide : 48≤112) _ BP)
+    (dTwoFloorDepositBudgetMono SC Y BQ) Bv End (by omega) H
+  change A.length=j+13 ∧ R.length=354 ∧ 3*(w+1)+76250530=4^(j+14) ∧
+    ClockBudget 4 (A++(4*4^A.length+1)::R) ∧ dTwoFloorDepositBudget 12 A ∧
+    MacroAt (n+(1152*arcPow U+40-U.length))
+      ⟨.mBR,(.O,2)::(.W,2*u+4)::[(.Z,0),(.W,0)],oddRelayFeed (A++w::R)⟩ at FI
+  obtain ⟨LA,LR,Residue,V,_,Cut⟩ := FI
+  have BA : dTwoFloorDepositBudget 28 A := by
+    change ((2*f+1)-2)%2=1 ∧ 29≤(2*f+1)-2 ∧ dTwoFloorDepositBudget 112 X
+    exact ⟨by omega,by omega,BP⟩
+  have LY : Y.length=352 := by
+    have H := congrArg List.length Real
+    simp only [List.length_reverse,peelDonors_length,List.length_append,List.length_cons,LU,LP] at H
+    exact (dTwoLaterDebitPrefixLength _ _).trans (by omega)
+  have RV : R=Y++[48*4^(j+365)+2783241,64*4^(j+365)+1] := by
+    dsimp only [R]
+    rw [h452FirstCutLastInherited _ _ A0,LU]
+  obtain ⟨RB,PV⟩ := h452FirstPeelRightTailBudget j bill Y LY (by dsimp only [bill]; omega) BQ
+  rw [←RV] at RB PV
+  have CB := h452FirstPeelExactBill j w Residue
+  have B : bill=4*(w-1)+(70156090+dTwoShortWithResidual 26 j*4^13) := by
+    dsimp only [bill]
+    omega
+  rw [B] at RB
+  obtain ⟨t,L,Time,Anc,Odd,At⟩ := bH452LaterBuriedCutThroughFirstPeel j u w A R LA (by omega)
+    Residue V BA RB UP PV Cut
+  have T := dTwoFloorVirtualReserveSlack j w Residue
+  have E : 4*(w-1)+(70156090+dTwoShortWithResidual 10 j*4^13)=16*4^(j+13)-76250534 := by omega
+  rw [E,RV] at Anc
+  exact ⟨t,L,by omega,Anc,h452FirstPeelHeadFromResetTail j u Y L LY Anc,Odd,At⟩
+
+#print axioms bH452LaterBuriedResetSevenThroughFirstPeelExact
+end
+section
+theorem h452FirstPeelLayoutLength (u : Nat) (R : List Nat) (N : 3≤R.length) :
+    (h452FirstPeelLayout u R).length=R.length+2 := by
+  have K : 3≤R.reverse.length := by simpa only [List.length_reverse] using N
+  cases E : R.reverse with
+  | nil => simp [E] at K
+  | cons x S =>
+    cases S with
+    | nil => simp [E] at K
+    | cons y S =>
+      cases S with
+      | nil => simp [E] at K
+      | cons z S =>
+        have Q := congrArg List.length E
+        simp only [List.length_reverse,List.length_cons] at Q
+        rw [h452FirstPeelLayout,E]
+        have LL : ∀ A : List Nat, (sealedDebit A).length=A.length := by
+          intro A
+          induction A with
+          | nil => rfl
+          | cons x A ih =>
+            cases A with
+            | nil => rfl
+            | cons y T => simp only [sealedDebit,List.length_cons,ih]
+        simp only [List.length_cons,LL,List.length_append,List.length_map,List.length_nil]
+        omega
+#print axioms h452FirstPeelLayoutLength
+end
+section
+set_option exponentiation.threshold 4096
+set_option maxHeartbeats 3000000
+/-- With the four ancient reset widths calibrated, the sharp first
+peel preserves every coordinate needed at the next entry. -/
+theorem bH452LaterBuriedResetSevenThroughFirstPeelFullHead {n : Nat}
+    (j m a p q f u b0 b1 b2 b3 : Nat) (U P Q : List Nat)
+    (W : 3*m+76250530=136*4^(j+14)) (LU : U.length=j+361) (LP : P.length=j+12)
+    (Real : (peelDonors p q (b0::b1::b2::b3::U)).reverse=P++(m-44*4^(j+14)-3)::Q)
+    (PRaw : dTwoFloorDepositBudget 128 P)
+    (QRaw : dTwoFloorDepositBudget (48*4^(j+13)) Q)
+    (A0 : 2*a+3=64*4^(b0::b1::b2::b3::U).length+2783241)
+    (P0 : 2*p+3=61440*4^U.length-881249)
+    (Q0 : 2*q+3=7168*4^U.length-34801)
+    (B0 : 2*b0+3=2304*4^U.length-317)
+    (B1 : 2*b1+3=64*4^U.length-25)
+    (End : peelEnd p q (b0::b1::b2::b3::U)=(f,u+1)) (F : 15≤f) (UP : 2≤u)
+    (H : MacroAt n ⟨.mBR,(.W,2*a+3)::(.Z,1)::(.W,2*p+3)::(.Z,1)::(.W,2*q+3)::
+         peelLeft [(.Z,1),(.W,1),(.O,1)] (b0::b1::b2::b3::U),[(.O,0)]⟩) :
+    let N := 4^(j+360)
+    let C := 76250534*4^348
+    let Head := [262144*N+1,65536*N+1-1024*C,16384*N+256*C+2783241,
+                 233472*N+64*C-881249,25600*N+16*C-34801,8448*N+4*C-317,64*N+C-25]
+    ∃ (t : Nat) (V : List Nat), n≤t ∧ V.length=j+362 ∧
+      MacroAt t ⟨.mBR,passWidthStack (Head++V.map (fun d => 2*d+1))
+        [(.W,1),(.O,1)],[(.O,0)]⟩ := by
+  let U' := b0::b1::b2::b3::U
+  have LU' : U'.length=j+365 := by simp only [U',List.length_cons,LU]
+  obtain ⟨t,cS,Pos,Anc,_,Odd,At⟩ := bH452LaterBuriedResetSevenThroughFirstPeelExact
+    j m a p q f u U' P Q W LU' LP Real PRaw QRaw A0 End F UP H
+  obtain ⟨B,LB,YS⟩ := h452FirstCutOlderDepositSuffix j p q b0 b1 b2 b3
+    (m-44*4^(j+14)-3) U P Q LU LP Real P0 Q0 B0 B1
+  rw [YS] at Anc
+  have Head := h452FirstPeelFullHeadFromResetTail j u B cS LB Anc
+  have Len : cS.length=j+367 := by
+    have H := congrArg List.length Anc
+    simp only [List.length_drop,clockSweep_length,List.length_append,LB,List.length_cons,List.length_nil] at H
+    omega
+  have LayoutLen : (h452FirstPeelLayout u cS).length=j+369 := by
+    rw [h452FirstPeelLayoutLength u cS (by omega),Len]
+  let Rest := (h452FirstPeelLayout u cS).drop 7
+  have O : ∀ w∈Rest, w%2=1 := by
+    intro w M
+    exact Odd w (List.mem_of_mem_drop M)
+  obtain ⟨V,VLen,VE⟩ := h452OddWidthsAreDoublings Rest O
+  have LL : V.length=j+362 := by
+    rw [VLen]
+    dsimp only [Rest]
+    rw [List.length_drop,LayoutLen]
+    omega
+  refine ⟨t,V,Pos,LL,?_⟩
+  have TA := List.take_append_drop 7 (h452FirstPeelLayout u cS)
+  rw [Head,show (h452FirstPeelLayout u cS).drop 7=V.map (fun d => 2*d+1) from VE] at TA
+  rw [TA]
+  exact At
+#print axioms bH452LaterBuriedResetSevenThroughFirstPeelFullHead
+end

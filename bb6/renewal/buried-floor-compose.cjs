@@ -206,8 +206,10 @@ theorem bBuriedFloorSharpThroughFirstPeel {n : Nat} (${args} : Nat)
     (U : 2≤(w41::ps).getLast?.getD 0)
     (Pivot : 16*4^(R.length+ps.length+14)+1≤R.getLast?.getD 0)
     (H : MacroAt n ${pre}) :
-    ∃ (t : Nat) (W : List Nat), n≤t ∧
-      MacroAt t ⟨.mBR,passWidthStack W [(.W,1),(.O,1)],[(.O,0)]⟩ := by
+    ∃ (t : Nat) (cS : List Nat), n≤t ∧
+      cS.drop (ps.length+15)=clockSweep (1122497440+dTwoShortWithResidual 10 ps.length*4^15) R ∧
+      (∀ w∈h452FirstPeelLayout ((w41::ps).getLast?.getD 0) cS, w%2=1) ∧
+      MacroAt t ⟨.mBR,passWidthStack (h452FirstPeelLayout ((w41::ps).getLast?.getD 0) cS) [(.W,1),(.O,1)],[(.O,0)]⟩ := by
   let P : List Nat := ${ns(p)}
   let Q := P++clockSweep 1122497440 R
   let G := dTwoShortWithResidual 26 ps.length
@@ -249,7 +251,13 @@ theorem bBuriedFloorSharpThroughFirstPeel {n : Nat} (${args} : Nat)
     rw [←Z] at U
     exact U
   have Res := bH452TerminalThroughFirstPeel f.1 c x y z S T B16 Rev XP U' At
-  exact ⟨_,_,by omega,Res⟩
+  have E' : (w41::ps).getLast?.getD 0=f.1 := by
+    have Z := dTwoFloorShortRetainsAnchor w41 ps Q
+    change some f.1=(w41::ps).getLast? at Z
+    exact congrArg (fun o : Option Nat => o.getD 0) Z.symm
+  obtain ⟨At',Odd⟩ := Res
+  rw [←E'] at At' Odd
+  exact ⟨_,c::S,by omega,Tail,Odd,At'⟩
 
 #print axioms bBuriedFloorSharpThroughFirstPeel`);
 
