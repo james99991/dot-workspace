@@ -1,0 +1,121 @@
+// Emit eighteen kernel-checked steps and their linked theorem.
+// The snapshot supplies only token kinds and odd/even shape; no observed widths
+// are trusted by the Lean proof. Parameters stand for arbitrary larger widths.
+"use strict";
+const A=require("assert/strict"),fs=require("fs");
+const code=fs.readFileSync(process.argv[2],"utf8");
+const fixture=JSON.parse(fs.readFileSync(process.argv[3],"utf8")).s.l;
+const schedule=[[0,1,7,0],[0,1,18,1],[1,1,7,2],[1,1,18,3],[2,1,18,4],
+ [3,0,18,5],[4,1,18,6],[5,0,7,7],[5,1,18,6],[6,0,7,7],
+ [6,1,18,6],[7,0,7,2],[7,1,29,8],[9,0,7,9],[9,1,18,4],
+ [10,0,18,4],[11,0,29,10],[13,1,18,4]];
+const C=2**30, num=(q)=>({b:q}), sym=(i,b)=>({i,b});
+const toks=(s)=>Array.from(s.matchAll(/\(\.([OWZ]),([^()]*)\)/g),m=>[m[1],m[2]]);
+const vcode=(a)=>a.i===undefined?String(a.b):`2*${a.i}+${a.b}`;
+const ft=(a)=>"("+vcode(a)+")";
+const st=(ls,t)=>ls.map(([c,x])=>`(.${c},${vcode(x)})`).concat(t).join("::");
+const ns=(p)=>"["+p.map(vcode).join(",")+"]";
+const K=(row)=>row[1]?4:2;
+function parts(x){const m=x.match(/^2\*a(\d+)\+(\d+)$/);return m?[Number(m[1]),Number(m[2])]:[null,Number(x)];}
+function constrain(param,str,x){let [i,k]=parts(str);if(i===null){A.equal(x.i,undefined);A.equal(x.b,k);return;}A.equal(x.i!==undefined,true);A(x.b>=k&&((x.b-k)%2===0));const a={i:x.i,b:(x.b-k)/2};if(isset(param[i]))A.deepEqual(a,param[i]);param[i]=a;}
+const isset=x=>x!==undefined;
+function impose(x,par){const [i,k]=parts(x);if(i===null)return num(k);return sym(par[i].i,2*par[i].b+k);}
+function sub(a,b){A(a.b>=b);return {...a,b:a.b-b};}
+function add(a,b){return {...a,b:a.b+b};}
+const param=(a)=>`(${a.i}+${a.b})`;
+const layout=(l,p,d)=>`⟨.mBR,${st(l,"T")},oddRelayFeed (${ns(p)}++clockSweep ${d} R)⟩`;
+const ini=fixture.slice(0,42).map(([k,v],i)=>{v=BigInt(v);return [k,v<16n?num(Number(v)-1):sym("w"+i,C+Number((v-1n)%2n))];});
+const bound=new Map(ini.filter(([,a])=>isset(a.i)).map(([,a])=>[a.i,a.b]));
+const p0=[sym("p",C+1)];
+const all=[];
+const lim=18;let l=ini,p=p0,d=0;
+for(let j=0;j<lim;j++){
+ let [age,tall,hops,link]=schedule[j],q=K(schedule[j]);A.equal(p.length,age+1);
+ const d2=d+q*4**(age+1), move=tall?2:4;
+ const corel=[["O",num(1)],["W",add(l[move-1][1],tall?-1:1)],...l.slice(move)];
+ A.equal(l[0][1].b,2);A.equal(l[1][0],"W");
+ if(!tall)A.deepEqual(l.slice(0,3).map(([t,o])=>[t,o.b]),[["O",2],["W",0],["Z",0]]);
+ const out=p.map((v,k)=>sub(v,q*4**k));
+ const at=code.indexOf(`theorem bBuriedFloorLink${link} `);
+ const lines=code.slice(at).split("\n");
+ const split=s=>s.split("⟨.mBR,")[1].split("::T,");
+ const [L1,R1]=split(lines[2]),[L2,R2]=split(lines[3]);
+ A(L1&&R1&&L2&&R2);
+ const need=toks(L1), par=[];
+ need.forEach(([tag,str],i)=>{const [k,v]=corel[i];A.equal(k,tag);constrain(par,str,v);});
+ const rIn=toks(R1);A.equal(rIn.length,2);constrain(par,rIn[0][1],add(out[0],1));
+ const kept=corel.slice(need.length);
+ const newL=toks(L2).map(([k,v])=>[k,impose(v,par)]).concat(kept);
+ const newP=toks(R2).filter(([k])=>k==="W").map(([,v])=>impose(v,par)).concat(out.slice(1));
+ A.deepEqual(newP.at(-1),sub(p0[0],d2/4));
+ all.push({l,p,d,d2,newL,newP,out,age,tall,hops,link,par,kept,corel});
+ l=newL;p=newP;d=d2;
+}
+
+
+function printChunk(start,lim) {
+const t=(i)=>i===start?"n":"t"+i;
+const oldR=(d)=>`clockSweep ${d} R`;
+const budget=`ClockBudget ${4*280624360} R`;
+console.log(`theorem bBuriedFloorPart${start} {n : Nat} (${[...bound.keys(),"p"].join(" ")} : Nat)
+    (T : List (TokL × Nat)) (R : List Nat) (N : R≠[]) (B : ${budget})
+    (H${start} : MacroAt n ${layout(all[start].l,all[start].p,all[start].d)}) :
+    MacroAt (${all.slice(start).reduce((res,x)=>res+"+"+(x.tall?"coreCount":"shortCount")+" (R.length+"+x.age+")+"+x.hops,"n")})
+      ${layout(l,p,d)} := by`);
+console.log(`  have nz (m : Nat) : clockSweep m R ≠ [] := by
+    intro E
+    have H := clockSweep_length m R
+    rw [E] at H
+    exact N (List.length_eq_zero_iff.mp H.symm)
+  have ZR : clockSweep 0 R = R := leafClockSweepZero R`);
+for(let j=start;j<all.length;j++){
+ const {l,p,d,d2,newL,newP,out,age,tall,hops,link,par,kept}=all[j];
+ const q=tall?4:2,c=tall?"coreCount":"shortCount",op=tall?"Tall":"Short";
+ const N1=ns(p), N2=ns(out);
+ console.log(`  let t${j+1} := ${t(j)}+${c} (R.length+${age})+${hops}
+  have HB${j} : ClockBudget ${q} (${N1}++${oldR(d)}) := by
+    apply (dTwoFloorCoreBudgetPullback ${d} ${q} ${N1} R N (by decide)).2
+    exact ⟨by simp only [dTwoFloorDepositBudget,and_true]; repeat' apply And.intro <;> omega,
+      clockBudgetMono (by first | decide | (simp only [List.length_cons,List.length_nil] <;> decide)) _ B⟩
+  have E${j} : clockSweep ${q} (${N1}++${oldR(d)}) = ${N2}++${oldR(d2)} := by
+    rw [dTwoFloorSweepPrefix _ _ _ (nz ${d}),clockSweep_add]
+    have DE : dTwoFloorDepositSweep ${q} ${N1} = ${N2} := by
+      simp only [dTwoFloorDepositSweep]
+      rw [${p.map((v,k)=>`show ${vcode(v)} - ${q*4**k} = ${vcode(out[k])} by omega`).join(",")}]
+    rw [DE,show ${d}+${q}*4^${N1}.length=${d2} by first | decide | (simp only [List.length_cons,List.length_nil] <;> decide)]
+  have C${j}_raw := bBuriedFloor${op}Core ${ft(tall?sub(l[1][1],2):l[3][1])}
+      ${ft(p[0])} (${ns(p.slice(1))}++${oldR(d)})
+      (${st(l.slice(tall?2:4),"T")}) (by simpa only [List.cons_append,List.nil_append] using HB${j})
+      (by simpa [List.cons_append,List.nil_append,Nat.add_assoc] using H${j})
+  have C${j} : MacroAt (${t(j)}+${c} ((${ns(p.slice(1))}++${oldR(d)}).length))
+      ⟨.mBR,${st(all[j].corel,"T")},dTwoBuriedCoreOutput (clockSweep ${q} (${N1}++${oldR(d)}))⟩ := by simpa [List.cons_append,List.nil_append,Nat.add_assoc] using C${j}_raw
+  have Len${j} : (${ns(p.slice(1))}++${oldR(d)}).length = (R : List Nat).length+${age} := by
+    simp only [List.length_append,clockSweep_length,List.length_cons,List.length_nil]
+    omega
+  rw [Len${j},E${j}] at C${j}`);
+ const act= (Q,sub)=>`    have J := bBuriedFloorLink${link} ${par.map(param).join(" ")}
+      (${st(kept,"T")}) ${Q} (by
+        simpa [${sub}dTwoBuriedCoreOutput,corePack,List.cons_append,List.nil_append,Nat.mul_add,Nat.add_assoc] using C${j})
+    simpa [t${j+1},${sub}oddRelayFeed,corePack,List.cons_append,List.nil_append,Nat.mul_add,Nat.add_assoc] using J`;
+ console.log(`  have H${j+1} : MacroAt t${j+1} ${layout(newL,newP,d2)} := by`);
+ if(p.length===1){
+   console.log(`    cases E' : ${oldR(d2)} with
+    | nil => exact (nz ${d2} E').elim
+    | cons h U =>`);
+   console.log(act("((.W,h)::corePack U)","E',").split("\n").map(x=>"  "+x).join("\n"));
+ }else console.log(act(`((.W,${vcode(out[1])})::corePack (${ns(out.slice(2))}++${oldR(d2)}))`,""));
+}
+console.log(`  exact H${lim}
+#print axioms bBuriedFloorPart${start}`);
+
+}
+for(let i=0;i<18;i++) printChunk(i,i+1);
+
+const args=[...bound.keys(),"p"].join(" ");
+const elapsed=all.reduce((res,x)=>res+"+"+(x.tall?"coreCount":"shortCount")+" (R.length+"+x.age+")+"+x.hops,"n");
+console.log(`theorem bBuriedFloorThroughShort {n : Nat} (${args} : Nat)
+    (T : List (TokL × Nat)) (R : List Nat) (N : R≠[]) (B : ClockBudget 1122497440 R)
+    (H0 : MacroAt n ${layout(ini,p0,0)}) :
+    MacroAt (${elapsed}) ${layout(l,p,d)} := by`);
+for(let j=0;j<18;j++)console.log(`  have H${j+1} := bBuriedFloorPart${j} ${args} T R N B H${j}`);
+console.log("  exact H18\n#print axioms bBuriedFloorThroughShort");

@@ -85,3 +85,21 @@ deposit, with no restriction to a particular power of two. This theorem and a
 uniform interface to both paid cores passed the local Lean kernel. Joining
 the other sixteen verified pieces to the corresponding paid cores is the
 remaining step in this fixed-floor proof.
+
+## Complete fixed-floor transition under a uniform guard
+
+`bBuriedFloorThroughShort` joins all eighteen exact segments. It exercises
+a strong uniform guard: each of the fifteen participating variable
+stored widths is at least 2^30 (with the specified parity), and the
+nonempty old right tail after its first word has reserve 1,122,497,440.
+It returns the exact left and right tapes at the homogeneous short-chain
+entry, with the exact sum of the core and connector clocks. The left tail
+after token 41 and the old right tail are arbitrary under those premises.
+The two samples generate identical proof source. The local Lean kernel
+checked the root of this conditional theorem with only standard axioms.
+The workflow independently checks all eighteen segments and their join.
+
+This is not yet a recurrence from blank. The next join must derive the
+floor's input shape and guard from the verified residue-nine descent and
+produce the short-chain and terminal guards from its exact output.
+The uniform 2^30 guard is convenient, not a sharp guard.
