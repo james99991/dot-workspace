@@ -95,3 +95,14 @@ D2 packet with widths `[53,2]`, (N=64), at macro boundary
 replays the same start and verifies this exact tape after
 66,921 literal steps. This anchors the first small D2 packet
 but does not by itself link it to the later calendar checkpoint.
+
+The next exact bridge, `dTwoSecondDonorMacroAt`, reaches
+widths `[2049,18570,10976,13168,228,2]`, (N=16384), at
+macro boundary 1,657,062. The certificate generator proposes
+finite checkpoints and jumps; Lean checks each jump with
+the existing tall, short, or F-repeat theorem, and checks
+the intervening literal macro steps by reduction. The macro
+count is certified, not the separate counted-model primitive
+clock. The standalone Lean workflow generates and verifies
+this certificate; the pinned-machine workflow continues to
+check the earlier entry and local theorems.
