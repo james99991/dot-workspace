@@ -19,6 +19,7 @@ on:
       - 'bb6/renewal/buried-floor-postpeel-bootstrap.inc'
       - 'bb6/renewal/buried-floor-postpeel-zero-band.inc'
       - 'bb6/renewal/buried-floor-postpeel-prefix.inc'
+      - 'bb6/renewal/buried-floor-postband-close.inc'
       - 'bb6/renewal/buried-floor-first-peel.inc'
       - 'bb6/renewal/buried-floor-descent-restart.inc'
       - 'bb6/renewal/buried-floor-compose.cjs'
@@ -59,7 +60,7 @@ jobs:
             node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json
             node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json --sharp
             cat bb6/renewal/buried-floor-descent-join.inc bb6/renewal/buried-floor-descent-restart.inc bb6/renewal/buried-floor-descent-peel.inc
-            cat bb6/renewal/buried-floor-marked-literal.inc bb6/renewal/buried-floor-reset-seven.inc bb6/renewal/buried-floor-postpeel.inc bb6/renewal/buried-floor-postpeel-bootstrap.inc bb6/renewal/buried-floor-postpeel-zero-band.inc bb6/renewal/buried-floor-postpeel-prefix.inc
+            cat bb6/renewal/buried-floor-marked-literal.inc bb6/renewal/buried-floor-reset-seven.inc bb6/renewal/buried-floor-postpeel.inc bb6/renewal/buried-floor-postpeel-bootstrap.inc bb6/renewal/buried-floor-postpeel-zero-band.inc bb6/renewal/buried-floor-postpeel-prefix.inc bb6/renewal/buried-floor-postband-close.inc
             echo 'end BB6.H452'
           } > /tmp/h452proof/H452ShallowLeaf.lean
           cd /tmp/h452proof
@@ -119,6 +120,20 @@ jobs:
               'bH452MarkedPrefixReserve',
               'dTwoPostPeelOnlyZeroDigits',
               'bH452PostPeelCutThroughZeroBand',
+              'bH452PostBandPull11',
+              'bH452PostBandTurn7',
+              'bH452PostBandTurnLast',
+              'bH452PostBandPullAll',
+              'bH452PostBandTurnAll',
+              'bH452PostBandPullToTurn',
+              'bH452PostBandEmptyToTall',
+              'bH452PostBandBetweenTalls',
+              'bH452PostBandLastTallToDonor',
+              'bH452PostBandEmptyToDonor',
+              'bH452PostBandPullExitToDonor',
+              'bH452PostBandLastPull',
+              'bH452PostBandLast11ToDonor',
+              'bH452PostBandRotateToDonor',
               'postPeelO2ReserveClosed',
               'dTwoPostPeelO2BudgetOfReserve',
           )

@@ -252,8 +252,7 @@ donor, requiring explicit local sixth-sweep reserve instead of the
 uniform reserve needed for the entire return. The [counted audit](h452-later-reset-seven-audit.cjs)
 checks those guards, both sides of the reset's marked deposit,
 and the exact reset-seven tape and time against the counted
-semantics. The Lean source is being checked against the pinned
-original-machine bridge. Neither result closes exception scheduling
+semantics. [The pinned original-machine bridge passed](https://github.com/james99991/dot-workspace/actions/runs/48083225564). Neither result closes exception scheduling
 for all future donors.
 
 The counted audit matched four inputs at scales 2^784, 2^2298,
@@ -279,3 +278,14 @@ zero band is not too short. Thus the second marked cut, under the
 original reserve-4 premise, reaches the 354-right-rail output of
 the homogeneous transfer. The route from that output back to a
 renewed donor and its all-time recurrence are still separate.
+
+### Final rotations
+
+[CI run 48085112679](https://github.com/james99991/dot-workspace/actions/runs/48085112679)
+verified the joined second-cut theorem through the zero band. The
+[final rotations](renewal/buried-floor-postband-close.inc) prove
+unbounded 11-step pulls and 7-step turns, the distinct end cases, and
+the two one-word tall cores that reach a D2 entrance. These prove the
+finish from its explicit pull input. The mixed-band passage to that
+input, seen in the first 264 counted calls after the homogeneous
+transfer, is not yet linked in Lean. No unconditional verdict follows.
