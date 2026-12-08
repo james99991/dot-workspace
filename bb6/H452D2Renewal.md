@@ -220,3 +220,15 @@ the coordinate is inherited and has paid those exact debits.
 This is a falsifiable limit on repeating the unchanged episode,
 not evidence that the actual machine stops there. An earlier
 branch change or reserve replacement would invalidate the premise.
+
+### The certified extension to the tenth donor
+
+A second local kernel check covers the bridge from the exact
+eighth packet to the ninth and tenth. It takes the eighth
+reachability fact as a premise, with precisely the same packet
+and 309,105,204,257 macro index as the standalone Lean check.
+The tenth donor at scale (2^{26}) is at 5,987,798,184,869
+macro steps. The standalone workflow composes the stages
+from blank. This supplies the starting fact for the first
+block of thirty guarded ordinary returns, not a proof of
+those thirty returns or of the subsequent thin edge.

@@ -15,13 +15,29 @@ const stages=[
  ["Ninth",436849442267n,268435456,[4311884099,515864552,45088452,2883560,1209835196,9392427326,424266118,8498946,213096,192730,7188,12220,2]],
  ["Tenth",5987798184869n,67108864,[188839971545,21505104108,334986432,1197798492,9392214334,424212870,8485634,209768,191898,6980,12168,2]],
 ];
-const stage=stages.findIndex(x=>x[0].toLowerCase()===(process.argv[2]??"second"));
-A(stage>=1,"unknown donor stage");
-const [startName,startAt,fromScale,fromWords]=stages[stage-1];
-const [endName,stop,toScale,toWords]=stages[stage];
-const start=cfg(fromWords,fromScale),target=cfg(toWords,toScale);
-const publicStart="dTwo"+startName+"Donor";
-const nm=i=>"dTwoSecondCertAt"+i;
+const ledgerMode=process.argv[2]==="--ledger";
+let publicStart,publicEnd,startAt,stop,start,target,prefix,sourceFact;
+if(ledgerMode){
+ const rows=require("node:fs").readFileSync(process.argv[3],"utf8").trim().split("\n").map(JSON.parse);
+ const left=Number(process.argv[4]),right=Number(process.argv[5]);
+ A(Number.isSafeInteger(left)&&Number.isSafeInteger(right)&&0<=left&&left<right&&right<rows.length);
+ prefix=process.argv[6]??"dTwoLedger";
+ A(/^[A-Za-z][A-Za-z0-9_]*$/.test(prefix));
+ const unpack=r=>({q:r.s.q,l:r.s.l.map(([t,v])=>[t,BigInt(v)]),r:r.s.r.map(([t,v])=>[t,BigInt(v)])});
+ startAt=BigInt(rows[left].i);stop=BigInt(rows[right].i);
+ start=unpack(rows[left]);target=unpack(rows[right]);
+ publicStart=prefix+"Start";publicEnd=prefix+"End";sourceFact=process.argv[7]??"--seed";
+ A(sourceFact==="--seed"||/^[A-Za-z][A-Za-z0-9_]*$/.test(sourceFact));
+}else{
+ const stage=stages.findIndex(x=>x[0].toLowerCase()===(process.argv[2]??"second"));
+ A(stage>=1,"unknown donor stage");
+ const [startName,s,fromScale,fromWords]=stages[stage-1];
+ const [endName,e,toScale,toWords]=stages[stage];
+ startAt=s;stop=e;start=cfg(fromWords,fromScale);target=cfg(toWords,toScale);
+ publicStart="dTwo"+startName+"Donor";publicEnd="dTwo"+endName+"Donor";
+ prefix="dTwoSecond";sourceFact=process.env.H452_CONDITIONAL_SEED==="1"?"--seed":publicStart+"MacroAt";
+}
+const nm=i=>prefix+"CertAt"+i;
 const fm={0:"AR",1:"BR",2:"CL",4:"EL",5:"FL"};
 const list=side=>"["+side.map(([k,a])=>"(. "+k+","+String(a-1n)+")").join(",").replaceAll(". ",".")+"]";
 const nums=xs=>"["+xs.join(",")+"]";
@@ -33,14 +49,13 @@ section
 set_option maxRecDepth 65536
 set_option maxHeartbeats 0
 `);
-const publicEnd="dTwo"+endName+"Donor";
 const labels=new Map([[i,publicStart],[stop,publicEnd]]);
 const defs=[],proofs=[];
 let p=i,a=s,count=0;
-const def=(i,s)=>{if(!labels.has(i))labels.set(i,nm(i));const x=labels.get(i);if(x!==publicStart)defs.push((i===stop?"def ":"private def ")+x+" : Config := "+conf(s));return x;};
+const def=(i,s)=>{if(!labels.has(i))labels.set(i,nm(i));const x=labels.get(i);if(x!==publicStart || ledgerMode || sourceFact==="--seed")defs.push((i===stop||i===startAt?"def ":"private def ")+x+" : Config := "+conf(s));return x;};
 const make=(end,next,g)=>{
  const left=labels.get(p),right=def(end,next),q=String(p),len=end-p;
- const pr="dTwoSecondStep"+p;
+ const pr=prefix+"Step"+p;
  proofs.push(`private theorem ${pr} (h : MacroAt ${q} ${left}) : MacroAt ${end} ${right} := by`);
  if(!g){
   proofs.push(`  exact donorMacroAtOfRun ${len} h (by rfl)\n`);
@@ -88,8 +103,9 @@ const make=(end,next,g)=>{
    `  rw [C] at E`,`  obtain ⟨EqD,EqRest⟩ := List.cons.inj E`,`  obtain ⟨EqE,EqS⟩ := List.cons.inj EqRest`,`  rw [←EqD,←EqE,←EqS] at H`,`  exact H\n`);
  }
 };
+if(ledgerMode||sourceFact==="--seed")def(i,s);
 for(;i<stop;){
- const g=skip(s);
+ const g=skip(s,stop-i);
  if(g){
   if(count){make(i,s,null);p=i;a=s;count=0;}
   make(i+g.ms,g,g);i+=g.ms;s=g;p=i;a=s;
@@ -102,8 +118,9 @@ for(;i<stop;){
 A.equal(i,stop);A.deepEqual({q:s.q,l:s.l,r:s.r},target);
 console.log(defs.join("\n\n")+"\n");
 console.log(proofs.join("\n"));
-console.log(`theorem ${publicEnd}MacroAt : MacroAt ${stop} ${publicEnd} := by`);
-let from=publicStart+"MacroAt",jj=0;
+const binder=sourceFact==="--seed"?` (seed : MacroAt ${startAt} ${publicStart})`:"";
+console.log(`theorem ${publicEnd}MacroAt${binder} : MacroAt ${stop} ${publicEnd} := by`);
+let from=binder?"seed":sourceFact,jj=0;
 for(const line of proofs.filter(x=>x.startsWith("private theorem "))){
  const pr=line.split(" ")[2]; console.log("  have h"+(++jj)+" := "+pr+" "+from);from="h"+jj;
 }
