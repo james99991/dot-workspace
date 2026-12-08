@@ -173,13 +173,21 @@ console.log(`  simp only [Nat.pow_add,Nat.reducePow] at ${cix.map((_,i)=>"E"+i).
 console.log(`def h452PostBandMixedResult (${names} : Nat) (T : List (TokL × Nat)) (R : List Nat) : Config :=
   ${st(s[264])}`);
 const parts=[];
+const ops=[], circuitClock=[];
 for(let j=0;j<cix.length;j++){
   const start=cix[j],end=cix[j+1]??264;
-  const hName=`bH452PostBandMixedPart${j}`;
+  ops.push([start,start+1]);
+  // Small theorems keep the kernel's proof terms shallow even
+  // when many weighted lookups use large literal byte counts.
+  for(let k=start+1;k<end;k+=4)ops.push([k,Math.min(end,k+4)]);
+}
+for(let j=0;j<ops.length;j++){
+  const [start,end]=ops[j], hName=`bH452PostBandMixedPart${j}`;
   const c=s[start].kind==="T"?"coreCount":"shortCount";
-  const core=`${c} (R.length+${s[start].coreLen-1})`;
-  const dt=end-start-1;
-  const finalTime=dt?`n+${core}+${dt}`:`n+${core}`;
+  const dt=end-start;
+  const item=s[start].kind==="L"?String(dt):`${c} (R.length+${s[start].coreLen-1})`;
+  const finalTime=`n+${item}`;
+  circuitClock.push(item);
   parts.push(hName);
   console.log(`theorem ${hName} {n : Nat} (${names} : Nat) (T : List (TokL × Nat)) (R : List Nat)
     (B : ClockBudget ${budget} R)
@@ -218,16 +226,19 @@ for(let j=0;j<cix.length;j++){
   const dep=P.map((v,j)=>{
     A(v[2]>=0);
     const qj=BigInt(q)*4n**BigInt(j), c=BigInt(v[1])-1n;
-    return `(h452MixedDepositRail ${qj} ${c} ${vs[v[2]]} rfl (Nat.le_of_ble_eq_true rfl))`;
+    return [qj,`(h452MixedDepositRail ${qj} ${c} ${vs[v[2]]} rfl (Nat.le_of_ble_eq_true rfl))`];
   });
-  const numProofs=dep.flatMap(a=>[`${a}.1`,`${a}.2`]).join(",");
+  const pr0=P.reduceRight((f,v,j)=>{
+    const [qj,d]=dep[j];
+    return `(h452MixedDepositBudgetCons ${qj} ${4n*qj} (${wt(v)}) ${natlist(P.slice(j+1))} rfl ${d} ${f})`;
+  },"trivial");
   console.log(`  have s${i} : ${x.spent}+${q}*4^${D}.length=${y.spent} := by
-    simp only [List.length_cons,List.length_nil,Nat.reduceAdd,Nat.reduceMul,Nat.reducePow]
+    have Hlen : ${D}.length=${P.length} := rfl
+    have H := congrArg (fun z : Nat => (${x.spent} : Nat)+${q}*(4 : Nat)^z) Hlen
+    exact H.trans (show (${x.spent} : Nat)+${q}*4^${P.length}=${y.spent} from rfl)
   have b${i} : ClockBudget ${q} (${D}++${rhs}) := by
     apply (dTwoFloorCoreBudgetPullback ${x.spent} ${q} ${D} R NR rfl).2
-    refine ⟨by simp only [dTwoFloorDepositBudget,Nat.reduceAdd,Nat.reduceMul]; exact ⟨${numProofs},trivial⟩,?_⟩
-    rw [s${i}]
-    exact clockBudgetMono (Nat.le_of_ble_eq_true rfl : ${y.spent}≤${budget}) R B`);
+    exact ⟨${pr0},s${i}.symm ▸ (clockBudgetMono (Nat.le_of_ble_eq_true rfl : ${y.spent}≤${budget}) R B)⟩`);
   let a,side;
   if(x.kind==="T"){
    a=wt(x.L[1],-2n);
@@ -239,14 +250,14 @@ for(let j=0;j<cix.length;j++){
   const dOut=natlist(post.map((v,j)=>wt(v,j===0?-1n:0n)));
   const rightOut=natlist(post.slice(1));
   const tail=natlist(P.slice(1));
-  for(let j=0;j<P.length;j++){
-    const v=P[j],w=post[j],cost=BigInt(q)*4n**BigInt(j);
+  const target=post.map((v,j)=>wt(v,j===0?-1n:0n));
+  const pr1=P.reduceRight((f,v,j)=>{
+    const w=post[j],cost=BigInt(q)*4n**BigInt(j);
     A(v[2]>=0&&v[2]===w[2]);
-    console.log(`  have a${i}_${j} : ${wt(v)}-${cost}=${wt(w,j===0?-1n:0n)} :=
-    h452MixedAffineSub ${vs[v[2]]} ${BigInt(v[1])-1n} ${cost} ${BigInt(w[1])-1n-(j===0?1n:0n)} rfl`);
-  }
-  console.log(`  have d${i} : dTwoFloorDepositSweep ${q} ${D} = ${dOut} := by
-    simp only [dTwoFloorDepositSweep,Nat.reduceMul,${P.map((_,j)=>`a${i}_${j}`).join(',')}]`);
+    const dd=`(h452MixedAffineSub ${vs[v[2]]} ${BigInt(v[1])-1n} ${cost} ${BigInt(w[1])-1n-(j===0?1n:0n)} rfl)`;
+    return `(h452MixedDepositSweepCons ${cost} ${4n*cost} (${wt(v)}) (${target[j]}) ${natlist(P.slice(j+1))} ${natlist(target.slice(j+1))} rfl ${dd} ${f})`;
+  },"rfl");
+  console.log(`  have d${i} : dTwoFloorDepositSweep ${q} ${D} = ${dOut} := ${pr1}`);
   const clockterm=`${op} (R.length+${P.length-1})`;
   console.log(`  have c${i} := bH452Mixed${x.kind==="T"?"Tall":"Short"}Prefix (${a}) (${wt(P[0])}) (${wt(post[0],-1n)})
     ${x.spent} ${y.spent} ${P.length-1} ${tail} ${rightOut} R (${chain(side,"T")})
@@ -265,7 +276,10 @@ console.log(`theorem bH452PostBandMixed {n : Nat} (${names} : Nat) (T : List (To
     (H : MacroAt n ${st(s[0])}) :
     MacroAt (n+h452PostBandMixedTime R) ${st(s[264])} := by`);
 for(let j=0;j<parts.length;j++)console.log(`  have m${j} := ${parts[j]} ${names} T R B ${j?"m"+(j-1):"H"}`);
-console.log("  simpa only [h452PostBandMixedTime,Nat.add_assoc] using m15");
+console.log(`  have E : n+${circuitClock.join("+")}=n+h452PostBandMixedTime R := by
+    simp only [h452PostBandMixedTime]
+    omega
+  exact E ▸ m${parts.length-1}`);
 console.log("\n#print axioms bH452PostBandMixed\nend");
 
 }

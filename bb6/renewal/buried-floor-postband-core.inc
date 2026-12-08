@@ -76,3 +76,21 @@ theorem h452MixedAffineSub (x v q u : Nat) (E : q+u=v) :
 #print axioms h452MixedDepositRail
 #print axioms h452MixedAffineSub
 end
+
+section
+/-- Reduce one explicit rail without unfolding the downstream
+weighted arithmetic in the kernel. -/
+theorem h452MixedDepositBudgetCons (q k w : Nat) (P : List Nat)
+    (E : 4*q=k) (O : w%2=1 ∧ q+1≤w) (B : dTwoFloorDepositBudget k P) :
+    dTwoFloorDepositBudget q (w::P) :=
+  ⟨O.1,O.2,E.symm ▸ B⟩
+
+theorem h452MixedDepositSweepCons (q k w u : Nat) (P Q : List Nat)
+    (E : 4*q=k) (W : w-q=u) (B : dTwoFloorDepositSweep k P=Q) :
+    dTwoFloorDepositSweep q (w::P)=u::Q := by
+  change (w-q)::dTwoFloorDepositSweep (4*q) P=u::Q
+  rw [E,W,B]
+
+#print axioms h452MixedDepositBudgetCons
+#print axioms h452MixedDepositSweepCons
+end

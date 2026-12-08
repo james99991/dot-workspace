@@ -285,10 +285,9 @@ renewed donor and its all-time recurrence are still separate.
 verified the joined second-cut theorem through the zero band. The
 [final rotations](renewal/buried-floor-postband-close.inc) prove
 unbounded 11-step pulls and 7-step turns, the distinct end cases, and
-the two one-word tall cores that reach a D2 entrance. These prove the
-finish from its explicit pull input. The mixed-band passage to that
-input, seen in the first 264 counted calls after the homogeneous
-transfer, is not yet linked in Lean. No unconditional verdict follows.
+the two one-word tall cores that reach a non-geometric pre-donor. These verify the rotations from
+their explicit pull input; the width conditions at that interface
+are still separate. No unconditional verdict follows.
 
 The [preserved reserve](renewal/buried-floor-postband-reserve.inc)
 at the 354-rail output is 305002134. This is exactly the sum of
@@ -328,3 +327,18 @@ On the size-2^784 fixture, 69,534 further counted calls reach the
 first normalized donor at scale 2^786; on the size-2^2298 fixture
 the corresponding continuation takes 160,374 counted calls.
 These are model replays, not a proof of the normalization stage.
+
+### Normalization opening
+
+The [opening and strip certificates](renewal/buried-floor-normalize.inc)
+verify the four-step entrance and any finite sequence of paid transfers
+in the non-geometric pre-donor's first normalization strip. Each pair is
+a short core, 13 literal steps, a tall core, and 18 literal steps.
+With (r) initial right rails and (k) pairs, the exact elapsed time (t)
+satisfies `t + k + 9*4^r = 9*4^(r+k)`. The guard is precisely the same
+six-unit reserve recurrence as the zero-band transfers, even though the
+operational relay and the clock are different. In both counted traces,
+366 whole pairs fit, then a short core fits but the next tall guard fails.
+The architecture permits arbitrary strip lengths; the exact depletion
+continuation, not another application of the strip rule, is the next
+obligation. This is not a blank-tape verdict.
