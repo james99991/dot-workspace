@@ -147,3 +147,18 @@ a proof that the blank-tape run always meets them.
 `node audit-strip-guards.cjs --through-thin projected-ledger.jsonl`
 checks those stronger entry bounds on available counted-model
 fixtures. The audit is finite, not a proof of future coverage.
+
+### The first 344 startup payments
+
+`bH452LaterD2ThroughThinBroadOfHalfCounts` traces the same actual
+states and also proves that the first 344 words of the protected
+startup packet pay their next sweep. The extra premise is only
+three more half-counts on each older input word and on the older
+head `y`, not a new geometric factor. Two exact debit formulas
+cancel on these words; `h452MixedRightAffineFromSecondCut` and
+`h452PostThinStartupHealthTest` spell out the two sides.
+
+The exact marked index 344 survives unchanged. Completing this
+startup still requires the other six nonterminal protected words
+and the 19 leading control words. This is a conditional
+trajectory theorem, not an all-time or blank-tape verdict.
