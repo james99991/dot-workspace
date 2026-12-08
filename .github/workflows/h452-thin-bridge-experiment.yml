@@ -1,0 +1,41 @@
+name: H452 thin donor proof experiment
+on:
+  push:
+    branches: [h452-thin-bridge]
+    paths:
+      - 'bb6/thin-bridge/**'
+      - '.github/workflows/h452-thin-bridge-experiment.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Verify the exact thin-width bridge
+        run: |
+          set -euo pipefail
+          {
+            cat bb6/H452.lean
+            python3 bb6/h452_append_four_even.py
+            echo 'namespace BB6.H452'
+            for stage in second third fourth fifth sixth seventh eighth ninth tenth; do
+              node bb6/h452-donor-second-certificate.cjs "$stage"
+            done
+            node bb6/h452-ordinary-origin-certificate.cjs
+            cat bb6/thin-bridge/core-checker.inc bb6/thin-bridge/opening.inc bb6/thin-bridge/chunk-*.inc bb6/thin-bridge/final.inc
+            echo 'end BB6.H452'
+          } > /tmp/H452ThinBridge.lean
+          lean +leanprover/lean4:v4.36.0-rc2 -j1 /tmp/H452ThinBridge.lean | tee lean-audit.log
+          grep -F 'blankH452ThroughThin86' lean-audit.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' lean-audit.log; then
+            echo "Unexpected proof trust dependency"
+            exit 1
+          fi

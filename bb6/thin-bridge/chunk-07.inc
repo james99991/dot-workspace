@@ -1,0 +1,44 @@
+ h27 := thinBridgeStep26 h26
+  have h28 := thinBridgeStep27 h27
+  have h29 := thinBridgeStep28 h28
+  have h30 := thinBridgeStep29 h29
+  have h31 := thinBridgeStep30 h30
+  have h32 := thinBridgeStep31 h31
+  have h33 := thinBridgeStep32 h32
+  have h34 := thinBridgeStep33 h33
+  have h35 := thinBridgeStep34 h34
+  have h36 := thinBridgeStep35 h35
+  have h37 := thinBridgeStep36 h36
+  have h38 := thinBridgeStep37 h37
+  have h39 := thinBridgeStep38 h38
+  have h40 := thinBridgeStep39 h39
+  have h41 := thinBridgeStep40 h40
+  have h42 := thinBridgeStep41 h41
+  have h43 := thinBridgeStep42 h42
+  have h44 := thinBridgeStep43 h43
+  have h45 := thinBridgeStep44 h44
+  have h46 := thinBridgeStep45 h45
+  have h47 := thinBridgeStep46 h46
+  have h48 := thinBridgeStep47 h47
+  have h49 := thinBridgeStep48 h48
+  have h50 := thinBridgeStep49 h49
+  have h51 := thinBridgeStep50 h50
+  have h52 := thinBridgeStep51 h51
+  have h53 := thinBridgeStep52 h52
+  have h54 := thinBridgeStep53 h53
+  have h55 := thinBridgeStep54 h54
+  have h56 := thinBridgeStep55 h55
+  have h57 := thinBridgeStep56 h56
+  have h58 := thinBridgeStep57 h57
+  have h59 := thinBridgeStep58 h58
+  have h60 := thinBridgeStep59 h59
+  have h61 := thinBridgeStep60 h60
+  have h62 := thinBridgeStep61 h61
+  have h63 := thinBridgeStep62 h62
+  have h64 := thinBridgeStep63 h63
+  have h65 := thinBridgeStep64 h64
+  have h66 := thinBridgeStep65 h65
+  have h67 := thinBridgeStep66 h66
+  exact h67
+#print axioms thinBridgeP5ToNext
+end
