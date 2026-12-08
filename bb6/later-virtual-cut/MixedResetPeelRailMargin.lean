@@ -1,3 +1,4 @@
+import MixedExactFifthRail
 import MixedCutRailMargin
 import MixedResetPeelStrip
 import MixedPeelUniformMerge
@@ -125,6 +126,7 @@ theorem bH452LaterBuriedResetSevenToCalibratedPeelRailMargin {n : Nat}
       (h452FirstPeelLayout u cS).take 5 =
         [262144*N+1,65536*N+1-1024*C,16384*N+256*C+2783241,
          233472*N+64*C-881249,25600*N+16*C-34801] ∧
+      (cS.drop (j+361)).head?.getD 0=128*N+C-25 ∧
       (∀ w∈h452FirstPeelLayout u cS, w%2=1) ∧
       MacroAt t ⟨.mBR,passWidthStack (h452FirstPeelLayout u cS)
         [(.W,1),(.O,1)],[(.O,0)]⟩ := by
@@ -188,7 +190,8 @@ theorem bH452LaterBuriedResetSevenToCalibratedPeelRailMargin {n : Nat}
       cases R with
       | nil => exact False.elim (NR rfl)
       | cons h' R => exact ⟨O,H,N⟩
-  exact ⟨t,cS,Pos,Len,Cut,B32,Extra,Top,H5,Odd,At⟩
+  have Rail := h452CalibratedFifthLastExact j B cS LB Anc
+  exact ⟨t,cS,Pos,Len,Cut,B32,Extra,Top,H5,Rail,Odd,At⟩
 
 #print axioms bH452LaterBuriedResetSevenToCalibratedPeelRailMargin
 end

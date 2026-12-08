@@ -1,3 +1,4 @@
+import MixedOldMarkTransport
 import MixedReachStripMargin
 import MixedCutOldStripSource
 import MixedCutLastThreeStrip
@@ -83,6 +84,8 @@ theorem bH452CalibratedPeelThroughStripSecondCut {n : Nat}
       (h452FirstPeelLayout u (a::b::c::R++[x])).take 5 =
         [262144*N+1,65536*N+1-1024*C,16384*N+256*C+2783241,
          233472*N+64*C-881249,25600*N+16*C-34801])
+    (Rail : (a::b::c::R)[j+361]'(by simp only [List.length_cons,LenR]; omega)=
+      128*4^(j+360)+76250534*4^348-25)
     (H : MacroAt n ⟨.mBR,passWidthStack (h452FirstPeelLayout u (a::b::c::R++[x]))
           [(.W,1),(.O,1)],[(.O,0)]⟩) :
     let k := R.length+3
@@ -92,6 +95,7 @@ theorem bH452CalibratedPeelThroughStripSecondCut {n : Nat}
       ClockBudget 4 (A++[D0+1,4*D0+1,48*D0+1]) ∧ h452UniformDeposit 4 33554432 A ∧
       dTwoFloorDepositBudget (4*4^(j+14)+134217728) (A.drop (j+14)) ∧
       A.getLast?.getD 0=4*4^(R.length+2)+76250534*4^352+2783241 ∧
+      (A.drop (j+361)).head?.getD 0=16*4^(j+360)+76250534*4^348-25 ∧
       MacroAt t ⟨.mBR,(.O,2)::(.W,2*(u-4)+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::[],
         oddRelayFeed (A++[mark,4*D0+1,48*D0+1])⟩ := by
   let V := (dTwoFloorDepositSweep 1024 R).reverse.drop 3
@@ -244,8 +248,20 @@ theorem bH452CalibratedPeelThroughStripSecondCut {n : Nat}
   have SS := h452CutOldStripSource (j+14) x (z-9) aa bb cc dd u (a::b::c::R) W
       (by simp only [List.length_cons,LenR]) (by simp only [List.length_cons,LenR,Nw,Am])
       (by omega) WExact Old' LastThree'
+  have VRL : (a::b::c::R).length=j+366 := by simp only [List.length_cons,LenR]
+  have EWL : (a::b::c::R).length=W.length+1 := by rw [VRL,Nw,Am]
+  have I : j+361<(a::b::c::R).length := by omega
+  have RO : (a::b::c::R)[j+361]'I%2=1 := by
+    have H := h452BudgetAllOdd 32 (a::b::c::R++[x]) B
+    apply H
+    exact List.mem_append.mpr (Or.inl (List.getElem_mem I))
+  obtain ⟨ReadI,Read⟩ := h452CalibratedCutRailRead j (z-9) aa bb cc dd u
+    (a::b::c::R) W VRL EWL Rail RO WExact
+  have ReadV : (V.drop (j+361)).head?.getD 0=16*4^(j+360)+76250534*4^348-25 := by
+    rw [Layout,List.head?_drop,List.getElem?_eq_getElem ReadI,Option.getD_some]
+    exact Read
   rw [←Layout] at SS
-  exact ⟨t,V,Pos,by simpa only [LK] using Len,by simpa only [LK] using B0,AM,SS,Last,
+  exact ⟨t,V,Pos,by simpa only [LK] using Len,by simpa only [LK] using B0,AM,SS,Last,ReadV,
     by simpa only [LK,EY] using Out⟩
 theorem bH452StripSecondCutOfCalibratedTerminal {n : Nat}
     (j u : Nat) (cS : List Nat)
@@ -260,6 +276,7 @@ theorem bH452StripSecondCutOfCalibratedTerminal {n : Nat}
       (h452FirstPeelLayout u cS).take 5 =
         [262144*N+1,65536*N+1-1024*C,16384*N+256*C+2783241,
          233472*N+64*C-881249,25600*N+16*C-34801])
+    (Rail : (cS.drop (j+361)).head?.getD 0=128*4^(j+360)+76250534*4^348-25)
     (H : MacroAt n ⟨.mBR,passWidthStack (h452FirstPeelLayout u cS)
           [(.W,1),(.O,1)],[(.O,0)]⟩) :
     let k := j+366
@@ -269,6 +286,7 @@ theorem bH452StripSecondCutOfCalibratedTerminal {n : Nat}
       ClockBudget 4 (A++[D0+1,4*D0+1,48*D0+1]) ∧ h452UniformDeposit 4 33554432 A ∧
       dTwoFloorDepositBudget (4*4^(j+14)+134217728) (A.drop (j+14)) ∧
       A.getLast?.getD 0=4*4^(j+365)+76250534*4^352+2783241 ∧
+      (A.drop (j+361)).head?.getD 0=16*4^(j+360)+76250534*4^348-25 ∧
       MacroAt t ⟨.mBR,(.O,2)::(.W,2*(u-4)+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::[],
         oddRelayFeed (A++[mark,4*D0+1,48*D0+1])⟩ := by
   rcases List.eq_nil_or_concat cS with E | ⟨V,x,E⟩
@@ -301,7 +319,11 @@ theorem bH452StripSecondCutOfCalibratedTerminal {n : Nat}
           have F : h452UniformDeposit 32 33554432 (a::b::c::R) := by
             have EL : (a::b::c::R++[x]).length-1=(a::b::c::R).length := by simp
             rwa [EL,List.take_append_of_le_length (Nat.le_refl _),List.take_length] at Extra
-          have O := bH452CalibratedPeelThroughStripSecondCut j u a b c x R U HA (by omega) B RL Old F Odd Head' H
+          have RI : j+361<(a::b::c::R).length := by simp only [List.length_cons,RL]; omega
+          have RD : (a::b::c::R)[j+361]'RI=128*4^(j+360)+76250534*4^348-25 := by
+            rw [E,List.head?_drop,List.getElem?_append_left RI,List.getElem?_eq_getElem RI,Option.getD_some] at Rail
+            exact Rail
+          have O := bH452CalibratedPeelThroughStripSecondCut j u a b c x R U HA (by omega) B RL Old F Odd Head' RD H
           simpa only [show R.length+3=j+366 by omega,show R.length+2=j+365 by omega] using O
 
 #print axioms bH452StripSecondCutOfCalibratedTerminal

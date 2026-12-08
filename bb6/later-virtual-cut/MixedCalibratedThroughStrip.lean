@@ -21,6 +21,7 @@ private theorem liftBandBudget (A R : List Nat) (a b : Nat)
 
 def H452LaterStripGoal (j n : Nat) : Prop :=
     ∃ (t p : Nat) (U : List Nat), n≤t ∧ U.length=j+366 ∧
+      U[3]?.getD 0=152501068*4^347-14 ∧
       2*p+1=(48*4^(j+367)+1)+16*(4^(j+367)-76250534*4^353)+1220008544*4^352+6 ∧
       let W := (U.take 366).map (fun v => v-1)
       let (a',b',R0,dt) := h452NormalizeStripResult h452StripControl0 h452StripControl1 W [2*p+1,9]
@@ -40,11 +41,12 @@ theorem bH452CalibratedTerminalThroughStrip366 {n : Nat}
       (h452FirstPeelLayout u cS).take 5 =
         [262144*N+1,65536*N+1-1024*C,16384*N+256*C+2783241,
           233472*N+64*C-881249,25600*N+16*C-34801])
+    (Rail : (cS.drop (j+361)).head?.getD 0=128*4^(j+360)+76250534*4^348-25)
     (H : MacroAt n ⟨.mBR,passWidthStack (h452FirstPeelLayout u cS)
           [(.W,1),(.O,1)],[(.O,0)]⟩) :
     H452LaterStripGoal j n := by
-  obtain ⟨t,A,nt,LA,B0,B1,DS,Last,At⟩ :=
-    bH452StripSecondCutOfCalibratedTerminal j u cS (by omega) L B Top Old Extra Odd Head H
+  obtain ⟨t,A,nt,LA,B0,B1,DS,Last,MRail,At⟩ :=
+    bH452StripSecondCutOfCalibratedTerminal j u cS (by omega) L B Top Old Extra Odd Head Rail H
   rw [markCalc j] at At
   have Eq : 4*4^A.length=4^(j+366+1) :=
     (congrArg (fun k : Nat => 4*4^k) LA).trans
@@ -56,9 +58,9 @@ theorem bH452CalibratedTerminalThroughStrip366 {n : Nat}
     omega
   have Next := bH452PostPeelCutThroughStrip366 (n:=t)
     j (2*(u-4)) A [4*4^(j+367)+1,48*4^(j+367)+1] [(.Z,0),(.W,0),(.Z,0),(.O,0)]
-    LA (48*4^(j+367)+1) rfl rfl rfl Q (by omega) (by omega) B1 DS Last BV At
-  obtain ⟨t',p,R,T,LR,O,At'⟩ := Next
-  exact ⟨t',p,R,Nat.le_trans nt T,LR,O,At'⟩
+    LA (48*4^(j+367)+1) rfl rfl rfl Q (by omega) (by omega) B1 DS Last MRail BV At
+  obtain ⟨t',p,R,T,LR,M,O,At'⟩ := Next
+  exact ⟨t',p,R,Nat.le_trans nt T,LR,M,O,At'⟩
 
 #print axioms bH452CalibratedTerminalThroughStrip366
 end BB6.H452

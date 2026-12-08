@@ -113,3 +113,21 @@ A counted-model audit accepts these bounds on the four later tested
 marker families and not on the earliest tested one. The new theorem
 does not assert that every D2 boundary on the blank run meets these
 guards. It ends inside normalization, before the next D2 boundary.
+
+### Marked word and the next short exit
+
+The guarded D2 theorem now carries an exact word through the calibrated
+peel, second cut, zero band, redistributor, and 366 normalization pairs.
+`h452LaterStripGoalWithMarkedWord` puts width
+`170784408 * 4^347 - 25` at right index 360 of the actual macro state.
+Removing four spent words, applying the short sweep, and adding the two
+new words gives the marked startup width `2340267520 * 4^344 - 25` at
+protected index 344 (`h452StartupMarkedRailOfStrip`).
+
+`bH452PreDonorThrough366AndThin` checks the next short core and its
+27-macro exit from a pre-donor whose deposit inequalities pay an
+additional two units of scalar right budget. The lemma also requires
+the four leading right widths and the two left controls to meet the
+stated bounds. This conditional exit is separate from the D2 theorem:
+the stronger budget and subsequent startup health are not yet derived
+from every authentic blank-tape repair. No halt/nonhalt verdict follows.

@@ -114,12 +114,12 @@ theorem bH452LaterD2ThroughStripRaw {n : Nat}
   have R2 : 2*q+3=7168*4^U'.length-34801 := by rw [PN,←Nat.mul_assoc]; exact Q0
   have R3 : 2*b0+3=2304*4^U'.length-317 := by rw [PN,←Nat.mul_assoc]; exact B0
   have R4 : 2*b1+3=64*4^U'.length-25 := by rw [PN,←Nat.mul_assoc]; exact B1
-  obtain ⟨t,cS,Pos,Len,Old,BC,Extra,Top,Head,Odd,Out⟩ := bH452LaterBuriedResetSevenToCalibratedPeelRailMargin
+  obtain ⟨t,cS,Pos,Len,Old,BC,Extra,Top,Head,MRail,Odd,Out⟩ := bH452LaterBuriedResetSevenToCalibratedPeelRailMargin
     j m a p q (g-1) (l-2) b0 b1 T (y-1) 33554432 U' Pr Qr Mark LU' LPr DX PRaw Raw
     R0 R1 R2 R3 R4 End (by decide) (by omega) (by omega) (by omega) J At
-  obtain ⟨t',p',V',P',LV',E',At'⟩ :=
-    bH452CalibratedTerminalThroughStrip366 j (l-2) cS (by omega) Len BC Top Old Extra Odd Head Out
-  exact ⟨t',p',V',by omega,LV',E',At'⟩
+  obtain ⟨t',p',V',P',LV',M',E',At'⟩ :=
+    bH452CalibratedTerminalThroughStrip366 j (l-2) cS (by omega) Len BC Top Old Extra Odd Head MRail Out
+  exact ⟨t',p',V',by omega,LV',M',E',At'⟩
 
 theorem bH452LaterD2ThroughStripOfHalfCounts {n : Nat}
     (j x y z s1 s2 s3 s4 s5 s6 h g l : Nat) (U L R : List Nat)

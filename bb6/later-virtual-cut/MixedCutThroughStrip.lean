@@ -1,3 +1,4 @@
+import MixedOldMarkTransport
 import MixedCutToPreDonorZ
 import MixedFixedStripMargins
 import MixedLeftStripTall
@@ -23,10 +24,12 @@ theorem bH452PostPeelCutThroughStrip366 {n : Nat}
     (AS : h452UniformDeposit 4 33554432 A)
     (Old : dTwoFloorDepositBudget (4*4^(j+14)+134217728) (A.drop (j+14)))
     (ALast : A.getLast?.getD 0=4*4^(j+365)+76250534*4^352+2783241)
+    (Rail : (A.drop (j+361)).head?.getD 0=16*4^(j+360)+76250534*4^348-25)
     (V : ClockBudget 4 (A++(4*4^A.length+1)::R))
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,
       oddRelayFeed (A++(4^(j+367)-dTwoPostPeelDef-1)::R)⟩) :
     ∃ (t p : Nat) (U : List Nat), n≤t ∧ U.length=j+366 ∧
+      U[3]?.getD 0=152501068*4^347-14 ∧
       2*p+1=q₀+16*(4^(j+367)-76250534*4^353)+1220008544*4^352+6 ∧
       let W := (U.take 366).map (fun v => v-1)
       let (a',b',R0,dt) := h452NormalizeStripResult h452StripControl0 h452StripControl1 W [2*p+1,9]
@@ -301,7 +304,21 @@ theorem bH452PostPeelCutThroughStrip366 {n : Nat}
                 rw [QCan] at ExactScale
                 exact ExactScale
               have Q := bH452NormalizeRepairedPreDonorThrough366 j P0 Z0 U0 AF ULen AL AB OldShape H0 H1 H2 EZ ZExact MV
-              exact ⟨_,P0,U0,by omega,by omega,ExactScale,Q⟩
+              have Ri : j+361<A.length := by omega
+              have Rail' : A[j+361]'Ri=16*4^(j+360)+76250534*4^348-25 := by
+                simpa only [List.head?_drop,List.getElem?_eq_getElem Ri,Option.getD_some] using Rail
+              have ZR := h452CutRailToZeroReverse j A Z L SZ Rail' ExactZ
+              have SL : S.length=350 := by
+                have Len := congrArg List.length E
+                simp only [List.length_reverse,SZ,List.length_cons] at Len
+                omega
+              have SR : S[2]'(by omega)=610004272*4^347-25 := by
+                simpa only [E,List.getElem_cons_succ] using ZR
+              have AFMark := h452ZeroToMixedRail u v (c+2) r S R RLen SL SR Fig
+              have K : AF.reverse[4]'(by rw [List.length_reverse,AL]; decide)=305002136*4^347-25 := by
+                simpa only [EF] using AFMark
+              have Exact := h452ReadCarriedMark AF U0 _ AL TailEq K
+              exact ⟨_,P0,U0,by omega,by omega,Exact,ExactScale,Q⟩
 
 #print axioms bH452PostPeelCutThroughStrip366
 end BB6.H452

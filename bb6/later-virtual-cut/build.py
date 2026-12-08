@@ -87,7 +87,7 @@ entry_modules = ['MixedOldTailUniform', 'MixedFirstPeelSplitUniform', 'MixedShor
 for m in entry_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
-strip_modules = ['MixedBorrowedStrip', 'MixedShortLargeMargin', 'MixedSharpRailMargin', 'MixedCutRailMargin', 'MixedSharpBorrowed', 'MixedCutStripMargin', 'MixedOldStripBudget', 'MixedResetPeelStrip', 'MixedPeelUniformMerge', 'MixedResetPeelRailMargin', 'MixedExactSuffix', 'MixedCutLastSource', 'MixedCutPinnedRails', 'MixedInheritedCutAt', 'MixedReachStripMargin', 'MixedCutOldStripSource', 'MixedCutLastThreeStrip', 'MixedStripNeeds', 'MixedStripInitial', 'MixedStripTerminalNeeds', 'MixedCalibratedStrip', 'MixedMarkedExactSuffix', 'PreDonorStrip', 'PreDonorFixedControls', 'MixedCutToPreDonorZ', 'MixedFixedStripMargins', 'MixedLeftStripTall', 'MixedPrefixSpend', 'MixedZeroStripBudget', 'MixedZeroStripMargins', 'PreDonorStrip366', 'MixedStripPlan', 'MixedStripJoin', 'MixedStripTailCases', 'MixedCutThroughStrip', 'MixedCalibratedThroughStrip', 'MixedD2ThroughStrip', 'MixedUniformReachLast', 'MixedCalibratedLast', 'MixedCalibratedToPreDonorZ', 'MixedD2ToPreDonorZ']
+strip_modules = ['MixedBorrowedStrip', 'MixedShortLargeMargin', 'MixedSharpRailMargin', 'MixedCutRailMargin', 'MixedSharpBorrowed', 'MixedCutStripMargin', 'MixedOldStripBudget', 'MixedResetPeelStrip', 'MixedPeelUniformMerge', 'MixedExactFifthRail', 'MixedResetPeelRailMargin', 'MixedExactSuffix', 'MixedCutLastSource', 'MixedCutPinnedRails', 'MixedInheritedCutAt', 'MixedZeroWritten', 'MixedOldMarkTransport', 'MixedReachStripMargin', 'MixedCutOldStripSource', 'MixedCutLastThreeStrip', 'MixedStripNeeds', 'MixedStripInitial', 'MixedStripTerminalNeeds', 'MixedCalibratedStrip', 'MixedMarkedExactSuffix', 'PreDonorStrip', 'PreDonorFixedControls', 'MixedCutToPreDonorZ', 'MixedFixedStripMargins', 'MixedLeftStripTall', 'MixedPrefixSpend', 'MixedZeroStripBudget', 'MixedZeroStripMargins', 'PreDonorStrip366', 'MixedStripPlan', 'MixedStripJoin', 'MixedStripTailCases', 'MixedCutThroughStrip', 'MixedCalibratedThroughStrip', 'MixedD2ThroughStrip', 'MixedUniformReachLast', 'MixedCalibratedLast', 'MixedCalibratedToPreDonorZ', 'MixedD2ToPreDonorZ', 'StripOutputReserve', 'StripThroughThinBase', 'StripThroughThin', 'MixedStripExactRail', 'MixedStripMark', 'MixedD2StripMarkLink']
 for m in strip_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
@@ -120,3 +120,7 @@ assert "BB6.H452.bH452CalibratedTerminalThroughPreDonorUniform" in names
 assert "BB6.H452.bH452LaterD2ThroughPreDonorOfHalfCounts" in names
 assert "BB6.H452.bH452LaterD2ThroughStripOfHalfCounts" in names
 assert "BB6.H452.bH452LaterD2ThroughPreDonorZOfHalfCounts" in names
+
+assert 'BB6.H452.h452LaterStripGoalWithMarkedWord' in names
+assert 'BB6.H452.h452StartupMarkedRailOfStrip' in names
+assert 'BB6.H452.bH452PreDonorThrough366AndThin' in names
