@@ -359,3 +359,17 @@ a 344-cell run has exact matching clocks and configurations at every
 cell, starting with 353 rails and ending with 9. The intervening
 startup, thin terminal variants, and later normalization stages are
 still needed before this guarded proof yields a new normalized donor.
+
+[CI run 48095919996](https://github.com/james99991/dot-workspace/actions/runs/48095919996)
+checked the exact mixed-to-rotation join under its explicit positive
+width conditions, the leading-third-child pack, and the long tall
+run and clock. The current [marked descent and exit](renewal/buried-floor-normalize-marked.inc)
+explains the length of the long run: in both counted witnesses, the
+right packet at counted boundary 12,537 has a single deficient
+nonterminal rail at zero-based index 345. Its stored width is
+`16*4^345 - 25`; every other nonterminal rail has at least
+`16*4^i + 9` and is odd. The guarded rule pays until the marked rail
+is second, at exactly width 39. The separate exit can then pay four
+cores and execute 59 literal steps to the next F-four entrance.
+Reaching the guarded startup shape and finishing the later
+normalization stages remain separate proof obligations.
