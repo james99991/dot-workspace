@@ -20,7 +20,7 @@ theorem bH452MarkedPrefixReserveDetailExact {n : Nat}
       MacroAt t ⟨.mBR,(.O,2)::(.W,b+2)::T',oddRelayFeed (A'++w'::R')⟩ := by
   induction l generalizing n a w slope A R T with
   | zero =>
-    exact ⟨n,a,w,A,R,T,by omega,by omega,rfl,Ow,Nat.le_refl slope,Je,rfl,by exact Or.inl ⟨rfl,rfl⟩,BV,by omega,by simp only [Nat.sub_self,Nat.mul_zero,p6SweepZero],rfl,.nil _ _ _,H⟩
+    exact ⟨n,a,w,A,R,T,by omega,by omega,rfl,Ow,Nat.le_refl slope,Je,rfl,by exact Or.inl ⟨rfl,rfl⟩,BV,by omega,by simp only [Nat.sub_self,Nat.mul_zero,h452MarkedExactSweepZero],rfl,.nil _ _ _,H⟩
   | succ l ih =>
     cases A with
     | nil => simp at L
@@ -425,8 +425,6 @@ theorem h452NormalizeMixedControlAfterSweep (A : List Nat) (q : Nat) (L : A.leng
   refine ⟨sweepOlderPrefix 1220008536 A,?_⟩
   rw [postPeelClockSweepMiddle,L]
   simp only [clockSweep,List.cons.injEq,List.nil_append]
-  have C : 1220008542*4^352-1-1220008536*4^351=228751602*4^353-1 := by decide
-  have E : 4*(1220008536*4^351)=1220008536*4^352 := by decide
 #print axioms h452NormalizeMixedControlAfterSweep
 end
 section
