@@ -56,7 +56,8 @@ theorem dTwoOrdinaryCompact {n : Nat}
     done
   have P : arcPow (zz::zs)=4*Q := by
     unfold arcPow
-    rw [PL,show U.length+7=U.length+6+1 by omega,dTwoOrdinaryPow]
+    rw [PL,show U.length+7=U.length+6+1 by omega,dTwoOrdinaryPow] <;>
+      rw [show (4:Nat)^1=4 by decide]
   have P' : 4*arcPow (v::t::a::b::c::U)=Q := by
     unfold arcPow
     simp only [List.length_cons]
@@ -64,7 +65,8 @@ theorem dTwoOrdinaryCompact {n : Nat}
     rw [Nat.pow_succ _ (U.length+1+1+1+1+1),Nat.mul_comm]
   have P'' : 4^(y::z::T).length=16*Q := by
     simp only [T,List.length_cons]
-    rw [show U.length+1+1+1+1+1+1+1+1=U.length+6+2 by omega,dTwoOrdinaryPow]
+    rw [show U.length+1+1+1+1+1+1+1+1=U.length+6+2 by omega,dTwoOrdinaryPow] <;>
+      rw [show (4:Nat)^2=16 by decide]
   have AR : arcPow (A++[s0,t0])=Q := by
     have L := congrArg List.length HK
     simp only [List.length_cons,List.length_append,List.length_reverse,List.length_nil] at L
