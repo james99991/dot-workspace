@@ -62,3 +62,16 @@ node bb6/renewal/buried-floor-generate.cjs "$PWD/bb6" /tmp/h452-post-w2.json
 
 The snapshot is only the counted-model input for these audits. It is not
 a substitute for the independent kernel-linked blank-tape proof.
+
+## Exact old-tail obligation
+
+[`renewal/buried-floor-budget.inc`](renewal/buried-floor-budget.inc) formalizes
+the arithmetic independently of the unproved operational composition. For
+the fixed 18-core schedule, paying every old-packet charge and leaving any
+specified residual reserve `b` is equivalent to
+`ClockBudget (280624360+b) R` at entry. The final old packet is one
+`clockSweep 280624360 R`, and the schedule's clock formula is proved
+for positive `m`. For any intervening deposit prefix, the kernel also verifies
+exactly how its own guard separates from the old-packet reserve. Thus in
+composing the complete operational theorem no old-packet rail needs a
+step-by-step check; only the finite deposit and control stencils remain.

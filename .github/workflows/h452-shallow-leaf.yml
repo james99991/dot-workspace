@@ -5,6 +5,7 @@ on:
     paths:
       - 'bb6/renewal/shallow-leaf.inc'
       - 'bb6/renewal/buried-floor.inc'
+      - 'bb6/renewal/buried-floor-budget.inc'
       - '.github/workflows/h452-shallow-leaf.yml'
 permissions:
   contents: read
@@ -36,7 +37,7 @@ jobs:
             echo 'import H452LateBase'
             echo 'namespace BB6.H452'
             echo 'set_option exponentiation.threshold 4096'
-            cat bb6/renewal/shallow-trigger.inc bb6/renewal/shallow-leaf.inc bb6/renewal/buried-floor.inc
+            cat bb6/renewal/shallow-trigger.inc bb6/renewal/shallow-leaf.inc bb6/renewal/buried-floor.inc bb6/renewal/buried-floor-budget.inc
             echo 'end BB6.H452'
           } > /tmp/h452proof/H452ShallowLeaf.lean
           cd /tmp/h452proof
@@ -61,6 +62,10 @@ jobs:
                        "bAgedTerminalRedistributeRestart", "bAgedRestartPeelSettles",
                        "dTwoShortWithResidualClosed", "dTwoShortResidualIff",
                        "bAgedShortChainThroughTerminal",
+                       "dTwoBuriedFloorOldPaidIff", "dTwoBuriedFloorExactOldReserve",
+                       "dTwoBuriedFloorOldTail", "dTwoBuriedFloorExactTime",
+                       "dTwoFloorSweepPrefix", "dTwoFloorBudgetPrefix",
+                       "dTwoFloorCoreBudgetPullback",
                        *(f"bBuriedFloorLink{i}" for i in range(11))):
               m = re.search(r"'BB6\.H452\." + name + r"' depends on axioms: \[([^]]+)\]", log)
               assert m and set(m[1].replace("\n", "").replace(" ", "").split(",")) <= {
