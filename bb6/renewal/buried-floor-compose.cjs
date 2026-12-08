@@ -60,15 +60,15 @@ const budget=`ClockBudget ${4*280624360} R`;
 console.log(`theorem bBuriedFloorPart${start} {n : Nat} (${[...bound.keys(),"p"].join(" ")} : Nat)
     (T : List (TokL × Nat)) (R : List Nat) (N : R≠[]) (B : ${budget})
     (H${start} : MacroAt n ${layout(all[start].l,all[start].p,all[start].d)}) :
-    MacroAt (${all.slice(start).reduce((res,x)=>res+"+"+(x.tall?"coreCount":"shortCount")+" (R.length+"+x.age+")+"+x.hops,"n")})
-      ${layout(l,p,d)} := by`);
+    MacroAt (${all.slice(start,lim).reduce((res,x)=>res+"+"+(x.tall?"coreCount":"shortCount")+" (R.length+"+x.age+")+"+x.hops,"n")})
+      ${layout(all[lim-1].newL,all[lim-1].newP,all[lim-1].d2)} := by`);
 console.log(`  have nz (m : Nat) : clockSweep m R ≠ [] := by
     intro E
     have H := clockSweep_length m R
     rw [E] at H
     exact N (List.length_eq_zero_iff.mp H.symm)
   have ZR : clockSweep 0 R = R := leafClockSweepZero R`);
-for(let j=start;j<all.length;j++){
+for(let j=start;j<lim;j++){
  const {l,p,d,d2,newL,newP,out,age,tall,hops,link,par,kept}=all[j];
  const q=tall?4:2,c=tall?"coreCount":"shortCount",op=tall?"Tall":"Short";
  const N1=ns(p), N2=ns(out);
