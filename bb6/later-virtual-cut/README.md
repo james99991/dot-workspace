@@ -162,3 +162,17 @@ The exact marked index 344 survives unchanged. Completing this
 startup still requires the other six nonterminal protected words
 and the 19 leading control words. This is a conditional
 trajectory theorem, not an all-time or blank-tape verdict.
+
+### The complete protected startup packet
+
+`bH452LaterD2ThroughThinProtectedOfHalfCounts` checks the same D2
+repair through the short exit and proves the startup guard for
+the entire 352-word protected packet: 344 initial payments, the
+exact marked deficit at index 344, six final payments, and the
+last word's parity. The marker is replaced by its virtual healthy
+value only in the guard, never in the simulated machine state.
+
+The protected packet is ready under the same conditional D2
+entry bounds as the first-344 result. The next join still needs
+the sizes of the 19 leading control words. This does not resolve
+blank-tape halting or prove that the D2 entry bounds persist.
