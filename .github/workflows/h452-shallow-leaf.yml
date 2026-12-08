@@ -8,6 +8,7 @@ on:
       - 'bb6/renewal/buried-floor-budget.inc'
       - 'bb6/renewal/buried-floor-opening.inc'
       - 'bb6/renewal/buried-floor-sharp-rails.inc'
+      - 'bb6/renewal/buried-floor-descent-join.inc'
       - 'bb6/renewal/buried-floor-compose.cjs'
       - 'bb6/renewal/fixtures/post-w2-2.json.gz'
       - '.github/workflows/h452-shallow-leaf.yml'
@@ -45,6 +46,7 @@ jobs:
             gzip -dc bb6/renewal/fixtures/post-w2-2.json.gz > /tmp/h452-post-w2.json
             node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json
             node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json --sharp
+            cat bb6/renewal/buried-floor-descent-join.inc
             echo 'end BB6.H452'
           } > /tmp/h452proof/H452ShallowLeaf.lean
           cd /tmp/h452proof
@@ -77,6 +79,16 @@ jobs:
                        "bBuriedFloorFirst", "bBuriedFloorFirstTwo", "bBuriedFloorThroughShort",
                        "dTwoFloorSharpRails", "bBuriedFloorSharpThroughShort",
                        "bBuriedFloorSharpThroughTerminal",
+                       "dTwoFloorChildOneTail", "dTwoFloorFixedPath",
+                       "dTwoFloorDepositSpend", "dTwoFloorOlderPrefixSpend",
+                       "dTwoFloorDescentReserveStep", "dTwoFloorHighReserveStep",
+                       "dTwoFloorHighPrefixStep", "dTwoFloorHighBook",
+                       "dTwoFloorHighDataExact", "dTwoFloorFixedDebitCancellation",
+                       "dTwoFloorFixedOutputBudget", "dTwoFloorDigitLeftIsLeaf",
+                       "dTwoFloorFixedDigitLeftExact", "dTwoFloorThirteenRailsSuffice",
+                       "dTwoFloorThirteenRailsCoordinates", "dTwoFloorDepositAppend",
+                       "dTwoFloorVirtualReserveSlack", "dTwoFloorVirtualRightReserve",
+                       "bH452LaterBuriedCutThroughTerminal",
                        *(f"bBuriedFloorSharpPart{i}" for i in range(18)),
                        *(f"bBuriedFloorPart{i}" for i in range(18)),
                        *(f"bBuriedFloorLink{i}" for i in range(11))):

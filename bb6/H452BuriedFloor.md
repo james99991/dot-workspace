@@ -131,3 +131,28 @@ the terminal recovery. This is separate from the [verified finite
 blank-tape checkpoints at scale 2^1080](https://github.com/james99991/dot-workspace/actions/runs/48065406808);
 the two checkpoints at the same scale are distinct, and neither
 provides an unconditional verdict.
+
+## Joining the late buried cut through W1
+
+The sharp floor and short-chain join passed [integrated Lean CI](https://github.com/james99991/dot-workspace/actions/runs/48069437473).
+The next layer, `bH452LaterBuriedCutThroughTerminal` in
+[`renewal/buried-floor-descent-join.inc`](renewal/buried-floor-descent-join.inc),
+starts at the late buried cut before descent. It requires the exact residue
+equation, the authentic two-token left suffix, a virtual core guard, and
+a uniform reserve of **12** on the older prefix. It supplies the terminal
+recovery without assuming the intermediate floor/short-chain guards.
+
+Each high child-1 move sends reserve `q` to `4*(q-1)`, exactly the
+recurrence for the needed short-chain reserve plus two. It also produces
+the next short-chain deposit. On the fixed 13-digit floor the extraction
+debits and reinsertion charges cancel to one sweep of size 2, except that
+the last rail receives a credit of 2. Thus the remaining prefix pays
+the thirteen reinserted rails as a group. The virtual core already covers
+the entire original right-tail bill with a reserve difference of 76,250,534;
+a separate right-tail premise is not needed.
+
+The arithmetic and tape-shape lemmas passed local Lean; the full join was
+type-checked locally against the precise interfaces of the already verified
+operational lemmas. Integrated CI checks the full join against the actual
+verified imports. This does not yet connect every genuine D2 donor to the
+cut or establish a closed return invariant from blank.
