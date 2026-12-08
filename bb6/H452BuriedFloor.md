@@ -234,3 +234,19 @@ digits, the consequent W2 reentry under the cut guards, and an induction
 over the homogeneous O2-pair transfer after reentry. They do not prove
 that all donors reach that cut or that the full repeat budget is met.
 No blank-tape halt or nonhalt verdict follows.
+
+### Narrow reset-seven reserve
+
+[CI run 48081638617](https://github.com/james99991/dot-workspace/actions/runs/48081638617)
+verified the reset-seven join and the second cut-to-reentry theorem. The
+first version's virtual seal is stronger than necessary. The first
+late-buried input and its larger counterparts have a fixed outer rail
+that is 26 short of the reserve-62 seal even after lifting the marked
+rail; the newer direct theorem instead asks for reserve 48 on the
+already debited prefix, and only the amount needed by the virtual core
+on the older suffix. This removes the extraneous outer-rail premise.
+
+The [low-reserve source](H452FourEvenD2LowReserve.lean.inc) extends
+the ordinary first arc and the first seven D4 sweeps to the thin
+donor, requiring explicit local sixth-sweep reserve instead of the
+uniform reserve needed for the ent

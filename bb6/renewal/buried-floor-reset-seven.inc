@@ -292,3 +292,51 @@ theorem bH452LaterBuriedResetSevenThroughRestart {n : Nat}
 #print axioms dTwoFloorDepositBudgetMono
 #print axioms bH452LaterBuriedResetSevenThroughRestart
 end
+section
+/-- Use the exact reserve on either side of the mark; the older
+right tail need not meet the stronger ordinary return guard. -/
+theorem bH452LaterBuriedResetSevenThroughRestartDirect {n : Nat}
+    (j m a p q f u : Nat) (U P Q : List Nat)
+    (W : 3*m+76250530=136*4^(j+14)) (LU : U.length=j+365) (LP : P.length=j+12)
+    (Real : (peelDonors p q U).reverse=P++(m-44*4^(j+14)-3)::Q)
+    (BP : dTwoFloorDepositBudget 48 (debitPrefix 14 P))
+    (BQ : dTwoFloorDepositBudget (64*4^P.length)
+      (debitPrefix (6+4*peelCharge 14 P.length) Q))
+    (Bv : ClockBudget (peelCharge 30 U.length) [2*a+1,9])
+    (End : peelEnd p q U=(f,u+1)) (F : 7≤f)
+    (H : MacroAt n ⟨.mBR,(.W,2*a+3)::(.Z,1)::(.W,2*p+3)::(.Z,1)::(.W,2*q+3)::
+         peelLeft [(.Z,1),(.W,1),(.O,1)] U,[(.O,0)]⟩) :
+    ∃ (t x y z u' : Nat) (S : List Nat), n≤t ∧
+      MacroAt t ⟨.mBR,(.O,2)::(.W,0)::(.Z,0)::(.W,2*y+1)::(.O,0)::(.W,2*z)::
+        (.Z,1)::passWidthStack (S++[2*u'+1]) [(.W,1),(.O,1)],
+        [(.O,0),(.Z,0),(.O,0),(.W,2*x+1),(.O,1),(.W,9)]⟩ := by
+  let old := 16*4^U.length-2
+  let head := (2*f+1)-2
+  let X := debitPrefix 14 P
+  let Y := debitPrefix (6+4*peelCharge 14 P.length) Q
+  let w := (m-44*4^(j+14)-3)-peelCharge 14 P.length
+  let A := head::X
+  let R := Y++clockSweep old [2*a+1,9]
+  have LX : X.length=P.length := dTwoLaterDebitPrefixLength _ _
+  have LY : Y.length=Q.length := dTwoLaterDebitPrefixLength _ _
+  have LQ : Q.length=352 := by
+    have H := congrArg List.length Real
+    simp only [List.length_reverse,peelDonors_length,List.length_append,List.length_cons] at H
+    omega
+  have LA : A.length=j+13 := by simp only [A,List.length_cons,LX,LP]
+  have LR : R.length=354 := by simp only [R,List.length_append,LY,LQ,clockSweep_length,List.length_cons,List.length_nil]
+  have W' : 1≤w ∧ w=m-45*4^(j+14)-1 := by
+    dsimp only [w]
+    rw [LP]
+    exact dTwoLaterResetMarkedWidth j m W
+  have Residue : 3*(w+1)+76250530=4^(j+14) := by
+    rw [W'.2]
+    exact (dTwoLaterBuriedCutInterval j m W).2.2
+  have RR : debitPrefix 14 (peelDonors p q U).reverse=X++w::Y := by
+    rw [Real,dTwoLaterDebitPrefixAppend]
+    rfl
+  have IA : p7PeelInsert 14 p q U := by
+    apply (dTwoLaterPeelInsertIff 14 p q U).2
+    rw [RR]
+    intro b M
+    simp only [List.mem_appen

@@ -95,6 +95,7 @@ jobs:
               'dTwoLaterResetMarkedWidth',
               'dTwoFloorDepositBudgetMono',
               'bH452LaterBuriedResetSevenThroughRestart',
+              'bH452LaterBuriedResetSevenThroughRestartDirect',
               'dTwoPostPeelSecondWidth',
               'dTwoRepeat3OnDeficit',
               'dTwoPostPeelDigits',
