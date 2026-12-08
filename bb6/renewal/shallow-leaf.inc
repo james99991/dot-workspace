@@ -82,9 +82,9 @@ theorem bTallShallowReachLeaf {n : Nat} (a w m : Nat) (A R : List Nat)
 #print axioms bTallShallowReachLeaf
 end
 
+set_option maxRecDepth 8192 in
 /-- The first two right words reenter a tall core in fourteen macros.
 The left suffix is untouched and the external left width has no parity premise. -/
-set_option maxRecDepth 8192 in
 theorem bTallTwoWordReentry {n : Nat} (a b c : Nat)
     (T : List (TokL × Nat)) (R : List (TokR × Nat))
     (h0 : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,1)::(.O,1)::(.W,2*b+3)::(.O,1)::(.W,2*c+1)::R⟩) :
