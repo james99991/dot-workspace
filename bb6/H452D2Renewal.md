@@ -137,3 +137,45 @@ episode, it cannot pay a fifth one. The kernel-checked
 `dTwoRepeatedDebitDeadline` proves that upper bound from
 the assumed transfers. The finite audit does not predict
 whether the divergence is a renewal or a different outcome.
+
+### Direct counted origin of the late donor
+
+A direct run of the counted model from the blank seed now reaches
+the (2^{390}) donor in 13,666,003 compressed calls, without
+loading the earlier saved checkpoint. The full tape (194 widths),
+macro time and counted primitive time agree with the separate
+resumption from that checkpoint. The finite run is not a Lean
+proof of the whole path and says nothing about an eventual stop.
+With Node, reproduce it as follows (use a new ledger file):
+
+```sh
+H452_DONOR_LEDGER=/tmp/h452-fresh-ledger.jsonl node bb6/h452-donor-from-blank.cjs 390
+```
+
+The portion from the 12-word donor at scale (2^{26}) to this
+checkpoint has 182 ordinary returns that satisfy the existing
+conservative geometric guards. They split into two blocks of
+30 and 152. The gap contains one otherwise ordinary-model step
+whose width violates the stronger proof guard, followed by five
+exceptional returns. The planner and certificate emitter in this
+directory identify the blocks and generate proposed Lean
+instantiations; the figures about those blocks are finite algebra
+and replay checks, not a claim that the whole route is certified.
+
+The second scaled episode also completes all nine measured
+returns through event 27. The next projected depletion again
+is the fresh age-279 case, with exponent 4546 and 2,272 words.
+This is more evidence for the 596-word episode, whose fixed
+inherited debit still cannot repeat indefinitely without renewal.
+
+### Kernel-checked blank path past W12
+
+The emitted Lean certificates now check every macro transition
+from blank to `dTwoEighthDonorMacroAt`, the first D2 packet
+after W12 rollover. Its macro index is 309,105,204,257, the
+clock is 268,435,456 and the left packet has 13 words. Each
+compressed jump uses a proved core or repeat lemma; remaining
+steps are checked by reduction. The local kernel reports only
+the ordinary Lean axioms for this theorem, and the standalone
+CI now checks the same certificates. The route from this
+donor to the (2^{390}) donor is still only counted replay.
