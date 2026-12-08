@@ -3,7 +3,9 @@
 "use strict";
 const A=require("node:assert/strict"),fs=require("node:fs");
 const rows=new Map(), four=i=>4n**BigInt(i);
-for(const f of process.argv.slice(2))
+const thin=process.argv.includes("--through-thin");
+const files=process.argv.slice(2).filter(x=>x!=="--through-thin");
+for(const f of files)
  for(const line of fs.readFileSync(f,"utf8").trim().split("\n")){
   const t=JSON.parse(line);
   if(t.before?.length>=365 && !rows.has(t.index))rows.set(t.index,t);
@@ -29,10 +31,11 @@ for(const r of rows.values()){
  const weakR=R.map((w,i)=>(w-1n)/(96n*four(R.length-1-i))).reduce((a,b)=>a<b?a:b);
  const weakL=L.map((w,i)=>(w-1n)/(32n*D0*four(L.length-1-i))).reduce((a,b)=>a<b?a:b);
  const margin=R.map((w,i)=>w-96n*four(R.length-1-i)-1n).reduce((a,b)=>a<b?a:b);
- if(margin<16777216n) continue;
+ if(margin<(thin?33554432n:16777216n)) continue;
+ if(thin) A(g>=33554456n&&l>=10n);
  A(weakR>=1n&&weakL>=1n);
  console.log(JSON.stringify({index:r.index,j,g:String(g),l:String(l),
-  minimumExtraHalfCountOnNewerPacket:String(margin), normalizedGatesCheck:"strip-strengthened D2 starting bounds",
+  minimumExtraHalfCountOnNewerPacket:String(margin), normalizedGatesCheck:thin?"D2 through the short exit":"strip-strengthened D2 starting bounds",
   leftOfMarkRatio:String(weakL),rightOfMarkRatio:String(weakR)}));
  seen++;
 }

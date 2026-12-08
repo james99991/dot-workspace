@@ -88,7 +88,8 @@ for m in entry_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
 strip_modules = ['MixedBorrowedStrip', 'MixedShortLargeMargin', 'MixedSharpRailMargin', 'MixedCutRailMargin', 'MixedSharpBorrowed', 'MixedCutStripMargin', 'MixedOldStripBudget', 'MixedResetPeelStrip', 'MixedPeelUniformMerge', 'MixedExactFifthRail', 'MixedResetPeelRailMargin', 'MixedExactSuffix', 'MixedCutLastSource', 'MixedCutPinnedRails', 'MixedInheritedCutAt', 'MixedZeroWritten', 'MixedOldMarkTransport', 'MixedReachStripMargin', 'MixedCutOldStripSource', 'MixedCutLastThreeStrip', 'MixedStripNeeds', 'MixedStripInitial', 'MixedStripTerminalNeeds', 'MixedCalibratedStrip', 'MixedMarkedExactSuffix', 'PreDonorStrip', 'PreDonorFixedControls', 'MixedCutToPreDonorZ', 'MixedFixedStripMargins', 'MixedLeftStripTall', 'MixedPrefixSpend', 'MixedZeroStripBudget', 'MixedZeroStripMargins', 'PreDonorStrip366', 'MixedStripPlan', 'MixedStripJoin', 'MixedStripTailCases', 'MixedCutThroughStrip', 'MixedCalibratedThroughStrip', 'MixedD2ThroughStrip', 'MixedUniformReachLast', 'MixedCalibratedLast', 'MixedCalibratedToPreDonorZ', 'MixedD2ToPreDonorZ', 'StripOutputReserve', 'StripThroughThinBase', 'StripThroughThin', 'MixedStripExactRail', 'MixedStripMark', 'MixedD2StripMarkLink']
-for m in strip_modules:
+thin_modules = ['MixedStripThinControls', 'MixedD2ThroughThinLink', 'MixedZeroDoubleMargins', 'MixedFixedDoubleMargins', 'MixedZeroDoubleShape', 'MixedStripDoublePlan', 'MixedStripTailDoubleCases', 'MixedLeftStripDouble', 'MixedStripDoubleControls', 'MixedCutThroughThin', 'MixedBorrowedDouble', 'MixedOldDoubleBudget', 'MixedOlderBillDoubleReserve', 'MixedCutRailDoubleMargin', 'MixedResetPeelRailDoubleMargin', 'MixedCutOldDoubleSource', 'MixedCutLastThreeDouble', 'MixedDoubleNeeds', 'MixedDoubleInitial', 'MixedDoubleTerminalNeeds', 'MixedReachDoubleMargin', 'MixedCalibratedDoubleStrip', 'MixedCalibratedThroughThin', 'MixedD2ThroughThin']
+for m in strip_modules + thin_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
 if args.generate_only:
@@ -97,7 +98,7 @@ if args.generate_only:
 env = {**os.environ, "LEAN_PATH": str(work)}
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 names = []
-for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules + calibrated_modules + entry_modules + strip_modules:
+for m in ["CanonicalRenewal", "CanonicalD2LowReserve5", "ShallowD2Core"] + late_modules + weak_modules + mixed_modules + return_modules + calibrated_modules + entry_modules + strip_modules + thin_modules:
     print("Checking", m, flush=True)
     r = subprocess.run([args.lean, "-j1", "-o", m + ".olean", m + ".lean"], cwd=work,
                        env=env, text=True, capture_output=True)
@@ -124,3 +125,4 @@ assert "BB6.H452.bH452LaterD2ThroughPreDonorZOfHalfCounts" in names
 assert 'BB6.H452.h452LaterStripGoalWithMarkedWord' in names
 assert 'BB6.H452.h452StartupMarkedRailOfStrip' in names
 assert 'BB6.H452.bH452PreDonorThrough366AndThin' in names
+assert 'BB6.H452.bH452LaterD2ThroughThinOfHalfCounts' in names

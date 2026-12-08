@@ -1,0 +1,94 @@
+import MixedStripThinControls
+namespace BB6.H452
+set_option exponentiation.threshold 4096
+set_option maxHeartbeats 1500000
+set_option maxRecDepth 8192
+
+/-- All branch and time claims are for the deterministic macro trace.
+The returned protected word is the same one needed by startup. -/
+def H452ThinGoal (n : Nat) : Prop :=
+  ∃ (t : Nat) (L : List (TokL × Nat)) (R : List Nat), n≤t ∧ R.length=366 ∧
+    ((R.drop 14)[344]?).getD 0=2340267520*4^344-25 ∧
+    MacroAt t ⟨.mBR,L,oddRelayFeed R⟩
+
+theorem bH452AfterStripThroughThinOfControls {n t j p : Nat}
+    (U : List Nat) (N : n≤t) (LU : U.length=j+366) (J : 1≤j)
+    (Mark : U[3]?.getD 0=152501068*4^347-14)
+    (Scale : 2*p+1=(48*4^(j+367)+1)+16*(4^(j+367)-76250534*4^353)+1220008544*4^352+6)
+    (Pay : let W := (U.take 366).map (fun v => v-1)
+      ∀ (i : Nat) (I : i<W.length), 2*4^(W.length-1-i)≤
+        (h452StripControl0::h452StripControl1::W)[i]'(by simp only [List.length_cons]; omega)+2)
+    (Controls : (∀ (i : Nat) (I : i<U.length), 360≤i → i≤363 → 501≤U[i]) ∧
+      (∀ (i : Nat) (I : i<U.length), 364≤i → i≤366 → 3≤U[i]))
+    (At : let W := (U.take 366).map (fun v => v-1)
+      let (a',b',R,dt) := h452NormalizeStripResult h452StripControl0 h452StripControl1 W [2*p+1,9]
+      MacroAt (t+4+dt) ⟨.mBR,h452NormalizeStripLeft a' b' []
+        ((.Z,1)::h452PostBandTurnStack (U.drop 366) [(.W,1),(.O,1)]),oddRelayFeed R⟩) :
+    H452ThinGoal n := by
+  let W := (U.take 366).map (fun v => v-1)
+  let X := h452NormalizeStripResult h452StripControl0 h452StripControl1 W [2*p+1,9]
+  have LW : W.length=366 := by simp [W]; omega
+  change ∀ (i : Nat) (I : i<W.length), 2*4^(W.length-1-i)≤
+    (h452StripControl0::h452StripControl1::W)[i]'(by simp only [List.length_cons]; omega)+2 at Pay
+  have B := h452PreDonorPays366PlusTwo j p Scale
+  rw [←LW] at B
+  have B2 : ClockBudget 2 X.2.2.1 :=
+    h452StripOutputReserveOfPowers 2 h452StripControl0 h452StripControl1 p W
+      (by intro i I; have Y := Pay i I; omega) B
+  have C0 (i : Nat) (I : i<W.length) (Lo : 360≤i) (Hi : i≤363) : 500≤W[i] := by
+    have H := Controls.1 i (by omega) Lo Hi
+    simp only [W,List.getElem_map,List.getElem_take]
+    omega
+  have C1 (i : Nat) (I : i<W.length) (Lo : 364≤i) (Hi : i≤365) : 2≤W[i] := by
+    have H := Controls.2 i (by omega) Lo (by omega)
+    simp only [W,List.getElem_map,List.getElem_take]
+    omega
+  obtain ⟨q,r,s,u,R,Right,LenR⟩ :=
+    h452StripRightFirstFour h452StripControl0 h452StripControl1 p W LW C0 B2
+  obtain ⟨AL,BL⟩ := h452StripTerminalGuard h452StripControl0 h452StripControl1 p W LW
+    (C1 364 (by omega) (by decide) (by decide)) (C1 365 (by omega) (by decide) (by decide))
+  change 2≤X.1 at AL
+  change 2≤X.2.1 at BL
+  cases E : U.drop 366 with
+  | nil =>
+    have H := congrArg List.length E
+    simp only [List.length_drop,LU,List.length_nil] at H
+    omega
+  | cons c V =>
+    have I : 366<U.length := by omega
+    have C : c=U[366]'I := by
+      have H := congrArg (fun V : List Nat => V.head?) E
+      simpa only [List.head?_drop,List.getElem?_eq_getElem I,List.head?_cons,Option.some.injEq] using H.symm
+    have C2 : 3≤c := by rw [C]; exact Controls.2 366 I (by decide) (by decide)
+    have E0 : 2*(X.1-2)+7=2*X.1+3 := by omega
+    have E1 : 2*(X.2.1-2)+8=2*X.2.1+4 := by omega
+    have E2 : 2*(c-2)+7=2*c+3 := by omega
+    let T := (.Z,1)::h452PostBandTurnStack V [(.W,1),(.O,1)]
+    have State : MacroAt (t+4+X.2.2.2) ⟨.mBR,h452NormalizeStripLeft X.1 X.2.1 []
+        ((.Z,1)::h452PostBandTurnStack (U.drop 366) [(.W,1),(.O,1)]),oddRelayFeed X.2.2.1⟩ := by
+      change (let (a',b',R,dt) := X; MacroAt (t+4+dt)
+        ⟨.mBR,h452NormalizeStripLeft a' b' [] ((.Z,1)::h452PostBandTurnStack (U.drop 366) [(.W,1),(.O,1)]),
+          oddRelayFeed R⟩) at At
+      cases EX : X with
+      | mk aa P =>
+        rcases P with ⟨bb,R0,dt⟩
+        simp only [EX] at At
+        exact At
+    change X.2.2.1=_ at Right
+    rw [Right] at B2 State
+    have Hi := bH452NormalizeShortThroughThin27 (X.1-2) (X.2.1-2) q r s u (c-2) T R
+      (by intro Z; simp [Z] at LenR) B2 (by
+        simpa only [E0,E1,E2,E,T,h452NormalizeStripLeft,List.foldr_nil,h452PostBandTurnStack,
+          List.foldr_cons] using State)
+    have Eq : (h452StripControl1::W)[4]'(by simp only [List.length_cons]; omega)=152501068*4^347-15 := by
+      simp only [List.getElem_cons_succ,W,List.getElem_map,List.getElem_take]
+      rw [List.getElem?_eq_getElem (by omega : 3<U.length),Option.getD_some] at Mark
+      rw [Mark]
+    obtain ⟨M,EM⟩ := h452StartupMarkedRailOfStrip h452StripControl0 h452StripControl1 p
+      (2*q+9) (2*r+15) (2*s+39) (2*u+135) s u W R LW Eq Right (by omega)
+    refine ⟨_,_,_,by omega,?_,?_,Hi⟩
+    · simp [LenR]
+    · rw [List.getElem?_eq_getElem M,Option.getD_some,EM]
+
+#print axioms bH452AfterStripThroughThinOfControls
+end BB6.H452

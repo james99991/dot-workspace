@@ -131,3 +131,19 @@ the four leading right widths and the two left controls to meet the
 stated bounds. This conditional exit is separate from the D2 theorem:
 the stronger budget and subsequent startup health are not yet derived
 from every authentic blank-tape repair. No halt/nonhalt verdict follows.
+
+### From D2 through the short exit
+
+`bH452LaterD2ThroughThinOfHalfCounts` now derives the short core's
+budget and the required leading controls from a stronger canonical
+D2 entry. The newer packet must have at least
+`96 * 4^i + 33,554,433` half-counts at depth `i`; the two retained
+anchors must be at least `33,554,456` and `10`. The older packet
+bound is unchanged. The theorem reaches the post-short startup
+state, with 366 right widths and the exact marked width at
+protected index 344. These are sufficient local entry bounds, not
+a proof that the blank-tape run always meets them.
+
+`node audit-strip-guards.cjs --through-thin projected-ledger.jsonl`
+checks those stronger entry bounds on available counted-model
+fixtures. The audit is finite, not a proof of future coverage.
