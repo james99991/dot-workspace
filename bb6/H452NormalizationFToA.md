@@ -93,3 +93,12 @@ translation unit as the canonical macro/core, F-four, A-long, and
 normalization sweep lemmas. This include is not yet a prerequisite of
 the original pinned CI. The link after the 345-cell literal sweep and
 entry guard ancestry still need certification.
+
+The separate h452-normalization-closed-rounds.cjs checker computes the
+three late rounds as direct transformations of width vectors. It does
+not call the machine stepper after the first late-round entrance.
+Compared against a separately saved counted donor, it matches every
+output rail and the exact macro clock for input scales 2^784, 2^2298,
+2^3490, and 2^4682. The corresponding normalized sizes are 2^786,
+2^2300, 2^3492, and 2^4684. This numerical agreement on four inputs
+does not establish the guards for the infinite family.
