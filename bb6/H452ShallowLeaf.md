@@ -72,3 +72,23 @@ The four completed counted comparisons (scales 2^784, 2^2298,
 2^3490, 2^4682) match the cut, the full descent, this clock, and the
 paying reentry. Deriving these exact first-cut frames from all authentic
 donors and analyzing the left-hand unwind are still separate obligations.
+
+The same output feeds a second paid core after a seven-macro turn at
+the O2 separator. Its exact right packet is a single sweep of debit
+eight applied after the initial tail reduction and removal of the
+exposed left word. The two paid cores have the same macro duration.
+
+## The 2^1076 thin step before the next depletion
+
+After the 2^786 proposal, exact arithmetic checks the strong f=28
+guards on 145 consecutive ordinary inputs, through 2^1074. At 2^1076
+only left word 146 fails that sufficient guard, while it can pay the
+ordinary debit. The actual-width input and a prepared control raised
+at just this word to the f=28 bound followed 369,464 identical counted
+calls. The sole offset moved to left word 147 at 2^1078. The replay
+agreed with the ordinary clock and all widths, and with the independently
+recorded next depletion input. This does not yet replace the strong
+guard in Lean; it isolates a concrete place to prove a tighter guard.
+
+Run `node bb6/h452-thin1076-coupling.cjs <784-to-786-donor-ledger>`
+to reproduce; pass an optional second path to save both candidate endpoints.

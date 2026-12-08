@@ -51,7 +51,8 @@ jobs:
                        "dTwoLaterBuriedLeafDigits", "bTallResidueNineReachLeaf",
                        "bTallResidueNineReachPaying", "dTwoLaterBuriedRepeatedDigit",
                        "dTwoLaterBuriedRepeatedTime", "dTwoAgedLeafTailSweep",
-                       "dTwoLaterBuriedDescentClock", "bTallResidueNineAcrossPaying"):
+                       "dTwoLaterBuriedDescentClock", "bTallResidueNineAcrossPaying",
+                       "bTallResidueNineAcrossSecond"):
               m = re.search(r"'BB6\.H452\." + name + r"' depends on axioms: \[([^]]+)\]", log)
               assert m and set(m[1].replace("\n", "").replace(" ", "").split(",")) <= {
                   "propext", "Classical.choice", "Quot.sound"}

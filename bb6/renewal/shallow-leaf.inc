@@ -331,7 +331,7 @@ theorem bTallResidueNineReachPaying {n : Nat} (a w m : Nat) (A R : List Nat)
     (Bound : w≤4^(m+2)) (M : w%16=9)
     (V : ClockBudget 4 (A++(4*4^A.length+1)::R))
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,oddRelayFeed (A++w::R)⟩) :
-    ∃ b p c U S, 17≤p ∧ S.length+1=R.length ∧ ClockBudget 4 S ∧
+    ∃ b p c U S, p%2=1 ∧ 17≤p ∧ S.length+1=R.length ∧ ClockBudget 64 S ∧
       clockSweep (4*(w-1)) R=p::S ∧
       MacroAt (n+agedDescentTime R.length (agedTallDigits A.length w).1+14)
         ⟨.mBR,(.O,2)::(.W,p)::(.O,1)::(.W,1)::(.O,1)::(.W,b+2)::
@@ -350,7 +350,7 @@ theorem bTallResidueNineReachPaying {n : Nat} (a w m : Nat) (A R : List Nat)
       have Q : q%2=1 := by cases S <;> first | exact B64 | exact B64.1
       have Ep : 2*((p-3)/2)+3=p := by omega
       have Eq : 2*(q/2)+1=q := by omega
-      refine ⟨b,p,c,U,q::S,P.2,by simpa using LS,clockBudgetMono (by decide : 4≤64) _ B64,TailSweep.symm,?_⟩
+      refine ⟨b,p,c,U,q::S,P.1,P.2,by simpa using LS,B64,TailSweep.symm,?_⟩
       have K := bTallTwoWordReentry b ((p-3)/2) (q/2) ((.O,1)::(.W,0)::(.Z,0)::(.W,c)::U)
         (corePack S) (by simpa only [Ep,Eq,oddRelayFeed,corePack] using At)
       simpa only [Ep,Eq,oddRelayFeed] using K
@@ -467,27 +467,78 @@ theorem bTallResidueNineAcrossPaying {n : Nat} (a w m : Nat) (A R : List Nat)
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,oddRelayFeed (A++w::R)⟩) :
     let start := n+agedDescentTime R.length (agedTallDigits A.length w).1+14
     let time := coreCount (R.length-2)
-    ∃ b p c U S v Zs, 17≤p ∧
+    ∃ b p c U S v Zs, p%2=1 ∧ 17≤p ∧ ClockBudget 60 (v::Zs) ∧
       clockSweep (4*(w-1)) R=p::S ∧ clockSweep 4 S=v::Zs ∧
       (let left := (.O,1)::(.W,1)::(.O,1)::(.W,b+2)::
                     (.O,1)::(.W,0)::(.Z,0)::(.W,c)::U
        MacroAt (start+time) ⟨.mBR,(.O,1)::(.W,p-1)::left,(.W,v+1)::corePack Zs⟩ ∧
        CoreShield left start time ∧ CoreNoEThree start time) := by
-  obtain ⟨b,p,c,U,S,P,LS,BS,Sweep,At⟩ :=
+  obtain ⟨b,p,c,U,S,Odd,P,LS,BS,Sweep,At⟩ :=
     bTallResidueNineReachPaying a w m A R T L LR Bound M V H
   cases S with
   | nil => exact False.elim BS
   | cons s S =>
-    obtain ⟨v,Zs,E,plan⟩ := corePlanOfBudget s S BS
+    obtain ⟨v,Zs,E,plan⟩ := corePlanOfBudget s S (clockBudgetMono (by decide : 4≤64) _ BS)
     have Len : S.length=R.length-2 := by simp at LS; omega
     let left := (.O,1)::(.W,1)::(.O,1)::(.W,b+2)::(.O,1)::(.W,0)::(.Z,0)::(.W,c)::U
     let start := n+agedDescentTime R.length (agedTallDigits A.length w).1+14
     have In : MacroAt start ⟨.mBR,(.O,2)::(.W,(p-2)+2)::left,oddRelayFeed (s::S)⟩ := by
       simpa only [left,start,show p-2+2=p by omega] using At
     have Run := plan.runWithNoEThree (p-2) start left In
-    refine ⟨b,p,c,U,s::S,v,Zs,P,Sweep,E,?_⟩
+    have SweepBudget := clockBudgetSweep 4 60 (s::S) (by decide) BS
+    rw [E] at SweepBudget
+    refine ⟨b,p,c,U,s::S,v,Zs,Odd,P,SweepBudget,Sweep,E,?_⟩
     rw [←Len]
     simpa only [left,start,show p-2+1=p-1 by omega] using Run
 
 #print axioms bTallResidueNineAcrossPaying
+end
+section
+/-- The first paid reentry leaves sixty units of right reserve.
+The O2 turn takes seven macros and immediately pays for a second
+whole tall core, still with the same right packet length. -/
+theorem bTallResidueNineAcrossSecond {n : Nat} (a w m : Nat) (A R : List Nat)
+    (T : List (TokL × Nat)) (L : A.length=m+1) (LR : 3≤R.length)
+    (Bound : w≤4^(m+2)) (M : w%16=9)
+    (V : ClockBudget 4 (A++(4*4^A.length+1)::R))
+    (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,oddRelayFeed (A++w::R)⟩) :
+    let start := n+agedDescentTime R.length (agedTallDigits A.length w).1+14
+    let time := coreCount (R.length-2)
+    ∃ b p c U v Zs, 17≤p ∧ p%2=1 ∧ ClockBudget 56 (v::Zs) ∧
+      clockSweep 8 ((clockSweep (4*(w-1)) R).drop 1)=v::Zs ∧
+      MacroAt (start+time+7+time) ⟨.mBR,(.O,1)::(.W,p-2)::(.Z,0)::(.W,1)::
+        (.O,1)::(.W,b+2)::(.O,1)::(.W,0)::(.Z,0)::(.W,c)::U,(.W,v+1)::corePack Zs⟩ := by
+  obtain ⟨b,p,c,U,S,v,Zs,Odd,P,B60,Sweep,E,At,_,_⟩ :=
+    bTallResidueNineAcrossPaying a w m A R T L (by omega) Bound M V H
+  have SL : S.length+1=R.length := by
+    have Q := clockSweep_length (4*(w-1)) R
+    rw [Sweep] at Q
+    simpa using Q
+  have ZL : Zs.length=R.length-2 := by
+    have Q := clockSweep_length 4 S
+    rw [E] at Q
+    simp at Q
+    omega
+  cases Zs with
+  | nil => simp at ZL; omega
+  | cons u Zs =>
+    have Hpar : 2*((p-1)/2)=p-1 := by omega
+    let tail := (.O,1)::(.W,b+2)::(.O,1)::(.W,0)::(.Z,0)::(.W,c)::U
+    let right := (.W,u)::corePack Zs
+    have Turn := bAgedUnwindToTall ((p-1)/2) 1 v tail right (by
+      simpa only [Hpar,tail,right,corePack] using At)
+    obtain ⟨z,Wz,F,plan⟩ := corePlanOfBudget v (u::Zs) (clockBudgetMono (by decide : 4≤60) _ B60)
+    have NewBudget := clockBudgetSweep 4 56 (v::u::Zs) (by decide) B60
+    rw [F] at NewBudget
+    let start := n+agedDescentTime R.length (agedTallDigits A.length w).1+14
+    let time := coreCount (R.length-2)
+    have Tin : MacroAt (start+time+7)
+        ⟨.mBR,(.O,2)::(.W,(p-3)+2)::(.Z,0)::(.W,1)::tail,oddRelayFeed (v::u::Zs)⟩ := by
+      simpa only [Hpar,tail,right,oddRelayFeed,corePack,show p-3+2=p-1 by omega] using Turn
+    have Run := (plan.runWithNoEThree (p-3) (start+time+7) ((.Z,0)::(.W,1)::tail) Tin).1
+    refine ⟨b,p,c,U,z,Wz,P,Odd,NewBudget,?_,?_⟩
+    · simpa only [←clockSweep_add (4:Nat) 4,Sweep,List.drop_succ_cons,List.drop_zero,E] using F
+    · simpa only [tail,start,time,ZL,show p-3+1=p-2 by omega] using Run
+
+#print axioms bTallResidueNineAcrossSecond
 end

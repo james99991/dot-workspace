@@ -87,7 +87,14 @@ for(const idx of [2,12,21,30,39]){
      for(let q=0;q<14;q++)counted=step(counted);
      const reentryL=[["O",3n],["W",rail[1]],["O",2n],["W",2n],["O",2n],...left.slice(1)];
      A.deepEqual([counted.q,counted.l,counted.r],[1,reentryL,frameR(rail.slice(2))]);
-     A.equal(skip(counted)?.ms,72n*4n**352n-19n);
+     const paidClock=72n*4n**352n-19n;
+     counted=skip(counted); A.equal(counted?.ms,paidClock);
+     for(let q=0;q<7;q++)counted=step(counted);
+     counted=skip(counted); A.equal(counted?.ms,paidClock);
+     const tailV=rail.slice(2).map((w,j)=>w+(j===rail.length-3?8n:-8n)*4n**BigInt(j));
+     const expectR=[["W",tailV[0]+1n],...tailV.slice(1).flatMap(w=>[["O",2n],["W",w]])];
+     const expectL=[["O",2n],["W",rail[1]-2n],["Z",1n],["W",2n],["O",2n],...left.slice(1)];
+     A.deepEqual([counted.q,counted.l,counted.r],[1,expectL,expectR]);
      ex.audit={descent:fmt(descent,n),descCalls:kc,digits:digits.length,terminalDigit:digits.at(-1),
        leafWidth:rail[0],reentryTall:!!skip(counted)};
      show(ex);

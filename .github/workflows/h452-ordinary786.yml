@@ -1,0 +1,79 @@
+name: Verify H452 from blank to the scale-1076 thin input
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bb6/ordinary786/**'
+      - '.github/workflows/h452-ordinary786.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Wait for the pinned 2^786 proof to pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          uri="repos/$GITHUB_REPOSITORY/actions/runs/48055391172"
+          test "$(gh api "$uri" --jq .head_sha)" = 2f14d432efff0f764e1b3b38a7acad2a271dcbd8
+          for attempt in {1..46}; do
+            state="$(gh api "$uri" --jq '.status + ":" + (.conclusion // "")')"
+            if test "$state" = completed:success; then exit 0; fi
+            test "${state%%:*}" != completed
+            sleep 25
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank658
+          path: /tmp/h452proof
+          run-id: '48045269809'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank784
+          path: /tmp/h452proof
+          run-id: '48050504534'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank786
+          path: /tmp/h452proof
+          run-id: '48055391172'
+          github-token: ${{ github.token }}
+      - name: Check all 145 exact returns
+        run: |
+          set -euo pipefail
+          H452_ENDPOINT_FILE=/tmp/h452proof/donor1076.jsonl python3 bb6/ordinary786/propose.py /tmp/h452proof/later-donors.jsonl > /tmp/h452proof/H452Ordinary786.lean
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o H452Ordinary786.olean H452Ordinary786.lean | tee h452-ordinary786.log
+          python3 - <<'PYAX'
+          import re
+          from pathlib import Path
+          log = Path("h452-ordinary786.log").read_text()
+          m = re.search(r"'BB6\.H452\.blankH452Through1076' depends on axioms: \[([^]]+)\]", log)
+          assert m and set(m[1].replace("\n", "").replace(" ", "").split(",")) <= {
+              "propext", "Classical.choice", "Quot.sound"}
+          PYAX
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-checked-blank1076
+          path: |
+            /tmp/h452proof/H452Ordinary786.olean
+            /tmp/h452proof/H452Ordinary786.lean
+            /tmp/h452proof/h452-ordinary786.log
+            /tmp/h452proof/donor1076.jsonl
+          if-no-files-found: error
