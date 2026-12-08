@@ -137,7 +137,7 @@ for(let index=0;index<limit;index++){
  }
  A.equal(c.N & (c.N-1n),0n);
  console.log(json({index,cycles:c.t,exp,words:c.ws.length,fail:c.fail}));
- if(process.env.H452_VERIFY_INTERVAL==="all"||process.env.H452_VERIFY_INTERVAL===String(index))
+ if(process.env.H452_VERIFY_INTERVAL==="all"||(process.env.H452_VERIFY_INTERVAL??"").split(",").includes(String(index)))
   verifyInterval(N,ws,c,index);
  const start=mode4(c.ws,{w:[2n,c.N,10n]});
  const h=sha(start);
@@ -151,6 +151,10 @@ for(let index=0;index<limit;index++){
   console.log(json({index,event:q.event,calls:q.k,relativeTime:q.t}));
   if(process.env.H452_STOP_FILE)require("node:fs").writeFileSync(process.env.H452_STOP_FILE,json(q));
   break;
+ }
+ if(process.env.H452_PACKET_LEDGER){
+  require("node:fs").appendFileSync(process.env.H452_PACKET_LEDGER,
+    json({index,beforeScale:c.N,before:c.ws,afterScale:q.s.r[2][1],after:w(q.s),relativeTime:q.t})+"\n");
  }
  ws=w(q.s);
  A.deepEqual({q:q.s.q,l:q.s.l,r:q.s.r},mode4(ws,{w:[2n,q.s.r[2][1],10n]}));
