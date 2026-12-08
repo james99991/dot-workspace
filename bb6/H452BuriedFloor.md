@@ -262,3 +262,10 @@ checks the 694 macro steps from the singleton right reentry to
 the three-rail input of the homogeneous O2 repeat. It accounts
 for the short W word in the opening, rather than starting the
 repeat before its two-rail premise holds.
+
+The [zero-band theorem](renewal/buried-floor-postpeel-zero-band.inc)
+now derives the full 351-pair transfer budget from the geometric
+right reserve at the start of the 352-zero descent. It gives the
+exact resulting right packet and duration. It does not assume each
+pair independently, nor does it cover the next phase after the
+homogeneous transfer.

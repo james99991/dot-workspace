@@ -17,6 +17,7 @@ on:
       - 'bb6/renewal/buried-floor-reset-seven.inc'
       - 'bb6/renewal/buried-floor-postpeel.inc'
       - 'bb6/renewal/buried-floor-postpeel-bootstrap.inc'
+      - 'bb6/renewal/buried-floor-postpeel-zero-band.inc'
       - 'bb6/renewal/buried-floor-first-peel.inc'
       - 'bb6/renewal/buried-floor-descent-restart.inc'
       - 'bb6/renewal/buried-floor-compose.cjs'
@@ -57,7 +58,7 @@ jobs:
             node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json
             node bb6/renewal/buried-floor-compose.cjs bb6/renewal/buried-floor.inc /tmp/h452-post-w2.json --sharp
             cat bb6/renewal/buried-floor-descent-join.inc bb6/renewal/buried-floor-descent-restart.inc bb6/renewal/buried-floor-descent-peel.inc
-            cat bb6/renewal/buried-floor-marked-literal.inc bb6/renewal/buried-floor-reset-seven.inc bb6/renewal/buried-floor-postpeel.inc bb6/renewal/buried-floor-postpeel-bootstrap.inc
+            cat bb6/renewal/buried-floor-marked-literal.inc bb6/renewal/buried-floor-reset-seven.inc bb6/renewal/buried-floor-postpeel.inc bb6/renewal/buried-floor-postpeel-bootstrap.inc bb6/renewal/buried-floor-postpeel-zero-band.inc
             echo 'end BB6.H452'
           } > /tmp/h452proof/H452ShallowLeaf.lean
           cd /tmp/h452proof
@@ -108,6 +109,12 @@ jobs:
               'bH452PostPeelFirstShortWordTurn',
               'bH452PostPeelRelaySeven',
               'bH452PostPeelBootstrap',
+              'dTwoPostPeelReverseDeposit',
+              'dTwoPostPeelDepositsFromDepth',
+              'dTwoPostPeelBudgetFromBand',
+              'dTwoPostPeelRepeatClock',
+              'bH452PostPeelZeroPuts',
+              'bH452PostPeelZeroBand',
               'postPeelO2ReserveClosed',
               'dTwoPostPeelO2BudgetOfReserve',
           )
