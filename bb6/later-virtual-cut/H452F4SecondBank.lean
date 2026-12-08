@@ -5,16 +5,17 @@ set_option maxHeartbeats 4500000
 set_option maxRecDepth 32768
 
 def H452SecondBankGoal (n j x : Nat) : Prop :=
-  ∃ (t a b p k v f : Nat) (T : List (TokL × Nat)), n≤t ∧
+  ∃ (t a b p k v f h w : Nat) (T : List (TokL × Nat)), n≤t ∧
     39040273408*4^349-11132928=6*(k+1)+46 ∧
     2*a+1=8192*4^(j+360)-43805 ∧
     2*b+3=24576*4^(j+360)-208753 ∧
     2*(p+k)+7=229376*4^(j+360)-1577057 ∧
     100000000000*4^350-44642304≤24*k+2*v+203 ∧
+    24*k+2*v+204=1048576*4^(j+360)-h452UpperEDebt ∧ H452ElevenTail w T ∧
     MacroAt t
       ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*p+1)::
         (.O,1)::(.W,0)::(.Z,0)::(.W,2*b+1)::(.O,1)::(.W,2*a+1)::(.O,1)::(.W,2)::
-        (.Z,0)::(.W,448*4^(j+360)+2*x-14522)::T,
+        (.Z,0)::(.W,448*4^(j+360)+2*x-14522)::h452UpperCarry h w T,
         [(.Z,0),(.O,0),(.W,2*v+1),(.O,1),(.W,96*k+2*f+809)]⟩
 
 private theorem h452SecondBankParameters
@@ -35,7 +36,7 @@ private theorem h452F4ALongConstant :
 
 theorem bH452SecondBankFromFirst (n j x : Nat) (H : H452FirstBankGoal n j x) :
     H452SecondBankGoal n j x := by
-  obtain ⟨t,e,f,T,Tm,EO,FO,EL,At⟩ := H
+  obtain ⟨t,e,f,g,w,T,Tm,EO,FO,EL,EE,Shape,At⟩ := H
   let N := (4:Nat)^(j+360)
   have NS : (4:Nat)^360≤N := Nat.pow_le_pow_right (by decide) (by omega)
   have N0 : 1000000≤N := Nat.le_trans (by decide +kernel) NS
@@ -57,14 +58,14 @@ theorem bH452SecondBankFromFirst (n j x : Nat) (H : H452FirstBankGoal n j x) :
       (by dsimp only [rb]; omega) (by dsimp only [rc]; omega) EO FO
       (by dsimp only [ra]; omega) (by dsimp only [rb]; omega) L1 L2 J K0
   have D1 : rd-1=39040273408*4^349-11132929 := by dsimp only [rd]
-  let U := (.Z,0)::(.W,448*N+2*x-14522)::T
+  let U := (.Z,0)::(.W,448*N+2*x-14522)::h452UpperCarry g w T
   have At0 : MacroAt t ⟨.mFL,(.O,0)::(.W,3)::U,
     [(.Z,0),(.O,0),(.W,2*a+1),(.O,1),(.W,2*b+3),(.O,1),(.W,2*(p+k)+7),
      (.O,1),(.W,11),(.O,1),(.W,6*k+51),(.O,1),(.W,24*k+2*v+203),(.O,1),(.W,2*h+1)]⟩ := by
     rw [HA,HB,HP,←K2,D1,HV,HF]
     exact At
   have C := bH452NormalizeFirstFourThroughSecondFour a b p k v h U At0
-  exact ⟨_,a,b,p,k,v,h,T,Nat.le_trans Tm (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)),K1,HA,HB,HP,HV ▸ EL,C⟩
+  exact ⟨_,a,b,p,k,v,h,g,w,T,Nat.le_trans Tm (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)),K1,HA,HB,HP,HV ▸ EL,by rw [show 24*k+2*v+204=e+1 by omega,EE],Shape,C⟩
 
 #print axioms bH452SecondBankFromFirst
 end BB6.H452

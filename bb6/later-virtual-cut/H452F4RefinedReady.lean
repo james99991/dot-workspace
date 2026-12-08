@@ -11,6 +11,7 @@ def H452F4RefinedGoal (n : Nat) (A B : List Nat) : Prop :=
     2*p+23=A.getLast?.getD 0-(2340267520*4^343-16) ∧
     (2*r+7)::clockSweep 592 S =
       clockSweep 148 (clockSweep (256*(4^344-1)) (clockSweep (2340267456*4^345) B)) ∧
+    H452ElevenTail (2*y+6) ((.Z,0)::(.W,0)::U) ∧
     MacroAt t ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*p+14)::(.Z,0)::(.W,2*x+7)::(.O,1)::(.W,0)::
           (.Z,0)::(.W,2*y+6)::(.Z,0)::(.W,0)::U,
        (.Z,0)::(.O,0)::(.W,2*r+7)::corePack (clockSweep 592 S)⟩
@@ -131,9 +132,9 @@ theorem bH452ThinReadyToF4Refined {n : Nat} (a b c d e : Nat)
     rw [L0,L1,L2,L3,L4,E0,E1,E2,E3,E4,E5,E6,E7,E8,E9,E10,E11,E12,E13,h452StartupClockZero]
     rw [Split] at At
     simpa only [oddRelayFeed,corePack,List.cons_append,List.nil_append] using At
-  obtain ⟨t,x,y,p,r,U,S,Tick,Len,Non,Phead,Ptail,Done⟩ := bH452NormalizeStartupToFourWithHeadTail
-    l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 T A B (by intro Z; simp [Z] at BA) (by omega) Health At'
-  refine ⟨_,x,y,p,r,U,S,?_,by omega,Non,?_,?_,Done⟩
+  obtain ⟨t,x,y,p,r,U,S,Tick,Len,Non,Phead,Ptail,PShape,Done⟩ := bH452NormalizeStartupToFourWithHeadTail
+    l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 T A B (by intro Z; simp [Z] at BA) BA (by omega) Health At'
+  refine ⟨_,x,y,p,r,U,S,?_,by omega,Non,?_,?_,PShape,Done⟩
   · apply Nat.le_trans (Nat.le_add_right n _) 
       (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_trans (Nat.le_add_right _ _)
         (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)))))

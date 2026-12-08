@@ -163,8 +163,8 @@ theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat}
     have T := Full i M K
     simpa only [List.head?_drop,List.getElem?_eq_getElem I,Option.getD_some] using T
   have S2 := bH452CalibratedTerminalThroughSecondBank j (l-2) x cS (by omega) (by omega) Len BC Top Old Extra Odd Head MRail PL P4 (Wide True.intro) Lead Out
-  obtain ⟨t',ae,be,pe,ke,ve,fe,TT,NN,K,VA,VB,VP,VE,Res⟩ := S2
-  exact ⟨t',ae,be,pe,ke,ve,fe,TT,by omega,K,VA,VB,VP,VE,Res⟩
+  obtain ⟨t',ae,be,pe,ke,ve,fe,he,we,TT,NN,K,VA,VB,VP,VE,VEX,Shape,Res⟩ := S2
+  exact ⟨t',ae,be,pe,ke,ve,fe,he,we,TT,by omega,K,VA,VB,VP,VE,VEX,Shape,Res⟩
 
 theorem bH452LaterD2ThroughSecondBankFromQuarters {n : Nat}
     (j x y z s1 s2 s3 s4 s5 s6 h g l : Nat) (U L R : List Nat)

@@ -69,8 +69,8 @@ theorem bH452CalibratedTerminalThroughSecondBank {n : Nat}
   have Next := bH452PostPeelCutThroughSecondBank (n:=t)
     j (2*(u-4)) x0 A [4*4^(j+367)+1,48*4^(j+367)+1] [(.Z,0),(.W,0),(.Z,0),(.O,0)]
     LA (by omega) (48*4^(j+367)+1) rfl rfl rfl Q (by omega) (by omega) B1 DS Last MRail (AWide True.intro) FL F4 F5 F6 Lead BV At
-  obtain ⟨t',a',b',p',k',v',f',U',T',K',A',B',P',E',At'⟩ := Next
-  exact ⟨t',a',b',p',k',v',f',U',Nat.le_trans nt T',K',A',B',P',E',At'⟩
+  obtain ⟨t',a',b',p',k',v',f',h',w',U',T',K',A',B',P',E',EX',Shape,At'⟩ := Next
+  exact ⟨t',a',b',p',k',v',f',h',w',U',Nat.le_trans nt T',K',A',B',P',E',EX',Shape,At'⟩
 
 #print axioms bH452CalibratedTerminalThroughSecondBank
 end BB6.H452

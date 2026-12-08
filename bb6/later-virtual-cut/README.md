@@ -254,3 +254,29 @@ required guards. Separately, the finite blank-tape proof
 `blankH452Through1644` passed [all shards and the final link](https://github.com/james99991/dot-workspace/actions/runs/48142601615/job/147795911159);
 it certifies a run longer than 10^498 macro transitions, not an
 infinite run.
+
+## Through the upper banks and the 345-row sweep
+
+`H452NextUpperPhysical.lean` checks the same guarded D2 attempt
+through the F-five, F-three, and second A-long repeats and all four
+literal bridges, with the additional ordinary-head budget
+`1045N/8 ≤ 3w₀+775823`. Here `N=1024·4^(j+360)` and
+`w₀=1216·4^(j+360)+2x−1` is the physical D2 head width.
+The three repeat counts are `N−8700`, `N+4192`, and
+`(61N−383604−J)/3`, where `J` is the first A-long count.
+Together with the fixed bridges that is exactly
+`64512N−576J−454189980` macro transitions from the second F-four
+exit. Exact ancestry of the sixth right width gives the remaining
+right payer without an additional tape-width assumption.
+
+`H452NextUpperSweep.lean` certifies the next 345 rows in another
+3795 macro transitions: the left packet is not a shape premise but
+is recovered from the original tall-descent deposits. The resulting
+right packet is explicit via the certified fold; the next 275-call
+bridge and its geometric budget are not yet composed. The lemma
+`h452GapRetiredRailCredit` verifies an arithmetic pullback for the
+inherited portion of that budget, not the bridge input itself.
+Run `node bb6/later-virtual-cut/replay-upper-eleven.cjs` from the
+repository root to independently check the affine bank calculation on
+12 prepared frames. Neither the finite replay nor the guarded proof
+decides H452 from blank.

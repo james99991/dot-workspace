@@ -1,3 +1,4 @@
+import H452NextElevenTail
 import ThinNextStartup8
 import H452F4RightDebit
 namespace BB6.H452
@@ -51,6 +52,8 @@ theorem bH452NormalizeTallRunToFourWithHeadTail {n : Nat}
       S.length+1=R.length ∧ S≠[] ∧
       2*p+23=A.getLast?.getD 0-16*(4^j-1) ∧
       (2*r+7)::clockSweep 592 S=clockSweep 148 (clockSweep (256*(4^j-1)) R) ∧
+      (∃ W : List Nat, W.length=j ∧
+        (.Z,0)::(.W,0)::U=h452NormalizeElevenLeft W ((.Z,0)::(.W,0)::T)) ∧
       MacroAt (n+t+2*coreCount (S.length+2)+coreCount (S.length+1)+coreCount S.length+59)
         ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*p+14)::(.Z,0)::(.W,2*x+7)::
           (.O,1)::(.W,0)::(.Z,0)::(.W,2*y+6)::(.Z,0)::(.W,0)::U,
@@ -61,12 +64,13 @@ theorem bH452NormalizeTallRunToFourWithHeadTail {n : Nat}
   have B := h452NormalizeTallRunToMarked j a A R L N HA G
   have E := h452NormalizeTallRunVector j a b V T B (by omega)
   have F := h452NormalizeTallRunClock j a b V T B
+  have Shape := h452TallRunElevenShape j a b V T B
   have C := bH452NormalizeTallRun j a b V T B H
   obtain ⟨p,r,S,SN,BR,RR⟩ := h452NormalizeTallMarkedReady j A R L LR G
   cases X : h452NormalizeTallRun j a b V T with
   | mk x P =>
     rcases P with ⟨y,W,U,t⟩
-    rw [X] at E F C
+    rw [X] at E F C Shape
     change W=clockSweep (16*(4^j-1)) (V.drop j) at E
     rw [RR] at E
     rw [E,LD] at F
@@ -85,6 +89,6 @@ theorem bH452NormalizeTallRunToFourWithHeadTail {n : Nat}
       | cons s S =>
         change (2*r+7)::clockSweep 592 (s::S)=((2*r+155)-148)::clockSweep (4*148) (s::S)
         rw [show 2*r+155-148=2*r+7 by omega]
-    exact ⟨t,x,y,p,r,U,S,T1,SL,SN,h452NormalizeTallMarkedReadyHead j p r A R S L RR,X,bH452NormalizeMarkedExitToFour x y p r S U SN BR C⟩
+    exact ⟨t,x,y,p,r,U,S,T1,SL,SN,h452NormalizeTallMarkedReadyHead j p r A R S L RR,X,Shape,bH452NormalizeMarkedExitToFour x y p r S U SN BR C⟩
 #print axioms bH452NormalizeTallRunToFourWithHeadTail
 end BB6.H452

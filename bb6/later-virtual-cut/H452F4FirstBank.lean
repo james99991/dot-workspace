@@ -5,11 +5,14 @@ set_option exponentiation.threshold 4096
 set_option maxHeartbeats 2600000
 set_option maxRecDepth 8192
 
+def h452UpperCarry (h w : Nat) (T : List (TokL × Nat)) : List (TokL × Nat) :=
+  (.Z,0)::(.W,2*h+7)::(.O,1)::(.W,0)::(.Z,0)::(.W,w)::T
+
 def H452FirstBankGoal (n j x : Nat) : Prop :=
-  ∃ (t e f : Nat) (T : List (TokL × Nat)), n≤t ∧ e%2=1 ∧ f%2=1 ∧
-    100000000000*4^350-44642304≤e ∧
+  ∃ (t e f h w : Nat) (T : List (TokL × Nat)), n≤t ∧ e%2=1 ∧ f%2=1 ∧
+    100000000000*4^350-44642304≤e ∧ e+1=1048576*4^(j+360)-h452UpperEDebt ∧ H452ElevenTail w T ∧
     MacroAt t
-      ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,448*4^(j+360)+2*x-14522)::T,
+      ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,448*4^(j+360)+2*x-14522)::h452UpperCarry h w T,
        (.Z,0)::(.O,0)::(.W,8192*4^(j+360)-43805)::
        corePack [24576*4^(j+360)-208753,229376*4^(j+360)-1577057,
          11,39040273408*4^349-11132929,e,f]⟩
@@ -23,9 +26,10 @@ theorem bH452FirstBankFromExact (n j x : Nat) (A B : List Nat)
       V[2]?.getD 0=229376*4^(j+360)-879521 ∧ V[3]?.getD 0=2790155 ∧
       V[4]?.getD 0=39040273408*4^349+27647 ∧
       (V[5]?.getD 0)%2=1 ∧ 100000000000*4^350≤V[5]?.getD 0 ∧
-      (V[6]?.getD 0)%2=1) :
+      (V[6]?.getD 0)%2=1 ∧
+      V[5]?.getD 0-44642304+1=1048576*4^(j+360)-h452UpperEDebt) :
     H452FirstBankGoal n j x := by
-  obtain ⟨t,a,b,p,r,U,S,Tm,LS,NS,Head,Tail,At⟩ := H
+  obtain ⟨t,a,b,p,r,U,S,Tm,LS,NS,Head,Tail,Shape,At⟩ := H
   let V := (2*r+7)::clockSweep 592 S
   have LR : V.length=7 := by simp [V,clockSweep_length,LS]
   change V= _ at Tail
@@ -63,7 +67,7 @@ theorem bH452FirstBankFromExact (n j x : Nat) (A B : List Nat)
       have E : 44642305≤100000000000*4^350 := by decide +kernel
       exact Nat.le_trans E T
     have OE : e%2=1 := R.2.2.2.2.2.1
-    have OF : f%2=1 := R.2.2.2.2.2.2.2
+    have OF : f%2=1 := R.2.2.2.2.2.2.2.1
     dsimp only [ra,rb,rc]
     refine ⟨?_,by omega,?_,by omega,?_,by omega,by decide,by decide,K4.1,K4.2,OE,K5,OF⟩ <;> omega
   have W := h452F4LeftWidth j x p A L Head
@@ -79,16 +83,17 @@ theorem bH452FirstBankFromExact (n j x : Nat) (A B : List Nat)
     rw [←P0,←A0,←R0]
     exact At
   have C := bH452NormalizeFirstFour pp ra rb rc [rd,e,f] L' (by simp) B0 At0
-  refine ⟨t+7266*fFourCount 5,e-44642304,f+178569216,L',by omega,?_,?_,?_,?_⟩
+  refine ⟨t+7266*fFourCount 5,e-44642304,f+178569216,a,2*b+6,(.Z,0)::(.W,0)::U,by omega,?_,?_,?_,?_,Shape,?_⟩
   · have E : e%2=1 := R.2.2.2.2.2.1
     have G : 44642304≤e := by
       exact Nat.le_trans (by decide +kernel : 44642304≤100000000000*4^350) R.2.2.2.2.2.2.1
     omega
-  · have H : f%2=1 := R.2.2.2.2.2.2.2
+  · have H : f%2=1 := R.2.2.2.2.2.2.2.1
     omega
   · exact Nat.sub_le_sub_right R.2.2.2.2.2.2.1 _
+  · exact R.2.2.2.2.2.2.2.2
   · rw [P1] at C
-    simpa only [List.length_cons,List.length_nil,Nat.reduceAdd,ra,rb,rc,rd,N,clockSweep.eq_3,clockSweep.eq_2,
+    simpa only [List.length_cons,List.length_nil,Nat.reduceAdd,ra,rb,rc,rd,N,L',h452UpperCarry,clockSweep.eq_3,clockSweep.eq_2,
       Nat.sub_sub,Nat.reduceMul] using C
 
 #print axioms bH452FirstBankFromExact

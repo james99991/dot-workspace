@@ -4,6 +4,28 @@ set_option exponentiation.threshold 4096
 set_option maxHeartbeats 2500000
 set_option maxRecDepth 8192
 
+def h452UpperEDebt : Nat :=
+  4*4^366+3660025632*4^352+2340267520*4^350+44531702
+
+theorem h452UpperEAffine (j p : Nat)
+    (Scale : 2*p+1=(48*4^(j+367)+1)+16*(4^(j+367)-76250534*4^353)+1220008544*4^352+6) :
+    2*p+1+2-4*4^366-(2340267520*4^350-108*4^5)-44642304+1 =
+      1048576*4^(j+360)-h452UpperEDebt := by
+  let N := (4:Nat)^(j+360)
+  have D : 4^(j+367)=16384*N := by
+    rw [show j+367=(j+360)+7 by omega,Nat.pow_add,show (4:Nat)^7=16384 by decide,Nat.mul_comm]
+  rw [D] at Scale
+  have B : (4:Nat)^360≤N := Nat.pow_le_pow_right (by decide) (by omega)
+  have C : (76250534:Nat)*4^353≤16384*4^360 := by decide +kernel
+  have Pay : (16:Nat)*76250534*4^353+4*4^366+
+      (2340267520*4^350-108*4^5)+44642304≤1048576*4^360 := by decide +kernel
+  have H : (16:Nat)*76250534*4^353=3660025632*4^352+1220008544*4^352 := by decide +kernel
+  have F : (108:Nat)*4^5+10=44642304-44531702 := by decide
+  have N0 : (108:Nat)*4^5≤2340267520*4^350 := by decide +kernel
+  change _=1048576*N-h452UpperEDebt
+  unfold h452UpperEDebt
+  omega
+
 theorem h452F4FifthAndSixth (j p x y z u s t : Nat) (W R B : List Nat)
     (LW : W.length=366) (Len : R.length=364) (LB : B.length=7)
     (Scale : 2*p+1=(48*4^(j+367)+1)+16*(4^(j+367)-76250534*4^353)+1220008544*4^352+6)
@@ -11,7 +33,8 @@ theorem h452F4FifthAndSixth (j p x y z u s t : Nat) (W R B : List Nat)
     (Tail : B=(((2*s+7)::(2*t+7)::clockSweep 512 R).drop 14).drop 345) :
     let V := clockSweep 148 (clockSweep (256*(4^344-1)) (clockSweep (2340267456*4^345) B))
     V[4]?.getD 0=39040273408*4^349+27647 ∧
-    (V[5]?.getD 0)%2=1 ∧ 100000000000*4^350≤V[5]?.getD 0 := by
+    (V[5]?.getD 0)%2=1 ∧ 100000000000*4^350≤V[5]?.getD 0 ∧
+    V[5]?.getD 0-44642304+1=1048576*4^(j+360)-h452UpperEDebt := by
   intro V
   let G := ((2*s+7)::(2*t+7)::clockSweep 512 R).drop 14
   have BAt (i : Nat) (I : i<7) : B[i]'(by omega)=G[345+i]?.getD 0 := by
@@ -34,7 +57,7 @@ theorem h452F4FifthAndSixth (j p x y z u s t : Nat) (W R B : List Nat)
     rw [Scale]
     omega
   have Even : ((4:Nat)*4^366+(2340267520*4^350-108*4^5))%2=0 := by decide +kernel
-  exact ⟨F4,by rw [F5,Nat.sub_sub]; omega,by rw [F5]; omega⟩
+  exact ⟨F4,by rw [F5,Nat.sub_sub]; omega,by rw [F5]; omega,by rw [F5]; exact h452UpperEAffine j p Scale⟩
 
 theorem h452F4LastParity (B : List Nat) (LB : B.length=7)
     (Odd : ∀ w∈B, w%2=1) :

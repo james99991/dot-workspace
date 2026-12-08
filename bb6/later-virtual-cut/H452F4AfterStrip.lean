@@ -158,12 +158,12 @@ theorem bH452AfterStripThroughSecondBank {n t j p x0 : Nat}
     obtain ⟨D0,D1,D2,D3⟩ := h452F4ExactFirstThreeRight j p
       (2*q+9) (2*r+15) (2*s+39) (2*u+135) s u U R B (by omega) LenR LB Right Shift
       FixedExact0 FixedExact1 FixedExact2
-    obtain ⟨D4,D5,D5b⟩ := h452F4FifthAndSixth j p
+    obtain ⟨D4,D5,D5b,D5x⟩ := h452F4FifthAndSixth j p
       (2*q+9) (2*r+15) (2*s+39) (2*u+135) s u W R B LW LenR LB Scale Right Shift
     have D6 := h452F4LastParity B LB BO
     have End := bH452SecondBankFromFirst _ _ _ (bH452FirstBankFromExact _ j x0 A B Done L
-      ⟨D0,D1,D2,D3,D4,D5,D5b,D6⟩)
-    obtain ⟨te,ae,be,pe,ke,ve,fe,TT,NN,K,VA,VB,VP,VE,Res⟩ := End
-    exact ⟨te,ae,be,pe,ke,ve,fe,TT,by omega,K,VA,VB,VP,VE,Res⟩
+      ⟨D0,D1,D2,D3,D4,D5,D5b,D6,D5x⟩)
+    obtain ⟨te,ae,be,pe,ke,ve,fe,he,we,TT,NN,K,VA,VB,VP,VE,VEX,Shape,Res⟩ := End
+    exact ⟨te,ae,be,pe,ke,ve,fe,he,we,TT,by omega,K,VA,VB,VP,VE,VEX,Shape,Res⟩
 #print axioms bH452AfterStripThroughSecondBank
 end BB6.H452
