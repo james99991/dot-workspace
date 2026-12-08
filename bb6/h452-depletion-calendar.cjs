@@ -110,16 +110,17 @@ function project(N,ws){
  return {N,ws,t,fail};
 }
 function bmax(a,b){return a>b?a:b;}
-function nextDonor(start,maxCalls){
- let s=start,t=0n;
+function nextDonor(start,maxCalls,cap=null){
+ let s=cap?.s??start,t=cap?.t??0n;
+ const prior=cap?.k??0;
  for(let k=0;k<maxCalls;k++){
   const g=skip(s);
   const q=g??step(s);
-  if(!q)return {event:"macro-model-stop",s,t,k};
+  if(!q)return {event:"macro-model-stop",s,t,k:prior+k};
   t+=(g?g.ms:1n);s=q;
-  if(d2(s))return {event:"donor",s,t,k:k+1};
+  if(d2(s))return {event:"donor",s,t,k:prior+k+1};
  }
- return {event:"cap",s,t,k:maxCalls};
+ return {event:"cap",s,t,k:prior+maxCalls};
 }
 const json=x=>JSON.stringify(x,(_,v)=>typeof v==="bigint"?String(v):v);
 // Optional verification of all intervening finite counted-model
@@ -145,6 +146,21 @@ function verifyInterval(N,ws,c,index){
 const hashes=new Map();
 const sha=s=>require("node:crypto").createHash("sha256").update(json(s)).digest("hex");
 const limit=Number(process.argv[2]??7);
+const calls=Number(process.env.H452_EVENT_CALLS??3000000);
+A(Number.isSafeInteger(calls)&&calls>0);
+const checkpoint=process.env.H452_RESUME_CAP?
+ JSON.parse(fs.readFileSync(process.env.H452_RESUME_CAP,"utf8")):null;
+A(!checkpoint||checkpoint.index===firstIndex,"cap does not belong to next ledger row");
+function restoreCap(raw,index,seedSha){
+ if(!raw||index!==raw.index)return null;
+ A.equal(raw.event,"cap");
+ A.equal(raw.seedSha,seedSha);
+ A.equal(raw.stateSha,sha([raw.s,raw.t,raw.k]));
+ A(Number.isSafeInteger(raw.k)&&raw.k>0&&raw.k+calls<=Number.MAX_SAFE_INTEGER);
+ A(typeof raw.t==="string"&&/^\d+$/.test(raw.t)&&BigInt(raw.t)>=BigInt(raw.k));
+ A(!d2({q:raw.s.q,l:L(raw.s.l),r:L(raw.s.r)}),"checkpoint already at a donor");
+ return {s:{q:raw.s.q,l:L(raw.s.l),r:L(raw.s.r)},t:BigInt(raw.t),k:raw.k};
+}
 for(let index=firstIndex;index<limit;index++){
  const c=project(N,ws), exp=c.N.toString(2).length-1;
  if(index===0){
@@ -162,10 +178,13 @@ for(let index=firstIndex;index<limit;index++){
   break;
  }
  hashes.set(h,{index,start});
- const q=nextDonor(start,3000000);
+ const cap=restoreCap(checkpoint,index,h);
+ if(cap)console.log(json({index,event:"resumed-model-cap",priorCalls:cap.k,seedSha:h}));
+ const q=nextDonor(start,calls,cap);
  if(q.event!=="donor"){
   console.log(json({index,event:q.event,calls:q.k,relativeTime:q.t}));
-  if(process.env.H452_STOP_FILE)require("node:fs").writeFileSync(process.env.H452_STOP_FILE,json(q));
+  if(process.env.H452_STOP_FILE)
+   fs.writeFileSync(process.env.H452_STOP_FILE,json({...q,index,seedSha:h,stateSha:sha([q.s,q.t,q.k])}));
   break;
  }
  if(process.env.H452_PACKET_LEDGER){

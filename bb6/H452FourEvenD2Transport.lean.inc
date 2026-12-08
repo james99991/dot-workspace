@@ -120,3 +120,38 @@ theorem dTwoRepeatedDebitDeadline (packets : Nat → List Nat)
   omega
 
 #print axioms dTwoRepeatedDebitDeadline
+
+/-- The measured initial reserve and cumulative inherited debit
+give an exact post-debit guard test, regardless of prefix length. -/
+theorem dTwoDebitGuardFailure {q len j w v g : Nat} {xs ys : List Nat}
+    (H : DTwoSuffixSpent q len xs ys) (J : 1≤j) (K : j≤len)
+    (X : xs.reverse[j]?=some w) (Y : ys.reverse[j]?=some v) :
+    v<g ↔ 4*w<q*4^(j+1)+4*g := by
+  obtain ⟨a,b,A,B,E⟩ := H j J K
+  have E1 : a=w := Option.some.inj (A.symm.trans X)
+  have E2 : b=v := Option.some.inj (B.symm.trans Y)
+  rw [E1,E2] at E
+  omega
+
+#print axioms dTwoDebitGuardFailure
+
+/-- Conditional deadline in the observed nine-return schedule.
+After four full repeats, the first three exceptional returns of a
+fifth, and thirty more ordinary returns, the charged coordinate
+cannot meet the next ordinary guard. No reachability is assumed. -/
+theorem dTwoFifthRepeatGuardFailure {w v : Nat} {xs ys : List Nat}
+    (H : DTwoSuffixSpent (4*8476+4895+30*14) 1146 xs ys)
+    (X : xs.reverse[1146]?=some w) (Y : ys.reverse[1146]?=some v)
+    (C : 4*w/4^(1146+1)=39229) :
+    v<14*4^1146+2 := by
+  apply (dTwoDebitGuardFailure H (by decide) (by decide) X Y).2
+  have P : 0 < (4:Nat)^(1146+1) := Nat.pow_pos (by decide)
+  have U : 4*w < 39230*4^(1146+1) :=
+    (Nat.div_lt_iff_lt_mul P).1 (by rw [C]; decide)
+  have E : 4*(14*4^1146+2)=14*4^(1146+1)+8 := by
+    rw [Nat.pow_succ]
+    omega
+  rw [E]
+  omega
+
+#print axioms dTwoFifthRepeatGuardFailure

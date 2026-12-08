@@ -28,6 +28,12 @@ for(;count<limit;count++){
    A.equal(createHash("sha256").update(sr([i,k,s.q,s.l,s.r])).digest("hex"),
      "8318239f82e37f077bfaa49cbc1b057ef785cb932312da384eb4aaa8621dfb71");
   }
+  if(texp===648){
+   A.equal(i,11675176041920374631817510750868508693409974312564890896913819752683815570282992423811354742253681795119950982783398322042276938853086432827016602253297472774596336324127674394196601727974197504684584n);
+   A.equal(s.l.filter(([k])=>k==="W").length,323);
+   A.equal(createHash("sha256").update(sr([i,k,s.q,s.l,s.r])).digest("hex"),
+     "e9308a98b64443d6219328939b3bb44306d3d9cf80b9eba66d9f52cce2b97f84");
+  }
   console.log(sr(out));
   process.exit(0);
  }

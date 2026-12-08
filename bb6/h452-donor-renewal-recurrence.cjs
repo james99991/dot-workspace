@@ -83,6 +83,17 @@ if(rows.has(25)){
  A.equal(quarters/BigInt(q),4n);
  check(rows.get(18).after,rows.get(18+compared).after,1393,
    ordinary.slice(0,compared).reduce((a,b)=>a+14*b,0)+costs.slice(0,compared).reduce((a,b)=>a+b,0));
+ const fullAffordable=quarters/BigInt(q);
+ const preFourth=costs.slice(0,3).reduce((a,b)=>a+b,0)
+   +ordinary.slice(0,3).reduce((a,b)=>a+14*b,0);
+ const prior=fullAffordable*BigInt(q)+BigInt(preFourth);
+ const remaining=4n*w-prior*D(j);
+ const affordableFourth=(remaining-8n)/(14n*D(j));
+ A.equal(prior,38799n);
+ A.equal(affordableFourth,30n);
+ A(affordableFourth<BigInt(ordinary[3]));
  console.log(JSON.stringify({exponentOffset:1192,wordOffset:596,comparedExceptionalReturns:compared,
-   hypothesizedFixedEpisodeDebit:q,exampleRightIndex:j,maxWholeRepeatsWithoutRenewal:Number(quarters/BigInt(q))}));
+   hypothesizedFixedEpisodeDebit:q,exampleRightIndex:j,maxWholeRepeatsWithoutRenewal:Number(fullAffordable),
+   // Earlier guard failures or renewal can invalidate the schedule.
+   maxOrdinaryBeforeFourthExceptionInFifthRepeat:Number(affordableFourth)}));
 }

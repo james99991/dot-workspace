@@ -179,3 +179,44 @@ steps are checked by reduction. The local kernel reports only
 the ordinary Lean axioms for this theorem, and the standalone
 CI now checks the same certificates. The route from this
 donor to the (2^{390}) donor is still only counted replay.
+
+### Direct replay through the first projected deadline
+
+The direct counted-model continuation from the blank-derived
+(2^{390}) donor reaches (2^{648}) in 23,186,976 additional
+compressed calls. Its complete 323-word packet equals the
+earlier event-0 projection. This is a finite replay of the
+actual input path in the counted model, not a Lean certificate
+of the full path and not a halt verdict.
+
+```sh
+node bb6/h452-donor-from-blank.cjs 390 > /tmp/h452-390.json
+H452_MODEL_RESUME=/tmp/h452-390.json node bb6/h452-donor-from-blank.cjs 648
+```
+
+Large exceptional transitions can now checkpoint at a call cap.
+Keep the preceding packet ledger and save a cap with
+`H452_STOP_FILE`. On resume, set `H452_RESUME_LEDGER` to that
+ledger and `H452_RESUME_CAP` to the cap file. Use
+`H452_EVENT_CALLS` to choose additional calls to allow. The
+runner checks the projected input hash, the cap payload hash,
+and the event index. This checks consistency, **not** ancestry
+of externally supplied checkpoints. An event-0 split run
+reproduced the uninterrupted packet and elapsed macro time
+exactly.
+
+The cap at exceptional event 29 was not a stop. Resumption passed
+its three-million-call boundary and returned after 3,148,908
+total compressed calls at scale (2^{4556}), still the
+predicted four-exponent increase for that event.
+
+For the repeated nine-return schedule, the first three returns
+and their ordinary intervals spend 4,895 quarter-units. Add
+four prior complete episodes and the debit is 38,799.
+From the recorded reserve at right index 1,146, only thirty
+ordinary guards can still pass at that point. The kernel-checked
+`dTwoFifthRepeatGuardFailure` rules out the next guard *if*
+the coordinate is inherited and has paid those exact debits.
+This is a falsifiable limit on repeating the unchanged episode,
+not evidence that the actual machine stops there. An earlier
+branch change or reserve replacement would invalidate the premise.
