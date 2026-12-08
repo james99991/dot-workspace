@@ -296,3 +296,26 @@ the sixteen observed core charges pulled back to an old rail
 before any new deposits. The proof carries the reserve through all
 351 transfer pairs; the bill identity does not itself verify the
 mixed-band schedule or the guards for its thirteen new deposits.
+
+### The 16-core mixed band
+
+The [mixed-band generator](h452-postband-mixed.cjs) reconstructs
+264 counted calls (16 paid B cores and 248 literal steps) with
+affine width parameters. Its proposed steps are not the certificate:
+the emitted Lean checks the literal steps and the exact clocks
+independently, retaining the old suffix as an arbitrary list rather
+than instantiating the 354-word packet. The generator's reduced seed
+matches both prepared and actual-size counted traces, coordinate
+by coordinate. The proof obligations are checked by the shallow
+workflow.
+
+The [left-ledger join](renewal/buried-floor-postband-join.inc)
+records the actual head transferred at each descent digit along
+with its positional reserve. For the fourteen fixed digits this
+supplies all fourteen left lower bounds of the mixed band. The
+right-head bound and the remaining old-suffix reserve come from
+the zero-band theorem. This connects the guarded second marked
+cut to the input of the long return rotations; applying those
+rotations still needs the exact high-digit strip and minimum widths
+on the surviving right packet. It does not settle blank-tape
+reachability or the all-time recurrence.
