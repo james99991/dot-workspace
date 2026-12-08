@@ -1,0 +1,147 @@
+name: Verify H452 from blank through the subsequent shallow depletion
+on:
+  push:
+    branches: [h452-shallow-depletion]
+    paths:
+      - 'bb6/shallow-depletion/**'
+      - '.github/workflows/h452-shallow-depletion.yml'
+permissions:
+  contents: read
+  actions: read
+env:
+  ROOT_RUN: '48038588532'
+  ROOT_SHA: b15da286d3878015db2fb9f38caf941bed3d9554
+jobs:
+  boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm the certified root artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          uri="repos/$GITHUB_REPOSITORY/actions/runs/$ROOT_RUN"
+          test "$(gh api "$uri" --jq .head_sha)" = "$ROOT_SHA"
+          for attempt in {1..60}; do
+            state="$(gh api "$uri" --jq '.status + ":" + (.conclusion // "")')"
+            if test "$state" = completed:success; then exit 0; fi
+            test "${state%%:*}" != completed
+            sleep 25
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank652
+          path: /tmp/h452proof
+          run-id: ${{ env.ROOT_RUN }}
+          github-token: ${{ github.token }}
+      - name: Generate the exact endpoint proposal
+        run: node bb6/shallow-depletion/propose.cjs /tmp/h452proof/first-donors.jsonl > /tmp/shallow-donors.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-shallow-depletion-input
+          path: /tmp/shallow-donors.jsonl
+          if-no-files-found: error
+  verify:
+    needs: boundary
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    env:
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank652
+          path: /tmp/h452proof
+          run-id: ${{ env.ROOT_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-shallow-depletion-input
+          path: /tmp/h452proof
+      - name: Kernel check of exact macro batches
+        run: |
+          set -euo pipefail
+          {
+            echo 'import H452FirstDepletionLinked'
+            echo 'namespace BB6.H452'
+            node bb6/late-thin/emit.cjs /tmp/h452proof/shallow-donors.jsonl 0 1 "shallowDepletionPart$PART" 512 "$PART" 16
+            echo 'end BB6.H452'
+          } > "/tmp/h452proof/H452ShallowDepletionBatch$PART.lean"
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o "H452ShallowDepletionBatch$PART.olean" "H452ShallowDepletionBatch$PART.lean" | tee shallow-audit.log
+          grep -F "'BB6.H452.shallowDepletionPart$PART'" shallow-audit.log
+          ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' shallow-audit.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-shallow-${{ matrix.part }}
+          path: /tmp/h452proof/H452ShallowDepletionBatch${{ matrix.part }}.olean
+          if-no-files-found: error
+  link:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank652
+          path: /tmp/h452proof
+          run-id: ${{ env.ROOT_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-shallow-depletion-input
+          path: /tmp/h452proof
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: checked-shallow-*
+          merge-multiple: true
+          path: /tmp/h452proof
+      - name: Join every boundary from the blank tape
+        run: |
+          set -euo pipefail
+          python3 bb6/shallow-depletion/link.py /tmp/h452proof/shallow-donors.jsonl 16 > /tmp/h452proof/H452ShallowDepletionLinked.lean
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o H452ShallowDepletionLinked.olean H452ShallowDepletionLinked.lean | tee shallow-audit.log
+          python3 - <<'PYAX'
+          import re
+          from pathlib import Path
+          log = Path("shallow-audit.log").read_text()
+          m = re.search(r"'BB6\.H452\.blankH452Through658' depends on axioms: \[([^]]+)\]", log)
+          assert m and set(m[1].replace("\n", "").replace(" ", "").split(",")) <= {
+              "propext", "Classical.choice", "Quot.sound"}
+          PYAX
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-checked-blank658
+          path: |
+            /tmp/h452proof/*.olean
+            /tmp/h452proof/shallow-donors.jsonl
+            /tmp/h452proof/shallow-audit.log
