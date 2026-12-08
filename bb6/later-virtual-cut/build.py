@@ -133,7 +133,7 @@ upper_eleven_modules = ['H452NextUpperConnectors', 'H452NextUpperJoin', 'H452Nex
 for m in upper_eleven_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
-gap_modules = ['H452NextElevenVector', 'H452NextGapLiteral', 'H452NextGapJoin', 'H452NextGapEntry', 'H452NextUpperGapEdges', 'H452NextGapBudget', 'H452NextTallPaid', 'H452NextGapSources', 'H452NextGapInterior', 'H452NextGapRawAffine', 'H452NextGapBoundaryReads']
+gap_modules = ['H452NextElevenVector', 'H452NextGapLiteral', 'H452NextGapJoin', 'H452NextGapEntry', 'H452NextUpperGapEdges', 'H452NextGapBudget', 'H452NextTallPaid', 'H452NextGapSources', 'H452NextGapInterior', 'H452NextGapRawAffine', 'H452NextGapBoundaryReads', 'H452NextGapCutReads', 'H452NextGapLaunch', 'H452NextGapCombined', 'H452NextGapCombinedInterior', 'H452NextGapCombinedEdges', 'H452NextGapSweepReserve', 'H452NextNormalizationArithmetic']
 for m in gap_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
@@ -182,3 +182,12 @@ assert 'BB6.H452.bH452LaterD2ToElevenFromPhysicalQuarters' in names
 assert 'BB6.H452.bH452AfterElevenFromUpper' in names
 assert 'BB6.H452.bH452GapEntryAfterUpper' in names
 assert 'BB6.H452.bH452RunFromGapEntry' in names
+
+assert 'BB6.H452.h452GapCutRead' in names
+assert 'BB6.H452.h452GapStartupR29' in names
+assert 'BB6.H452.h452GapRetiredInteriorCombined' in names
+assert 'BB6.H452.h452CombinedLateDonor' in names
+assert 'BB6.H452.h452CombinedFinalPayers' in names
+assert 'BB6.H452.h452GapSweepCombinedPayer' in names
+assert 'BB6.H452.h452GapSweepTerminal' in names
+assert 'BB6.H452.h452LateRestartFront' in names

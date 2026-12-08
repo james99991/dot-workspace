@@ -298,3 +298,24 @@ lemmas trace the central retired packet to old stored widths, and
 separate arithmetic lemmas give the required reserves from raw
 credits once those boundary reads are connected. This does not
 prove that H452 halts or runs forever from blank.
+
+### One reserve across the gap and three normalization rounds
+
+For 15 exposed right walls and first repeat count `k=j−1`, the inherited
+nonterminal stored-width bill at index `i` is
+`(3074958752 + (192*4^(j−1)−4)*4^15)*4^i + 1`.
+`H452NextGapSweepReserve` proves that paying this bill leaves the exact
+physical-width reserve after the existing gap sweep. The terminal wall
+instead gains the final gap debit. `H452NextGapCombinedInterior` pays
+indices 2–342 from exact protected raw reads and the old quarter bounds;
+`H452NextGapCombinedEdges` pays the older donor at index 344 and the two
+upper-bank payers under their stated guards. `H452NextGapCutReads` proves
+the exact cut read without equating the source and retained suffixes.
+
+`H452NextNormalizationArithmetic` verifies the component debit
+identities, the never-negative reserves, and the W2 second wall after
+the second restart. Run `node h452-three-round-one-shot.cjs` to check
+the full width and clock formulas independently on 756 prepared tapes.
+The machine-level composition of the three rounds, the ancestry link
+for the exact raw reads, and the return invariant remain open. No
+blank-tape verdict follows from these arithmetic lemmas.
