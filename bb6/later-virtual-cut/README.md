@@ -96,3 +96,20 @@ on the entire packet. `audit-pre-donor-guards.cjs` checks the resulting
 input conditions on supplied counted-model ledgers. This proof ends
 at the pre-donor, not at a renewed D2 boundary, and does not establish
 blank-tape coverage or a verdict.
+
+## Through the first 366 normalization pairs
+
+`bH452LaterD2ThroughStripOfHalfCounts` links the same D2 input to the
+exact output of the first 366 normalization pairs. The theorem uses a
+stronger, uniform reserve in the newer packet, not a higher geometric
+rate throughout the tape: each newer half-count must be at least
+`96 * 4^i + 16777217`; the two anchor half-counts are at least
+`16777240` and `8`. The old width, marked residue and head bounds
+are unchanged. The proof derives the old packet's independent
+geometric reserve from its exact retained-width transport and the
+unused part of its pre-existing budget.
+
+A counted-model audit accepts these bounds on the four later tested
+marker families and not on the earliest tested one. The new theorem
+does not assert that every D2 boundary on the blank run meets these
+guards. It ends inside normalization, before the next D2 boundary.
