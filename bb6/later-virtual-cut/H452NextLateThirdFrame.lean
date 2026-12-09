@@ -62,7 +62,7 @@ theorem h452LateW2TailBudget (X : H452Normalize33Tape) (W : List Nat)
 at W2. The ordinary connector's extra eight units are not necessary. -/
 theorem bH452LateW2SweepThroughEmpty {n : Nat}
     (X : H452Normalize33Tape) (L : List Nat) (t u v w : Nat)
-    (T : 128≤t) (U : 33≤u) (V : 9≤v) (W : 2≤w)
+    (T : 128≤t) (U : 32≤u) (V : 9≤v) (W : 2≤w)
     (N : X.R≠[]) (P : h452Normalize33LeftPaid X.a X.b X.c X.d (L++[t,u,v,w,0]))
     (B : ClockBudget (256*4^(L++[t,u,v,w,0]).length-4) ((2*X.p+13)::X.R))
     (Pays : let D := (h452Normalize33Writes X.a X.b X.c X.d (L++[t,u,v,w,0])).reverse
@@ -119,7 +119,7 @@ theorem bH452LateW2SweepThroughEmpty {n : Nat}
 funded left tape, the W2 reversal takes the shorter donor connector. -/
 theorem bH452LateThirdFrameToDonor {n : Nat}
     (X : H452Normalize33Tape) (L : List Nat) (t u v w : Nat)
-    (T : 128≤t) (U : 33≤u) (V : 9≤v) (W : 2≤w)
+    (T : 128≤t) (U : 32≤u) (V : 9≤v) (W : 2≤w)
     (Right : (2*X.p+13)::X.R=[256*4^(L++[t,u,v,w,0]).length-3,17])
     (P : h452Normalize33LeftPaid X.a X.b X.c X.d (L++[t,u,v,w,0]))
     (Pays : let D := (h452Normalize33Writes X.a X.b X.c X.d (L++[t,u,v,w,0])).reverse

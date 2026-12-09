@@ -422,3 +422,19 @@ exit for the special two-width input, at scale 1024*4^k when there are k
 preliminary advances. The proof still assumes the left deposits and
 ending controls are funded. It does not show that the machine from blank
 supplies those guards, or that the repair can be repeated indefinitely.
+
+### The exact connector into the last repair round
+
+From the first reversal with its chronological tape bounds, the second
+sweep and restart now expose the last round's exact two-width right
+packet and the exact coordinates of the left packet. The old right bank
+pays this connector independently of the other widths. The indexed left
+ledger uses one source list for both the execution guards and the reverse
+deposit budget. A separate arithmetic lemma identifies the reserve each
+retained width needs to pay both restarts at the same age.
+
+The last round also accepts the tight final-deposit bound: its last
+consumed half-width plus one can be 32, rather than 33, because the
+parity-only rotation can carry W2. The remaining proof must combine the
+actual first reversal with these source bounds, prove the last left
+packet is funded, and connect repeated repairs to the blank run.
