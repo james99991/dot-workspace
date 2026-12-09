@@ -1,0 +1,76 @@
+name: Verify H452 affine branch fixture
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bb6/affine-cap/**'
+      - 'bb6/h452-frontier-big.cjs'
+      - 'bb6/h452-fast-counted.cjs'
+      - '.github/workflows/h452-affine-cap.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  affine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm pinned input runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48035494535" \
+            --jq '.head_sha + ":" + .status + ":" + .conclusion' | \
+            grep -Fx '8ad0c3deafc5c46300452b939321ff0e7632d479:completed:success'
+          # The proposal survives the cancelled run; it supplies data, not axioms.
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48269276707" --jq .head_sha | \
+            grep -Fx '9872e71c9cc83dc3a6c0e4d1d946101501350866'
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank648
+          path: /tmp/h452base
+          run-id: '48035494535'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-through2298-proposal
+          path: /tmp/h452proposal
+          run-id: '48269276707'
+          github-token: ${{ github.token }}
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Check affine cap, full right guard, and paid machine branch
+        working-directory: bb6/affine-cap
+        run: |
+          set -euo pipefail
+          node probe.cjs .. /tmp/h452proposal/E0P6.jsonl > p6.json
+          python3 emit-fixture.py p6.json > H452AffineCapFixture.lean
+          python3 emit-machine-fixture.py p6.json > H452AffineMachineFixture.lean
+          export LEAN_PATH="$PWD:/tmp/h452base"
+          {
+            lean +leanprover/lean4:v4.36.0-rc2 -j1 -o H452AffineCap.olean H452AffineCap.lean
+            lean +leanprover/lean4:v4.36.0-rc2 -j1 H452AffineCapFixture.lean
+            lean +leanprover/lean4:v4.36.0-rc2 -j1 -o H452AffineClockBudget.olean H452AffineClockBudget.lean
+            lean +leanprover/lean4:v4.36.0-rc2 -j1 -s 131072 H452AffineMachineFixture.lean
+          } | tee affine-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("affine-audit.log").read_text()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for theorem in ("AffineCap.affineExactCapOn", "AffineCap.e0F4Fixture",
+                          "h452ClockBudgetSweepIffAdd", "h452RealF4Jump", "h452F4ExitToTallB",
+                          "h452RealF4NextBGuard", "h452RealF4PositiveCore"):
+              m = re.search(r"'BB6\.H452\." + re.escape(theorem) +
+                            r"' depends on axioms: \[([^]]+)\]", text)
+              assert m and set(re.sub(r"\s", "", m[1]).split(",")) <= allowed, theorem
+          PY
