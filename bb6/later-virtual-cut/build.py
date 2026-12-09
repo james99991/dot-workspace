@@ -50,7 +50,7 @@ module("ShallowD2Core", ["CanonicalRenewal", "CanonicalD2LowReserve5"],
         here / "DescentReserve32.inc"))
 late_modules = ["ShallowD2CapsBase", "ShallowD2Caps", "CalibratedD2Peel", "TerminalSecondCut",
                 "LaterD2Coverage"]
-weak_modules = ["SixthOrdinaryWeak", "SeventhRechargeWeak", "OrdinaryWeak", "OrdinaryWeakRun"]
+weak_modules = ["SixthOrdinaryWeak", "SeventhRechargeWeak", "OrdinaryWeak", "OrdinaryWeakRun", "H452OrdinaryRetainedSpend"]
 for m in late_modules + weak_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
@@ -133,7 +133,7 @@ upper_eleven_modules = ['H452NextUpperConnectors', 'H452NextUpperJoin', 'H452Nex
 for m in upper_eleven_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
-gap_modules = ['H452NextElevenVector', 'H452NextGapLiteral', 'H452NextGapJoin', 'H452NextGapEntry', 'H452NextUpperGapEdges', 'H452NextGapBudget', 'H452NextTallPaid', 'H452NextGapSources', 'H452NextGapInterior', 'H452NextGapRawAffine', 'H452NextGapBoundaryReads', 'H452NextGapCutReads', 'H452NextGapLaunch', 'H452NextGapCombined', 'H452NextGapCombinedInterior', 'H452NextGapCombinedEdges', 'H452NextGapSweepReserve', 'H452NextNormalizationArithmetic', 'H452NextGapFirstCombined', 'H452NextGapStartupCombinedReads', 'H452NextGapActualSlots', 'H452NextGapActualStrip', 'H452NextGapCalibratedStrip', 'H452NextGapD2Strip', 'H452NextGapPhysicalStrip', 'H452NextGapWirePay', 'H452NextGapWireRaw', 'H452NextGapFullWire', 'H452NextGapWireCompleteBudget', 'H452NextGapWireMachine', 'H452NextLatePacking', 'H452NextGapGuarded', 'H452NextLateLeadReads', 'H452NextLateExposed', 'H452NextLateHeadArithmetic', 'H452NextLateFrame', 'H452NextLateFirstVector', 'H452NextLateRestartFrame', 'H452NextLateW2', 'H452NextLateThirdFrame', 'H452NextLateRestartDeposits', 'H452NextLateSecondJoin', 'H452NextLateThirdFunding', 'H452NextLateTwoRestarts', 'H452NextLateFirstFunding', 'H452NextLateAllRounds', 'H452NextGapStripPayload', 'H452NextGapTied', 'H452NextLateStripFunding', 'H452NextLateDonorBalances', 'H452NextLateTailDrift', 'H452NextLateOrdinaryCredits', 'H452NextLateFromTiedStrip']
+gap_modules = ['H452NextElevenVector', 'H452NextGapLiteral', 'H452NextGapJoin', 'H452NextGapEntry', 'H452NextUpperGapEdges', 'H452NextGapBudget', 'H452NextTallPaid', 'H452NextGapSources', 'H452NextGapInterior', 'H452NextGapRawAffine', 'H452NextGapBoundaryReads', 'H452NextGapCutReads', 'H452NextGapLaunch', 'H452NextGapCombined', 'H452NextGapCombinedInterior', 'H452NextGapCombinedEdges', 'H452NextGapSweepReserve', 'H452NextNormalizationArithmetic', 'H452NextGapFirstCombined', 'H452NextGapStartupCombinedReads', 'H452NextGapActualSlots', 'H452NextGapActualStrip', 'H452NextGapCalibratedStrip', 'H452NextGapD2Strip', 'H452NextGapPhysicalStrip', 'H452NextGapWirePay', 'H452NextGapWireRaw', 'H452NextGapFullWire', 'H452NextGapWireCompleteBudget', 'H452NextGapWireMachine', 'H452NextLatePacking', 'H452NextGapGuarded', 'H452NextLateLeadReads', 'H452NextLateExposed', 'H452NextLateHeadArithmetic', 'H452NextLateFrame', 'H452NextLateFirstVector', 'H452NextLateRestartFrame', 'H452NextLateW2', 'H452NextLateThirdFrame', 'H452NextLateRestartDeposits', 'H452NextLateSecondJoin', 'H452NextLateThirdFunding', 'H452NextLateTwoRestarts', 'H452NextLateFirstFunding', 'H452NextLateAllRounds', 'H452NextGapStripPayload', 'H452NextGapTied', 'H452NextLateStripFunding', 'H452NextLateDonorBalances', 'H452NextLateTailDrift', 'H452NextLateOrdinaryCredits', 'H452NextLateFromTiedStrip', 'H452MarkedSuffixSpend']
 for m in gap_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
@@ -256,3 +256,5 @@ assert 'BB6.H452.h452OrdinaryRightAlignedDepth' in names
 assert 'BB6.H452.h452NewExposedNextOrdinary' in names
 assert 'BB6.H452.h452OldExposedNextOrdinary' in names
 assert 'BB6.H452.h452ExposedPhysicalDonorReadout' in names
+assert 'BB6.H452.h452OrdinarySuffixSpent' in names
+assert 'BB6.H452.bH452MarkedD2CompleteSuffixTransport' in names

@@ -88,3 +88,27 @@ would leave at most 209 further blocks with that word at least
 two cells wide. This is again a finite conditional budget, not a
 proof of the next branch. The third counted marked repair
 connects scales 2^4682 and 2^4684.
+
+## Composing the debit certificates
+
+`h452OrdinarySuffixSpent` proves that any checked weak ordinary
+interval of length `n` pays exactly `14n` units of `4^depth`
+on its original right-aligned tail. The proof uses the paid
+guard to establish addition, not a possibly saturated subtraction.
+`bH452MarkedD2CompleteSuffixTransport` proves that the guarded
+marked return pays 17 of those units on the youngest `j+1`
+columns of the **actual input and output token tapes**. The two
+relations can be composed at their shared right depths. They do
+not cover the intervening non-marked exceptions.
+
+A separate fitted forecast using only counted rows 10–27 (two
+complete nine-event blocks) matches the held-out rows 28–36
+word-for-word and in machine time. It independently produces the
+previously documented prepared failure at 2^8320, at depth 1146,
+after 30 rather than 146 ordinary returns. This is a forecast
+conditional on repeating fitted branch transfers, not a proof of
+reaching that input from blank.
+
+```sh
+python3 bb6/h452-frontier-phase-holdout.py PROJECTION_LEDGER.jsonl
+```
