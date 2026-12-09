@@ -1,6 +1,10 @@
 # H452: rooted prefix inside the first late repair
 
-The latest verified theorem is **`BB6.H452.blankH452Through2162`**. The kernel checked the complete first repair and the following **281 ordinary returns**, reaching **6.70929477222 × 10^654 macro steps** on the exact blank-tape run. The next exceptional repair is **not** linked. The result is a finite prefix, not a proof of halting or nonhalting. The final arc link took 8.229 s on pinned Lean 4.36.0-rc2 with only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
+The latest verified theorem is **`BB6.H452.blankH452ThroughE1Part1`**. Lean checked another two packets inside the second exceptional repair, reaching **6.76970258830 × 10^654 macro steps** from blank. Only `propext`, `Classical.choice`, and `Quot.sound` appear in the audit. The repair is not finished, and this is not a halt/nonhalt verdict.
+
+## First ordinary arc checkpoint
+
+The end-of-arc theorem is **`BB6.H452.blankH452Through2162`**. The kernel checked the complete first repair and the following **281 ordinary returns**, reaching **6.70929477222 × 10^654 macro steps** on the exact blank-tape run. The next exceptional repair is **not** linked. The result is a finite prefix, not a proof of halting or nonhalting. The final arc link took 8.229 s on pinned Lean 4.36.0-rc2 with only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Full first-repair checkpoint
 
@@ -113,3 +117,18 @@ python3 bb6/through1600/link-after-e0.py proposal/ordinary0.jsonl > work/ordinar
 ```
 
 The existing batch script checks all three proposed ordinary arcs locally; the above root linker uses **only** the 12 checked pieces of the first arc. The unchecked gaps are not skipped. The exact checked local link had SHA-256 `07e5e824a0e6e372795dd856150c3c0b23963be2df3a006e5dcdaec016f98e26`. Require the actual Lean theorem and the standard-axiom audit.
+
+## Reproduce the first two packets of the second repair
+
+Download and extract `h452-through2298-checked-E1P0` (artifact 16270807214) and `h452-through2298-checked-E1P1` (artifact 16270038529), both from the pinned 48269276707 run, to `work/e1/olean`. Then link them through the previously verified 281-return result:
+
+```sh
+python3 bb6/through1600/link-e1.py proposal 2 > work/e1/H452ThroughE1Part1.lean
+(
+  cd work/e1
+  LEAN_PATH="$PWD/olean:$PWD/../ordinary:$PWD/..:$PWD/../proof:$PWD/../split" \
+    lean -j1 -s 131072 -o H452ThroughE1Part1.olean H452ThroughE1Part1.lean
+)
+```
+
+The theorem checks every exact tape and clock boundary. The local checked link digest was `dbacb291ab4ac7d5b656352548c5b14760e3e667186caac27884b78675d7db62`; the Lean axiom audit is the acceptance test.

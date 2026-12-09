@@ -108,6 +108,7 @@ structure TallCutEntry where
   head : Nat
   rails : List Nat
   suffix : List (TokL × Nat)
+  deriving DecidableEq
 
 def TallCutEntry.config (p : TallCutEntry) : Config :=
   ⟨.mBR,(.O,2)::(.W,p.a+2)::p.suffix,
