@@ -13,11 +13,20 @@ theorem h452StartupOlderPrefixExact (d w v : Nat) (A R U V : List Nat)
     simp only [h452SweepOlderPrefixLength,L]
   exact (List.append_inj_left E K).symm
 
-theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} (l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 : Nat)
+def h452StartupWirePacket (r25 r27 r29 : Nat) (A R : List Nat) : List Nat :=
+  let a := r27+2074350285
+  let b := r25+2129200304
+  let p := 2*r29+3709900431
+  let V := p::(sweepOlderPrefix 2340267456 A ++ (64*4^A.length-25)::clockSweep (2340267456*4^(A.length+1)) R)
+  ((h452TallRetired A.length a b V).tail ++ [((h452TallPaidAt V (A.length-2)-21)/2-1)+2]).map
+    (fun v => 2*v+3)
+
+theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} {Pay : List Nat → Prop} (l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 : Nat)
     (T : List (TokL × Nat)) (A R : List Nat)
     (STail : ∃ g T0, T=(.Z,1)::(.W,2*g+1)::T0)
     (AN : A≠[]) (Size : A.length=344) (LR : 2≤R.length)
     (G : h452NormalizeTallHealth (2340267456+64) (A++((2340267456+64)*4^A.length+9)::R))
+    (Wire : Pay (h452StartupWirePacket r25 r27 r29 A R))
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,2*l1+4294967295)::(.O,1)::(.W,2*l3+4294967295)::(.O,1)::(.W,2*l5+4294967296)::(.Z,0)::(.W,2*l7+4294967295)::(.O,0)::(.W,2*l9+4294967296)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*r3+4294967295)::(.O,1)::(.W,2*r5+4294967295)::(.O,1)::(.W,2*r7+4294967295)::(.O,1)::(.W,2*r9+4294967295)::(.O,1)::(.W,2*r11+4294967295)::(.O,1)::(.W,2*r13+4294967295)::(.O,1)::(.W,2*r15+4294967295)::(.O,1)::(.W,2*r17+4294967295)::(.O,1)::(.W,2*r19+4294967295)::(.O,1)::(.W,2*r21+4294967295)::(.O,1)::(.W,2*r23+4294967295)::(.O,1)::(.W,2*r25+4294967295)::(.O,1)::(.W,2*r27+4294967295)::(.O,1)::(.W,2*r29+4294967295)::(corePack (clockSweep 0 (A++((2340267456+64)*4^A.length-25)::R)))⟩) :
     ∃ (t x y p r : Nat) (U : List (TokL × Nat)) (S : List Nat),
       t+11*A.length+72*4^(R.length+2)=72*4^(R.length+2+A.length) ∧
@@ -25,7 +34,7 @@ theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} (l1 l3 l5 l7 l9 r3 r5 
       2*p+23=A.getLast?.getD 0-(2340267520*4^(A.length-1)-16) ∧
       (2*r+7)::clockSweep 592 S =
         clockSweep 148 (clockSweep (256*(4^A.length-1)) (clockSweep (2340267456*4^(A.length+1)) R)) ∧
-      H452ElevenTail (2*y+6) ((.Z,0)::(.W,0)::U) ∧
+      H452ElevenTail (2*y+6) ((.Z,0)::(.W,0)::U) Pay ∧
       MacroAt (n+h452NormalizeStartupTime (A++((2340267456+64)*4^A.length-25)::R)+
         t+2*coreCount (S.length+2)+coreCount (S.length+1)+coreCount S.length+59)
         ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*p+14)::(.Z,0)::(.W,2*x+7)::
@@ -55,7 +64,7 @@ theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} (l1 l3 l5 l7 l9 r3 r5 
     simpa only [h452NormalizeTallFrame,h452NormalizeStartupTail,h452NormalizeStartupResult,
       a,b,p,L',W,AX,EP,oddRelayFeed,List.cons_append,Nat.mul_add,Nat.add_assoc,Nat.reduceMul,Nat.reduceAdd] using ST
   have Z := bH452NormalizeTallRunToFourWithHeadTail A.length a b (p::A') R' L'
-    (by simp only [List.length_cons,LA]) LR' HA PP C
+    (by simp only [List.length_cons,LA]) LR' HA (by omega) PP C
   have T0 := h452StartupOlderTailExact 2340267456 ((2340267456+64)*4^A.length-25)
     (64*4^A'.length-25) A R A' R' NR LA EP
   have T1 := h452StartupOlderPrefixExact 2340267456 ((2340267456+64)*4^A.length-25)
@@ -74,12 +83,12 @@ theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} (l1 l3 l5 l7 l9 r3 r5 
     rw [P]
     have V : 1≤(4:Nat)^(A.length-1) := Nat.one_le_pow _ _ (by decide)
     omega
-  obtain ⟨t,x,y,p',r,U,S,Tick,Len,Non,Head,Tail,Shape,Done⟩ := Z
-  obtain ⟨Q,QL,QLast,Eq⟩ := Shape
+  obtain ⟨t,x,y,p',r,U,S,Tick,Len,Non,Head,Tail,CY,Shape,Done⟩ := Z
+  obtain ⟨Q,QE,QL,QLast,Eq⟩ := Shape
   let k := r23+2142912811
   have E : 2*r23+4285825624=2*k+2 := by dsimp only [k]; omega
-  have B : H452ElevenTail (2*y+6) ((.Z,0)::(.W,0)::U) := by
-    refine ⟨y+2,k,Q,L'.drop 2,by omega,by simp [QL,Size],?_,?_,?_⟩
+  have B : H452ElevenTail (2*y+6) ((.Z,0)::(.W,0)::U) Pay := by
+    refine ⟨y+2,k,Q,L'.drop 2,by omega,by simp [QL,Size],?_,?_,?_,?_⟩
     · have V : L'=(.Z,0)::(.W,2*r23+4285825624)::L'.drop 2 := rfl
       calc
         _ = h452NormalizeElevenLeft Q ((.Z,0)::(.W,0)::L') := Eq
@@ -90,6 +99,13 @@ theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} (l1 l3 l5 l7 l9 r3 r5 
       simp only [←E,L',TE]
       exact ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,h452GapLeftFromStartup
         l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 g T0⟩
+    · change Pay (((y+2)::Q.dropLast).reverse.map (fun v => 2*v+3))
+      have LS : 16*4^((p::A').length)=64*4^A'.length := by
+        simp only [List.length_cons,Nat.pow_succ]
+        omega
+      rw [QE,List.dropLast_reverse,List.reverse_cons,List.reverse_reverse,CY,LS,LA,T1,T0]
+      dsimp only [h452StartupWirePacket] at Wire
+      exact Wire
     · intro c R
       refine ⟨r25+1744830463,?_⟩
       rw [h452ElevenWriteSecond,QLast (by omega),Option.getD_some]

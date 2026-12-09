@@ -7,7 +7,7 @@ theorem h452GapRawFirstRead (j r : Nat) (Q cS T : List Nat)
     (LQ : Q.length=352) (LT : T≠[])
     (Anc : cS.drop (j+15)=(clockSweep (16*4^(j+13)-76250534)
       ((debitPrefix (16*4^(j+13)-2) Q)++T)).drop 2)
-    (I : 3≤r) (J : r≤346)
+    (I : 2≤r) (J : r≤346)
     (Lower : 64*4^(j+13+r)+7≤Q[r]'(by omega)) :
     let i := j+13+r
     let x := cS[i]?.getD 0

@@ -7,7 +7,7 @@ set_option maxRecDepth 8192
 /-- Process the recovered 345-row left packet. The right tape remains
 explicit to permit a later guard proof; this theorem does not pay that
 next packet sweep. -/
-theorem bH452AfterElevenFromUpper (n j x : Nat) (At : H452ElevenGoal n j x) :
+theorem bH452AfterElevenFromUpper {Pay : List Nat → Prop} (n j x : Nat) (At : H452ElevenGoal n j x Pay) :
     let Q : Nat := 4^(j+360)
     let N := 1024*Q
     let J := h452FirstALongJ
@@ -18,6 +18,7 @@ theorem bH452AfterElevenFromUpper (n j x : Nat) (At : H452ElevenGoal n j x) :
     let K := D-5-2*(N-8700)-2*z
     let M := E-4*C-16*J-168
     ∃ (t h i F : Nat) (W : List Nat) (U : List (TokL × Nat)), n≤t ∧ W.length=345 ∧
+      Pay ((i::W.dropLast.dropLast).reverse.map (fun v => 2*v+3)) ∧
       6≤K ∧ 42≤M ∧ 2≤F ∧
       3*K+521*N/4=3*(1216*Q+2*x-1)+2*J+775833 ∧
       let (a,c,R) := h452NormalizeElevenWrite i (h+2) W
@@ -28,7 +29,7 @@ theorem bH452AfterElevenFromUpper (n j x : Nat) (At : H452ElevenGoal n j x) :
         ⟨.mBR,(.O,0)::(.W,2*a+2)::U,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*c+2)::R⟩ := by
   intro Q N J C D E z K M
   obtain ⟨t,h,w,F,T,Time,K0,M0,F0,Kbal,Shape,H⟩ := At
-  obtain ⟨i,v,W0,U,WI,L,Eq,Left,Right⟩ := Shape
+  obtain ⟨i,v,W0,U,WI,L,Eq,Left,Wire,Right⟩ := Shape
   let W := W0++[v]
   let R : List (TokR × Nat) :=
     [(.O,1),(.W,K-5),(.O,1),(.W,M-41),(.O,1),(.W,F+16*C+64*J+831)]
@@ -37,7 +38,9 @@ theorem bH452AfterElevenFromUpper (n j x : Nat) (At : H452ElevenGoal n j x) :
         (.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*(h+2)+2)::R⟩ := by
     rw [←WI,←Eq,show 2*(h+2)+2=2*h+6 by omega]
     exact H
-  refine ⟨t,h,i,F,W,U,Time,L,K0,M0,F0,Kbal,?_,?_,?_⟩
+  have D0 : W.dropLast=W0 := by simp [W]
+  refine ⟨t,h,i,F,W,U,Time,L,?_,K0,M0,F0,Kbal,?_,?_,?_⟩
+  · simpa only [D0] using Wire
   · rwa [h452ElevenWriteLast]
   · exact Right (h+2) R
   ·

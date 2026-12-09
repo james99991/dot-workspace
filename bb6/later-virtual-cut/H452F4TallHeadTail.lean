@@ -43,7 +43,7 @@ theorem h452NormalizeTallMarkedReadyHead
 
 theorem bH452NormalizeTallRunToFourWithHeadTail {n : Nat}
     (j a b : Nat) (A R : List Nat) (T : List (TokL × Nat))
-    (L : A.length=j+1) (LR : 2≤R.length) (HA : 1≤a)
+    (L : A.length=j+1) (LR : 2≤R.length) (HA : 1≤a) (HJ : 2≤j)
     (G : h452NormalizeTallHealth 16 (A++(16*4^A.length+9)::R))
     (H : MacroAt n ⟨.mBR,h452NormalizeTallFrame a b T,
       oddRelayFeed (A++(16*4^A.length-25)::R)⟩) :
@@ -52,7 +52,8 @@ theorem bH452NormalizeTallRunToFourWithHeadTail {n : Nat}
       S.length+1=R.length ∧ S≠[] ∧
       2*p+23=A.getLast?.getD 0-16*(4^j-1) ∧
       (2*r+7)::clockSweep 592 S=clockSweep 148 (clockSweep (256*(4^j-1)) R) ∧
-      (∃ W : List Nat, W.length=j ∧ (0<j → W.getLast?=some (b+2)) ∧
+      y=(h452TallPaidAt (A++(16*4^A.length-25)::R) (j-2)-21)/2-1 ∧
+      (∃ W : List Nat, W=(h452TallRetired j a b (A++(16*4^A.length-25)::R)).reverse ∧ W.length=j ∧ (0<j → W.getLast?=some (b+2)) ∧
         (.Z,0)::(.W,0)::U=h452NormalizeElevenLeft W ((.Z,0)::(.W,0)::T)) ∧
       MacroAt (n+t+2*coreCount (S.length+2)+coreCount (S.length+1)+coreCount S.length+59)
         ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*p+14)::(.Z,0)::(.W,2*x+7)::
@@ -67,10 +68,10 @@ theorem bH452NormalizeTallRunToFourWithHeadTail {n : Nat}
   obtain ⟨SL0,Shape⟩ := h452TallRetiredShape j a b V T B
   have C := bH452NormalizeTallRun j a b V T B H
   obtain ⟨p,r,S,SN,BR,RR⟩ := h452NormalizeTallMarkedReady j A R L LR G
-  cases X : h452NormalizeTallRun j a b V T with
+  cases X_original : h452NormalizeTallRun j a b V T with
   | mk x P =>
     rcases P with ⟨y,W,U,t⟩
-    rw [X] at E F C Shape
+    rw [X_original] at E F C Shape
     change W=clockSweep (16*(4^j-1)) (V.drop j) at E
     rw [RR] at E
     rw [E,LD] at F
@@ -106,9 +107,14 @@ theorem bH452NormalizeTallRunToFourWithHeadTail {n : Nat}
             rw [E] at BV
             exact False.elim BV
           | cons q R' => rfl
-    have Sh : ∃ W : List Nat, W.length=j ∧ (0<j → W.getLast?=some (b+2)) ∧
+    have Sh : ∃ W : List Nat, W=(h452TallRetired j a b V).reverse ∧ W.length=j ∧ (0<j → W.getLast?=some (b+2)) ∧
         (.Z,0)::(.W,0)::U=h452NormalizeElevenLeft W ((.Z,0)::(.W,0)::T) :=
-      ⟨_,by simpa only [List.length_reverse] using SL0,Last,Shape⟩
-    exact ⟨t,x,y,p,r,U,S,T1,SL,SN,h452NormalizeTallMarkedReadyHead j p r A R S L RR,X,Sh,bH452NormalizeMarkedExitToFour x y p r S U SN BR C⟩
+      ⟨_,rfl,by simpa only [List.length_reverse] using SL0,Last,Shape⟩
+    have CY : y=(h452TallPaidAt V (j-2)-21)/2-1 := by
+      have BJ : h452NormalizeTallRunBudget ((j-2)+2) a V := by
+        rwa [show j-2+2=j by omega]
+      have P := h452TallRunSecondControl (j-2) a b V T BJ (by omega)
+      rwa [show j-2+2=j by omega,X_original] at P
+    exact ⟨t,x,y,p,r,U,S,T1,SL,SN,h452NormalizeTallMarkedReadyHead j p r A R S L RR,X,CY,Sh,bH452NormalizeMarkedExitToFour x y p r S U SN BR C⟩
 #print axioms bH452NormalizeTallRunToFourWithHeadTail
 end BB6.H452

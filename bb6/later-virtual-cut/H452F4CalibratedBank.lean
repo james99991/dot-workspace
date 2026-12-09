@@ -29,7 +29,7 @@ private theorem liftBandBudget (A R : List Nat) (a b : Nat)
     ClockBudget 4 (A++(a+1)::R) :=
   Q.symm ▸ B
 
-theorem bH452CalibratedTerminalThroughSecondBank {n : Nat} 
+theorem bH452CalibratedTerminalThroughSecondBank {n : Nat} {WirePay : List Nat → Prop} 
     (j u x0 : Nat) (cS : List Nat)
     (U : 8≤u) (J : 3≤j) (L : cS.length=j+367)
     (B : ClockBudget 32 cS) (Top : 35≤cS.head?.getD 0)
@@ -48,10 +48,14 @@ theorem bH452CalibratedTerminalThroughSecondBank {n : Nat}
     (Broad : ∀ r : Nat, 4≤r → r≤347 →
       32*4^(j+13+r)+76250534*4^r+9≤(cS.drop (j+13+r)).head?.getD 0)
     (Wide : ∀ (i : Nat) (I : i<cS.length), j-2≤i → i≤j+16 → 32*4^i+8589934595≤cS[i])
+    (Wire : ∀ (p : Nat) (U : List Nat), U.length=j+366 →
+      (∀ r : Nat, 2≤r → r≤345 → 32*4^(j+13+r)+1≤cS[j+13+r]?.getD 0 →
+        U[351-r]?.getD 0=((cS[j+13+r]?.getD 0-28*4^(j+13+r))-4*4^(j+13+r)-3)/2) →
+      H452StripWireContext p U WirePay)
     (H : MacroAt n ⟨.mBR,passWidthStack (h452FirstPeelLayout u cS)
           [(.W,1),(.O,1)],[(.O,0)]⟩) :
-    H452SecondBankGoal n j x0 := by
-  obtain ⟨t,A,nt,LA,B0,B1,DS,Last,MRail,FL,F4,F5,F6,AWide,Lead,_Read,At⟩ :=
+    H452SecondBankGoal n j x0 WirePay := by
+  obtain ⟨t,A,nt,LA,B0,B1,DS,Last,MRail,FL,F4,F5,F6,AWide,Lead,Read,At⟩ :=
     bH452StripSecondCutOfCalibratedTerminalF4Accurate (G:=True) j u x0 cS J (by omega) L B Top Old Extra Odd Head Rail PL P4 (by intro _; exact Broad) Wide H
   rw [markCalc j] at At
   have Eq : 4*4^A.length=4^(j+366+1) :=
@@ -68,7 +72,13 @@ theorem bH452CalibratedTerminalThroughSecondBank {n : Nat}
   rw [List.getElem?_eq_getElem (by omega : j+364<A.length),Option.getD_some] at F6
   have Next := bH452PostPeelCutThroughSecondBank (n:=t)
     j (2*(u-4)) x0 A [4*4^(j+367)+1,48*4^(j+367)+1] [(.Z,0),(.W,0),(.Z,0),(.O,0)]
-    LA (by omega) (48*4^(j+367)+1) rfl rfl rfl Q (by omega) (by omega) B1 DS Last MRail (AWide True.intro) FL F4 F5 F6 Lead BV At
+    LA (by omega) (48*4^(j+367)+1) rfl rfl rfl Q (by omega) (by omega) B1 DS Last MRail (AWide True.intro) FL F4 F5 F6 Lead BV
+    (by
+      intro p U LU Slots
+      apply Wire p U LU
+      intro r r0 r1 Paid
+      have E := Slots (351-r) (by omega)
+      rwa [show j+365-(351-r+1)=j+13+r by omega,Read _ (by omega) (by omega) Paid] at E) At
   obtain ⟨t',a',b',p',k',v',f',h',w',U',T',K',A',B',P',E',EX',Shape,At'⟩ := Next
   exact ⟨t',a',b',p',k',v',f',h',w',U',Nat.le_trans nt T',K',A',B',P',E',EX',Shape,At'⟩
 

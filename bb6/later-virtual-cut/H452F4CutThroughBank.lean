@@ -1,3 +1,4 @@
+import H452F4PredonorCoordinates
 import H452F4AfterStrip
 import ThinWideControlJoin
 import ThinAfterStripToF4
@@ -14,7 +15,7 @@ namespace BB6.H452
 set_option exponentiation.threshold 4096
 set_option maxHeartbeats 8500000
 set_option maxRecDepth 65536
-theorem bH452PostPeelCutThroughSecondBank {n : Nat} 
+theorem bH452PostPeelCutThroughSecondBank {n : Nat} {WirePay : List Nat → Prop} 
     (j a x0 : Nat) (A R : List Nat) (T : List (TokL × Nat))
     (L : A.length=j+366) (J0 : 2≤j) (q₀ : Nat) (QCan : q₀=48*4^(j+367)+1)
     (ER : R=[4*4^(j+367)+1,q₀])
@@ -31,9 +32,12 @@ theorem bH452PostPeelCutThroughSecondBank {n : Nat}
     (Fixed2 : A[j+364]'(by omega)=230400*4^(j+360)+64*(76250534*4^348)-881249)
     (Wide : ∀ (i : Nat) (I : i<A.length), j-2≤i → i≤j+16 → 4*4^i+8589934595≤A[i])
     (V : ClockBudget 4 (A++(4*4^A.length+1)::R))
+    (Wire : ∀ (p : Nat) (U : List Nat), U.length=j+366 →
+      (∀ i : Nat, i<350 → U[i]?.getD 0=(A[j+365-(i+1)]?.getD 0-4*4^(j+365-(i+1))-3)/2) →
+      H452StripWireContext p U WirePay)
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,
       oddRelayFeed (A++(4^(j+367)-dTwoPostPeelDef-1)::R)⟩) :
-    H452SecondBankGoal n j x0 := by
+    H452SecondBankGoal n j x0 WirePay := by
   have LR : R.length=2 := by rw [ER]; rfl
   let w := 4^(j+367)-dTwoPostPeelDef-1
   have K : dTwoPostPeelDef+2≤(4:Nat)^(j+367) := Nat.le_trans
@@ -322,7 +326,7 @@ theorem bH452PostPeelCutThroughSecondBank {n : Nat}
               have K : AF.reverse[4]'(by rw [List.length_reverse,AL]; decide)=305002136*4^347-25 := by
                 simpa only [EF] using AFMark
               have Exact := h452ReadCarriedMark AF U0 _ AL TailEq K
-              have Healthy (i : Nat) (I : i<Z.reverse.length) (_ : 2≤i) (_ : i<351) :
+              have Healthy (i : Nat) (I : i<Z.reverse.length) (_ : 1≤i) (_ : i<351) :
                   Z.reverse[i]%2=1 ∧ 5≤Z.reverse[i] := by
                 have M : Z.reverse[i]∈Z := by
                   simpa only [List.mem_reverse] using (List.getElem_mem I)
@@ -333,7 +337,7 @@ theorem bH452PostPeelCutThroughSecondBank {n : Nat}
                   38125267*4^i+3≤U0[351-i]'(by omega) := by
                 have Tail := TailEq
                 simp only [EF] at Tail
-                exact Pre _ RLen SL L ExactZ E Fig Healthy Broad Tail
+                exact Pre _ RLen SL L ExactZ E Fig (by intro i I M K; exact Healthy i I (by omega) K) Broad Tail
               have Healthy3 (i : Nat) (I : i<Z.reverse.length) (_ : 1≤i) (_ : i≤3) :
                   Z.reverse[i]%2=1 ∧ 5≤Z.reverse[i] := by
                 have M : Z.reverse[i]∈Z := by
@@ -362,8 +366,15 @@ theorem bH452PostPeelCutThroughSecondBank {n : Nat}
                 (by simpa only [EF,r3,List.append_assoc,List.cons_append] using TailEq)
               have Lead := h452WideLeadingControlsJoin U0 AF D W0 (r3-1) h AL
                 (by rfl) (by omega) WDO HPos WH TailEq LeadingOld
+              have SlotReads : ∀ i : Nat, i<350 →
+                  U0[i]?.getD 0=(A[j+365-(i+1)]?.getD 0-4*4^(j+365-(i+1))-3)/2 := by
+                intro i I
+                have P := h452GapPredonorRead j u v (c+2) r A Z S R U0
+                  ((r3-1)::(D++h::W0)) RLen SL L ExactZ E Fig
+                    (by intro k I K K1; exact Healthy k I (by omega) K1) Tail i I
+                simpa only [List.getElem?_eq_getElem (by omega : j+365-(i+1)<A.length),Option.getD_some] using P
               refine bH452AfterStripThroughSecondBank (j:=j) (p:=P0) (x0:=x0) U0 (by omega) (by omega)
-                (by omega) Exact EZ P2 A0 A1 A2 HLeft ?_ BroadU Lead Q
+                (by omega) Exact EZ P2 A0 A1 A2 HLeft ?_ BroadU Lead (Wire P0 U0 (by omega) SlotReads) Q
               · exact h452StripDoubleControls U0 AF D W0 (r3-1) h AL
                   (by rfl) (by omega) UD (by omega) WP TailEq
 

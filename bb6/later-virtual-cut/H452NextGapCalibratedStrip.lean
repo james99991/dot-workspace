@@ -83,7 +83,7 @@ theorem bH452CalibratedTerminalThroughRawIndexedStrip {n : Nat}
   obtain ⟨d,p,U,td,LU,Scale,US,Run⟩ := Next
   refine ⟨d,p,U,Nat.le_trans nt td,LU,Scale,?_,Run⟩
   intro r r0 r1
-  have P := h452GapRawFirstRead j r Qraw cS Traw LQ LT Anc r0 r1 (QPay r r0 r1)
+  have P := h452GapRawFirstRead j r Qraw cS Traw LQ LT Anc (by omega) r1 (QPay r r0 r1)
   have D := Read (j+13+r) (by omega) (by omega) P.1
   have E := US (351-r) (by omega)
   rw [show j+365-(351-r+1)=j+13+r by omega,D,P.2] at E

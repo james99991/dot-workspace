@@ -1,3 +1,4 @@
+import H452NextGapRawFirstRead
 import H452F4CalibratedBank
 import H452F4ResetFull
 import H452QuarterResetFull
@@ -13,7 +14,7 @@ set_option exponentiation.threshold 4096
 set_option maxHeartbeats 6000000
 set_option maxRecDepth 65536
 
-theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat} 
+theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat} {WirePay : List Nat → Prop} 
     (j x y z s1 s2 s3 s4 s5 s6 h g l : Nat) (U L R : List Nat)
     (J : 17≤j) (LU : U.length=j+354) (LL : L.length=346) (LR : R.length=j+12)
     (Split : z::s1::s2::s3::s4::s5::s6::U=(L++h::R)++[g,l])
@@ -37,12 +38,18 @@ theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat}
     (QWide : let T := 256*4^(U.length+6)+x+1
       let S := ((T::y::L).reverse.map (fun v => 2*v-1))
       ∀ (r : Nat) (I : r<S.length), r≤3 → 128*4^(j+13+r)-1≤S[r])
+    (Wire : ∀ (p : Nat) (V : List Nat), V.length=j+366 →
+      (∀ r : Nat, 2≤r → r≤345 →
+        V[351-r]?.getD 0=
+          ((((y::L).reverse.map (fun v => 2*v-1))[r]?.getD 0-60*4^(j+13+r)
+            +76250534*4^r+2)-4*4^(j+13+r)-3)/2) →
+      H452StripWireContext p V WirePay)
     (H : let Q := 4^(U.length+6); let N := 1024*Q
       MacroAt n
         ⟨.mEL,(.O,2)::(.W,1216*Q+2*x-2)::(.Z,1)::
           passWidthStack (geoWidths 44 (y::z::s1::s2::s3::s4::s5::s6::U)) passBase,
           [(.W,1),(.O,1),(.W,N-1),(.O,1),(.W,9)]⟩) :
-    H452SecondBankGoal n j x := by
+    H452SecondBankGoal n j x WirePay := by
   let Q : Nat := 4^(U.length+6)
   let N := 1024*Q
   let P : Nat := 4^(U.length+1)
@@ -155,18 +162,39 @@ theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat}
     simp only [Ls,Ly,List.length_cons,LL,show (346:Nat)+1+1-1-347=0 by decide,List.getElem_cons_zero,T,Q,LU,
       show j+354+6=j+360 by omega]
     omega
-  obtain ⟨t,cS,Pos,Len,Old,BC,Extra,Top,Head,MRail,PL,P4,Wide,Full,Odd,_Anc,Out⟩ := bH452QuarterResetToF4CalibratedPeel
+  obtain ⟨t,cS,Pos,Len,Old,BC,Extra,Top,Head,MRail,PL,P4,Wide,Full,Odd,Anc,Out⟩ := bH452QuarterResetToF4CalibratedPeel
     j m a p q (g-1) (l-2) b0 b1 T (y-1) 67108864 x U' Pr Qr Mark LU' LPr DX PRaw Raw
     R0 R1 R2 R3 R4 End (by decide) (by decide) (by omega) (by omega) (by omega) J P347 P349 WideQ PWide QW At
   have Lead : ∀ (i : Nat) (I : i<cS.length), j-2≤i → i≤j+16 → 32*4^i+8589934595≤cS[i] := by
     intro i I M K
     have T := Full i M K
     simpa only [List.head?_drop,List.getElem?_eq_getElem I,Option.getD_some] using T
-  have S2 := bH452CalibratedTerminalThroughSecondBank j (l-2) x cS (by omega) (by omega) Len BC Top Old Extra Odd Head MRail PL P4 (Wide True.intro) Lead Out
+  have LenQ : Qr.length=352 := by simp [Qr,Ly,LL]
+  have Pay (r : Nat) (I : 2≤r) (A : r≤345) : 64*4^(j+13+r)+7≤Qr[r]'(by omega) := by
+    by_cases D : r≤3
+    · have W := QW r (by omega) D
+      have P : 1≤(4:Nat)^(j+13+r) := Nat.one_le_pow _ _ (by decide)
+      omega
+    · exact WideQ True.intro r (by omega) (by omega) (by omega)
+  have S2 := bH452CalibratedTerminalThroughSecondBank j (l-2) x cS (by omega) (by omega) Len BC Top Old Extra Odd Head MRail PL P4 (Wide True.intro) Lead
+    (by
+      intro stripP V LV Read
+      apply Wire stripP V LV
+      intro r r0 r1
+      have E := h452GapRawFirstRead j r Qr cS [48*4^(j+365)+2783241,64*4^(j+365)+1]
+        LenQ (by simp) Anc r0 (by omega) (Pay r r0 r1)
+      have R := Read r r0 r1 E.1
+      rw [E.2] at R
+      have QR : Qr[r]'(by omega)=((y::L).reverse.map (fun v => 2*v-1))[r]?.getD 0 := by
+        have K : r<((y::L).reverse.map (fun v => 2*v-1)).length := by simp [LL]; omega
+        have EQ : Qr=((y::L).reverse.map (fun v => 2*v-1))++[2*(T+1)-1,2*b1+1,2*b0+1,2*q+1,2*p+1] := by
+          simp only [Qr,Ly,List.reverse_cons,List.map_append,List.map_cons,List.map_nil,List.append_assoc,List.cons_append,List.nil_append]
+        rw [List.getElem_of_eq EQ,List.getElem_append_left K,List.getElem?_eq_getElem K,Option.getD_some]
+      rwa [QR] at R) Out
   obtain ⟨t',ae,be,pe,ke,ve,fe,he,we,TT,NN,K,VA,VB,VP,VE,VEX,Shape,Res⟩ := S2
   exact ⟨t',ae,be,pe,ke,ve,fe,he,we,TT,by omega,K,VA,VB,VP,VE,VEX,Shape,Res⟩
 
-theorem bH452LaterD2ThroughSecondBankFromQuarters {n : Nat}
+theorem bH452LaterD2ThroughSecondBankFromQuarters {n : Nat} {WirePay : List Nat → Prop}
     (j x y z s1 s2 s3 s4 s5 s6 h g l : Nat) (U L R : List Nat)
     (J : 17≤j) (LU : U.length=j+354) (LL : L.length=346) (LR : R.length=j+12)
     (Split : z::s1::s2::s3::s4::s5::s6::U=(L++h::R)++[g,l])
@@ -176,12 +204,18 @@ theorem bH452LaterD2ThroughSecondBankFromQuarters {n : Nat}
     (Deep : ∀ (i : Nat) (I : i<R.reverse.length), 11≤i → 128*4^i≤R.reverse[i])
     (Bottom : ∀ (i : Nat) (I : i<R.reverse.length), i<11 → 96*4^i+33554433≤R.reverse[i])
     (Older : ∀ (i : Nat) (I : i<L.reverse.length), 64*4^(j+13+i)≤L.reverse[i])
+    (Wire : ∀ (p : Nat) (V : List Nat), V.length=j+366 →
+      (∀ r : Nat, 2≤r → r≤345 →
+        V[351-r]?.getD 0=
+          ((((y::L).reverse.map (fun v => 2*v-1))[r]?.getD 0-60*4^(j+13+r)
+            +76250534*4^r+2)-4*4^(j+13+r)-3)/2) →
+      H452StripWireContext p V WirePay)
     (H : let Q := 4^(U.length+6); let N := 1024*Q
       MacroAt n
         ⟨.mEL,(.O,2)::(.W,1216*Q+2*x-2)::(.Z,1)::
           passWidthStack (geoWidths 44 (y::z::s1::s2::s3::s4::s5::s6::U)) passBase,
           [(.W,1),(.O,1),(.W,N-1),(.O,1),(.W,9)]⟩) :
-    H452SecondBankGoal n j x := by
+    H452SecondBankGoal n j x WirePay := by
   have P := h452RawThinPrefixFromHalfCounts R (h452QuarterNewRawEntry R Deep Bottom)
   have LP := h452QuarterOlderRawEntry j L Older
   have Q := h452RawQCalibratedSuffix j x y L LL
@@ -209,7 +243,7 @@ theorem bH452LaterD2ThroughSecondBankFromQuarters {n : Nat}
       List.cons_append,List.nil_append,List.getElem_append_left H0,List.getElem_map]
     omega
   exact bH452LaterD2ThroughSecondBankQuarterRaw j x y z s1 s2 s3 s4 s5 s6 h g l U L R
-    J LU LL LR Split Y G F Mark P (by simpa only [E,PF] using Q) (by simpa only [E,PF] using BW) PW QW H
+    J LU LL LR Split Y G F Mark P (by simpa only [E,PF] using Q) (by simpa only [E,PF] using BW) PW QW Wire H
 
 #print axioms bH452LaterD2ThroughSecondBankFromQuarters
 end BB6.H452

@@ -6,12 +6,12 @@ set_option exponentiation.threshold 4096
 set_option maxHeartbeats 4500000
 set_option maxRecDepth 65536
 
-def H452F4RefinedGoal (n : Nat) (A B : List Nat) : Prop :=
+def H452F4RefinedGoal (n : Nat) (A B : List Nat) (Pay : List Nat → Prop := fun _ => True) : Prop :=
   ∃ (t x y p r : Nat) (U : List (TokL × Nat)) (S : List Nat), n≤t ∧ S.length=6 ∧ S≠[] ∧
     2*p+23=A.getLast?.getD 0-(2340267520*4^343-16) ∧
     (2*r+7)::clockSweep 592 S =
       clockSweep 148 (clockSweep (256*(4^344-1)) (clockSweep (2340267456*4^345) B)) ∧
-    H452ElevenTail (2*y+6) ((.Z,0)::(.W,0)::U) ∧
+    H452ElevenTail (2*y+6) ((.Z,0)::(.W,0)::U) Pay ∧
     MacroAt t ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*p+14)::(.Z,0)::(.W,2*x+7)::(.O,1)::(.W,0)::
           (.Z,0)::(.W,2*y+6)::(.Z,0)::(.W,0)::U,
        (.Z,0)::(.O,0)::(.W,2*r+7)::corePack (clockSweep 592 S)⟩
@@ -30,7 +30,7 @@ private theorem h452DecodeOddWidth (w c : Nat) (W : w%2=1) (C : c%2=1) (B : c≤
 private theorem h452DecodeShift (x a b d : Nat) (G : a≤x) (H : b=2*a+d) :
     2*(x-a)+b=2*x+d := by omega
 
-theorem bH452ThinReadyToF4Refined {n : Nat} (a b c d e : Nat)
+theorem bH452ThinReadyToF4Refined {n : Nat} {Pay : List Nat → Prop} (a b c d e : Nat)
     (T : List (TokL × Nat)) (R A B : List Nat)
     (STail : ∃ g T0, T=(.Z,1)::(.W,2*g+1)::T0)
     (RL : R.length=366) (BA : A.length=344) (BB : B.length=7)
@@ -38,8 +38,9 @@ theorem bH452ThinReadyToF4Refined {n : Nat} (a b c d e : Nat)
     (RC : ∀ (i : Nat) (I : i<R.length), i<14 → R[i]%2=1 ∧ 4294967295≤R[i])
     (Exact : R.drop 14=A++(2340267520*4^A.length-25)::B)
     (Health : h452NormalizeTallHealth 2340267520 (A++(2340267520*4^A.length+9)::B))
+    (Wire : Pay (h452StartupWirePacket ((R[11]?.getD 0-4294967295)/2) ((R[12]?.getD 0-4294967295)/2) ((R[13]?.getD 0-4294967295)/2) A B))
     (At : MacroAt n ⟨.mBR,(.O,2)::(.W,2*a+7)::(.O,1)::(.W,2*b+7)::(.O,1)::(.W,2*c+8)::(.Z,0)::(.W,2*d+9)::(.O,0)::(.W,2*e+6)::T,oddRelayFeed R⟩) :
-    H452F4RefinedGoal n A B := by
+    H452F4RefinedGoal n A B Pay := by
   let w0 := R[0]'(by omega)
   let w1 := R[1]'(by omega)
   let w2 := R[2]'(by omega)
@@ -133,8 +134,13 @@ theorem bH452ThinReadyToF4Refined {n : Nat} (a b c d e : Nat)
     rw [L0,L1,L2,L3,L4,E0,E1,E2,E3,E4,E5,E6,E7,E8,E9,E10,E11,E12,E13,h452StartupClockZero]
     rw [Split] at At
     simpa only [oddRelayFeed,corePack,List.cons_append,List.nil_append] using At
+  have HWire : Pay (h452StartupWirePacket r25 r27 r29 A B) := by
+    simpa only [r25,r27,r29,w11,w12,w13,
+      List.getElem?_eq_getElem (by omega : 11<R.length),
+      List.getElem?_eq_getElem (by omega : 12<R.length),
+      List.getElem?_eq_getElem (by omega : 13<R.length),Option.getD_some] using Wire
   obtain ⟨t,x,y,p,r,U,S,Tick,Len,Non,Phead,Ptail,PShape,Done⟩ := bH452NormalizeStartupToFourWithHeadTail
-    l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 T A B STail (by intro Z; simp [Z] at BA) BA (by omega) Health At'
+    l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 T A B STail (by intro Z; simp [Z] at BA) BA (by omega) Health HWire At'
   refine ⟨_,x,y,p,r,U,S,?_,by omega,Non,?_,?_,PShape,Done⟩
   · apply Nat.le_trans (Nat.le_add_right n _) 
       (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_trans (Nat.le_add_right _ _)

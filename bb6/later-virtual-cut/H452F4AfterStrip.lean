@@ -9,10 +9,22 @@ namespace BB6.H452
 set_option exponentiation.threshold 4096
 set_option maxHeartbeats 4500000
 set_option maxRecDepth 65536
+/-- The extra property is about the actual startup wire, before the
+Tall, bank and Eleven moves erase the original coordinate labels. -/
+def H452StripWireContext (p : Nat) (U : List Nat) (WirePay : List Nat → Prop) : Prop :=
+  ∀ (q r s u : Nat) (R A B : List Nat),
+      let W := (U.take 366).map (fun v => v-1)
+      let S := (2*s+7)::(2*u+7)::clockSweep 512 R
+      (h452NormalizeStripResult h452StripControl0 h452StripControl1 W [2*p+1,9]).2.2.1=
+        (2*q+9)::(2*r+15)::(2*s+39)::(2*u+135)::R →
+      R.length=364 → A.length=344 → B.length=7 →
+      S.drop 14=A++(2340267520*4^A.length-25)::B →
+      h452NormalizeTallHealth 2340267520 (A++(2340267520*4^A.length+9)::B) →
+      (∀ i : Nat, i<14 → (S[i]?.getD 0)%2=1 ∧ 4294967295≤S[i]?.getD 0) →
+      WirePay (h452StartupWirePacket ((S[11]?.getD 0-4294967295)/2)
+        ((S[12]?.getD 0-4294967295)/2) ((S[13]?.getD 0-4294967295)/2) A B)
 
-/-- All branch and time claims are for the deterministic macro trace.
-The returned protected word is the same one needed by startup. -/
-theorem bH452AfterStripThroughSecondBank {n t j p x0 : Nat} 
+theorem bH452AfterStripThroughSecondBank {n t j p x0 : Nat} {WirePay : List Nat → Prop} 
     (U : List Nat) (N : n≤t) (LU : U.length=j+366) (J : 1≤j)
     (Mark : U[3]?.getD 0=152501068*4^347-14)
     (Scale : 2*p+1=(48*4^(j+367)+1)+16*(4^(j+367)-76250534*4^353)+1220008544*4^352+6)
@@ -28,11 +40,12 @@ theorem bH452AfterStripThroughSecondBank {n t j p x0 : Nat}
     (Older : ∀ (r : Nat) (I : r<U.length) (B : 4≤r) (A : r≤347),
       38125267*4^r+3≤U[351-r]'(by omega))
     (Leading : ∀ (i : Nat) (I : i<U.length), 348≤i → i≤366 → 4294967296≤U[i])
+    (Wire : H452StripWireContext p U WirePay)
     (At : let W := (U.take 366).map (fun v => v-1)
       let (a',b',R,dt) := h452NormalizeStripResult h452StripControl0 h452StripControl1 W [2*p+1,9]
       MacroAt (t+4+dt) ⟨.mBR,h452NormalizeStripLeft a' b' []
         ((.Z,1)::h452PostBandTurnStack (U.drop 366) [(.W,1),(.O,1)]),oddRelayFeed R⟩) :
-    H452SecondBankGoal n j x0 := by
+    H452SecondBankGoal n j x0 WirePay := by
   have P := h452FixedThreeStartupDeposits j
   have Fixed0 : 9760068352*4^345+3≤U[2]?.getD 0 := by rw [FixedExact0]; have C := P.1; omega
   have Fixed1 : 9760068352*4^346+3≤U[1]?.getD 0 := by rw [FixedExact1]; have C := P.2.1; omega
@@ -156,7 +169,11 @@ theorem bH452AfterStripThroughSecondBank {n t j p x0 : Nat}
         refine ⟨g+1,(.Z,1)::h452PostBandTurnStack V [(.W,1),(.O,1)],?_⟩
         simpa only [T,h452PostBandTurnStack,List.foldr_cons,
           show ∀ a : Nat, 2*(a+1)+1=2*a+3 by intro r; omega]
-    have Done := bH452ThinReadyToF4Refined r q (X.1-2) (X.2.1-2) (c-2) T S A B STail SR LA LB ControlAll RO Both Healthy Hi
+    have Done := bH452ThinReadyToF4Refined r q (X.1-2) (X.2.1-2) (c-2) T S A B STail SR LA LB ControlAll RO Both Healthy
+      (Wire q r s u R A B Right LenR LA LB Both Healthy (by
+        intro i I
+        rw [List.getElem?_eq_getElem (by omega : i<S.length),Option.getD_some]
+        exact RO i (by omega) I)) Hi
     have Shift : B=(S.drop 14).drop 345 := by
       rw [Both,show (345:Nat)=A.length+1 by omega,←List.drop_drop,List.drop_left,List.drop_succ_cons,List.drop_zero]
     have BO : ∀ w∈B, w%2=1 := by intro w M; exact Odd w (List.mem_of_mem_drop (Shift ▸ M))

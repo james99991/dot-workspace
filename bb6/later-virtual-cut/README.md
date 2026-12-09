@@ -332,3 +332,22 @@ The protected-read and starter lemmas identify the downstream stored
 widths once the next witness exposes their startup coordinates. This
 does not yet prove the 348-entry budget at the long gap or return to D2,
 and makes no blank-tape halting claim.
+
+### The actual 344 inherited gap widths pay the combined budget
+
+`bH452LaterD2ToFundedGap` follows a guarded canonical D2 all the
+way to the proved gap entrance and carries `H452GapWirePaid` on
+the actual 344-entry inherited packet in that configuration. This
+pays both the gap's width debit and the later three-round reserve
+on those nonterminal entries; it is not merely a bound on a
+separate arithmetic vector. The starter widths use raw coordinates
+2 and 3 (predonor positions 349 and 348). Through Tall, the packet
+is the chronological deposit vector minus its first deposit, plus
+the final second control, all mapped to stored widths. The abstract
+wire property follows the same macro witness through both banks and
+Eleven, and can be reused with stronger properties.
+
+`h452ClockBudgetFromPaidWire` isolates the remaining donor and two
+bank bounds, and the final wall's parity, to run the gap. A whole
+return to D2, preservation of its guards, and an unconditional
+blank-tape verdict remain open.

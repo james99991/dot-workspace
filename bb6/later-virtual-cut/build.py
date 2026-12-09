@@ -125,7 +125,7 @@ quarter_f4_modules = ['H452QuarterMargin', 'H452QuarterPullback', 'H452QuarterSh
 for m in quarter_f4_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
-f4_bank_modules = ['H452NextGapStencil', 'H452NextElevenTail', 'H452NextTallRetired', 'H452F4RightDebit', 'H452F4TallTail', 'H452F4StartupTail', 'H452F4TallHeadTail', 'H452F4StartupHeadTail', 'H452F4ExactDeposits', 'H452F4Controls', 'H452F4RefinedReady', 'H452F4ExactLeftRail', 'H452F4LeftBudget', 'H452F4EndExact', 'H452F4EndBudget', 'H452F4FirstBank', 'H452F4SecondBank', 'H452F4AfterStrip', 'H452F4CutThroughBank', 'H452F4CalibratedInput', 'H452F4CalibratedBank', 'H452F4ResetFull', 'H452F4LaterD2ThroughBank', 'H452F4PhysicalBank']
+f4_bank_modules = ['H452NextGapStencil', 'H452NextElevenTail', 'H452NextTallRetired', 'H452F4RightDebit', 'H452F4TallTail', 'H452F4StartupTail', 'H452F4TallHeadTail', 'H452F4StartupHeadTail', 'H452F4ExactDeposits', 'H452F4Controls', 'H452F4RefinedReady', 'H452F4ExactLeftRail', 'H452F4LeftBudget', 'H452F4EndExact', 'H452F4EndBudget', 'H452F4FirstBank', 'H452F4SecondBank', 'H452F4AfterStrip', 'H452F4PredonorCoordinates', 'H452F4CutThroughBank', 'H452F4CalibratedInput', 'H452F4CalibratedBank', 'H452F4ResetFull', 'H452NextGapRawFirstRead', 'H452F4LaterD2ThroughBank', 'H452F4PhysicalBank']
 for m in f4_bank_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
@@ -133,7 +133,7 @@ upper_eleven_modules = ['H452NextUpperConnectors', 'H452NextUpperJoin', 'H452Nex
 for m in upper_eleven_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
-gap_modules = ['H452NextElevenVector', 'H452NextGapLiteral', 'H452NextGapJoin', 'H452NextGapEntry', 'H452NextUpperGapEdges', 'H452NextGapBudget', 'H452NextTallPaid', 'H452NextGapSources', 'H452NextGapInterior', 'H452NextGapRawAffine', 'H452NextGapBoundaryReads', 'H452NextGapCutReads', 'H452NextGapLaunch', 'H452NextGapCombined', 'H452NextGapCombinedInterior', 'H452NextGapCombinedEdges', 'H452NextGapSweepReserve', 'H452NextNormalizationArithmetic', 'H452NextGapFirstCombined', 'H452NextGapStartupCombinedReads', 'H452NextGapActualSlots', 'H452NextGapRawFirstRead', 'H452NextGapActualStrip', 'H452NextGapCalibratedStrip', 'H452NextGapD2Strip', 'H452NextGapPhysicalStrip']
+gap_modules = ['H452NextElevenVector', 'H452NextGapLiteral', 'H452NextGapJoin', 'H452NextGapEntry', 'H452NextUpperGapEdges', 'H452NextGapBudget', 'H452NextTallPaid', 'H452NextGapSources', 'H452NextGapInterior', 'H452NextGapRawAffine', 'H452NextGapBoundaryReads', 'H452NextGapCutReads', 'H452NextGapLaunch', 'H452NextGapCombined', 'H452NextGapCombinedInterior', 'H452NextGapCombinedEdges', 'H452NextGapSweepReserve', 'H452NextNormalizationArithmetic', 'H452NextGapFirstCombined', 'H452NextGapStartupCombinedReads', 'H452NextGapActualSlots', 'H452NextGapActualStrip', 'H452NextGapCalibratedStrip', 'H452NextGapD2Strip', 'H452NextGapPhysicalStrip', 'H452NextGapWirePay', 'H452NextGapWireRaw', 'H452NextGapWireMachine', 'H452NextGapWireCompleteBudget']
 for m in gap_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
@@ -199,3 +199,10 @@ assert 'BB6.H452.bH452PostPeelCutThroughStripWithIndexedAncestry' in names
 assert 'BB6.H452.bH452CalibratedTerminalThroughRawIndexedStrip' in names
 assert 'BB6.H452.bH452LaterD2ThroughRawIndexedStrip' in names
 assert 'BB6.H452.bH452LaterD2ThroughIndexedStripFromPhysicalQuarters' in names
+
+assert 'BB6.H452.h452GapPredonorRead' in names
+assert 'BB6.H452.h452StartupWirePaidFromProtected' in names
+assert 'BB6.H452.h452GapRawWirePayment' in names
+assert 'BB6.H452.bH452LaterD2ToFundedWireEleven' in names
+assert 'BB6.H452.bH452LaterD2ToFundedGap' in names
+assert 'BB6.H452.h452ClockBudgetFromPaidWire' in names
