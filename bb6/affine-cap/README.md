@@ -1,0 +1,22 @@
+# H452: exact cap checks for parameterized F-four jumps
+
+Use an affine slack (width minus floor) for each rail. To certify a proposed repetition count on an interval, check that every rail can pay at both endpoints. To certify **maximality**, give a limiting rail that cannot pay the next repetition at either endpoint. Piecewise intervals may use different limiting rails. Matching the maximal count at the two endpoints **without a witness** is not sufficient.
+
+Pinned Lean 4.36.0-rc2 verified `affineExactCapOn`, `normalizedPayable` and `opposedCaps` with standard axioms only. `fFourRightCaps_exact` identifies the same normalized right-side budgets in H452's existing `ClockBudget`. `fFourRepeatWithCaps` then invokes the actual machine theorem, under the explicit entry tape, left fuel and parity hypotheses.
+
+## Real two-rail example
+
+The counted replay of E0P6 has an F-four frame at counted call 37,328 whose right token positions 1636 and 1640 both have cap 556. Perturb just these two widths by plus and minus their own per-loop price times the same integer x. The prepared family has exact normalized cap **556 − |x|** for -556 ≤ x ≤ 556. For example, the values at x = -2 and x = 2 are both 554, but the center value is 556. The counted skip reproduced all five values for -2 through 2, and the Lean arithmetic fixture checks maximality over the entire interval, two raw quotient calculations, and all 819 other numeric caps. The probe does not establish that the blank orbit reaches this frame. Neither the cap calculation nor the explicit-tail jump decides H452.
+
+## Reproduce
+
+Use the proposal archive in [through1600](../through1600/README.md), containing `E0P6.jsonl`, and the repository's `bb6/h452-frontier-big.cjs` and `bb6/h452-fast-counted.cjs`. For the last line, `proof` must hold the imported `H452LateBase.olean` and its dependencies from the same pinned ancestry.
+
+```sh
+cd bb6/affine-cap
+node probe.cjs .. /path/to/proposal/E0P6.jsonl > p6.json
+python3 emit-fixture.py p6.json > H452AffineCapFixture.lean
+lean -j1 -o H452AffineCap.olean H452AffineCap.lean
+LEAN_PATH="$PWD" lean -j1 H452AffineCapFixture.lean
+LEAN_PATH="/path/to/proof" lean -j1 H452AffineClockBudget.lean
+```
