@@ -212,3 +212,7 @@ python3 bb6/through1600/link-e2.py proposal 1 > work/e2/H452ThroughE2Part0.lean
 ```
 
 The intermediate theorem `blankH452Through2168FromE1` reaches **3.94527473983 × 10^656** macro steps, then the E2 link takes the first checked packet. The audited local final link took 40.917 seconds and had digest `ee0b27069e0763a53d929ba27908b63faa10986783ed6c8c9846725650167cb5`.
+
+## Reproduce the third-repair link through E2P7
+
+The third-repair [frontier run](https://github.com/james99991/dot-workspace/actions/runs/48397450008) checked the three pieces of E2P1 (artifacts 16333256723, 16331612568, 16333054315, in order). Unpack them together and build the wrapper `H452Late2298E2P1.lean` included in part 0, with that directory and the pinned blank-648 ancestry on LEAN_PATH. Inspect the standard-axiom audit on each submodule and the wrapper. Add the previously checked E2P2 through E2P7 objects from the pinned proposal and corrected checker runs. Generate the same link as above with packet count 8 and file name `H452ThroughE2Part7.lean`, adding the E2P1 directory (or combined archive) to LEAN_PATH. The audited local theorem `blankH452ThroughE2Part7` certifies **4.177240753566 × 10^656** macro steps from blank; local object digest `aa7baf78360bf39ecc7893f87e0dccdf10c131db2deb71af64327d227a8690b8`. This is a finite prefix, not a verdict.

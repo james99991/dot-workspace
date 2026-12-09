@@ -91,14 +91,14 @@ jobs:
           set -euo pipefail
           lean_bin="$(ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0-rc2 elan which lean)"
           node first-unpaid-rail.cjs p6.json
-          cp H452TallCutMixed.lean H452TallMixedScaledGuard.lean H452TallMixedWeighted.lean H452TallMixedExamples.lean H452TallMixedWinner.lean /tmp/affine-closed/
+          cp H452TallCutMixed.lean H452TallMixedScaledGuard.lean H452TallMixedWeighted.lean H452TallMixedExamples.lean H452TallMixedWinner.lean H452TallMixedFullPath.lean /tmp/affine-closed/
           cd /tmp/affine-closed
           export LEAN_PATH="$PWD:/tmp/h452base"
           {
-            for m in H452TallCutMixed H452TallMixedScaledGuard H452TallMixedWeighted H452TallMixedExamples H452TallMixedWinner; do
+            for m in H452TallCutMixed H452TallMixedScaledGuard H452TallMixedWeighted H452TallMixedExamples H452TallMixedWinner H452TallMixedFullPath; do
               "$lean_bin" -j1 -s 131072 -o "$m.olean" "$m.lean"
             done
           } | tee mixed-audit.log
-          for thm in h452TallRunMixed_sound h452TallMixedClock h452TallMixedRight h452TallMixedActualDigitMinimum h452TallMixedPrepaid h452TallMixedTieExit h452TallMixedDeepExit h452LeastScoreTranslate h452TallMixedDigitScores h452TallNoChildExactlyThin; do
+          for thm in h452TallRunMixed_sound h452TallMixedClock h452TallMixedRight h452TallMixedActualDigitMinimum h452TallMixedPrepaid h452TallMixedTieExit h452TallMixedDeepExit h452LeastScoreTranslate h452TallMixedDigitScores h452TallNoChildExactlyThin h452TallFirstUnpaidFullPath h452TallFirstUnpaidPastSeven; do
             grep -Ex "'BB6\.H452\.${thm}' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" mixed-audit.log
           done
