@@ -1,0 +1,82 @@
+"""Generate the actual F-four right tape and quantitative two-rail fixture."""
+import json,sys
+d=json.load(open(sys.argv[1]))
+xs=list(map(int,d['storedWidths']))
+u=6*4**817
+fuel=int(d['leftHalf'])
+assert len(xs)==821 and [int(r[2]) for r in d['limits']]==[u,16*u]
+r0,r1=xs[817]-556*u,xs[819]-556*16*u
+assert 0<r0<=u and 0<r1<=16*u and fuel>=556
+print("""import H452AffineClockBudget
+namespace BB6.H452
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+set_option exponentiation.threshold 4096
+""")
+defs=dict(fixtureHead0=xs[0],fixtureHead1=xs[1],fixtureRate=u,
+          fixtureRem0=r0,fixtureRem1=r1,fixtureMid=xs[818],fixtureLast=xs[820],fixtureFuel=fuel)
+for f,v in defs.items():
+    print(f"def {f} : Nat := {v}")
+print("def fixturePrefixTail : List Nat := ["+",".join(map(str,xs[2:817]))+"]")
+print("""def fixturePrefix := fixtureHead0 :: fixtureHead1 :: fixturePrefixTail
+def fixtureEnd (z : Nat) : List Nat :=
+    [fixtureRate*z+fixtureRem0, fixtureMid,
+     16*fixtureRate*(1112-z)+fixtureRem1, fixtureLast]
+def fixturePeriods (z : Nat) := min z (1112-z)
+
+private theorem fixtureRateExact : 4^fixturePrefix.length * 6 = fixtureRate := by decide +kernel
+private theorem fixturePeakPrefix : ClockBudget (6*556) (fixturePrefix++[1]) := by
+  apply checkClockBudgetAgedSound
+  decide +kernel
+
+/-- On this prepared family the exact F-four payment cap is a tent.
+The member z=556 is the original unperturbed counted-model fixture. -/
+theorem h452RealF4Cap (z : Nat) :
+    ClockBudget (6*fixturePeriods z) (fixturePrefix++fixtureEnd z) ∧
+    ∀ m, ClockBudget (6*m) (fixturePrefix++fixtureEnd z) → m≤fixturePeriods z := by
+  have B := fFourOpposedSuffix fixtureRate 556 z fixtureRem0 fixtureMid fixtureRem1 fixtureLast
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  change ClockBudget (fixtureRate*fixturePeriods z) (fixtureEnd z) ∧
+    (∀ m, ClockBudget (fixtureRate*m) (fixtureEnd z) → m≤fixturePeriods z) at B
+  have J : fixturePeriods z ≤ 556 := by unfold fixturePeriods; omega
+  constructor
+  · apply (fFourClockBudgetAppend fixturePrefix (fixtureEnd z) _ (by simp [fixtureEnd])).mpr
+    refine ⟨clockBudgetMono (Nat.mul_le_mul_left _ J) _ fixturePeakPrefix,?_⟩
+    rw [←Nat.mul_assoc,fixtureRateExact]
+    exact B.1
+  · intro m H
+    have H' := ((fFourClockBudgetAppend fixturePrefix (fixtureEnd z) _ (by simp [fixtureEnd])).mp H).2
+    rw [←Nat.mul_assoc,fixtureRateExact] at H'
+    exact B.2 m H'
+
+/-- Conditional actual H452 machine jump. No ancestry of the prepared
+parameterized tapes is claimed. -/
+theorem h452RealF4Jump (n z : Nat) (T : List (TokL × Nat))
+    (h : MacroAt n ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*fixtureFuel)::T,
+       (.Z,0)::(.O,0)::(.W,fixtureHead0)::corePack (fixtureHead1::(fixturePrefixTail++fixtureEnd z))⟩) :
+    ∃ d e S,
+      MacroAt (n+fixturePeriods z * fFourCount (fixturePrefixTail++fixtureEnd z).length)
+        ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*(fixtureFuel-fixturePeriods z))::T,
+          (.Z,0)::(.O,0)::(.W,d)::corePack (e::S)⟩ ∧
+      CoreNoEThree n (fixturePeriods z * fFourCount (fixturePrefixTail++fixtureEnd z).length) := by
+  let j := fixturePeriods z
+  have J : j≤556 := by unfold j fixturePeriods; omega
+  have F : 556≤fixtureFuel := by decide +kernel
+  have Eq : 2*fixtureFuel = 2*(fixtureFuel-j)+2*j := by omega
+  rw [Eq] at h
+  obtain ⟨d,e,S,_,H,K⟩ :=
+    fFourRepeat j (fixtureFuel-j) fixtureHead0 fixtureHead1 (fixturePrefixTail++fixtureEnd z) T
+      (h452RealF4Cap z).1 h
+  exact ⟨d,e,S,H,K⟩
+
+""")
+print("theorem h452RealF4Nominal : fixtureEnd 556 = ["+",".join(map(str,xs[817:]))+"] := by decide +kernel")
+print("""theorem h452RealF4TentSamples :
+    fixturePeriods 554=554 ∧ fixturePeriods 556=556 ∧ fixturePeriods 558=554 := by decide +kernel
+#print axioms h452RealF4Nominal
+#print axioms h452RealF4TentSamples
+#print axioms h452RealF4Cap
+#print axioms h452RealF4Jump
+end BB6.H452
+""")

@@ -44,6 +44,82 @@ theorem fFourRepeatWithCaps {n : Nat} (j p b c : Nat)
   exact fFourRepeat j p b c R T
     ((fFourRightCaps_exact _ 6 j (by decide) (by simp)).mpr ⟨odds,caps⟩) h
 
+/-- Check the unchanged prefix once; a changing tail can then provide
+its own budget at the exact right depth, even when it changes the limit. -/
+theorem fFourClockBudgetAppend (P V : List Nat) (k : Nat) (VN : V ≠ []) :
+    ClockBudget k (P++V) ↔
+      ClockBudget k (P++[1]) ∧ ClockBudget (4^P.length*k) V := by
+  induction P generalizing k with
+  | nil => simp [ClockBudget]
+  | cons w T ih =>
+    have N : T++V ≠ [] := by intro h; simp at h; exact VN h.2
+    have B : T++[1] ≠ [] := by simp
+    cases C : T++V with
+    | nil => exact False.elim (N C)
+    | cons h r =>
+      cases D : T++[1] with
+      | nil => exact False.elim (B D)
+      | cons h' r' =>
+        simp only [List.cons_append,C,D,ClockBudget,List.length_cons,Nat.pow_succ]
+        have I := ih (4*k)
+        rw [C,D] at I
+        rw [I,Nat.mul_assoc]
+        constructor
+        · intro H
+          exact ⟨⟨H.1,H.2.1,H.2.2.1⟩,H.2.2.2⟩
+        · intro H
+          exact ⟨H.1.1,H.1.2.1,H.1.2.2,H.2⟩
+
+/-- Pair of opposing interior rails at depths 0 and 2 of a suffix.
+Their fixed residues do not alter the integral caps. The middle rail
+must pay through the peak, while the last need only stay odd. -/
+theorem fFourOpposedSuffix (u b z r0 mid r1 last : Nat)
+    (_U : 0 < u) (E : u%2=0)
+    (R0 : r0%2=1 ∧ r0≤u) (R1 : r1%2=1 ∧ r1≤16*u)
+    (M : mid%2=1 ∧ 4*u*b+1≤mid) (L : last%2=1) :
+    let right := [u*z+r0,mid,(16*u)*(2*b-z)+r1,last]
+    let j := min z (2*b-z)
+    ClockBudget (u*j) right ∧ ∀ m, ClockBudget (u*m) right → m≤j := by
+  dsimp only
+  have P0 : ∀ j, (u*j+r0)%2=1 := by
+    intro j
+    rw [Nat.add_mod,Nat.mul_mod,E,R0.1]
+    simp
+  have P1 : ∀ j, (16*u*j+r1)%2=1 := by
+    intro j
+    rw [Nat.add_mod,Nat.mul_mod,Nat.mul_mod 16 u,E,R1.1]
+    simp
+  have J0 := Nat.min_le_left z (2*b-z)
+  have J1 := Nat.min_le_right z (2*b-z)
+  have JB : min z (2*b-z) ≤ b := by omega
+  have A0 := Nat.mul_le_mul_left u J0
+  have A1 := Nat.mul_le_mul_left (16*u) J1
+  have A2 := Nat.mul_le_mul_left (4*u) JB
+  have R0pos : 1≤r0 := by omega
+  have R1pos : 1≤r1 := by omega
+  have Norm (m : Nat) : 4*(u*m)=4*u*m ∧ 4*(4*u*m)=16*u*m := by
+    constructor
+    · exact (Nat.mul_assoc _ _ _).symm
+    · rw [← Nat.mul_assoc 4 (4*u) m,← Nat.mul_assoc 4 4 u]
+  constructor
+  · simp only [ClockBudget,(Norm _).1,(Norm _).2]
+    exact ⟨P0 _,by omega,M.1,by omega,P1 _,by omega,L⟩
+  · intro m H
+    simp only [ClockBudget,(Norm _).1,(Norm _).2] at H
+    have H0 := H.2.1
+    have H1 := H.2.2.2.2.1
+    by_cases D0 : m≤z
+    · by_cases D1 : m≤2*b-z
+      · omega
+      · have X := Nat.mul_le_mul_left (16*u) (show (2*b-z)+1≤m by omega)
+        rw [Nat.mul_add,Nat.mul_one] at X
+        omega
+    · have X := Nat.mul_le_mul_left u (show z+1≤m by omega)
+      rw [Nat.mul_add,Nat.mul_one] at X
+      omega
+
+#print axioms fFourOpposedSuffix
+#print axioms fFourClockBudgetAppend
 #print axioms fFourRightCaps_exact
 #print axioms fFourRepeatWithCaps
 end BB6.H452

@@ -6,11 +6,11 @@ Pinned Lean 4.36.0-rc2 verified `affineExactCapOn`, `normalizedPayable` and `opp
 
 ## Real two-rail example
 
-The counted replay of E0P6 has an F-four frame at counted call 37,328 whose right token positions 1636 and 1640 both have cap 556. Perturb just these two widths by plus and minus their own per-loop price times the same integer x. The prepared family has exact normalized cap **556 − |x|** for -556 ≤ x ≤ 556. For example, the values at x = -2 and x = 2 are both 554, but the center value is 556. The counted skip reproduced all five values for -2 through 2, and the Lean arithmetic fixture checks maximality over the entire interval, two raw quotient calculations, and all 819 other numeric caps. The probe does not establish that the blank orbit reaches this frame. Neither the cap calculation nor the explicit-tail jump decides H452.
+The counted replay of E0P6 has an F-four frame at counted call 37,328 whose right token positions 1636 and 1640 both have cap 556. Perturb just these two widths by plus and minus their own per-loop price times the same integer x. The prepared family has exact normalized cap **556 − |x|** for -556 ≤ x ≤ 556. For example, the values at x = -2 and x = 2 are both 554, but the center value is 556. The counted skip reproduced all five values for -2 through 2, and the Lean arithmetic fixture checks maximality over the entire interval, two raw quotient calculations, and all 819 other numeric caps. The actual machine fixture goes further than the normalized arithmetic: Lean verifies `h452RealF4Cap` on all 821 stored right widths, checks that the nominal point reproduces the four original tail widths, and checks `h452RealF4Jump`: for every parameter, **if** H452 is at the corresponding F-four entry configuration, it takes that many complete periods without reaching E/O3 during the jump. The unchanged right prefix is checked at the peak count. Only the two designated rails vary; the middle and final widths remain fixed. The same full-list theorem checks the post-jump tape and clock through the existing machine semantics. Both the actual cap and machine jump use only `propext` and `Quot.sound`. This is a prepared one-frame family, not a proof of the next return or of blank-tape ancestry.
 
 ## Reproduce
 
-Use the proposal archive in [through1600](../through1600/README.md), containing `E0P6.jsonl`, and the repository's `bb6/h452-frontier-big.cjs` and `bb6/h452-fast-counted.cjs`. For the last line, `proof` must hold the imported `H452LateBase.olean` and its dependencies from the same pinned ancestry.
+Use the proposal archive in [through1600](../through1600/README.md), containing `E0P6.jsonl`, and the repository's `bb6/h452-frontier-big.cjs` and `bb6/h452-fast-counted.cjs`. For the last two lines, `proof` must hold the imported `H452LateBase.olean` and its dependencies from the same pinned ancestry.
 
 ```sh
 cd bb6/affine-cap
@@ -18,5 +18,7 @@ node probe.cjs .. /path/to/proposal/E0P6.jsonl > p6.json
 python3 emit-fixture.py p6.json > H452AffineCapFixture.lean
 lean -j1 -o H452AffineCap.olean H452AffineCap.lean
 LEAN_PATH="$PWD" lean -j1 H452AffineCapFixture.lean
-LEAN_PATH="/path/to/proof" lean -j1 H452AffineClockBudget.lean
+python3 emit-machine-fixture.py p6.json > H452AffineMachineFixture.lean
+LEAN_PATH="/path/to/proof" lean -j1 -o H452AffineClockBudget.olean H452AffineClockBudget.lean
+LEAN_PATH="$PWD:/path/to/proof" lean -j1 -s 131072 H452AffineMachineFixture.lean
 ```
