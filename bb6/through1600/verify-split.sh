@@ -4,7 +4,7 @@ root="$(realpath "$1")"
 lean_exe="$(realpath "$2")"
 shard="$3"
 parts="${4:-4}"
-[[ "$shard" =~ ^(E0P6|E0P11|E1P2|E1P3|E1P4|E1P6|E1P9|E1P14|E1P16|E1P21|E1P24|E1P25)$ ]]
+[[ "$shard" =~ ^(E0P6|E0P11|E1P2|E1P3|E1P4|E1P6|E1P9|E1P14|E1P16|E1P21|E1P24|E1P25|E2P1|E2P8|E2P9|E2P11|E2P16|E2P18|E2P21|E2P26|E2P28|E2P29|E2P32)$ ]]
 [[ "$parts" =~ ^[2-8]$ ]]
 export LEAN_PATH="$root/proof:$root/split"
 cd "$root/split"

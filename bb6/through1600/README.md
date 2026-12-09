@@ -1,6 +1,10 @@
 # H452: rooted prefix inside the first late repair
 
-The latest verified theorem is **`BB6.H452.blankH452ThroughE1Part5`**. Lean checked the first six packets inside the second exceptional repair, reaching **7.88120640411 × 10^654 macro steps** from blank. The clock and complete tape are exact, and the axiom audit allows only `propext`, `Classical.choice`, and `Quot.sound`. The second repair is still incomplete. This is not a halt/nonhalt verdict.
+The latest verified theorem is **`BB6.H452.blankH452ThroughE2Part0`** at **3.95300694028 × 10^656 macro steps** from blank. It includes all of the second exceptional repair, the intervening ordinary return, and the first packet of the third repair. The whole tape and clock are checked exactly with only `propext`, `Classical.choice`, and `Quot.sound`. This remains a finite prefix, not a proof of halting or nonhalting.
+
+## Earlier six-packet second-repair checkpoint
+
+The earlier theorem is **`BB6.H452.blankH452ThroughE1Part5`**. Lean checked the first six packets inside the second exceptional repair, reaching **7.88120640411 × 10^654 macro steps** from blank. The clock and complete tape are exact, and the axiom audit allows only `propext`, `Classical.choice`, and `Quot.sound`. The second repair is still incomplete. This is not a halt/nonhalt verdict.
 
 ## Earlier two-packet checkpoint
 
@@ -161,3 +165,50 @@ python3 bb6/through1600/link-e1.py proposal 6 > work/e1/H452ThroughE1Part5.lean
 ```
 
 The audited local artifact digest was `41c1025e913e156e887d65ed32a0a90fa4519170abe13d3bd61840eb7911fc87`. Validate the Lean theorem and its axiom audit; a digest is not a proof.
+
+## Reproduce the full second repair
+
+In addition to the earlier six packets, obtain all of the remaining checked E1 archives below. For combined wrappers, retain their imported exact submodules.
+
+| Packet | Artifact | Run |
+| --- | ---: | ---: |
+| E1P7 | 16272005964 | 48269276707 |
+| E1P8 | 16272189780 | 48269276707 |
+| E1P10 | 16272298824 | 48269276707 |
+| E1P11 | 16272788293 | 48269276707 |
+| E1P12 | 16274042196 | 48269276707 |
+| E1P13 | 16313733042 | 48356379521 |
+| E1P15 | 16271754243 | 48269276707 |
+| E1P17 | 16272789231 | 48269276707 |
+| E1P18 | 16275915828 | 48269276707 |
+| E1P19 | 16275202261 | 48269276707 |
+| E1P20 | 16315396017 | 48356379521 |
+| E1P22 | 16314282434 | 48356379521 |
+| E1P23 | 16275505813 | 48269276707 |
+| E1P26 | 16315493429 | 48356379521 |
+| E1P27 | 16278840405 | 48269276707 |
+| E1P28 | 16274997472 | 48269276707 |
+| E1P6 | 16331435837 | 48391322027 |
+| E1P9 | 16331605620 | 48391322027 |
+| E1P14 | 16331001420 | 48391322027 |
+| E1P16 | 16330771773 | 48391322027 |
+| E1P21 | 16332440164 | 48391322027 |
+| E1P24 | 16331001425 | 48391322027 |
+| E1P25 | 16330931566 | 48391322027 |
+
+The seven newly combined packets came from the pinned run 48391322027 at `4e1267b92a87fdbe6a123ffca85175a60029a4cd`. Run the same E1 linker as above with packet count 29, file name `H452ThroughE1Part28.lean`, and output `H452ThroughE1Part28.olean`. The resulting `blankH452ThroughE1Part28` reaches the scale-2166 donor at **7.24813249162 × 10^655** macro steps. The audited local link took 24.377 seconds and had digest `15ec7bc71ca0c7546e371d3bd77fc12f339b064f9a3f979c1bf1068ae8db2e8f`.
+
+## Reproduce the ordinary bridge and first third-repair packet
+
+The earlier `ordinary-batches.py` command checked `H452Late2298O1P0.olean`. Obtain E2P0 (artifact 16279441054, run 48269276707) and extract it to `work/e2/olean`. Then link the intervening ordinary return and one checked E2 packet:
+
+```sh
+python3 bb6/through1600/link-e2.py proposal 1 > work/e2/H452ThroughE2Part0.lean
+(
+  cd work/e2
+  LEAN_PATH="$PWD/olean:$PWD/../e1:$PWD/../e1/olean:$PWD/../ordinary:$PWD/..:$PWD/../proof:$PWD/../split" \
+    lean -j1 -s 131072 -o H452ThroughE2Part0.olean H452ThroughE2Part0.lean
+)
+```
+
+The intermediate theorem `blankH452Through2168FromE1` reaches **3.94527473983 × 10^656** macro steps, then the E2 link takes the first checked packet. The audited local final link took 40.917 seconds and had digest `ee0b27069e0763a53d929ba27908b63faa10986783ed6c8c9846725650167cb5`.
