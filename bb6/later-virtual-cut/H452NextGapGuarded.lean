@@ -1,5 +1,6 @@
 import H452NextGapWireMachine
 import H452NextGapSweepReserve
+import H452NextLatePacking
 namespace BB6.H452
 set_option exponentiation.threshold 4096
 set_option maxHeartbeats 3500000
@@ -70,6 +71,7 @@ theorem h452GapActualTerminalCredit (j F J0 : Nat) (J : 17≤j) :
 def H452AfterLongGap (n j : Nat) : Prop :=
   ∃ (m v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 v16 v17 : Nat)
     (X : List Nat) (T : List (TokL × Nat)), n < m ∧ X.length=348 ∧
+    ClockBudget ((192*4^(j-1)-4)*4^15) (clockSweep 3074958752 X) ∧
     (∀ (i : Nat) (I : i+1<X.length),
       (192*4^(j-1)-4)*4^(15+i)+2≤
         (clockSweep 3074958752 X)[i]'(by rw [clockSweep_length]; omega)+1) ∧
@@ -125,7 +127,10 @@ theorem bH452GuardedD2ThroughLongGap {n : Nat}
       PL, show (347:Nat)-344=3 by decide,List.getElem_cons_succ,List.getElem_cons_zero]
   obtain ⟨v0,v1,v2,v3,v4,v5,v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,T,Out⟩ :=
     bH452RunFromGapEntry X L0 XN B S At
-  exact ⟨_,v0,v1,v2,v3,v4,v5,v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,v17,X,T,by omega,XL,fun i I => h452GapSweepCombinedPayer j i X I (Combined i I),
+  have Inherited (i : Nat) (I : i+1<X.length) :=
+    h452GapSweepCombinedPayer j i X I (Combined i I)
+  have Budget := h452LateInheritedClockBudget j X XL B Inherited
+  exact ⟨_,v0,v1,v2,v3,v4,v5,v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,v17,X,T,by omega,XL,Budget,Inherited,
     fun _ => h452GapSweepTerminal (j-1) X XL Term,Out⟩
 
 #print axioms h452GapCombinedAtActualBank

@@ -1,4 +1,5 @@
 import H452NextGapBoundaryReads
+import H452NextLateZeroSource
 import H452F4AfterStrip
 import ThinWideControlJoin
 import ThinAfterStripToF4
@@ -29,7 +30,7 @@ theorem bH452PostPeelCutThroughStripWithIndexedAncestry {n : Nat}
       oddRelayFeed (A++(4^(j+367)-dTwoPostPeelDef-1)::R)⟩) :
     ∃ (t p : Nat) (U : List Nat), n≤t ∧ U.length=j+366 ∧
       2*p+1=(48*4^(j+367)+1)+16*(4^(j+367)-76250534*4^353)+1220008544*4^352+6 ∧
-      (∀ i : Nat, i<350 → U[i]?.getD 0=
+      (∀ i : Nat, i<351 → U[i]?.getD 0=
         (A[j+365-(i+1)]?.getD 0-4*4^(j+365-(i+1))-3)/2) ∧
       (let W := (U.take 366).map (fun v => v-1)
        let (a',b',R,dt) := h452NormalizeStripResult h452StripControl0 h452StripControl1 W [2*p+1,9]
@@ -323,10 +324,34 @@ theorem bH452PostPeelCutThroughStripWithIndexedAncestry {n : Nat}
               simp only [EF] at Tail
               refine ⟨_,P0,U0,by omega,by omega,EZ,?_,Q⟩
               intro i I
-              have P := h452GapPredonorRead j u v (c+2) r A Z S R U0
-                ((r3-1)::(D++h::W0)) RLen SL L ExactZ E Fig Healthy Tail i I
-              simp only [List.getElem?_eq_getElem (by omega : j+365-(i+1)<A.length),Option.getD_some]
-              exact P
+              by_cases Before : i<350
+              · have P := h452GapPredonorRead j u v (c+2) r A Z S R U0
+                  ((r3-1)::(D++h::W0)) RLen SL L ExactZ E Fig Healthy Tail i Before
+                simp only [List.getElem?_eq_getElem (by omega : j+365-(i+1)<A.length),Option.getD_some]
+                exact P
+              · as_aux_lemma =>
+                 have II : i=350 := by omega
+                 subst i
+                 have I : j+14<A.length := by omega
+                 have BLast : S.getLast?.getD 0 ∈ Z := by
+                   rcases List.eq_nil_or_concat S with Nil | ⟨S',b,Eq⟩
+                   · simp [Nil] at SL
+                   · rw [List.concat_eq_append] at Eq
+                     have Br : b∈Z.reverse := by rw [E,Eq]; simp
+                     simpa [Eq] using Br
+                 have Facts := h452UniformAll 305002136 67108864 Z BM _ BLast
+                 have ZSource := h452LateZeroBridge j ((v-5)/2) (c+2) r r3 305002135 A Z S R [u,v] [u]
+                   I (by intro Nil; simp [Nil] at SL)
+                   (h452LateZeroBridgeSlope j) ExactZ (by simpa using E) Fig Facts.1
+                   (by omega) RH rPos
+                 have P350 : ((AF.reverse.drop 1).map (fun v => (v-3)/2)).length = 350 := by
+                   simp [AL]
+                 have U350 : U0[350]?.getD 0=r3-1 := by
+                   rw [TailEq,List.getElem?_append_right (by omega),P350]
+                   rfl
+                 rw [U350,show j+365-(350+1)=j+14 by omega,List.getElem?_eq_getElem I,
+                   Option.getD_some]
+                 exact ZSource
 
 #print axioms bH452PostPeelCutThroughStripWithIndexedAncestry
 end BB6.H452

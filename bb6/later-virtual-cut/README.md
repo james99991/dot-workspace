@@ -382,3 +382,27 @@ the blank run.
 The new indexed-peel lemma retains the exact consumed width at any
 position of the actual mixed peel ledger, without reconstructing the
 width from a lower-bound witness.
+
+The next right-side budget factors into fifteen exposed widths and a
+single ClockBudget on the 348 inherited widths. The guarded gap
+theorem now returns the latter directly. h452LateStartupExposesAll
+checks the exact order and fixed debits of all fifteen exposed widths
+from their startup coordinates, and h452LateAllExposed joins the two
+budgets once the fifteen strip-source bounds are supplied. The bound
+at index i is exactly 48*4^(j+i) ≤ 2*U[364-i]+2.
+
+The endpoint at strip slot 350 is sourced from the first older width
+of the second peel, rather than one of its fourteen fixed new controls.
+h452LateZeroBridge proves that source equation and
+h452LateZeroBridgeFunds checks the sufficient raw lower bound.
+This does not prove that the authentic tape supplies all fifteen
+bounds or that the repair returns safely from blank.
+The existing machine-level strip theorem now retains this extra width's
+exact readout as well as the first 350 original reads.
+
+For the other side of the repair, h452LateRepeatDeposit checks the exact
+left control after each repeated digit 3 from the indexed second-peel
+input. At depth q ≥ 1, h452LateRepeatDepositFunds reduces the
+corresponding deposit's reserve to the exact threshold 52*4^q+1.
+The theorem does not yet transport the entire resulting left tape
+through the normalization witnesses.

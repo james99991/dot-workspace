@@ -133,7 +133,7 @@ upper_eleven_modules = ['H452NextUpperConnectors', 'H452NextUpperJoin', 'H452Nex
 for m in upper_eleven_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
-gap_modules = ['H452NextElevenVector', 'H452NextGapLiteral', 'H452NextGapJoin', 'H452NextGapEntry', 'H452NextUpperGapEdges', 'H452NextGapBudget', 'H452NextTallPaid', 'H452NextGapSources', 'H452NextGapInterior', 'H452NextGapRawAffine', 'H452NextGapBoundaryReads', 'H452NextGapCutReads', 'H452NextGapLaunch', 'H452NextGapCombined', 'H452NextGapCombinedInterior', 'H452NextGapCombinedEdges', 'H452NextGapSweepReserve', 'H452NextNormalizationArithmetic', 'H452NextGapFirstCombined', 'H452NextGapStartupCombinedReads', 'H452NextGapActualSlots', 'H452NextGapActualStrip', 'H452NextGapCalibratedStrip', 'H452NextGapD2Strip', 'H452NextGapPhysicalStrip', 'H452NextGapWirePay', 'H452NextGapWireRaw', 'H452NextGapFullWire', 'H452NextGapWireCompleteBudget', 'H452NextGapWireMachine', 'H452NextGapGuarded', 'H452NextLateLeadReads', 'H452NextLateHeadArithmetic', 'H452NextLatePeelSource']
+gap_modules = ['H452NextElevenVector', 'H452NextGapLiteral', 'H452NextGapJoin', 'H452NextGapEntry', 'H452NextUpperGapEdges', 'H452NextGapBudget', 'H452NextTallPaid', 'H452NextGapSources', 'H452NextGapInterior', 'H452NextGapRawAffine', 'H452NextGapBoundaryReads', 'H452NextGapCutReads', 'H452NextGapLaunch', 'H452NextGapCombined', 'H452NextGapCombinedInterior', 'H452NextGapCombinedEdges', 'H452NextGapSweepReserve', 'H452NextNormalizationArithmetic', 'H452NextGapFirstCombined', 'H452NextGapStartupCombinedReads', 'H452NextGapActualSlots', 'H452NextLateZeroSource', 'H452NextGapActualStrip', 'H452NextGapCalibratedStrip', 'H452NextGapD2Strip', 'H452NextGapPhysicalStrip', 'H452NextGapWirePay', 'H452NextGapWireRaw', 'H452NextGapFullWire', 'H452NextGapWireCompleteBudget', 'H452NextGapWireMachine', 'H452NextLatePacking', 'H452NextGapGuarded', 'H452NextLateLeadReads', 'H452NextLateExposed', 'H452NextLateHeadArithmetic', 'H452NextLatePeelSource', 'H452NextLateRepeatDeposit']
 for m in gap_modules:
     shutil.copyfile(here / (m + ".lean"), work / (m + ".lean"))
 
@@ -210,3 +210,10 @@ assert 'BB6.H452.bH452GuardedD2ThroughLongGap' in names
 assert 'BB6.H452.h452LateStartupLeadRead' in names
 assert 'BB6.H452.h452LateDeepPreimage18' in names
 assert 'BB6.H452.h452LatePeelIndexedSource' in names
+assert 'BB6.H452.h452LateInheritedClockBudget' in names
+assert 'BB6.H452.h452LateStartupExposesAll' in names
+assert 'BB6.H452.h452LateAllExposed' in names
+assert 'BB6.H452.h452LateZeroBridge' in names
+assert 'BB6.H452.h452LateZeroBridgeFunds' in names
+assert 'BB6.H452.h452LateRepeatDeposit' in names
+assert 'BB6.H452.h452LateRepeatDepositFunds' in names
