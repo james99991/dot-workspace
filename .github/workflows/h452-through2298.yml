@@ -1,0 +1,207 @@
+name: Verify H452 from blank through the scale-2298 marked input
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bb6/through2298/**'
+      - '.github/workflows/h452-through2298.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  boundaries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      plan: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm the certified root run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48142601615" \
+            --jq '.head_sha + ":" + .status + ":" + .conclusion' | \
+            grep -Fx '19017fe5eb69cce19e1641f867f4e859e6aab360:completed:success'
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-through1644-input
+          path: /tmp/h452root
+          run-id: '48142601615'
+          github-token: ${{ github.token }}
+      - name: Propose exact packets and machine-clock boundaries
+        id: plan
+        run: |
+          set -euo pipefail
+          mkdir /tmp/through2298
+          node bb6/through2298/propose.cjs /tmp/h452root/through1644-donors.jsonl /tmp/through2298 \
+            > /tmp/through2298/donors.jsonl
+          printf 'matrix=%s\n' "$(jq -c . /tmp/through2298/plan.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-through2298-proposal
+          path: /tmp/through2298
+          if-no-files-found: error
+  verify:
+    needs: boundaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJSON(needs.boundaries.outputs.plan) }}
+    env:
+      SHARD: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+          "$HOME/.elan/bin/elan" default leanprover/lean4:v4.36.0-rc2
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank648
+          path: /tmp/h452proof
+          run-id: '48035494535'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-through2298-proposal
+          path: /tmp/through2298
+      - name: Independently kernel-check this exceptional packet
+        run: |
+          set -euo pipefail
+          module=H452Late2298$SHARD
+          theorem=h452Late2298$SHARD
+          {
+            echo 'import H452LateBase'
+            echo 'namespace BB6.H452'
+            node bb6/late-thin/emit.cjs "/tmp/through2298/$SHARD.jsonl" 0 1 "$theorem" 512
+            echo 'end BB6.H452'
+          } > "/tmp/h452proof/$module.lean"
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o "$module.olean" "$module.lean" | tee audit.log
+          grep -F "'BB6.H452.$theorem'" audit.log
+          ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' audit.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-through2298-checked-${{ matrix.id }}
+          path: /tmp/h452proof/H452Late2298${{ matrix.id }}.olean
+          if-no-files-found: error
+  link:
+    needs: [boundaries, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+          "$HOME/.elan/bin/elan" default leanprover/lean4:v4.36.0-rc2
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank658
+          path: /tmp/h452proof
+          run-id: '48045269809'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank784
+          path: /tmp/h452proof
+          run-id: '48050504534'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank786
+          path: /tmp/h452proof
+          run-id: '48055391172'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank1076
+          path: /tmp/h452proof
+          run-id: '48056326560'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank648
+          path: /tmp/h452proof
+          run-id: '48035494535'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank1078
+          path: /tmp/h452proof
+          run-id: '48058735385'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank1080-second
+          path: /tmp/h452proof
+          run-id: '48065406808'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank1100
+          path: /tmp/h452proof
+          run-id: '48131857241'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank1644
+          path: /tmp/h452proof
+          run-id: '48142601615'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-through2298-proposal
+          path: /tmp/through2298
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: h452-through2298-checked-*
+          merge-multiple: true
+          path: /tmp/h452proof
+      - name: Join every boundary from the blank tape
+        run: |
+          set -euo pipefail
+          python3 bb6/through2298/build-ordinary.py /tmp/h452proof
+          python3 bb6/through2298/ordinary-batches.py /tmp/through2298 /tmp/h452proof
+          python3 bb6/through2298/link.py /tmp/through2298/donors.jsonl /tmp/through2298/plan.json \
+            > /tmp/h452proof/H452Through2298Linked.lean
+          cd /tmp/h452proof
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o H452Through2298Linked.olean H452Through2298Linked.lean | tee h452-through2298-audit.log
+          python3 - <<'PYAX'
+          import re
+          from pathlib import Path
+          log=Path("h452-through2298-audit.log").read_text()
+          for n in (1600,2162,2166,2168,2172,2298):
+              m=re.search(rf"'BB6\.H452\.blankH452Through{n}' depends on axioms: \[([^]]+)\]",log)
+              assert m and set(m[1].replace("\n","").replace(" ","").split(",")) <= {"propext","Classical.choice","Quot.sound"}
+          PYAX
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-checked-blank2298
+          path: |
+            /tmp/h452proof/H452Through2298Linked.olean
+            /tmp/h452proof/H452Late2298*.olean
+            /tmp/h452proof/OrdinaryWeak*.olean
+            /tmp/h452proof/SixthOrdinaryWeak.olean
+            /tmp/h452proof/SeventhRechargeWeak.olean
+            /tmp/h452proof/CanonicalD2LowReserve5.olean
+            /tmp/h452proof/h452-through2298-audit.log
+            /tmp/through2298/donors.jsonl
+          if-no-files-found: error
