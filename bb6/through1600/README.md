@@ -1,6 +1,10 @@
 # H452: rooted prefix inside the first late repair
 
-The latest verified theorem is **`BB6.H452.blankH452ThroughE1Part1`**. Lean checked another two packets inside the second exceptional repair, reaching **6.76970258830 × 10^654 macro steps** from blank. Only `propext`, `Classical.choice`, and `Quot.sound` appear in the audit. The repair is not finished, and this is not a halt/nonhalt verdict.
+The latest verified theorem is **`BB6.H452.blankH452ThroughE1Part5`**. Lean checked the first six packets inside the second exceptional repair, reaching **7.88120640411 × 10^654 macro steps** from blank. The clock and complete tape are exact, and the axiom audit allows only `propext`, `Classical.choice`, and `Quot.sound`. The second repair is still incomplete. This is not a halt/nonhalt verdict.
+
+## Earlier two-packet checkpoint
+
+The earlier theorem is **`BB6.H452.blankH452ThroughE1Part1`**. Lean checked another two packets inside the second exceptional repair, reaching **6.76970258830 × 10^654 macro steps** from blank. Only `propext`, `Classical.choice`, and `Quot.sound` appear in the audit. The repair is not finished, and this is not a halt/nonhalt verdict.
 
 ## First ordinary arc checkpoint
 
@@ -132,3 +136,28 @@ python3 bb6/through1600/link-e1.py proposal 2 > work/e1/H452ThroughE1Part1.lean
 ```
 
 The theorem checks every exact tape and clock boundary. The local checked link digest was `dbacb291ab4ac7d5b656352548c5b14760e3e667186caac27884b78675d7db62`; the Lean axiom audit is the acceptance test.
+
+## Reproduce the six-packet second-repair link
+
+After checking the two-packet link, also obtain:
+
+| Packet | Artifact | Run |
+| --- | ---: | ---: |
+| E1P3 (wrapper and exact submodules) | 16324754113 | 48384280834 |
+| E1P4 (wrapper and exact submodules) | 16325538590 | 48384280834 |
+| E1P5 | 16312661054 | 48356379521 |
+
+The E1P3 and E1P4 wrappers and all eight submodules passed pinned CI at commit `8946a35ef2ef1d38ffaa82c09037dbba51f6b9a1`. Extract all three into the Lean import directory alongside P0/P1. E1P2 was checked locally in four sub-packets and exactly composed, using the same splitter as E0:
+
+```sh
+python3 bb6/through1600/split-shard.py bb6/late-thin/emit.cjs proposal work/split E1P2 4
+bash bb6/through1600/verify-split.sh work "$(command -v lean)" E1P2 4
+python3 bb6/through1600/link-e1.py proposal 6 > work/e1/H452ThroughE1Part5.lean
+(
+  cd work/e1
+  LEAN_PATH="$PWD/olean:$PWD/../ordinary:$PWD/..:$PWD/../proof:$PWD/../split" \
+    lean -j1 -s 131072 -o H452ThroughE1Part5.olean H452ThroughE1Part5.lean
+)
+```
+
+The audited local artifact digest was `41c1025e913e156e887d65ed32a0a90fa4519170abe13d3bd61840eb7911fc87`. Validate the Lean theorem and its axiom audit; a digest is not a proof.
