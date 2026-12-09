@@ -46,6 +46,62 @@ theorem h452TallEnterFourth {n : Nat} (a b c : Nat) (R : List Nat) (T : List (To
        n+46+3*coreCount R.length := by rw [L1,L2]; omega
     exact ht ▸ h6
 
+/-- The first child entry is just the literal seven-step opening. -/
+theorem h452TallEnterFirst {n : Nat} (a b c : Nat) (R : List Nat) (T : List (TokL × Nat))
+    (H : MacroAt n
+      ⟨.mBR,(.O,2)::(.W,a+2)::T,
+       (.O,0)::(.Z,0)::(.O,0)::(.W,2*b+5)::corePack (c::R)⟩) :
+    MacroAt (n+7) ⟨.mBR,(.O,2)::(.W,2*b+5)::(.O,1)::(.W,a+2)::T,
+          (.O,0)::(.Z,0)::(.O,0)::(.W,c)::corePack R⟩ :=
+  (coreEnter a b T ((.W,c)::corePack R) H).1
+
+theorem h452TallEnterSecond {n : Nat} (a b c : Nat) (R : List Nat) (T : List (TokL × Nat))
+    (B : ClockBudget 4 (c::R))
+    (H : MacroAt n
+      ⟨.mBR,(.O,2)::(.W,a+2)::T,
+       (.O,0)::(.Z,0)::(.O,0)::(.W,2*b+5)::corePack (c::R)⟩) :
+    ∃ c1 S1, clockSweep 4 (c::R)=c1::S1 ∧
+      MacroAt (n+14+coreCount R.length)
+        ⟨.mBR,(.O,2)::(.W,2*b+4)::(.Z,0)::(.W,a+2)::T,
+          (.O,0)::(.Z,0)::(.O,0)::(.W,c1)::corePack S1⟩ := by
+  obtain ⟨c1,S1,E1,P1⟩ := corePlanOfBudget c R B
+  have h0 := h452TallEnterFirst a b c R T H
+  obtain ⟨h1,_,_⟩ := P1.runWithNoEThree (2*b+3) _ ((.O,1)::(.W,a+2)::T) h0
+  obtain ⟨h2,_,_⟩ := coreTurn (b+2) c1 (a+2) T (corePack S1) h1
+  have ht : n+7+coreCount R.length+7=n+14+coreCount R.length := by omega
+  exact ⟨c1,S1,E1,ht ▸ h2⟩
+
+theorem h452TallEnterThird {n : Nat} (a b c : Nat) (R : List Nat) (T : List (TokL × Nat))
+    (B : ClockBudget 8 (c::R))
+    (H : MacroAt n
+      ⟨.mBR,(.O,2)::(.W,a+2)::T,
+       (.O,0)::(.Z,0)::(.O,0)::(.W,2*b+5)::corePack (c::R)⟩) :
+    ∃ c2 S2, clockSweep 8 (c::R)=c2::S2 ∧
+      MacroAt (n+39+2*coreCount R.length)
+        ⟨.mBR,(.O,2)::(.W,2*b+3)::(.O,1)::(.W,0)::(.Z,0)::(.W,a)::T,
+          (.O,0)::(.Z,0)::(.O,0)::(.W,c2)::corePack S2⟩ := by
+  obtain ⟨c1,S1,E1,H1⟩ := h452TallEnterSecond a b c R T
+    (clockBudgetMono (by decide : 4≤8) _ B) H
+  have L1 : S1.length=R.length := by
+    have H := clockSweep_length 4 (c::R)
+    rw [E1] at H
+    simpa using H
+  have B1 := clockBudgetSweep 4 4 (c::R) (by decide) B
+  rw [E1] at B1
+  obtain ⟨c2,S2,E2,P2⟩ := corePlanOfBudget c1 S1 B1
+  obtain ⟨h2,_,_⟩ := P2.runWithNoEThree (2*b+2) _ ((.Z,0)::(.W,a+2)::T) H1
+  obtain ⟨h3,_,_⟩ := coreMiddle a b c2 T (corePack S2) h2
+  have ht : n+14+coreCount R.length+coreCount S1.length+25 = n+39+2*coreCount R.length := by
+    rw [L1]
+    omega
+  refine ⟨c2,S2,?_,ht ▸ h3⟩
+  change clockSweep (4+4) (c::R)=c2::S2
+  rw [←clockSweep_add,E1,E2]
+
+#print axioms h452TallEnterFirst
+#print axioms h452TallEnterSecond
+#print axioms h452TallEnterThird
+
 structure TallCutEntry where
   time : Nat
   a : Nat

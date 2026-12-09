@@ -1,5 +1,9 @@
 # H452: rooted prefix inside the first late repair
 
+The latest verified theorem is **`BB6.H452.blankH452Through2162`**. The kernel checked the complete first repair and the following **281 ordinary returns**, reaching **6.70929477222 × 10^654 macro steps** on the exact blank-tape run. The next exceptional repair is **not** linked. The result is a finite prefix, not a proof of halting or nonhalting. The final arc link took 8.229 s on pinned Lean 4.36.0-rc2 with only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Full first-repair checkpoint
+
 The pinned Lean 4.36.0-rc2 kernel checked **`BB6.H452.blankH452Through1600`** on 2026-12-09. It links the true blank tape to the end of **all 15 packets in the first late repair**, at **2.92823890883 × 10^499 macro steps**. The resulting exact tape is the scale-1600 donor (the scale decreased during this finite repair). The compiler checked all clock and tape equalities in 11.411 s for the final link, with peak RSS 3,631,648 KiB and only standard axioms `propext`, `Classical.choice`, and `Quot.sound`. The two timed-out shards were each regenerated and checked in four pieces, then kernel-composed. No halting verdict or claim about the next ordinary arc follows from this link.
 
 ## Earlier eleven-packet checkpoint
@@ -90,3 +94,22 @@ python3 bb6/through1600/run-audited.py work/H452Through1600Early.lean "$(command
 ```
 
 The reproducibility digest of the local checked link was SHA-256 `51ccdcafedf2ab0e3309dbbc4fba8a298dee15fd247067fc24d0bf3b9562751a`. The kernel and axiom checks, not the digest, are the acceptance conditions.
+
+## Reproduce the 281-return link
+
+After checking the complete first repair, build the existing weak-return modules and check their individual arc batches:
+
+```sh
+mkdir -p work/ordinary
+cp work/proof/H452LateBase.olean work/ordinary/
+python3 bb6/through2298/build-ordinary.py work/ordinary
+python3 bb6/through2298/ordinary-batches.py proposal work/ordinary
+python3 bb6/through1600/link-after-e0.py proposal/ordinary0.jsonl > work/ordinary/H452Through2162Early.lean
+(
+  cd work/ordinary
+  LEAN_PATH="$PWD:$PWD/..:$PWD/../proof:$PWD/../split" \
+    lean -j1 -s 131072 -o H452Through2162Early.olean H452Through2162Early.lean
+)
+```
+
+The existing batch script checks all three proposed ordinary arcs locally; the above root linker uses **only** the 12 checked pieces of the first arc. The unchecked gaps are not skipped. The exact checked local link had SHA-256 `07e5e824a0e6e372795dd856150c3c0b23963be2df3a006e5dcdaec016f98e26`. Require the actual Lean theorem and the standard-axiom audit.
