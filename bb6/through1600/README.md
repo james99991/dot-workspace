@@ -232,11 +232,11 @@ python3 bb6/through1600/link-after-e2.py proposal/ordinary2.jsonl > work/e2/H452
 )
 ```
 
-`blankH452ThroughE2Part32` reaches **4.250099828692 × 10^658** macro steps (local SHA-256 `8ba0494cb6a046f05e5edb2f84bb07ed8a1d387e2695e6134a129dfa074a3792`). `blankH452Through2298FromE2` then checks the 63-return link through **5.844620045987 × 10^695** macro steps (local SHA-256 `a5fb79ff52c0b5c9c93246075aa02cb9a144c2428e592926b9582cfac6fd9e6b`). Both the exact clock and whole tape match at each join, and the kernel reports only standard axioms. The marked-start audit of the next donor passes numerically; it does not yet link the whole next repair in Lean. No unconditional verdict follows.
+`blankH452ThroughE2Part32` reaches **4.250099828692 × 10^658** macro steps (local SHA-256 `8ba0494cb6a046f05e5edb2f84bb07ed8a1d387e2695e6134a129dfa074a3792`). `blankH452Through2298FromE2` then checks the 63-return link through **5.844620045987 × 10^695** macro steps (local SHA-256 `a5fb79ff52c0b5c9c93246075aa02cb9a144c2428e592926b9582cfac6fd9e6b`). Both the exact clock and whole tape match at each join, and the kernel reports only standard axioms. The next marked repair has since been linked in Lean; see the rooted scale-2300 certificate below. No unconditional verdict follows.
 
 ## Fourth repair: marked input, exact guard arithmetic, and candidate horizon
 
-The rooted scale-2298 tape matches the input shape of `bH452MarkedD2CompleteReturn` at `j=784`. `check-marked-start.py` extracts all parameters, checks the exact physical-quarter arithmetic, and `emit-marked-start.py` emits the Lean kernel test and application. The whole source tape comparison and the three indexed guard vectors were checked separately. Do not treat those checks as a complete fourth-repair link without running `verify-marked2298.sh` against the pinned compiled corridor (source revision `8e10ae1a6a8fd0fc65fb0f36e806e91005c145cc`) and requiring the audited theorem `blankH452ThroughMarked2298`.
+The rooted scale-2298 tape matches the input shape of `bH452MarkedD2CompleteReturn` at `j=784`. `check-marked-start.py` extracts all parameters, checks the exact physical-quarter arithmetic, and `emit-marked-start.py` emits the Lean kernel test and application. The whole source tape comparison, each indexed guard, and the complete fourth-repair link now pass. Use the certificate recipe below.
 
 ```sh
 node bb6/through1600/propose-marked2298.cjs proposal/ordinary2.jsonl candidate > candidate-donors.jsonl
@@ -266,3 +266,19 @@ node bb6/through1600/marked-ancestor-sensitivity.cjs bb6 proposal/donors.jsonl 1
 node bb6/through1600/marked-ancestor-sensitivity.cjs bb6 proposal/donors.jsonl 2 near
 node bb6/through1600/marked-ancestor-first-divergence.cjs bb6 proposal/donors.jsonl 1 -2
 ```
+
+### Rooted scale-2300 certificate
+
+Rebuild the guarded corridor from `8e10ae1a6a8fd0fc65fb0f36e806e91005c145cc` on the same blank-648 ancestry. Its pinned GitHub workflow passed at [48268340155](https://github.com/james99991/dot-workspace/actions/runs/48268340155); it was then rebuilt locally with the same pinned Lean version. The local guarded summary `H452NextLateFromTiedStrip.olean` has SHA-256 `4b31ca6edcc6556d2f0a0e10ee689158eef1b7277487d715fb90a992cb4169dc`; `H452MarkedSuffixSpend.olean` has `c5c7c31a380210d2d4db63257f4c2c7579652a61ffc9f75b7cb6d90c9468a0f0`.
+
+```sh
+bash bb6/through1600/verify-marked2298.sh "$(command -v lean)" work marked-work proposal
+```
+
+The linked Lean object SHA-256 is `206f203c4829c10b8713f28a3c54f894860c78b5ff281da96a52443261f54eb5`. Require all three theorem names and only the standard axioms:
+
+- `blankH452ThroughMarked2298` applies the whole fourth repair to the authenticated scale-2298 tape.
+- `blankH452HasScale2300Donor` proves that an authentic normalized scale-2300 donor is reached after the scale-2298 checkpoint. The end time and some widths are stated as witnesses, not as the proposed counted values.
+- `blankH452Marked2300RetainedFunds` certifies the exact debit of 17 quarter-units at each of 785 positive right-aligned depths, and an even output width above the price for 123,296 ordinary payments at each of those depths individually. It does **not** prove that many ordinary returns, or even that the unverified front of the tape pays a single return. In the separate counted candidate, the first limiting depth is 1147, outside this proved suffix.
+
+This completes a finite blank-root repair, not an unconditional halt or nonhalt proof. The counted candidate's exact full output tape and **6.379529074506 × 10^696** clock remain unlinked to the rooted witness; the 146-return horizon belongs to that candidate until the equality is proved. For the global argument, the missing piece remains coverage of all future repair classes and their exact guard inputs, not merely a larger finite simulation.

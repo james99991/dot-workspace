@@ -4,7 +4,7 @@ The objective is a reproducible, unconditional blank-tape halt or nonhalt proof 
 
 ## Active checkpoint: 9 December 2026
 
-**No unconditional verdict.** The blank-tape H452 certificate now covers the complete third repair and all 63 ordinary returns up to the next marked donor, [5.844620045987 × 10^695 macro steps](through1600/README.md#reproduce-the-full-third-repair-and-the-next-63-ordinary-returns). The next concrete task is to verify the marked repair guards on that rooted tape; the arithmetic audit is positive but is not a new machine proof. Independent of that finite link, [Lean verifies the complete tall-cut choice for arbitrary odd stacks](affine-cap/README.md#competing-rails-and-all-four-child-digits): a fully paid descent, or the exact first W2/W4 and its conditional recovery.
+**No unconditional verdict.** The blank-tape H452 certificate now covers the complete third repair and all 63 ordinary returns up to the next marked donor, [5.844620045987 × 10^695 macro steps](through1600/README.md#reproduce-the-full-third-repair-and-the-next-63-ordinary-returns). The [complete fourth repair is also rooted](through1600/README.md#rooted-scale-2300-certificate): Lean establishes a scale-2300 donor and its exact 785-depth retained debit. The counted model's proposed output clock and complete tape are separate and have not yet been linked to that donor. Independent of that finite link, [Lean verifies the complete tall-cut choice for arbitrary odd stacks](affine-cap/README.md#competing-rails-and-all-four-child-digits): a fully paid descent, or the exact first W2/W4 and its conditional recovery.
 
 ## Checkpoint: 8 December 2026
 

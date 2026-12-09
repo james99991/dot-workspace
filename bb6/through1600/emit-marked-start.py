@@ -7,7 +7,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 assert all(data["checks"].values())
 z,s1,s2,s3,s4,s5,s6=data["v"][1:8]
 get=lambda k:data[k]
-print("""import H452NextLateFromTiedStrip
+print("""import H452MarkedSuffixSpend
 import H452Through2298FromE2
 import H452RootedMark2298Lineage
 namespace BB6.H452
@@ -114,6 +114,55 @@ theorem blankH452HasScale2300Donor :
   obtain ⟨m,h,T,Past,Reached,_⟩ := blankH452ThroughMarked2298
   exact ⟨m,h,T,Past,by simpa only [qJ,show (784:Nat)+366=1150 by decide] using Reached⟩
 
+private def suffix2298 (d w : Nat) : Bool :=
+  decide (1≤d ∧ d≤785 → (17+14*123296)*4^d+2≤w ∧ w%2=0)
+private theorem suffix2298Checked :
+    scanBudget suffix2298 0 (h452StoredPhysicalWidths h452Marked2298Start.L).reverse=true := by
+  decide +kernel
+
+/-- This authentic marked repair debits exactly seventeen quarter-units
+at the 785 retained positive depths. Each of those actual output
+widths individually funds 123,296 ordinary debit units of 14 quarters.
+This does not say the rest of the tape permits even one such span. -/
+theorem blankH452Marked2300RetainedFunds :
+    ∃ (m h : Nat) (T : List (TokL × Nat)), h452Late2298O2P2Target.time<m ∧
+      MacroAt m ⟨.mEL,(.O,2)::(.W,2*h)::T,
+        [(.W,1),(.O,1),(.W,4^1150-1),(.O,1),(.W,9)]⟩ ∧
+      DTwoSuffixSpent 17 785 (h452StoredPhysicalWidths h452Marked2298Start.L)
+        (h452StoredPhysicalWidths ((.O,2)::(.W,2*h)::T)) ∧
+      ∀ d : Nat, 1≤d → d≤785 → ∃ w,
+        (h452StoredPhysicalWidths ((.O,2)::(.W,2*h)::T)).reverse[d]?=some w ∧
+          14*123296*4^d+2≤w ∧ w%2=0 := by
+  have H := blankH452Through2298FromE2
+  rw [h452Marked2298TapeEq] at H
+  obtain ⟨m,h,T,Past,Reached,F⟩ :=
+    bH452MarkedD2CompleteSuffixTransport qJ qX qY qZ qS1 qS2 qS3 qS4 qS5 qS6 qH qG qB qU qL qR
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      h452Marked2298Mark (by decide +kernel) deep2298Guard bottom2298Guard older2298Guard
+      (by decide +kernel) H
+  have FF : DTwoSuffixSpent 17 785 (h452StoredPhysicalWidths h452Marked2298Start.L)
+      (h452StoredPhysicalWidths ((.O,2)::(.W,2*h)::T)) := F
+  refine ⟨m,h,T,Past,?_,FF,?_⟩
+  · simpa only [qJ,show (784:Nat)+366=1150 by decide] using Reached
+  · intro d D E
+    obtain ⟨u,v,U,V,Spent⟩ := FF d D E
+    obtain ⟨I,UI⟩ := List.getElem_of_getElem? U
+    have B := scanBudgetSound _ _ _ suffix2298Checked d I
+    simp only [Nat.zero_add,suffix2298,decide_eq_true_eq,UI] at B
+    have L := B ⟨D,E⟩
+    rw [Nat.pow_succ] at Spent
+    have K : 17*(4^d*4)=68*4^d := by
+      calc
+        _ = (17*4)*4^d := by ac_rfl
+        _ = _ := rfl
+    rw [K] at Spent
+    have Even : ((4:Nat)^d)%2=0 := by
+      rw [show d=(d-1)+1 by omega,Nat.pow_succ]
+      omega
+    exact ⟨v,V,by have B0 := L.1; omega,by have B1 := L.2; omega⟩
+
+#print axioms blankH452Marked2300RetainedFunds
 #print axioms blankH452ThroughMarked2298
 #print axioms blankH452HasScale2300Donor
 end BB6.H452""")
