@@ -438,3 +438,21 @@ consumed half-width plus one can be 32, rather than 33, because the
 parity-only rotation can carry W2. The remaining proof must combine the
 actual first reversal with these source bounds, prove the last left
 packet is funded, and connect repeated repairs to the blank run.
+
+### All three rounds from one funded frame
+
+bH452LateFundedFrameThroughAllRounds proves one machine-level path from
+a Tall/Short entrance through all three rounds to a new donor. It uses
+only entrance conditions, not additional guessed reserve hypotheses at
+either intermediate restart. The first reversal's retained widths pay
+the next two debits at their exact ages; its terminal bank supplies the
+first new head, and the next bank produces the width-2 exit exactly.
+If the entrance has k preliminary advances and r stored right widths
+including the first control, the new physical scale is 4^(r+k+5).
+
+This is a guarded finite path, not a proof of nonhalting. In particular,
+the machine-level link from the authentic long gap to the funded
+entrance must still preserve the exposed readouts and left-reserve
+conditions. The joint theorem states the outgoing scale and existence
+of the next donor; maintaining suitable guards on all future donors
+still requires the exact outgoing leaf coordinates and a closure proof.
