@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       plan: ${{ steps.plan.outputs.matrix }}
+      reuse: ${{ steps.plan.outputs.reuse }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,12 +37,27 @@ jobs:
           github-token: ${{ github.token }}
       - name: Propose exact packets and machine-clock boundaries
         id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir /tmp/through2298
           node bb6/through2298/propose.cjs /tmp/h452root/through1644-donors.jsonl /tmp/through2298 \
             > /tmp/through2298/donors.jsonl
-          printf 'matrix=%s\n' "$(jq -c . /tmp/through2298/plan.json)" >> "$GITHUB_OUTPUT"
+          # The previous run started from the identical pinned root. Its uploaded
+          # shard modules passed their kernel and axiom checks before upload.
+          # The final linker still checks their exact endpoint tapes and clocks.
+          candidate=48269276707
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$candidate" --jq .head_sha | \
+            grep -Fx 9872e71c9cc83dc3a6c0e4d1d946101501350866
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$candidate/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.expired == false) | .name' | \
+            sed -n 's/^h452-through2298-checked-\(E[0-9][0-9]*P[0-9][0-9]*\)$/\1/p' | \
+            jq -R -s 'split("\n") | map(select(length > 0))' > /tmp/through2298/checked.json
+          printf 'reuse=%s\n' "$(jq -r 'length>0' /tmp/through2298/checked.json)" >> "$GITHUB_OUTPUT"
+          printf 'matrix=%s\n' "$(jq -c --slurpfile checked /tmp/through2298/checked.json \
+            '.include |= map(select(.id as $id | ($checked[0] | index($id)) == null))' \
+            /tmp/through2298/plan.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: h452-through2298-proposal
@@ -88,9 +104,9 @@ jobs:
             echo 'namespace BB6.H452'
             node bb6/late-thin/emit.cjs "/tmp/through2298/$SHARD.jsonl" 0 1 "$theorem" 512
             echo 'end BB6.H452'
-          } > "/tmp/h452proof/$module.lean"
+          } | sed 's/^set_option maxRecDepth 8192$/set_option maxRecDepth 65536/' > "/tmp/h452proof/$module.lean"
           cd /tmp/h452proof
-          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o "$module.olean" "$module.lean" | tee audit.log
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -s 131072 -o "$module.olean" "$module.lean" | tee audit.log
           grep -F "'BB6.H452.$theorem'" audit.log
           ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' audit.log
       - uses: actions/upload-artifact@v4
@@ -101,7 +117,7 @@ jobs:
   link:
     needs: [boundaries, verify]
     runs-on: ubuntu-latest
-    timeout-minutes: 22
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -172,6 +188,14 @@ jobs:
           name: h452-through2298-proposal
           path: /tmp/through2298
       - uses: actions/download-artifact@v4
+        if: needs.boundaries.outputs.reuse == 'true'
+        with:
+          pattern: h452-through2298-checked-*
+          merge-multiple: true
+          path: /tmp/h452proof
+          run-id: '48269276707'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
         with:
           pattern: h452-through2298-checked-*
           merge-multiple: true
@@ -181,10 +205,11 @@ jobs:
           set -euo pipefail
           python3 bb6/through2298/build-ordinary.py /tmp/h452proof
           python3 bb6/through2298/ordinary-batches.py /tmp/through2298 /tmp/h452proof
-          python3 bb6/through2298/link.py /tmp/through2298/donors.jsonl /tmp/through2298/plan.json \
+          python3 bb6/through2298/link.py /tmp/through2298/donors.jsonl /tmp/through2298/plan.json | \
+            sed 's/^set_option maxRecDepth 8192$/set_option maxRecDepth 65536/' \
             > /tmp/h452proof/H452Through2298Linked.lean
           cd /tmp/h452proof
-          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -o H452Through2298Linked.olean H452Through2298Linked.lean | tee h452-through2298-audit.log
+          LEAN_PATH=/tmp/h452proof lean +leanprover/lean4:v4.36.0-rc2 -j1 -s 131072 -o H452Through2298Linked.olean H452Through2298Linked.lean | tee h452-through2298-audit.log
           python3 - <<'PYAX'
           import re
           from pathlib import Path

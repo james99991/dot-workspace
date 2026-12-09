@@ -13,7 +13,7 @@ def arithmetic(row):
 print("""import OrdinaryWeakRun
 namespace BB6.H452
 set_option maxHeartbeats 0
-set_option maxRecDepth 8192
+set_option maxRecDepth 65536
 set_option exponentiation.threshold 4096""")
 print(f"""def {name}Source : DTwoArithmetic := {arithmetic(p)}
 def {name}Target : DTwoArithmetic := {arithmetic(r)}
