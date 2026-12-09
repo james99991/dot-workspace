@@ -1,0 +1,115 @@
+name: Check the next two missing H452 repair packets
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/h452-e1-frontier.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [E1P3, E1P4]
+        index: [0, 1, 2, 3]
+    env:
+      SHARD: ${{ matrix.shard }}
+      INDEX: ${{ matrix.index }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm pinned input runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48035494535" \
+            --jq '.head_sha + ":" + .status + ":" + .conclusion' | \
+            grep -Fx '8ad0c3deafc5c46300452b939321ff0e7632d479:completed:success'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48269276707" --jq .head_sha | \
+            grep -Fx '9872e71c9cc83dc3a6c0e4d1d946101501350866'
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank648
+          path: /tmp/h452base
+          run-id: '48035494535'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-through2298-proposal
+          path: /tmp/proposal
+          run-id: '48269276707'
+          github-token: ${{ github.token }}
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Kernel-check one exact sub-packet
+        run: |
+          set -euo pipefail
+          mkdir /tmp/pieces /tmp/upload
+          python3 bb6/through1600/split-shard.py bb6/late-thin/emit.cjs /tmp/proposal /tmp/pieces "$SHARD" 4
+          cd /tmp/pieces
+          module=H452Late2298${SHARD}Part${INDEX}
+          LEAN_PATH=/tmp/h452base lean +leanprover/lean4:v4.36.0-rc2 -j1 -s 131072 \
+            -o "/tmp/upload/$module.olean" "$module.lean" | tee /tmp/upload/audit.log
+          grep -Ex "'BB6\.H452\.h452Late2298${SHARD}Part${INDEX}' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" /tmp/upload/audit.log
+          mv /tmp/upload/audit.log "/tmp/upload/$module.log"
+          if [ "$INDEX" = 0 ]; then cp "H452Late2298$SHARD.lean" /tmp/upload/; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-e1-frontier-${{ matrix.shard }}-part${{ matrix.index }}
+          path: /tmp/upload
+          if-no-files-found: error
+  combine:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      matrix:
+        shard: [E1P3, E1P4]
+    env:
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: h452-checked-blank648
+          path: /tmp/h452base
+          run-id: '48035494535'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: h452-e1-frontier-${{ matrix.shard }}-part*
+          path: /tmp/pieces
+          merge-multiple: true
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Compose all four sub-packets exactly
+        run: |
+          set -euo pipefail
+          cd /tmp/pieces
+          module=H452Late2298$SHARD
+          for i in 0 1 2 3; do
+            grep -Ex "'BB6\.H452\.h452Late2298${SHARD}Part${i}' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" "${module}Part${i}.log"
+          done
+          LEAN_PATH=/tmp/pieces:/tmp/h452base lean +leanprover/lean4:v4.36.0-rc2 -j1 -s 131072 \
+            -o "$module.olean" "$module.lean" | tee "$module.log"
+          grep -Ex "'BB6\.H452\.h452Late2298${SHARD}' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" "$module.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h452-e1-frontier-checked-${{ matrix.shard }}
+          path: |
+            /tmp/pieces/*.olean
+            /tmp/pieces/*.log
+          if-no-files-found: error

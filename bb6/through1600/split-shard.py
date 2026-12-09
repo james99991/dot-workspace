@@ -4,7 +4,7 @@ from pathlib import Path
 emitter, proposal, out = map(Path,sys.argv[1:4])
 shard = sys.argv[4]
 parts=int(sys.argv[5])
-assert shard in {"E0P6","E0P11"} and 2 <= parts <= 8
+assert shard in {"E0P6","E0P11","E1P3","E1P4"} and 2 <= parts <= 8
 out.mkdir(parents=True,exist_ok=True)
 thm="h452Late2298"+shard
 root="H452Late2298"+shard

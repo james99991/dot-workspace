@@ -20,7 +20,17 @@ The reusable `h452ClockBudgetSweepIffAdd` theorem checks both directions: given 
 
 Lean checks that a prepared even refill crosses the nominal next budget exactly at **3,864 width units**, all in stored rail 817. The second rail still caps the F-four loop at 556; the exact-threshold refill then allows the tall B jump and leaves literal W2 on the marked rail. This is a perturbation experiment with kernel-checked transitions, not a way of changing the original machine. At its actual width, that rail can afford (4^{817}-966) of the (4^{817}) would-be local visits. The corresponding zero-based quaternary address has 812 leading 3s followed by 00322.
 
-`h452TallEnterFourth` checks the machine entry to the fourth child given the exact budget of **only three** successful child calls. It does not demand that the fourth one pay. `h452TallFourthRun_sound` composes those checked entries; the fixture verifies eight consecutive descents from the nominal failed-B tape with an arbitrary clock and left trailer (and the same local check passed for 64). `node tall-descent.cjs p6.json` predicts the longer 812-entry cut and the remaining five child choices. The counted replay matched that cut and the subsequent five choices at exact configuration and clock (39,788 and 145 compressed calls respectively). The 812-entry chain and eventual recovery still need a kernel link. None of these prepared arguments asserts an unconditional blank-tape verdict.
+`h452TallEnterFourth` checks the machine entry to the fourth child given the exact budget of **only three** successful child calls. It does not demand that the fourth one pay. The 812-entry chain is now **kernel-linked** in 26 exact batches. The final five child choices 0,0,3,2,2 are exact kernel checks, too. The nominal F-four fixture connects all the way to the unpaid local W2 and then through seven literal moves into the next B configuration. The theorem `h452NominalF4PastUnpaidW2` uses only `propext` and `Quot.sound`. This is a finite conditional machine path from the prepared nominal entry, not a proof of its eventual recovery or of a blank-tape halt/nonhalt verdict.
+
+For any successful fourth-child chain, Lean also proves the closed elapsed clock and closed right sweep after dropping the retired rails (`h452TallFourthCheckedClock`, `h452TallFourthCheckedRight`). These give the exact endpoint of a success, not a newly proved necessary-and-sufficient arithmetic test for its guards. The existing budget checks are retained.
+
+Run the full prepared certificate after generating `p6.json`:
+
+```sh
+bash verify-nominal.sh "$(command -v lean)" /path/to/proof p6.json /path/to/new-work
+```
+
+The nominal verifier compiles batches sequentially for bounded memory, audits every exact sub-proof, and links them without changing the table. The monolithic 812-step decision proof was killed by memory pressure locally; use the bounded batches.
 
 ## Reproduce
 
