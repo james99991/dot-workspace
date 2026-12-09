@@ -30,7 +30,8 @@ python3 "$src/emit-root-rich.py" "$src/.." "$proposal" "${extra[@]}" > "$root.le
 compile "$root" "$PWD/$root.lean"
 grep -Ex "'BB6\.H452\.blankH452MarkedThrough2592' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" "$root.log"
 if [[ "$root" == H452Rooted2592Rich ]]; then
-  for m in H452OrdinaryFullReadout H452PayloadLiteral H452PayloadCore H452Next2592FirstPayload; do
+  for m in H452OrdinaryFullReadout H452PayloadLiteral H452PayloadCore H452Rooted2592AnchorReadout H452Next2592FirstPayload; do
     compile "$m" "$src/$m.lean"
   done
+  grep -Ex "'BB6\.H452\.blankH452Scale2592Readout' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" H452Rooted2592AnchorReadout.log
 fi

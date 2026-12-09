@@ -6,8 +6,10 @@ repair. The ending packet is reached from blank after at least
 a halting configuration or a nonhalting proof.
 
 The optional `--with-residual` build tracks the exact limiting width on
-the actual ending witness. A fuller readout of its head and relative clock
-is under verification; the absolute clock is not pinned here.
+the actual ending witness. `H452Rooted2592AnchorReadout.lean` further
+gives the exact starting head and the exact clock difference from the
+scale-2300 packet. It does not give the absolute clock. See
+[the fixed-schedule surplus audit](SYMBOLIC-REPLAY.md) for the next repair.
 
 The next repair has only been replayed on prepared inputs. Six choices
 of the 16 dimensions that were not yet exact gave the same 215,510
