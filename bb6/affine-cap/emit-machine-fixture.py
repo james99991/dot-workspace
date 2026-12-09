@@ -111,6 +111,96 @@ theorem h452F4ExitToTallB {t p d e : Nat} (S : List Nat) (T : List (TokL × Nat)
        (.O,0)::(.Z,0)::(.O,0)::(.W,d)::corePack (e::S)⟩ :=
   .next h (by core_step)
 
+private theorem fixturePeakPrefixNextB : ClockBudget (6*556+4) (fixturePrefix++[1]) := by
+  apply checkClockBudgetAgedSound
+  decide +kernel
+
+/-- Abstract the prefix and all residue constants so the kernel
+does not unfold the 817-wide tape in arithmetic proof terms. -/
+private theorem abstractNextBGuard (pre : List Nat) (u v r0 mid r1 last z : Nat)
+    (PU : 4^pre.length*6=u) (PV : 4^pre.length*4=v)
+    (peak : ClockBudget (6*556+4) (pre++[1]))
+    (E1 : 16*v+1≤r1) (M : 4*(u*556+v)+1≤mid)
+    (P₁ : v+1≤u) (P₀ : r0<v+1)
+    (leftBudget : ClockBudget (6*min z (1112-z))
+      (pre++[u*z+r0,mid,16*u*(1112-z)+r1,last])) :
+    ClockBudget 4 (clockSweep (6*min z (1112-z))
+      (pre++[u*z+r0,mid,16*u*(1112-z)+r1,last])) ↔ 556 < z := by
+  let tail := [u*z+r0,mid,16*u*(1112-z)+r1,last]
+  let j := min z (1112-z)
+  have K : 4^pre.length*(6*j+4) = u*j+v := by
+    rw [Nat.mul_add,←Nat.mul_assoc,PU,PV]
+  have F : ClockBudget (6*j) (pre++tail) := leftBudget
+  rw [h452ClockBudgetSweepIffAdd _ _ _ (by omega) F]
+  rw [fFourClockBudgetAppend pre tail _ (by simp [tail]),K]
+  constructor
+  · intro H
+    have H0 : u*j+v+1 ≤ u*z+r0 := H.2.2.1
+    by_cases C : z≤556
+    · have J : j=z := by unfold j; omega
+      rw [J] at H0
+      omega
+    · omega
+  · intro C
+    have JL : j≤556 := by unfold j; omega
+    have JR : j≤1112-z := Nat.min_le_right _ _
+    have JS : j+1≤z := by unfold j; omega
+    refine ⟨clockBudgetMono (by omega : 6*j+4≤6*556+4) _ peak,?_⟩
+    -- Reuse the already checked parity for exactly this tape.
+    have P := (fFourClockBudgetAppend pre tail _ (by simp [tail])).mp F
+    rw [←Nat.mul_assoc,PU] at P
+    have H0 : u*j+v+1 ≤ u*z+r0 := by
+      have D := Nat.mul_le_mul_left u JS
+      rw [Nat.mul_add,Nat.mul_one] at D
+      omega
+    have Hm : 4*(u*j+v)+1 ≤ mid := by
+      have D := Nat.mul_le_mul_left u JL
+      omega
+    have H1 : 4*(4*(u*j+v))+1 ≤ 16*u*(1112-z)+r1 := by
+      have D := Nat.mul_le_mul_left (16*u) JR
+      have N : 4*(4*(u*j+v))=16*u*j+16*v := by
+        rw [show 4*(4*(u*j+v))=16*(u*j+v) by rw [←Nat.mul_assoc],
+          Nat.mul_add,←Nat.mul_assoc]
+      rw [N]
+      omega
+    exact ⟨P.2.1,H0,P.2.2.2.1,Hm,P.2.2.2.2.2.1,H1,P.2.2.2.2.2.2.2⟩
+
+private def fixtureBRate := 4*4^817
+private theorem fixtureBRateExact : 4^fixturePrefix.length*4=fixtureBRate := by decide +kernel
+private theorem fixtureBRem1 : 16*fixtureBRate+1≤fixtureRem1 := by decide +kernel
+private theorem fixtureBMid : 4*(fixtureRate*556+fixtureBRate)+1≤fixtureMid := by decide +kernel
+private theorem fixtureBRateBelowF : fixtureBRate+1≤fixtureRate := by decide +kernel
+private theorem fixtureBRem0 : fixtureRem0<fixtureBRate+1 := by decide +kernel
+
+theorem h452RealF4NextBGuard (z : Nat) :
+    ClockBudget 4 (clockSweep (6*fixturePeriods z) (fixturePrefix++fixtureEnd z)) ↔ 556 < z :=
+  abstractNextBGuard fixturePrefix fixtureRate fixtureBRate fixtureRem0 fixtureMid fixtureRem1 fixtureLast z
+    fixtureRateExact fixtureBRateExact fixturePeakPrefixNextB fixtureBRem1 fixtureBMid
+    fixtureBRateBelowF fixtureBRem0 (h452RealF4Cap z).1
+
+/-- On the positive side the existing tall-core machine theorem
+continues the prepared run after its F-four jump and literal connector. -/
+theorem h452RealF4PositiveCore (n z : Nat) (T : List (TokL × Nat)) (Z : 556<z)
+    (h : MacroAt n ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*fixtureFuel)::T,
+       (.Z,0)::(.O,0)::(.W,fixtureHead0)::corePack (fixtureHead1::(fixturePrefixTail++fixtureEnd z))⟩) :
+    ∃ d e S d' S',
+      clockSweep (6*fixturePeriods z) (fixturePrefix++fixtureEnd z) = d::e::S ∧
+      clockSweep 4 (d::e::S)=d'::S' ∧
+      MacroAt
+        (n + fixturePeriods z * fFourCount (fixturePrefixTail++fixtureEnd z).length
+          + 1 + coreCount (e::S).length)
+        ⟨.mBR,(.O,1)::(.W,1)::(.Z,0)::(.W,2*(fixtureFuel-fixturePeriods z))::T,
+          (.W,d'+1)::corePack S'⟩ := by
+  obtain ⟨d,e,S,D,H,_⟩ := h452RealF4Jump n z T h
+  have B := (h452RealF4NextBGuard z).mpr Z
+  rw [D] at B
+  obtain ⟨d',S',D',P⟩ := corePlanOfBudget d (e::S) B
+  have E := h452F4ExitToTallB S T H
+  have H' := P.runWithNoEThree 0 _ ((.Z,0)::(.W,2*(fixtureFuel-fixturePeriods z))::T) E
+  exact ⟨d,e,S,d',S',D,D',H'.1⟩
+
+#print axioms h452RealF4PositiveCore
+#print axioms h452RealF4NextBGuard
 #print axioms h452RealF4RailBoundary
 #print axioms h452RealF4OutputRail
 #print axioms h452F4ExitToTallB

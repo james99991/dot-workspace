@@ -10,7 +10,9 @@ The counted replay of E0P6 has an F-four frame at counted call 37,328 whose righ
 
 ## What happens at the next guard
 
-The exact machine jump now exposes the output sweep, and Lean checks its one-literal-step connector into a tall B frame. The first marked rail is the right stored word at zero-based index 817. Lean proves that this rail **alone** cannot pay the next tall B price if x ≤ 0, and can if x > 0. The output-coordinate theorem identifies the actual width in the F-four sweep; this is not just a fit to the five samples. The counted skip checked that no other rail blocks the tall core at x=1,2. That finite check is not a proof of the full tall core for the whole family.
+The exact machine jump exposes the right-side sweep, and Lean checks its one-literal-step connector into a tall B frame. The first marked rail is the right stored word at zero-based index 817. Lean proves that its post-sweep width cannot pay the next tall B price if x ≤ 0 and can if x > 0. The output-coordinate theorem identifies the actual width in the F-four sweep; this is not just a fit to five samples.
+
+The full classification is now checked too. In the nonnegative tape parameter z = x + 556, `h452RealF4NextBGuard` proves that **every** right rail can pay the tall B sweep exactly when z > 556. `h452RealF4PositiveCore` links the F-four loop, literal connector, and complete tall B core on that side, with the exact clock and both sweep outputs. The original fixture is z = 556, on the **unpaid** side. This proof does not cover that alternate route, prove blank ancestry, or establish a halt/nonhalt verdict. The two new theorems use only `propext`, `Classical.choice`, and `Quot.sound`.
 
 The reusable `h452ClockBudgetSweepIffAdd` theorem checks both directions: given a paid even sweep, the residual tape can pay a further budget iff the input could pay their sum. The paid-first hypothesis is necessary because truncated subtraction must not hide an unpaid rail.
 
