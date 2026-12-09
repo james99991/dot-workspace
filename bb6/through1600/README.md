@@ -1,5 +1,9 @@
 # H452: rooted prefix inside the first late repair
 
+The pinned Lean 4.36.0-rc2 kernel checked **`BB6.H452.blankH452Through1600`** on 2026-12-09. It links the true blank tape to the end of **all 15 packets in the first late repair**, at **2.92823890883 × 10^499 macro steps**. The resulting exact tape is the scale-1600 donor (the scale decreased during this finite repair). The compiler checked all clock and tape equalities in 11.411 s for the final link, with peak RSS 3,631,648 KiB and only standard axioms `propext`, `Classical.choice`, and `Quot.sound`. The two timed-out shards were each regenerated and checked in four pieces, then kernel-composed. No halting verdict or claim about the next ordinary arc follows from this link.
+
+## Earlier eleven-packet checkpoint
+
 The pinned Lean 4.36.0-rc2 kernel checked `BB6.H452.blankH452ThroughE0Part10` on 2026-12-09. It links the true blank tape to the end of the first **11** exceptional packets, at **2.92752619466 × 10^499 macro steps**. It has only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`. The proof checks the true clock and full tape at each join. It stops before the last four packets and does **not** decide halting or nonhalting. In the reproducer, E0P6 is checked in four sub-packets and recombined exactly rather than using the timed-out monolithic CI job.
 
 ## Earlier six-packet checkpoint and common inputs
@@ -64,3 +68,25 @@ python3 bb6/through1600/run-audited.py work/H452ThroughE0Part10.lean "$(command 
 ```
 
 The wrapper uses Lean exact definitional equality between each source and destination, not a tape hash. The checked local `.olean` artifact for this 11-packet theorem had SHA-256 `a4eccf3f51b8c1fd750f8f7b3905aff3eb335b07406e7ef8384c57ebd3dfdc2e`; use the axiom audit as the proof acceptance test, not the digest.
+
+## Reproduce the complete first-repair link
+
+Add these checked archives to the common and 11-packet inputs:
+
+| Artifact | Workflow run | Artifact ID |
+| --- | ---: | ---: |
+| h452-through2298-checked-E0P12 | 48269276707 | 16271375273 |
+| h452-through2298-checked-E0P13 | 48269276707 | 16268648417 |
+| h452-through2298-checked-E0P14 | 48269276707 | 16269571219 |
+
+Check E0P6 as above. Then split, audit and compose E0P11 before linking the 15-packet root:
+
+```sh
+python3 bb6/through1600/capacity.py work/proof archives/*.zip --extract
+python3 bb6/through1600/split-shard.py bb6/late-thin/emit.cjs proposal work/split E0P11 4
+bash bb6/through1600/verify-split.sh work "$(command -v lean)" E0P11 4
+python3 bb6/through1600/link-e0.py proposal > work/H452Through1600Early.lean
+python3 bb6/through1600/run-audited.py work/H452Through1600Early.lean "$(command -v lean)" H452Through1600Early BB6.H452.blankH452Through1600
+```
+
+The reproducibility digest of the local checked link was SHA-256 `51ccdcafedf2ab0e3309dbbc4fba8a298dee15fd247067fc24d0bf3b9562751a`. The kernel and axiom checks, not the digest, are the acceptance conditions.

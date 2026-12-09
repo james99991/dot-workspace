@@ -16,6 +16,12 @@ The full classification is now checked too. In the nonnegative tape parameter z 
 
 The reusable `h452ClockBudgetSweepIffAdd` theorem checks both directions: given a paid even sweep, the residual tape can pay a further budget iff the input could pay their sum. The paid-first hypothesis is necessary because truncated subtraction must not hide an unpaid rail.
 
+## The unpaid nominal case
+
+Lean checks that a prepared even refill crosses the nominal next budget exactly at **3,864 width units**, all in stored rail 817. The second rail still caps the F-four loop at 556; the exact-threshold refill then allows the tall B jump and leaves literal W2 on the marked rail. This is a perturbation experiment with kernel-checked transitions, not a way of changing the original machine. At its actual width, that rail can afford (4^{817}-966) of the (4^{817}) would-be local visits. The corresponding zero-based quaternary address has 812 leading 3s followed by 00322.
+
+`h452TallEnterFourth` checks the machine entry to the fourth child given the exact budget of **only three** successful child calls. It does not demand that the fourth one pay. `h452TallFourthRun_sound` composes those checked entries; the fixture verifies eight consecutive descents from the nominal failed-B tape with an arbitrary clock and left trailer. `node tall-descent.cjs p6.json` predicts the longer 812-entry cut and the remaining five child choices. The counted replay matched that cut and the subsequent five choices at exact configuration and clock (39,788 and 145 compressed calls respectively). The 812-entry chain and eventual recovery still need a kernel link. None of these prepared arguments asserts an unconditional blank-tape verdict.
+
 ## Reproduce
 
 Use the proposal archive in [through1600](../through1600/README.md), containing `E0P6.jsonl`, and the repository's `bb6/h452-frontier-big.cjs` and `bb6/h452-fast-counted.cjs`. For the last two lines, `proof` must hold the imported `H452LateBase.olean` and its dependencies from the same pinned ancestry.
@@ -29,4 +35,7 @@ LEAN_PATH="$PWD" lean -j1 H452AffineCapFixture.lean
 python3 emit-machine-fixture.py p6.json > H452AffineMachineFixture.lean
 LEAN_PATH="/path/to/proof" lean -j1 -o H452AffineClockBudget.olean H452AffineClockBudget.lean
 LEAN_PATH="$PWD:/path/to/proof" lean -j1 -s 131072 H452AffineMachineFixture.lean
+python3 emit-tall-probe.py p6.json 8 > H452TallCutProbe.lean
+LEAN_PATH="$PWD:/path/to/proof" lean -j1 -o H452TallCut.olean H452TallCut.lean
+LEAN_PATH="$PWD:/path/to/proof" lean -j1 -s 131072 H452TallCutProbe.lean
 ```
