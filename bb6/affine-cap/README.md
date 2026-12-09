@@ -51,3 +51,15 @@ python3 emit-tall-probe.py p6.json 8 > H452TallCutProbe.lean
 LEAN_PATH="$PWD:/path/to/proof" lean -j1 -o H452TallCut.olean H452TallCut.lean
 LEAN_PATH="$PWD:/path/to/proof" lean -j1 -s 131072 H452TallCutProbe.lean
 ```
+
+## Single-pass checker and exact endpoint
+
+Lean proves that, for a positive number of fourth-child entries, the recursive checker succeeds **iff** the closed budget test passes. The retired prefix is checked at geometrically increasing debit, and the surviving suffix is checked once at its exact total debit. If it passes, the clock is the closed geometric sum, the right widths follow one sweep, and a single fold constructs the exact left spine. The machine theorem then composes the checked entries without evaluating the original repeated list-walking checker on the concrete widths.
+
+The nominal fixture passes at **812** fourth-child entries and fails at **813**. The kernel checks that the closed endpoint equals the same stored tape and clock as the batched certificate, and links the subsequent five child choices and first recovered tall core. The shortcut does not claim the machine halts at a guard failure.
+
+```sh
+bash verify-nominal-closed.sh "$(command -v lean)" /path/to/proof p6.json /path/to/new-work
+```
+
+This recipe does not build the 26 descent batches. It checks the closed proof, an exact literal endpoint comparison, and the same downstream recovery theorem, with the standard-axiom audit.

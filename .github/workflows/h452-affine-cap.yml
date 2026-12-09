@@ -79,3 +79,9 @@ jobs:
                             r"' depends on axioms: \[([^]]+)\]", text)
               assert m and set(re.sub(r"\s", "", m[1]).split(",")) <= allowed, theorem
           PY
+      - name: Independently verify the full nominal cut with the closed checker
+        working-directory: bb6/affine-cap
+        run: |
+          set -euo pipefail
+          lean_bin="$(ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0-rc2 elan which lean)"
+          bash verify-nominal-closed.sh "$lean_bin" /tmp/h452base p6.json /tmp/affine-closed

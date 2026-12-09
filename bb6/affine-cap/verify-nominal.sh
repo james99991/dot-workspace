@@ -10,7 +10,8 @@ cd "$4"
 export LEAN_PATH="$PWD:$base"
 compile() {
   local name="$1" source="$2"
-  "$lean" -j1 -s 131072 -o "$name.olean" "$source" | tee "$name.log"
+  if [[ "$(realpath "$source")" != "$PWD/$name.lean" ]]; then cp "$source" "$name.lean"; fi
+  "$lean" -j1 -s 131072 -o "$name.olean" "$name.lean" | tee "$name.log"
   ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' "$name.log"
 }
 audit() {
