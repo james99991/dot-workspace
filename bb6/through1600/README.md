@@ -296,3 +296,15 @@ bash bb6/through1600/marked-bank/verify-root-bank.sh "$(command -v lean)" work m
 ```
 
 The checked local object SHA-256 was `e009c1721eb345ee95115c76ef44b96ebcc54b7e7dc6ffd3655d60eeaccb8887`; both rooted theorems use only standard axioms. The independently checked [wire readout](marked-bank/H452NextGapExactWire.lean) also recovers the first 344 bank widths directly from their raw source coordinates **given the checked strip interface**. It is not yet threaded through the remaining root wrappers. The next narrower proof obligation is to thread that exact bank readout and account for the exposed edge widths and head retirement to show what happens before the 147th ordinary attempt. No halt or nonhalt verdict.
+
+### Exactly 146 verified ordinary returns after the fourth repair
+
+`blankH452MarkedThrough2592` connects the authentic H452 run to a scale-2592 donor after **146** checked weak ordinary returns from the scale-2300 donor. It also checks that the next weak ordinary guard fails and that the reached time is **at least 10^784 macro steps**. This is a lower bound, not an exact absolute clock or an all-time verdict. The proof does not identify the exact time at which the fourth repair ends.
+
+The machine proof keeps one actual output witness throughout. The inherited ordinary vector is split into **785** protected depths covered by the exact 17-quarter debit, **15** exposed depths whose lower bounds are retained from their two original raw inputs, and **347** outer-bank depths with exact source readouts. All three groups pay the required 146 charges; the actual head bound covers both its initial guard and every debit after its first retirement. The exact first inherited width still rules out a 147th successful weak ordinary check. In the formal arithmetic, that width's residual after 146 debits is its unit scale less the fixed bank debit; see `h452MarkedBankResidual146` for the separately audited identity. The next weak guard failure does not say the Turing machine halts or dictate its next repair.
+
+```sh
+bash bb6/through1600/marked-bank/verify-root-rich.sh "$(command -v lean)" work marked-work proposal
+```
+
+The generated `H452Rooted2592Floor.lean` matched the audited source (Git blob `676b20fe97b04ce302cf7f59588e01918cf19d22`). The local pinned Lean object SHA-256 is `c6f48717d1635a044b608e9717a08e79157f2954bb9e69678db4e959e95a5392`; the printed axioms are only `propext`, `Classical.choice`, and `Quot.sound`. The [standalone bank arithmetic CI](https://github.com/james99991/dot-workspace/actions/runs/48418492412) passed. This particular rooted 2592 proof was verified locally, not by that small CI run.
