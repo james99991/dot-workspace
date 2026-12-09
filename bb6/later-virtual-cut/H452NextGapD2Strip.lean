@@ -168,7 +168,7 @@ theorem bH452LaterD2ThroughRawIndexedStrip {n : Nat}
     simp only [Ls,Ly,List.length_cons,LL,show (346:Nat)+1+1-1-347=0 by decide,List.getElem_cons_zero,T,Q,LU,
       show j+354+6=j+360 by omega]
     omega
-  obtain ⟨t,cS,Pos,Len,Old,BC,Extra,Top,Head,MRail,PL,P4,Wide,Full,Odd,Anc,_NewRead,_Fresh,_OlderRead,Out⟩ := bH452QuarterResetToF4CalibratedPeel
+  obtain ⟨t,cS,Pos,Len,Old,BC,Extra,Top,Head,MRail,PL,P4,Wide,Full,Odd,Anc,_NewRead,_Fresh,_OlderRead,_HeadRead,Out⟩ := bH452QuarterResetToF4CalibratedPeel
     j m a p q (g-1) (l-2) b0 b1 T (y-1) 67108864 x U' Pr Qr Mark LU' LPr DX PRaw Raw
     R0 R1 R2 R3 R4 End (by decide) (by decide) (by omega) (by omega) (by omega) J P347 P349 WideQ PWide QW At
   have Lead : ∀ (i : Nat) (I : i<cS.length), j-2≤i → i≤j+16 → 32*4^i+8589934595≤cS[i] := by

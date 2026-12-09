@@ -39,10 +39,12 @@ for (let p=1;p<selected.length;p++) {
       scaleShift:bits(x.afterScale)-bits(x.beforeScale),
       ordinary:drift(m,n),exception:drift(n,z)});
   }
-  A.equal(before.rate,stages.reduce((s,t)=>s+t.ordinary.rate+t.exception.rate,0n));
+  const ordinaryRate=stages.reduce((s,t)=>s+t.ordinary.rate,0n);
+  const exceptionRate=stages.reduce((s,t)=>s+t.exception.rate,0n);
+  A.equal(before.rate,ordinaryRate+exceptionRate);
   const w = widths(b,"before")[1], spend=4n*before.rate;
   const conditionalBudget=spend>0n ? (w-2n)/spend : null;
   console.log(JSON.stringify({from:i,to:j,scaleShift:bits(b.beforeScale)-bits(a.beforeScale),
-    added:b.before.length-a.before.length,before,after,stages,
+    added:b.before.length-a.before.length,before,after,ordinaryRate,exceptionRate,stages,
     nextDepth1:w,conditionalBudget},(_,v)=>typeof v==="bigint"?v.toString():v));
 }

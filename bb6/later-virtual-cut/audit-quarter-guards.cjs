@@ -19,13 +19,19 @@ for(const f of files) for(const line of fs.readFileSync(f,"utf8").trim().split("
  const fullHeadShape=w[0]+1n>=1216n*power&&(w[0]+1n-1216n*power)%2n===0n;
  const fullHeadBudget=1045n*scale/8n<=3n*w[0]+775823n;
  const fullFirstOlderWord=y>=16n*power;
- const measuredRetainedDriftFailures=[];
+ const measuredRetainedDriftFailures=[], measuredExposedDriftFailures=[];
  if(Array.isArray(r.after)){
   A.equal(r.after.length,w.length+1);
   const out=r.after.map(BigInt);
-  for(let q=11;q<j;q++){
-   const depth=q+2, before=w[w.length-1-depth], after=out[out.length-1-depth];
+  for(let depth=1;depth<=j+1;depth++){
+   const before=w[w.length-1-depth], after=out[out.length-1-depth];
    if(before-after!==17n*F(depth)) measuredRetainedDriftFailures.push(depth);
+  }
+  for(let i=0;i<15;i++){
+   const depth=j+i+2, shift=i>=13?1:0;
+   const before=w[w.length-1-depth-shift], after=out[out.length-1-depth];
+   const maximum=shift?51n*F(depth)+2n:17n*F(depth);
+   if(before-after>maximum) measuredExposedDriftFailures.push(i);
   }
  }
  A(L.length===346&&R.length===j+12);
@@ -64,5 +70,6 @@ for(const f of files) for(const line of fs.readFileSync(f,"utf8").trim().split("
    newerQuarterWords:R.length-11,absoluteBottomChecks:13,verified:true,
    minLeftRepairQuarter:minLeftRepairQuarter.toString(),minLeftRepairRawIndex,leftRepairFailures,minFullRepairQuarter:minFullRepairQuarter.toString(),
    minFullRepairRawIndex,fullRepairFailures,fullRepairBottomOK:w[h-2]>=70n,fullHeadShape,fullHeadBudget,fullFirstOlderWord,
-   measuredRetainedDriftFailures:Array.isArray(r.after)?measuredRetainedDriftFailures:null}));
+   measuredRetainedDriftFailures:Array.isArray(r.after)?measuredRetainedDriftFailures:null,
+   measuredExposedDriftFailures:Array.isArray(r.after)?measuredExposedDriftFailures:null}));
 }

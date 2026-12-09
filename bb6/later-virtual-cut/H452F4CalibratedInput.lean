@@ -57,6 +57,7 @@ theorem bH452CalibratedPeelThroughStripSecondCutF4Accurate {n : Nat} {G : Prop}
       (∀ (i : Nat) (I : i<A.length), j-2≤i → i≤j+16 → 4*4^i+8589934595≤A[i]) ∧
       (∀ i : Nat, 1≤i → i+4≤j+366 → 32*4^i+1≤(a::b::c::R)[i]?.getD 0 →
         A[i]?.getD 0=(a::b::c::R)[i]?.getD 0-28*4^i) ∧
+      A.head?.getD 0=(a::b::c::R).head?.getD 0-28 ∧
       MacroAt t ⟨.mBR,(.O,2)::(.W,2*(u-4)+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::[],
         oddRelayFeed (A++[mark,4*D0+1,48*D0+1])⟩ := by
   let V := (dTwoFloorDepositSweep 1024 R).reverse.drop 3
@@ -255,7 +256,7 @@ theorem bH452CalibratedPeelThroughStripSecondCutF4Accurate {n : Nat} {G : Prop}
       exact ⟨h452BudgetAllOdd 32 (a::b::c::R++[x]) B _ (List.mem_append.mpr (Or.inl (List.getElem_mem I))),
         Wide i I M K⟩
   rw [←Layout] at SS
-  refine ⟨t,V,Pos,by simpa only [LK] using Len,by simpa only [LK] using B0,AM,SS,Last,ReadV,?_,?_,?_,?_,Bwide,LAwide,?_,
+  refine ⟨t,V,Pos,by simpa only [LK] using Len,by simpa only [LK] using B0,AM,SS,Last,ReadV,?_,?_,?_,?_,Bwide,LAwide,?_,?_,
     by simpa only [LK,EY] using Out⟩
   · simpa only [List.getElem?_eq_getElem (by omega : j+360<V.length),Option.getD_some] using FL
   · simpa only [List.getElem?_eq_getElem (by omega : j+362<V.length),Option.getD_some] using F4
@@ -270,6 +271,11 @@ theorem bH452CalibratedPeelThroughStripSecondCutF4Accurate {n : Nat} {G : Prop}
       (by omega) WExact OddI Pay
     rw [List.getElem?_eq_getElem IC,List.getElem?_eq_getElem IV,Option.getD_some,Option.getD_some]
     simpa only [Layout] using HH
+  · rw [Layout]
+    change 2*(z-9)+7=a-28
+    have ZA : z=(a-16-1)/2 := rfl
+    have O := h452BudgetAllOdd 32 (a::b::c::R++[x]) B a (by simp)
+    omega
 theorem bH452StripSecondCutOfCalibratedTerminalF4Accurate {n : Nat} {G : Prop}
     (j u x0 : Nat) (cS : List Nat)
     (Ju : 3≤j) (U : 4≤u) (L : cS.length=j+367)
@@ -308,6 +314,7 @@ theorem bH452StripSecondCutOfCalibratedTerminalF4Accurate {n : Nat} {G : Prop}
       (∀ (i : Nat) (I : i<A.length), j-2≤i → i≤j+16 → 4*4^i+8589934595≤A[i]) ∧
       (∀ i : Nat, 1≤i → i+4≤j+366 → 32*4^i+1≤(cS)[i]?.getD 0 →
         A[i]?.getD 0=(cS)[i]?.getD 0-28*4^i) ∧
+      A.head?.getD 0=cS.head?.getD 0-28 ∧
       MacroAt t ⟨.mBR,(.O,2)::(.W,2*(u-4)+2)::(.Z,0)::(.W,0)::(.Z,0)::(.O,0)::[],
         oddRelayFeed (A++[mark,4*D0+1,48*D0+1])⟩ := by
   rcases List.eq_nil_or_concat cS with E | ⟨V,x,E⟩
@@ -366,17 +373,18 @@ theorem bH452StripSecondCutOfCalibratedTerminalF4Accurate {n : Nat} {G : Prop}
             have H := Wide i IO K M
             simpa only [E,List.getElem_append_left I] using H
           have O := bH452CalibratedPeelThroughStripSecondCutF4Accurate j u a b c x x0 R Ju U HA (by omega) B RL Old F Odd Head' RD RLeft R4 Cw W0 H
-          obtain ⟨t,A,nt,LA,B0,B1,DS,Last,MRail,FL,F4,F5,F6,AWide,Lead,Read,At⟩ := O
+          obtain ⟨t,A,nt,LA,B0,B1,DS,Last,MRail,FL,F4,F5,F6,AWide,Lead,Read,HeadRead,At⟩ := O
           have K : R.length+3=j+366 := by omega
           have KL : R.length+2=j+365 := by omega
           refine ⟨t,A,nt,by simpa only [K] using LA,by simpa only [K] using B0,
-            B1,DS,by simpa only [KL] using Last,MRail,FL,F4,F5,F6,AWide,Lead,?_,
+            B1,DS,by simpa only [KL] using Last,MRail,FL,F4,F5,F6,AWide,Lead,?_,?_,
             by simpa only [K] using At⟩
-          intro i I0 I1 Pay
-          have I : i<(a::b::c::R).length := by simp only [List.length_cons]; omega
-          have Raw := Read i I0 I1
-          simp only [E,List.getElem?_append_left I] at Pay ⊢
-          exact Raw Pay
+          · intro i I0 I1 Pay
+            have I : i<(a::b::c::R).length := by simp only [List.length_cons]; omega
+            have Raw := Read i I0 I1
+            simp only [E,List.getElem?_append_left I] at Pay ⊢
+            exact Raw Pay
+          · simpa only [E,List.cons_append,List.head?_cons,Option.getD_some] using HeadRead
 
 #print axioms bH452StripSecondCutOfCalibratedTerminalF4Accurate
 end BB6.H452

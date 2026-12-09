@@ -11,10 +11,10 @@ def H452GapStripIndexed (j : Nat) (Q U : List Nat) : Prop :=
 
 /-- At the end of the literal gap the exact exposed widths and the
 left tail originate at the same actual indexed strip witness. -/
-def H452AfterLongGapTied (n j l : Nat) (Q P : List Nat) : Prop :=
+def H452AfterLongGapTied (n j g l : Nat) (Q P : List Nat) : Prop :=
   ∃ (m v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 v16 v17 : Nat)
     (X U : List Nat) (T : List (TokL × Nat)), n < m ∧ X.length=348 ∧
-    U.length=j+366 ∧ H452GapStripIndexed j Q U ∧ H452StripRawTailReads j P U ∧ H452StripRawExposedPays j P U ∧ H452StripRawTailPays j l P U ∧
+    U.length=j+366 ∧ H452GapStripIndexed j Q U ∧ H452StripRawTailReads j P U ∧ H452StripRawExposedPays j P U ∧ H452StripRawTailPays j g l P U ∧
     T=(.Z,1)::h452PostBandTurnStack (U.drop 368) [(.W,1),(.O,1)] ∧
     v14=U[365]?.getD 0 ∧ v15=U[366]?.getD 0+1 ∧ v16=U[367]?.getD 0+1 ∧
     (let V := [2*v13+1,2*v12+1,2*v11+1,2*v10+1,2*v9+1,2*v8+1,2*v7+1,2*v6+1,
@@ -51,12 +51,12 @@ theorem bH452GuardedD2ThroughLongGapTied {n : Nat}
         ⟨.mEL,(.O,2)::(.W,1216*Q+2*x-2)::(.Z,1)::
           passWidthStack (geoWidths 44 (y::z::s1::s2::s3::s4::s5::s6::U)) passBase,
           [(.W,1),(.O,1),(.W,N-1),(.O,1),(.W,9)]⟩) :
-    H452AfterLongGapTied n j l ((y::L).reverse.map (fun v => 2*v-1)) (R.reverse.map (fun v => 2*v-1)) := by
+    H452AfterLongGapTied n j g l ((y::L).reverse.map (fun v => 2*v-1)) (R.reverse.map (fun v => 2*v-1)) := by
   let P := R.reverse.map (fun v => 2*v-1)
   let Q := (y::L).reverse.map (fun v => 2*v-1)
   have En := bH452LaterD2ToFundedGapCarrying
       (Carry:= fun L head => ∃ V : List Nat, V.length=j+366 ∧
-        H452GapStripIndexed j Q V ∧ H452StripRawTailReads j P V ∧ H452StripRawExposedPays j P V ∧ H452StripRawTailPays j l P V ∧ H452GapStripPayload V L head) j x y z s1 s2 s3 s4 s5 s6 h g l U L R
+        H452GapStripIndexed j Q V ∧ H452StripRawTailReads j P V ∧ H452StripRawExposedPays j P V ∧ H452StripRawTailPays j g l P V ∧ H452GapStripPayload V L head) j x y z s1 s2 s3 s4 s5 s6 h g l U L R
       J LU LL LR Split Y G Floor Mark YP Deep Bottom Older Head (by
         intro p V LV Slots Tail Right Left
         unfold H452StripWireContext

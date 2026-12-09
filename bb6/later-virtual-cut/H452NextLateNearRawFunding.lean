@@ -88,8 +88,9 @@ def H452StripRawExposedPays (j : Nat) (P U : List Nat) : Prop :=
   (∀ i : Nat, i<13 → 96*4^(j+i)-1≤P[j+i-1]?.getD 0) →
   ∀ i : Nat, i<15 → 48*4^(j+i)≤2*U[364-i]?.getD 0+2
 
-def H452StripRawTailPays (j l : Nat) (P U : List Nat) : Prop :=
-  (12≤l) → (∀ q : Nat, 11≤q → q<j → 96*4^q-1≤P[q-1]?.getD 0) → H452StripTailPaid j U
+def H452StripRawTailPays (j g l : Nat) (P U : List Nat) : Prop :=
+  (U[j+364]?.getD 0=g-25 ∧ U[j+365]?.getD 0=l-7) ∧
+  ((12≤l) → (∀ q : Nat, 11≤q → q<j → 96*4^q-1≤P[q-1]?.getD 0) → H452StripTailPaid j U)
 
 theorem h452WholeRawFundingOfQuarters (j : Nat) (R : List Nat)
     (J : 17≤j) (LR : R.length=j+12)

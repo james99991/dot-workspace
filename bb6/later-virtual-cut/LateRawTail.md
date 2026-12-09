@@ -56,8 +56,35 @@ input guards, or that its output is in a family closed under future returns.
 
 For retained deep deposits, the same theorem also certifies the physical
 width across a marked return. At right-aligned depth `d=q+2` for
-`11 ≤ q < j`, the marked return subtracts exactly `17·4^d` from
+`2 ≤ q < j`, the marked return subtracts exactly `17·4^d` from
 the original width. This is the machine-level debit for **one** marked
-return, not the nine-exception block's measured total debit. It agrees
-with every one of the 773 and 1,369 covered widths in the two counted
-fixtures.
+return, not the nine-exception block's measured total debit. The same debit holds for the three nonzero-depth tail anchors, which
+lose 68, 272, and 1088 cells, respectively. It agrees with the covered
+widths in both counted fixtures.
+
+
+## Ordinary-price convention and next-return checks
+
+A retained word at depth `d` measured from W2 has ordinary price
+`4^(d+1)`, not `4^d`. Its ordinary debit is therefore `14·4^d`,
+and sufficient physical width for the conservative test is `19·4^d+2`.
+On the measured 12→21 block, 8,344 of the 8,476 units come from
+ordinary arcs and 132 from exceptions. The auditor reports the two
+totals separately.
+
+`h452ExposedPhysicalDonorReadout` certifies the exact outgoing
+width on the 15 exposed slots. Separate source-width lemmas give
+sufficient **31/36** newer quarter credits for payment/conservative
+re-entry, and **17/18** for the two older shifted slots. These
+are per-slot results, not a proof of the next return: head and
+other inherited-word checks remain separate. The 22-credit
+lower bound alone cannot imply the conservative next guard.
+
+The next measured block, from rows 21 to 30, has the same nine
+stage rates, the same 596 added words and the same total debit.
+It matches through retained depth 1393. The second anchor near
+the bottom has fallen to 7,089,762; the same unreplenished debit
+would leave at most 209 further blocks with that word at least
+two cells wide. This is again a finite conditional budget, not a
+proof of the next branch. The third counted marked repair
+connects scales 2^4682 and 2^4684.

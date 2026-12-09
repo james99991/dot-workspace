@@ -29,7 +29,7 @@ theorem bH452LaterD2ToFundedWireElevenWithCarry {n : Nat}
              60*4^(j+13+r)+76250534*4^r+2)-4*4^(j+13+r)-3)/2) →
       H452StripRawTailReads j (R.reverse.map (fun v => 2*v-1)) V →
       H452StripRawExposedPays j (R.reverse.map (fun v => 2*v-1)) V →
-      H452StripRawTailPays j l (R.reverse.map (fun v => 2*v-1)) V →
+      H452StripRawTailPays j g l (R.reverse.map (fun v => 2*v-1)) V →
       H452StripWireContext p V (fun _ => True) Carry)
     (H : let Q := 4^(U.length+6); let N := 1024*Q
       MacroAt n
@@ -117,7 +117,7 @@ theorem bH452LaterD2ToFundedGapCarrying {n : Nat}
              60*4^(j+13+r)+76250534*4^r+2)-4*4^(j+13+r)-3)/2) →
       H452StripRawTailReads j (R.reverse.map (fun v => 2*v-1)) V →
       H452StripRawExposedPays j (R.reverse.map (fun v => 2*v-1)) V →
-      H452StripRawTailPays j l (R.reverse.map (fun v => 2*v-1)) V →
+      H452StripRawTailPays j g l (R.reverse.map (fun v => 2*v-1)) V →
       H452StripWireContext p V (fun _ => True) Carry)
     (H : let Q := 4^(U.length+6); let N := 1024*Q
       MacroAt n

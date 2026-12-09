@@ -66,7 +66,7 @@ theorem h452MarkedDonorRetainedReadout
     (Layout : U.drop 365=(b::c::d::e::S)++[z-1])
     (Fund : H452StripTailPaid j U)
     (Source : H452StripRawTailReads j Raw U)
-    (Lo : 11≤q) (Hi : q<j)
+    (Lo : 2≤q) (Hi : q<j)
     (N : R≠[])
     (B : ClockBudget (192*4^(j-1)-4) R)
     (Paid : let W := (S.map (fun v => v+1))++[z,0]
@@ -95,11 +95,11 @@ theorem h452MarkedDonorRetainedReadout
     (if q-2<D.length then D[q-2]?.getD 0+1-(768*4^(q-2)-4)
        else R[q-2-D.length]?.getD 0+1-(192*4^(D.length+1)-4)*4^(q-2-D.length)) at C
   rw [ite_eq_left K,show D.length+R.length-2-(q-2)=D.length+R.length-q by omega] at C
-  have _Tests := (h452StripRawTailSharp j Raw U Source q Lo Hi).1 (by
+  have _Tests := (h452StripRawTailSharp j Raw U Source q (by omega) Hi).1 (by
     have A := Fund.2.1 (j-1-q) (by omega)
     rw [show j-2-(j-1-q)=q-1 by omega] at A
     exact A)
-  exact h452MarkedRetainedDepthDebit q _ _ _ _ (by omega) (Source q Lo Hi) DR C
+  exact h452MarkedRetainedDepthDebit q _ _ _ _ (by omega) (Source q (by omega) Hi) DR C
 
 def H452LateDeepDonorReads (j : Nat) (Source : List Nat)
     (X : H452Normalize33Tape) (W : List Nat) : Prop :=
@@ -109,11 +109,51 @@ def H452LateDeepDonorReads (j : Nat) (Source : List Nat)
     clockSweep (64*4^(D.length+1)-4) R
   let M := (V.reverse.map (fun x => (x-3)/2)).drop 1
   let Out := h452LateDebitWithCredit 1 256 M
-  ∀ q : Nat, 11≤q → q<j →
+  ∀ q : Nat, 2≤q → q<j →
     2*(Out[D.length+R.length-q]?.getD 0)+2 =
       (Source[q-1]?.getD 0+3+44*4^(q+1))-17*4^(q+2)
+
+def H452LateShallowDonorReads (g l u v w : Nat) (Source : List Nat) : Prop :=
+  2*(u-96)+2=(Source[0]?.getD 0+707)-1088 ∧
+  2*(v-24)+2=(2*g+178)-272 ∧
+  2*(w-6)+2=(2*l+46)-68
+
+/-- The final three nonzero-depth anchors pay the same 17-unit
+    right-aligned debit. The depth-zero W2 is kept by the tape shape. -/
+theorem h452MarkedDonorShallowAnchors
+    (j g l t u v w : Nat) (U F Source : List Nat)
+    (J : 17≤j) (LU : U.length=j+366)
+    (Layout : U.drop 369=F++[t,u,v,w])
+    (Fund : H452StripTailPaid j U)
+    (RawTail : H452StripRawTailReads j Source U)
+    (RawLeft : H452StripRawTailPays j g l Source U) :
+    H452LateShallowDonorReads g l (u+1) (v+1) (w+1) Source := by
+  have FL : F.length=j-7 := by
+    have H := congrArg List.length Layout
+    simp only [List.length_drop,LU,List.length_append,List.length_cons,List.length_nil] at H
+    omega
+  have Read (i : Nat) :
+      U[369+(F.length+i)]?.getD 0=([t,u,v,w] : List Nat)[i]?.getD 0 := by
+    have E := congrArg (fun A : List Nat => A[F.length+i]?.getD 0) Layout
+    simpa only [List.getElem?_drop,List.getElem?_append_right (by omega : F.length≤F.length+i),
+      Nat.add_sub_cancel_left] using E
+  obtain ⟨_,U0,V0,W0⟩ := Fund.2.2 F t u v w Layout
+  have Raw := RawTail 1 (by decide) (by omega)
+  have EU := Read 1
+  have EV := Read 2
+  have EW := Read 3
+  simp only [List.getElem?_cons_succ,List.getElem?_cons_zero,Option.getD_some] at EU EV EW
+  rw [←show 369+(F.length+1)=365+(j-1-1) by omega,EU] at Raw
+  have A := RawLeft.1.1
+  have B := RawLeft.1.2
+  rw [←show 369+(F.length+2)=j+364 by omega,EV] at A
+  rw [←show 369+(F.length+3)=j+365 by omega,EW] at B
+  simp only [Nat.reduceSub,Nat.pow_one,Nat.reduceMul,Nat.reduceAdd] at Raw
+  unfold H452LateShallowDonorReads
+  exact ⟨by omega,by omega,by omega⟩
 
 #print axioms h452MarkedRetainedDepthDebit
 #print axioms h452MarkedDepositPullback
 #print axioms h452MarkedDonorRetainedReadout
+#print axioms h452MarkedDonorShallowAnchors
 end BB6.H452

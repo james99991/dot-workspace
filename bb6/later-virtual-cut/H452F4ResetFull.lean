@@ -47,11 +47,12 @@ theorem bH452QuarterResetToF4CalibratedPeel {n : Nat} {G : Prop}
       (∀ q : Nat, 1≤q → q<j → cS[q]?.getD 0=P[q-1]?.getD 0-(16*4^q-2)) ∧
       (∀ i : Nat, i<13 → P[j+i-1]?.getD 0-(16*4^(j+i)-2)≤cS[j+i]?.getD 0) ∧
       (∀ r : Nat, r<2 → Q[r]?.getD 0-32*4^(j+13+r)≤cS[j+13+r]?.getD 0) ∧
+      cS.head?.getD 0=2*f-13 ∧
       MacroAt t ⟨.mBR,passWidthStack (h452FirstPeelLayout u cS)
         [(.W,1),(.O,1)],[(.O,0)]⟩ := by
   let U' := b0::b1::b2::b3::U
   have LU' : U'.length=j+365 := by simp only [U',List.length_cons,LU]
-  obtain ⟨t,cS,Pos,Anc,Lower,B32,New,Top,Full,Odd,NewRead,Fresh,OlderRead,At⟩ := bH452QuarterResetThroughPeel
+  obtain ⟨t,cS,Pos,Anc,Lower,B32,New,Top,Full,Odd,NewRead,Fresh,OlderRead,HeadRead,At⟩ := bH452QuarterResetThroughPeel
     j m a p q f u ee U' P Q W LU' LP Real PRaw QRaw A0 End EL EM F0 F UP Ju PW QW H
   obtain ⟨B,LB,YS⟩ := h452FirstCutOlderDepositSuffix j p q b0 b1 b2 b3
     (m-44*4^(j+14)-3) U P Q LU LP Real P0 Q0 B0 B1
@@ -127,7 +128,7 @@ theorem bH452QuarterResetToF4CalibratedPeel {n : Nat} {G : Prop}
   have QxL : Q[347]'(by omega)=512*4^(j+360)+2*x0+1 := by
     simpa only [List.getElem?_eq_getElem (by omega : 347<Q.length),Option.getD_some] using Q347
   have PL := h452CalibratedF4LeftRail j x0 Q cS _ LQ (by simp) Anc' QxL
-  exact ⟨t,cS,Pos,Len,Cut,B32,Extra,Top,H5,Rail,PL,P4,Ewide,Full,Odd,Anc',NewRead,Fresh,OlderRead,At⟩
+  exact ⟨t,cS,Pos,Len,Cut,B32,Extra,Top,H5,Rail,PL,P4,Ewide,Full,Odd,Anc',NewRead,Fresh,OlderRead,HeadRead,At⟩
 
 #print axioms bH452QuarterResetToF4CalibratedPeel
 end

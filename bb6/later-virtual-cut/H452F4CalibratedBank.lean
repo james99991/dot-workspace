@@ -51,16 +51,17 @@ theorem bH452CalibratedTerminalThroughSecondBank {n : Nat} {WirePay : List Nat �
     (Wire : ∀ (p : Nat) (U : List Nat), U.length=j+366 →
       (∀ r : Nat, 2≤r → r≤346 → 32*4^(j+13+r)+1≤cS[j+13+r]?.getD 0 →
         U[351-r]?.getD 0=((cS[j+13+r]?.getD 0-28*4^(j+13+r))-4*4^(j+13+r)-3)/2) →
-      (∀ q : Nat, 11≤q → q<j →
+      (∀ q : Nat, 1≤q → q<j →
         2*U[365+(j-1-q)]?.getD 0=cS[q]?.getD 0-(32*4^q+3)) →
       (∀ i : Nat, i<15 →
         2*U[364-i]?.getD 0+2=cS[j+i]?.getD 0-(32*4^(j+i)+1)) →
       (17≤j → 10≤u → (∀ q : Nat, 11≤q → q<j → 80*4^q+1≤cS[q]?.getD 0) → H452StripTailPaid j U) →
+      (2*U[j+364]?.getD 0=cS.head?.getD 0-35 ∧ U[j+365]?.getD 0=u-5) →
       H452StripWireContext p U WirePay Carry)
     (H : MacroAt n ⟨.mBR,passWidthStack (h452FirstPeelLayout u cS)
           [(.W,1),(.O,1)],[(.O,0)]⟩) :
     H452SecondBankGoal n j x0 WirePay Carry := by
-  obtain ⟨t,A,nt,LA,B0,B1,DS,Last,MRail,FL,F4,F5,F6,AWide,Lead,Read,At⟩ :=
+  obtain ⟨t,A,nt,LA,B0,B1,DS,Last,MRail,FL,F4,F5,F6,AWide,Lead,Read,HeadRead,At⟩ :=
     bH452StripSecondCutOfCalibratedTerminalF4Accurate (G:=True) j u x0 cS J (by omega) L B Top Old Extra Odd Head Rail PL P4 (by intro _; exact Broad) Wide H
   rw [markCalc j] at At
   have Eq : 4*4^A.length=4^(j+366+1) :=
@@ -113,6 +114,10 @@ theorem bH452CalibratedTerminalThroughSecondBank {n : Nat} {WirePay : List Nat �
         have G := Pay q low high
         rw [Read q (by omega) (by omega) (by omega)]
         omega
+      · have First := Trace.1 (j-1) (by omega)
+        simp only [Nat.sub_self,Nat.pow_zero,Nat.mul_one,←List.head?_eq_getElem?,HeadRead,
+          show 365+(j-1)=j+364 by omega] at First
+        exact ⟨by omega,by simpa only [Nat.add_comm] using (show U[365+j]?.getD 0=u-5 by have X := Trace.2; omega)⟩
       ) At
   obtain ⟨t',a',b',p',k',v',f',h',w',U',T',K',A',B',P',E',EX',Shape,At'⟩ := Next
   exact ⟨t',a',b',p',k',v',f',h',w',U',Nat.le_trans nt T',K',A',B',P',E',EX',Shape,At'⟩

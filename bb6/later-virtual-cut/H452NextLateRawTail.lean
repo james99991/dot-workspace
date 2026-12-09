@@ -7,7 +7,7 @@ set_option exponentiation.threshold 4096
 set_option maxHeartbeats 2400000
 
 def H452StripRawTailReads (j : Nat) (P U : List Nat) : Prop :=
-  ∀ q : Nat, 11≤q → q<j →
+  ∀ q : Nat, 1≤q → q<j →
     2*U[365+(j-1-q)]?.getD 0=P[q-1]?.getD 0-(48*4^q+1)
 
 theorem h452QuarterNewRawRead (j f : Nat) (P A cS : List Nat)
@@ -37,7 +37,7 @@ theorem h452QuarterNewRawRead (j f : Nat) (P A cS : List Nat)
 
 theorem h452StripRawTailCompose (j a : Nat) (P cS A U : List Nat)
     (Source : ∀ q : Nat, 1≤q → q<j → cS[q]?.getD 0=P[q-1]?.getD 0-(16*4^q-2))
-    (Next : ∀ q : Nat, 11≤q → q<j → A[q]?.getD 0=cS[q]?.getD 0-28*4^q)
+    (Next : ∀ q : Nat, 1≤q → q<j → A[q]?.getD 0=cS[q]?.getD 0-28*4^q)
     (Trace : H452StripTailReads j a A U) :
     H452StripRawTailReads j P U := by
   intro q M N
@@ -52,7 +52,7 @@ theorem h452StripRawTailCompose (j a : Nat) (P cS A U : List Nat)
     units of geometric reserve minus one. For shallow slots and final
     anchors the existing absolute reserve avoids new raw premises. -/
 theorem h452StripRawTailSharp (j : Nat) (P U : List Nat) (TR : H452StripRawTailReads j P U) :
-    ∀ q : Nat, 11≤q → q<j →
+    ∀ q : Nat, 1≤q → q<j →
       (192*4^(q-1)≤2*U[365+(j-1-q)]?.getD 0+2 ↔ 96*4^q-1≤P[q-1]?.getD 0) := by
   intro q L N
   have Eq : q=(q-1)+1 := by omega

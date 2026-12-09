@@ -66,7 +66,7 @@ theorem bH452CalibratedTerminalThroughRawIndexedStrip {n : Nat}
        let (a',b',R,dt) := h452NormalizeStripResult h452StripControl0 h452StripControl1 W [2*p+1,9]
        MacroAt (t+4+dt) ⟨.mBR,h452NormalizeStripLeft a' b' []
          ((.Z,1)::h452PostBandTurnStack (U.drop 366) [(.W,1),(.O,1)]),oddRelayFeed R⟩) := by
-  obtain ⟨t,A,nt,LA,B0,B1,DS,Last,MRail,FL,F4,F5,F6,AWide,Lead,Read,At⟩ :=
+  obtain ⟨t,A,nt,LA,B0,B1,DS,Last,MRail,FL,F4,F5,F6,AWide,Lead,Read,_HeadRead,At⟩ :=
     bH452StripSecondCutOfCalibratedTerminalF4Accurate (G:=True) j u x0 cS J (by omega) L B Top Old Extra Odd Head Rail PL P4 (by intro _; exact Broad) Wide H
   rw [markCalc j] at At
   have Eq : 4*4^A.length=4^(j+366+1) :=
