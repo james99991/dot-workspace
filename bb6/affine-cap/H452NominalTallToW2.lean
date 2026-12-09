@@ -75,6 +75,44 @@ theorem h452NominalF4PastUnpaidW2 (n : Nat) (T : List (TokL × Nat))
   rw [E] at K
   exact h452TallUnpaidW2ToEvenB _ _ _ _ K
 
+private def recover0 := nominalTallW2.rails.headD 0
+private def recover1 := nominalTallW2.rails.tail.headD 0
+private def recover2 := nominalTallW2.rails.tail.tail.headD 0
+private theorem recoverTail : nominalTallW2.rails.tail=[recover1,recover2] := by decide +kernel
+private theorem recoverOdd : 3≤recover0 ∧ recover0%2=1 := by decide +kernel
+private theorem recoverBudget : ClockBudget 4 [recover1,recover2] := by
+  apply checkClockBudgetAgedSound
+  decide +kernel
+
+/-- The nominal failed route rejoins a payable two-rail tall core.
+The two literal bridges and the complete 269-step core are checked. -/
+theorem h452NominalF4FirstRecoveredCore (n : Nat) (T : List (TokL × Nat))
+    (h : MacroAt n ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*fixtureFuel)::T,
+       (.Z,0)::(.O,0)::(.W,fixtureHead0)::corePack (fixtureHead1::(fixturePrefixTail++fixtureEnd 556))⟩) :
+    let t := n+fixturePeriods 556 * fFourCount (fixturePrefixTail++fixtureEnd 556).length+1
+    let T' := (.Z,0)::(.W,2*(fixtureFuel-fixturePeriods 556))::T
+    ∃ d S, clockSweep 4 [recover1,recover2] = d::S ∧
+      MacroAt ((nominalTallW2.frame t T').time+283)
+        ⟨.mBR,(.O,1)::(.W,recover0-1)::(.O,1)::(.W,1)::(.O,1)::(.W,nominalTallW2.a+2)::(nominalTallW2.suffix++T'),
+          (.W,d+1)::corePack S⟩ := by
+  dsimp only
+  have K := h452NominalF4PastUnpaidW2 n T h
+  dsimp only at K
+  rw [recoverTail] at K
+  have R : ∃ b, recover0=2*b+1 := ⟨(recover0-1)/2,by have E := recoverOdd; omega⟩
+  obtain ⟨b,R⟩ := R
+  change MacroAt _ ⟨.mBR,_,(.O,0)::(.Z,0)::(.O,0)::(.W,recover0)::(.O,1)::(.W,recover1)::corePack [recover2]⟩ at K
+  rw [R] at K
+  obtain ⟨d,S,ED,P⟩ := corePlanOfBudget recover1 [recover2] recoverBudget
+  have J := h452TallUnpaidEvenBToTall (nominalTallW2.a+2) b recover1 _ (corePack [recover2]) K
+  have A : recover0-2+2=2*b+1 := by have E := recoverOdd; omega
+  have AO : recover0-2+1=recover0-1 := by have E := recoverOdd; omega
+  rw [←A] at J
+  obtain ⟨H,_,_⟩ := P.runWithNoEThree (recover0-2) _ _ J
+  refine ⟨d,S,ED,?_⟩
+  simpa only [AO,List.length_cons,List.length_nil,show coreCount 1=269 by decide,Nat.add_assoc] using H
+
+#print axioms h452NominalF4FirstRecoveredCore
 #print axioms h452NominalF4PastUnpaidW2
 #print axioms h452NominalTallW2Cert
 #print axioms h452NominalTallW2Shape

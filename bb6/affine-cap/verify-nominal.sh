@@ -36,5 +36,6 @@ audit H452NominalTallThrough812 h452NominalTallThrough812
 compile H452NominalTallToW2 "$src/H452NominalTallToW2.lean"
 audit H452NominalTallToW2 h452NominalF4ToUnpaidW2
 audit H452NominalTallToW2 h452NominalF4PastUnpaidW2
+audit H452NominalTallToW2 h452NominalF4FirstRecoveredCore
 audit H452TallClock h452TallFourthCheckedClock
 audit H452TallClock h452TallFourthCheckedRight

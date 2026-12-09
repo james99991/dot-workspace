@@ -22,6 +22,8 @@ Lean checks that a prepared even refill crosses the nominal next budget exactly 
 
 `h452TallEnterFourth` checks the machine entry to the fourth child given the exact budget of **only three** successful child calls. It does not demand that the fourth one pay. The 812-entry chain is now **kernel-linked** in 26 exact batches. The final five child choices 0,0,3,2,2 are exact kernel checks, too. The nominal F-four fixture connects all the way to the unpaid local W2 and then through seven literal moves into the next B configuration. The theorem `h452NominalF4PastUnpaidW2` uses only `propext` and `Quot.sound`. This is a finite conditional machine path from the prepared nominal entry, not a proof of its eventual recovery or of a blank-tape halt/nonhalt verdict.
 
+The same nominal prepared path is now checked further in `h452NominalF4FirstRecoveredCore`: two literal seven-step bridges from the unpaid W2, followed by the first **269-step recovered tall core**. It reaches the exact next B tape at W2-entry time plus **283 macro steps**. This concludes that local recovery segment, not the whole repair. Lean again reports only `propext` and `Quot.sound`.
+
 For any successful fourth-child chain, Lean also proves the closed elapsed clock and closed right sweep after dropping the retired rails (`h452TallFourthCheckedClock`, `h452TallFourthCheckedRight`). These give the exact endpoint of a success, not a newly proved necessary-and-sufficient arithmetic test for its guards. The existing budget checks are retained.
 
 Run the full prepared certificate after generating `p6.json`:
