@@ -1,0 +1,139 @@
+import H452NextLateStripFunding
+import H452NextLateFrame
+namespace BB6.H452
+set_option exponentiation.threshold 4096
+set_option maxHeartbeats 2600000
+set_option maxRecDepth 8192
+
+private theorem h452SplitLastFour (A : List Nat) (L : 4≤A.length) :
+    ∃ (F : List Nat) (t u v w : Nat), A=F++[t,u,v,w] := by
+  rcases List.eq_nil_or_concat A with H | ⟨A,w,E⟩
+  · simp [H] at L
+  rw [List.concat_eq_append] at E
+  have K := congrArg List.length E
+  simp only [List.length_append,List.length_cons,List.length_nil] at K
+  rcases List.eq_nil_or_concat A with H | ⟨A,v,E1⟩
+  · simp [H] at K; omega
+  rw [List.concat_eq_append] at E1
+  have K1 := congrArg List.length E1
+  simp only [List.length_append,List.length_cons,List.length_nil] at K1
+  rcases List.eq_nil_or_concat A with H | ⟨A,u,E2⟩
+  · simp [H] at K1; omega
+  rw [List.concat_eq_append] at E2
+  have K2 := congrArg List.length E2
+  simp only [List.length_append,List.length_cons,List.length_nil] at K2
+  rcases List.eq_nil_or_concat A with H | ⟨F,t,E3⟩
+  · simp [H] at K2; omega
+  rw [List.concat_eq_append] at E3
+  exact ⟨F,t,u,v,w,by simp only [E,E1,E2,E3,List.append_assoc,List.cons_append,List.nil_append]⟩
+
+/-- This final bridge needs only inequalities on the very strip witness
+transported by the machine proof. Right and left data cannot be picked
+from different prepared tapes. -/
+theorem bH452LateFromFundedTiedStrip {n : Nat}
+    (j : Nat) (Raw : List Nat) (J : 17≤j)
+    (At : H452AfterLongGapTied n j Raw)
+    (Funding : ∀ U, U.length=j+366 → H452GapStripIndexed j Raw U → H452StripRenewalFunding j U) :
+    ∃ (m h : Nat) (T : List (TokL × Nat)), n<m ∧
+      MacroAt m ⟨.mEL,(.O,2)::(.W,2*h)::T,
+        [(.W,1),(.O,1),(.W,4^(j+366)-1),(.O,1),(.W,9)]⟩ := by
+  obtain ⟨m,v0,v1,v2,v3,v4,v5,v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,v17,X,U,T,
+    MN,XL,LU,Indexed,Tail,A0,A1,A2,Read,B0,_,Term,At⟩ := At
+  have Fund := Funding U LU Indexed
+  let V := [2*v13+1,2*v12+1,2*v11+1,2*v10+1,2*v9+1,2*v8+1,2*v7+1,2*v6+1,
+    2*v5+1,2*v4+1,2*v3+1,2*v2+1,2*v1+1,2*v0+1,2*v17+1]
+  let R := clockSweep 3074958752 X
+  have RL : R.length=348 := (clockSweep_length _ _).trans XL
+  have RO (i : Nat) (I : i<V.length) : V[i]%2=1 := by
+    have L : V.length=15 := rfl
+    have S : i=0 ∨ i=1 ∨ i=2 ∨ i=3 ∨ i=4 ∨ i=5 ∨ i=6 ∨ i=7 ∨ i=8 ∨ i=9 ∨
+        i=10 ∨ i=11 ∨ i=12 ∨ i=13 ∨ i=14 := by omega
+    rcases S with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
+      simp only [V,List.getElem_cons_succ,List.getElem_cons_zero] <;> omega
+  have Read0 (i : Nat) (I : i<15) :
+      V[i]?.getD 0+1=2*U[364-i]?.getD 0+4-4*4^i := Read i I
+  obtain ⟨BR,RF⟩ := h452TiedStripPaysRight j U V R J LU rfl RL B0 RO Read0 Term Fund
+  have VP : 6≤v13 := by
+    have E : (192*4^(j-1)-4)+1≤2*v13+1 := BR.2.1
+    have P := Nat.one_le_pow (j-1) (4:Nat) (by decide)
+    omega
+  let b := U[365]?.getD 0
+  let c := U[366]?.getD 0
+  let d := U[367]?.getD 0
+  let e := U[368]?.getD 0
+  have J0 : 4≤(U.drop 369).length := by simp only [List.length_drop,LU]; omega
+  obtain ⟨F,t,u,v,w,UF⟩ := h452SplitLastFour (U.drop 369) J0
+  obtain ⟨H0,H1,H2,H3⟩ := Fund.2.2.2 F t u v w UF
+  let S := F++[t,u,v]
+  have SH : S.length+4=j := by
+    have E := congrArg List.length UF
+    simp only [List.length_drop,LU,List.length_append,List.length_cons,List.length_nil] at E
+    simp only [S,List.length_append,List.length_cons,List.length_nil]
+    omega
+  have Layout : U.drop 365=(b::c::d::e::S)++[(w+1)-1] := by
+    rw [List.drop_eq_getElem_cons (by omega : 365<U.length),
+      List.drop_eq_getElem_cons (by omega : 366<U.length),
+      List.drop_eq_getElem_cons (by omega : 367<U.length),
+      List.drop_eq_getElem_cons (by omega : 368<U.length),UF]
+    simp only [b,c,d,e,S,List.getElem?_eq_getElem (by omega : 365<U.length),
+      List.getElem?_eq_getElem (by omega : 366<U.length),
+      List.getElem?_eq_getElem (by omega : 367<U.length),
+      List.getElem?_eq_getElem (by omega : 368<U.length),Option.getD_some,
+      Nat.add_sub_cancel,List.cons_append,List.append_assoc,List.nil_append,List.nil_append]
+  let RR := [2*v12+1,2*v11+1,2*v10+1,2*v9+1,2*v8+1,2*v7+1,2*v6+1,2*v5+1,2*v4+1,2*v3+1,
+      2*v2+1,2*v1+1,2*v0+1,2*v17+1]++R
+  let Y : H452Normalize33Tape := ⟨v14-1,v15-1,v16-1,e+1,v13-6,RR⟩
+  let F' := F.map (·+1)
+  let W := F'++[t+1,u+1,v+1,w+1,0]
+  have WE : (S.map (fun v => v+1)++[w+1,0])=W := by
+    simp only [W,F',S,List.map_append,List.map_cons,List.map_nil,List.append_assoc,
+      List.cons_append,List.nil_append]
+  have WL : W.length=j-2 := by
+    rw [←WE]
+    simp only [List.length_append,List.length_map,List.length_cons,List.length_nil]
+    omega
+  have YE : Y.a=b-1 ∧ Y.b=c ∧ Y.c=d ∧ Y.d=e+1 := by
+    simp only [Y,b,c,d,A0,A1,A2,Nat.add_sub_cancel,and_self]
+  have V14 : 1≤v14 := by simpa only [A0,show 365+0=365 by decide] using Fund.2.1 0 (by omega)
+  have Ti : T=(.Z,1)::(.W,2*e+3)::(.Z,1)::h452PostBandTurnStack (U.drop 369) [(.W,1),(.O,1)] := by
+    rw [Tail,List.drop_eq_getElem_cons (by omega : 368<U.length)]
+    simp only [e,List.getElem?_eq_getElem (by omega : 368<U.length),Option.getD_some,
+      h452PostBandTurnStack,List.foldr_cons]
+  have AtY : MacroAt m (h452Normalize33Frame Y W [(.O,1)]) := by
+    have F := h452LateGapFrameExact v14 v15 v16 e v13 (U.drop 369) RR V14
+       (by rw [A1]; omega) (by rw [A2]; omega) VP
+    have E : ((U.drop 369).map (fun v => v+1)++[0])=W := by
+      simp only [UF,W,F',List.map_append,List.map_cons,List.map_nil,List.append_assoc,
+        List.cons_append,List.nil_append]
+    change MacroAt m (h452Normalize33Frame ⟨v14-1,v15-1,v16-1,e+1,v13-6,RR⟩ W [(.O,1)])
+    rw [←E,F,←Ti]
+    exact At
+  have RD : 2*Y.p+13=2*v13+1 := by dsimp only [Y]; omega
+  have RY : (2*Y.p+13)::Y.R=V++R := by simp only [RD,Y,V,RR,List.cons_append]
+  have LL : Y.R.length+1=363 := by simp only [Y,RR,RL,List.length_append,List.length_cons,List.length_nil]
+  have NY : Y.R≠[] := by intro I; simp [I] at LL
+  have BR0 : ClockBudget (192*4^(W.length+1)-4) ((2*Y.p+13)::Y.R) := by
+    rw [RY,WL,show j-2+1=j-1 by omega]
+    exact BR
+  have RF0 : 4^(Y.R.length+1)+16*4^(Y.R.length+1+(W.length+1))+2≤Y.R.getLast?.getD 0+1 := by
+    have E : ((2*Y.p+13)::Y.R).getLast?=Y.R.getLast? := List.getLast?_cons_of_ne_nil NY
+    rw [←E,RY,LL,WL,show j-2+1=j-1 by omega]
+    exact RF
+  obtain ⟨P,Pay⟩ := h452TiedStripPaysLeft j b c d e (w+1) U S J LU SH Layout Fund
+  have P0 : h452Normalize33LeftPaid Y.a Y.b Y.c Y.d W := by
+    simpa only [WE,YE.1,YE.2.1,YE.2.2.1,YE.2.2.2] using P
+  have Pay0 (i : Nat) (I : i<(h452Normalize33Writes Y.a Y.b Y.c Y.d W).reverse.length) :
+      (h452Normalize33Writes Y.a Y.b Y.c Y.d W).reverse[i]%2=1 ∧
+      192*4^(i+1)-3≤(h452Normalize33Writes Y.a Y.b Y.c Y.d W).reverse[i] := by
+    simpa only [WE,YE.1,YE.2.1,YE.2.2.1,YE.2.2.2] using Pay i
+      (by simpa only [WE,YE.1,YE.2.1,YE.2.2.1,YE.2.2.2] using I)
+  obtain ⟨k,h,L,Time,Result⟩ := bH452LateFundedFrameThroughAllRounds Y F' (t+1) (u+1) (v+1) (w+1)
+    (by omega) (by omega) (by omega) (by omega) NY P0 BR0 Pay0 RF0 AtY
+  refine ⟨k,h,L,by omega,?_⟩
+  have Rfinal : (1024:Nat)*4^(W.length+Y.R.length+1)=4^(j+366) := by
+    rw [show (1024:Nat)=4^5 by decide,←Nat.pow_add,
+      show 5+(W.length+Y.R.length+1)=j+366 by omega]
+  rwa [Rfinal] at Result
+
+#print axioms bH452LateFromFundedTiedStrip
+end BB6.H452

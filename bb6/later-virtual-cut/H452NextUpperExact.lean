@@ -6,7 +6,7 @@ set_option exponentiation.threshold 4096
 set_option maxHeartbeats 5500000
 set_option maxRecDepth 65536
 
-def H452ElevenGoal (n j x : Nat) (Pay : List Nat → Prop := fun _ => True) : Prop :=
+def H452ElevenGoal (n j x : Nat) (Pay : List Nat → Prop := fun _ => True) (Carry : (List (TokL × Nat)) → Nat → Prop := fun _ _ => True) : Prop :=
   let Q : Nat := 4^(j+360)
   let N := 1024*Q
   let J := h452FirstALongJ
@@ -17,17 +17,17 @@ def H452ElevenGoal (n j x : Nat) (Pay : List Nat → Prop := fun _ => True) : Pr
   let K := D-5-2*(N-8700)-2*z
   let M := E-4*C-16*J-168
   ∃ (t h w F : Nat) (T : List (TokL × Nat)), n≤t ∧ 6≤K ∧ 42≤M ∧ 2≤F ∧
-    3*K+521*N/4=3*(1216*Q+2*x-1)+2*J+775833 ∧ H452ElevenTail h w T Pay ∧
+    3*K+521*N/4=3*(1216*Q+2*x-1)+2*J+775833 ∧ H452ElevenTail h w T Pay Carry ∧
     (K%2=0 ∧ M%2=0 ∧ F%2=0 ∧ 102*N-168≤M) ∧
     MacroAt (t+(64512*N-576*J-454189980))
       ⟨.mBR,(.O,0)::(.W,w)::T,
         [(.O,0),(.Z,0),(.O,0),(.Z,0),(.W,2*h+6),(.O,1),(.W,K-5),
          (.O,1),(.W,M-41),(.O,1),(.W,F+16*C+64*J+831)]⟩
 
-theorem bH452SecondBankToEleven {Pay : List Nat → Prop} (n j x : Nat) (JJ : 1≤j)
+theorem bH452SecondBankToEleven {Pay : List Nat → Prop} {Carry : (List (TokL × Nat)) → Nat → Prop} (n j x : Nat) (JJ : 1≤j)
     (Head : 1045*(1024*4^(j+360))/8≤3*(1216*4^(j+360)+2*x-1)+775823)
-    (At : H452SecondBankGoal n j x Pay) :
-    H452ElevenGoal n j x Pay := by
+    (At : H452SecondBankGoal n j x Pay Carry) :
+    H452ElevenGoal n j x Pay Carry := by
   obtain ⟨t,a,b,p,k,v,f,h,w,T,Nt,EK,EA,EB,EC,_,EE,Shape,H0⟩ := At
   let Q : Nat := 4^(j+360)
   let N := 1024*Q

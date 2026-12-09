@@ -15,7 +15,7 @@ namespace BB6.H452
 set_option exponentiation.threshold 4096
 set_option maxHeartbeats 8500000
 set_option maxRecDepth 65536
-theorem bH452PostPeelCutThroughSecondBank {n : Nat} {WirePay : List Nat → Prop} 
+theorem bH452PostPeelCutThroughSecondBank {n : Nat} {WirePay : List Nat → Prop} {Carry : (List (TokL × Nat)) → Nat → Prop} 
     (j a x0 : Nat) (A R : List Nat) (T : List (TokL × Nat))
     (L : A.length=j+366) (J0 : 2≤j) (q₀ : Nat) (QCan : q₀=48*4^(j+367)+1)
     (ER : R=[4*4^(j+367)+1,q₀])
@@ -34,10 +34,10 @@ theorem bH452PostPeelCutThroughSecondBank {n : Nat} {WirePay : List Nat → Prop
     (V : ClockBudget 4 (A++(4*4^A.length+1)::R))
     (Wire : ∀ (p : Nat) (U : List Nat), U.length=j+366 →
       (∀ i : Nat, i<350 → U[i]?.getD 0=(A[j+365-(i+1)]?.getD 0-4*4^(j+365-(i+1))-3)/2) →
-      H452StripWireContext p U WirePay)
+      H452StripWireContext p U WirePay Carry)
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,
       oddRelayFeed (A++(4^(j+367)-dTwoPostPeelDef-1)::R)⟩) :
-    H452SecondBankGoal n j x0 WirePay := by
+    H452SecondBankGoal n j x0 WirePay Carry := by
   have LR : R.length=2 := by rw [ER]; rfl
   let w := 4^(j+367)-dTwoPostPeelDef-1
   have K : dTwoPostPeelDef+2≤(4:Nat)^(j+367) := Nat.le_trans

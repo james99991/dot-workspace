@@ -14,7 +14,7 @@ set_option exponentiation.threshold 4096
 set_option maxHeartbeats 6000000
 set_option maxRecDepth 65536
 
-theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat} {WirePay : List Nat → Prop} 
+theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat} {WirePay : List Nat → Prop} {Carry : (List (TokL × Nat)) → Nat → Prop} 
     (j x y z s1 s2 s3 s4 s5 s6 h g l : Nat) (U L R : List Nat)
     (J : 17≤j) (LU : U.length=j+354) (LL : L.length=346) (LR : R.length=j+12)
     (Split : z::s1::s2::s3::s4::s5::s6::U=(L++h::R)++[g,l])
@@ -43,13 +43,13 @@ theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat} {WirePay : List Nat �
         V[351-r]?.getD 0=
           ((((y::L).reverse.map (fun v => 2*v-1))[r]?.getD 0-60*4^(j+13+r)
             +76250534*4^r+2)-4*4^(j+13+r)-3)/2) →
-      H452StripWireContext p V WirePay)
+      H452StripWireContext p V WirePay Carry)
     (H : let Q := 4^(U.length+6); let N := 1024*Q
       MacroAt n
         ⟨.mEL,(.O,2)::(.W,1216*Q+2*x-2)::(.Z,1)::
           passWidthStack (geoWidths 44 (y::z::s1::s2::s3::s4::s5::s6::U)) passBase,
           [(.W,1),(.O,1),(.W,N-1),(.O,1),(.W,9)]⟩) :
-    H452SecondBankGoal n j x WirePay := by
+    H452SecondBankGoal n j x WirePay Carry := by
   let Q : Nat := 4^(U.length+6)
   let N := 1024*Q
   let P : Nat := 4^(U.length+1)
@@ -194,7 +194,7 @@ theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat} {WirePay : List Nat �
   obtain ⟨t',ae,be,pe,ke,ve,fe,he,we,TT,NN,K,VA,VB,VP,VE,VEX,Shape,Res⟩ := S2
   exact ⟨t',ae,be,pe,ke,ve,fe,he,we,TT,by omega,K,VA,VB,VP,VE,VEX,Shape,Res⟩
 
-theorem bH452LaterD2ThroughSecondBankFromQuarters {n : Nat} {WirePay : List Nat → Prop}
+theorem bH452LaterD2ThroughSecondBankFromQuarters {n : Nat} {WirePay : List Nat → Prop} {Carry : (List (TokL × Nat)) → Nat → Prop}
     (j x y z s1 s2 s3 s4 s5 s6 h g l : Nat) (U L R : List Nat)
     (J : 17≤j) (LU : U.length=j+354) (LL : L.length=346) (LR : R.length=j+12)
     (Split : z::s1::s2::s3::s4::s5::s6::U=(L++h::R)++[g,l])
@@ -209,13 +209,13 @@ theorem bH452LaterD2ThroughSecondBankFromQuarters {n : Nat} {WirePay : List Nat 
         V[351-r]?.getD 0=
           ((((y::L).reverse.map (fun v => 2*v-1))[r]?.getD 0-60*4^(j+13+r)
             +76250534*4^r+2)-4*4^(j+13+r)-3)/2) →
-      H452StripWireContext p V WirePay)
+      H452StripWireContext p V WirePay Carry)
     (H : let Q := 4^(U.length+6); let N := 1024*Q
       MacroAt n
         ⟨.mEL,(.O,2)::(.W,1216*Q+2*x-2)::(.Z,1)::
           passWidthStack (geoWidths 44 (y::z::s1::s2::s3::s4::s5::s6::U)) passBase,
           [(.W,1),(.O,1),(.W,N-1),(.O,1),(.W,9)]⟩) :
-    H452SecondBankGoal n j x WirePay := by
+    H452SecondBankGoal n j x WirePay Carry := by
   have P := h452RawThinPrefixFromHalfCounts R (h452QuarterNewRawEntry R Deep Bottom)
   have LP := h452QuarterOlderRawEntry j L Older
   have Q := h452RawQCalibratedSuffix j x y L LL

@@ -13,7 +13,7 @@ theorem bH452LateFundedFrameThroughAllRounds {n : Nat}
     (N : X.R≠[]) (P : h452Normalize33LeftPaid X.a X.b X.c X.d (L++[t,u,v,w,0]))
     (B : ClockBudget (192*4^((L++[t,u,v,w,0]).length+1)-4) ((2*X.p+13)::X.R))
     (Pays : let D := (h452Normalize33Writes X.a X.b X.c X.d (L++[t,u,v,w,0])).reverse
-      ∀ (i : Nat) (I : i<D.length), D[i]%2=1 ∧ 192*4^(i+1)-1≤D[i])
+      ∀ (i : Nat) (I : i<D.length), D[i]%2=1 ∧ 192*4^(i+1)-3≤D[i])
     (Terminal : let r := X.R.length+1
       4^r+16*4^(r+((L++[t,u,v,w,0]).length+1))+2≤X.R.getLast?.getD 0+1)
     (H : MacroAt n (h452Normalize33Frame X (L++[t,u,v,w,0]) [(.O,1)])) :
@@ -41,7 +41,7 @@ theorem bH452LateFundedFrameThroughAllRounds {n : Nat}
   have Large : 7≤Q.length := by omega
   have Bank : ClockBudget (192*4^(D.length+1)-4) R := by rwa [Dlen]
   have NR : R≠[] := by simp [R]
-  have PP (i : Nat) (I : i<D.length) : D[i]%2=1 ∧ 192*4^(i+1)-1≤D[i] := Pays i I
+  have PP (i : Nat) (I : i<D.length) : D[i]%2=1 ∧ 192*4^(i+1)-3≤D[i] := Pays i I
   have Bounds := h452LateFirstSurvivors D R NR Bank PP
   have Bounds' : ∀ i (I : i+1<Q.length), Q[i]'(by omega)%2=1 ∧ 512*4^i+1≤Q[i]'(by omega) := by
     simpa only [Dlen,Q,A] using Bounds

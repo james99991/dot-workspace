@@ -456,3 +456,24 @@ entrance must still preserve the exposed readouts and left-reserve
 conditions. The joint theorem states the outgoing scale and existence
 of the next donor; maintaining suitable guards on all future donors
 still requires the exact outgoing leaf coordinates and a closure proof.
+
+### The strip witness survives the long gap
+
+The startup, bank and Eleven theorems now transport a single property
+of their actual left stencil and right head together. The tied gap
+theorem retains the same strip input for the fifteen exposed right
+widths, the three leading left controls, and the remaining left tail.
+The old indexed readouts and the inherited 348-width reserve are
+unchanged.
+
+bH452LateFromFundedTiedStrip takes this tied witness through the three
+rounds at scale 4^(j+366). Both sides are funded from inequalities on
+that one strip, not a separately prepared tape. For the left deposits
+the sharper threshold is enough: a physical width of
+192*4^age - 2 pays all three rounds.
+
+The outstanding entrance obligation is now explicit in
+H452StripRenewalFunding. The present indexed-source statement does not
+yet establish it, in particular on the newest strip coordinates.
+The output still does not prove that the blank orbit satisfies the
+bounds on future visits. No halting verdict is claimed.

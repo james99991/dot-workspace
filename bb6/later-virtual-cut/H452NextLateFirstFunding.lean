@@ -38,7 +38,7 @@ theorem h452LateBudgetAt (q : Nat) (R : List Nat) (B : ClockBudget q R)
 
 theorem h452LateFirstSurvivors (D R : List Nat) (_N : R≠[])
     (B : ClockBudget (192*4^(D.length+1)-4) R)
-    (Paid : ∀ (i : Nat) (I : i<D.length), D[i]%2=1 ∧ 192*4^(i+1)-1≤D[i]) :
+    (Paid : ∀ (i : Nat) (I : i<D.length), D[i]%2=1 ∧ 192*4^(i+1)-3≤D[i]) :
     let V := sweepOlderPrefix 252 (h452Normalize33Age 0 D)++
       clockSweep (64*4^(D.length+1)-4) R
     ∀ (i : Nat) (I : i+1<V.length),

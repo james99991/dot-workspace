@@ -25,7 +25,7 @@ theorem bH452LaterD2ToElevenFromPhysicalQuarters {n : Nat}
     H452ElevenGoal n j x := by
   apply bH452SecondBankToEleven n j x (by omega) Head
   exact bH452LaterD2ThroughSecondBankFromPhysicalQuarters j x y z s1 s2 s3 s4 s5 s6 h g l U L R
-    J LU LL LR Split Y G F Mark YP Deep Bottom Older (by intro p V LV Slots; unfold H452StripWireContext; intros; trivial) H
+    J LU LL LR Split Y G F Mark YP Deep Bottom Older (by intro p V LV Slots; unfold H452StripWireContext; intros; exact ⟨trivial,trivial⟩) H
 
 #print axioms bH452LaterD2ToElevenFromPhysicalQuarters
 end BB6.H452

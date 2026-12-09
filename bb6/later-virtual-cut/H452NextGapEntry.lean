@@ -8,7 +8,7 @@ set_option maxRecDepth 8192
 
 /-- An exact machine configuration at the entrance of the long gap.
 The clock budget for R is deliberately not part of this claim. -/
-theorem bH452GapEntryAfterUpper {Pay : List Nat → Prop} (n j x : Nat) (At : H452ElevenGoal n j x Pay) :
+theorem bH452GapEntryAfterUpper {Pay : List Nat → Prop} {Carry : (List (TokL × Nat)) → Nat → Prop} (n j x : Nat) (At : H452ElevenGoal n j x Pay Carry) :
     let Q : Nat := 4^(j+360)
     let N := 1024*Q
     let J := h452FirstALongJ
@@ -23,7 +23,7 @@ theorem bH452GapEntryAfterUpper {Pay : List Nat → Prop} (n j x : Nat) (At : H4
       (K%2=0 ∧ M%2=0 ∧ F%2=0 ∧ 102*N-168≤M) ∧
       3*K+521*N/4=3*(1216*Q+2*x-1)+2*J+775833 ∧
       R=(((i::W).reverse.map (fun v => 2*v+3))++
-        [2*h+5,K-5,M-41,F+16*C+64*J+831]) ∧ H452GapLeftShape L ∧
+        [2*h+5,K-5,M-41,F+16*C+64*J+831]) ∧ H452GapLeftShape L ∧ Carry L (2*v17+768739690) ∧
       MacroAt (t+(64512*N-576*J-454189980)+3795)
         ⟨.mBR,L,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*v17+768739690)::corePack R⟩ := by
   intro Q N J C D E z K M
@@ -41,11 +41,11 @@ theorem bH452GapEntryAfterUpper {Pay : List Nat → Prop} (n j x : Nat) (At : H4
   let R0 : List (TokR × Nat) :=
     [(.O,1),(.W,K-5),(.O,1),(.W,M-41),(.O,1),(.W,F+16*C+64*J+831)]
   change (let (a,c,R) := h452NormalizeElevenWrite i (h+2) (W0++[u,v]) R0
-    H452GapLeftShape ((.O,0)::(.W,2*a+2)::U) ∧ H452GapRightHead (2*c+2) ∧
+    H452GapLeftShape ((.O,0)::(.W,2*a+2)::U) ∧ H452GapRightHead (2*c+2) ∧ Carry ((.O,0)::(.W,2*a+2)::U) (2*c+2) ∧
     MacroAt _ ⟨.mBR,(.O,0)::(.W,2*a+2)::U,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*c+2)::R⟩) at Ret
   rw [h452NormalizeElevenWriteVector] at Ret
   simp only at Ret
-  obtain ⟨Left,⟨v17,H17⟩,In⟩ := Ret
+  obtain ⟨Left,⟨v17,H17⟩,Payload,In⟩ := Ret
   let R := ((i::W0).reverse.map (fun v => 2*v+3))++[2*h+5,K-5,M-41,F+16*C+64*J+831]
   have Lr : R.length=348 := by simp [R,L0]
   have Eq : corePack (((i::W0).reverse.map (fun v => 2*v+3))++[2*(h+2)+1])++R0=corePack R := by
@@ -58,7 +58,8 @@ theorem bH452GapEntryAfterUpper {Pay : List Nat → Prop} (n j x : Nat) (At : H4
     rfl
   have Eq0 : 2*(u+1)+2=2*v17+768739690 := H17
   rw [Eq,Eq0] at In
-  exact ⟨t,h,i,F,v17,W0,R,_,Tm,L0,Lr,Wpay,Credits,Kbal,rfl,Left,In⟩
+  rw [Eq0] at Payload
+  exact ⟨t,h,i,F,v17,W0,R,_,Tm,L0,Lr,Wpay,Credits,Kbal,rfl,Left,Payload,In⟩
 
 theorem bH452RunFromGapEntry {n v17 : Nat} (R : List Nat) (L : List (TokL × Nat))
     (N : R≠[]) (B : ClockBudget 3074958752 R) (S : H452GapLeftShape L)

@@ -29,7 +29,7 @@ private theorem liftBandBudget (A R : List Nat) (a b : Nat)
     ClockBudget 4 (A++(a+1)::R) :=
   Q.symm ▸ B
 
-theorem bH452CalibratedTerminalThroughSecondBank {n : Nat} {WirePay : List Nat → Prop} 
+theorem bH452CalibratedTerminalThroughSecondBank {n : Nat} {WirePay : List Nat → Prop} {Carry : (List (TokL × Nat)) → Nat → Prop} 
     (j u x0 : Nat) (cS : List Nat)
     (U : 8≤u) (J : 3≤j) (L : cS.length=j+367)
     (B : ClockBudget 32 cS) (Top : 35≤cS.head?.getD 0)
@@ -51,10 +51,10 @@ theorem bH452CalibratedTerminalThroughSecondBank {n : Nat} {WirePay : List Nat �
     (Wire : ∀ (p : Nat) (U : List Nat), U.length=j+366 →
       (∀ r : Nat, 2≤r → r≤346 → 32*4^(j+13+r)+1≤cS[j+13+r]?.getD 0 →
         U[351-r]?.getD 0=((cS[j+13+r]?.getD 0-28*4^(j+13+r))-4*4^(j+13+r)-3)/2) →
-      H452StripWireContext p U WirePay)
+      H452StripWireContext p U WirePay Carry)
     (H : MacroAt n ⟨.mBR,passWidthStack (h452FirstPeelLayout u cS)
           [(.W,1),(.O,1)],[(.O,0)]⟩) :
-    H452SecondBankGoal n j x0 WirePay := by
+    H452SecondBankGoal n j x0 WirePay Carry := by
   obtain ⟨t,A,nt,LA,B0,B1,DS,Last,MRail,FL,F4,F5,F6,AWide,Lead,Read,At⟩ :=
     bH452StripSecondCutOfCalibratedTerminalF4Accurate (G:=True) j u x0 cS J (by omega) L B Top Old Extra Odd Head Rail PL P4 (by intro _; exact Broad) Wide H
   rw [markCalc j] at At

@@ -4,14 +4,14 @@ set_option exponentiation.threshold 4096
 set_option maxHeartbeats 4500000
 set_option maxRecDepth 32768
 
-def H452SecondBankGoal (n j x : Nat) (Pay : List Nat → Prop := fun _ => True) : Prop :=
+def H452SecondBankGoal (n j x : Nat) (Pay : List Nat → Prop := fun _ => True) (Carry : (List (TokL × Nat)) → Nat → Prop := fun _ _ => True) : Prop :=
   ∃ (t a b p k v f h w : Nat) (T : List (TokL × Nat)), n≤t ∧
     39040273408*4^349-11132928=6*(k+1)+46 ∧
     2*a+1=8192*4^(j+360)-43805 ∧
     2*b+3=24576*4^(j+360)-208753 ∧
     2*(p+k)+7=229376*4^(j+360)-1577057 ∧
     100000000000*4^350-44642304≤24*k+2*v+203 ∧
-    24*k+2*v+204=1048576*4^(j+360)-h452UpperEDebt ∧ H452ElevenTail h w T Pay ∧
+    24*k+2*v+204=1048576*4^(j+360)-h452UpperEDebt ∧ H452ElevenTail h w T Pay Carry ∧
     MacroAt t
       ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*p+1)::
         (.O,1)::(.W,0)::(.Z,0)::(.W,2*b+1)::(.O,1)::(.W,2*a+1)::(.O,1)::(.W,2)::
@@ -34,8 +34,8 @@ private theorem h452F4ALongConstant :
     ∃ q, 1≤q ∧ (39040273408:Nat)*4^349-11132928=6*q+46 := by
   refine ⟨(39040273408*4^349-11132974)/6,?_,?_⟩ <;> decide +kernel
 
-theorem bH452SecondBankFromFirst {Pay : List Nat → Prop} (n j x : Nat) (H : H452FirstBankGoal n j x Pay) :
-    H452SecondBankGoal n j x Pay := by
+theorem bH452SecondBankFromFirst {Pay : List Nat → Prop} {Carry : (List (TokL × Nat)) → Nat → Prop} (n j x : Nat) (H : H452FirstBankGoal n j x Pay Carry) :
+    H452SecondBankGoal n j x Pay Carry := by
   obtain ⟨t,e,f,g,w,T,Tm,EO,FO,EL,EE,Shape,At⟩ := H
   let N := (4:Nat)^(j+360)
   have NS : (4:Nat)^360≤N := Nat.pow_le_pow_right (by decide) (by omega)

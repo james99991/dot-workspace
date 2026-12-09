@@ -8,17 +8,17 @@ set_option maxRecDepth 8192
 def h452UpperCarry (h w : Nat) (T : List (TokL × Nat)) : List (TokL × Nat) :=
   (.Z,0)::(.W,2*h+7)::(.O,1)::(.W,0)::(.Z,0)::(.W,w)::T
 
-def H452FirstBankGoal (n j x : Nat) (Pay : List Nat → Prop := fun _ => True) : Prop :=
+def H452FirstBankGoal (n j x : Nat) (Pay : List Nat → Prop := fun _ => True) (Carry : (List (TokL × Nat)) → Nat → Prop := fun _ _ => True) : Prop :=
   ∃ (t e f h w : Nat) (T : List (TokL × Nat)), n≤t ∧ e%2=1 ∧ f%2=1 ∧
-    100000000000*4^350-44642304≤e ∧ e+1=1048576*4^(j+360)-h452UpperEDebt ∧ H452ElevenTail h w T Pay ∧
+    100000000000*4^350-44642304≤e ∧ e+1=1048576*4^(j+360)-h452UpperEDebt ∧ H452ElevenTail h w T Pay Carry ∧
     MacroAt t
       ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,448*4^(j+360)+2*x-14522)::h452UpperCarry h w T,
        (.Z,0)::(.O,0)::(.W,8192*4^(j+360)-43805)::
        corePack [24576*4^(j+360)-208753,229376*4^(j+360)-1577057,
          11,39040273408*4^349-11132929,e,f]⟩
 
-theorem bH452FirstBankFromExact {Pay : List Nat → Prop} (n j x : Nat) (A B : List Nat)
-    (H : H452F4RefinedGoal n A B Pay)
+theorem bH452FirstBankFromExact {Pay : List Nat → Prop} {Carry : (List (TokL × Nat)) → Nat → Prop} (n j x : Nat) (A B : List Nat)
+    (H : H452F4RefinedGoal n A B Pay Carry)
     (L : A.getLast?.getD 0=2340267520*4^343+448*4^(j+360)+2*x+3)
     (R : let V := clockSweep 148 (clockSweep (256*(4^344-1)) (clockSweep (2340267456*4^345) B))
       V[0]?.getD 0=8192*4^(j+360)-209 ∧
@@ -28,7 +28,7 @@ theorem bH452FirstBankFromExact {Pay : List Nat → Prop} (n j x : Nat) (A B : L
       (V[5]?.getD 0)%2=1 ∧ 100000000000*4^350≤V[5]?.getD 0 ∧
       (V[6]?.getD 0)%2=1 ∧
       V[5]?.getD 0-44642304+1=1048576*4^(j+360)-h452UpperEDebt) :
-    H452FirstBankGoal n j x Pay := by
+    H452FirstBankGoal n j x Pay Carry := by
   obtain ⟨t,a,b,p,r,U,S,Tm,LS,NS,Head,Tail,Shape,At⟩ := H
   let V := (2*r+7)::clockSweep 592 S
   have LR : V.length=7 := by simp [V,clockSweep_length,LS]

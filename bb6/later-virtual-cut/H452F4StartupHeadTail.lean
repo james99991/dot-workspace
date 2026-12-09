@@ -26,12 +26,20 @@ def h452StartupFullPacket (r25 r27 r29 : Nat) (A R : List Nat) : List Nat :=
   let V := p::(sweepOlderPrefix 2340267456 A ++ (64*4^A.length-25)::clockSweep (2340267456*4^(A.length+1)) R)
   h452StartupWirePacket r25 r27 r29 A R ++ [2*((h452TallPaidAt V (A.length-1)-21)/2)+5]
 
-theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} {Pay : List Nat → Prop} (l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 : Nat)
+def h452StartupGapCarry (Carry : (List (TokL × Nat)) → Nat → Prop)
+    (l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 : Nat)
+    (T : List (TokL × Nat)) : Prop :=
+  Carry ((.O,0)::(.W,2*r23+4285825624)::
+    (h452NormalizeStartupTail l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 T).drop 2)
+    (2*(r25+1744830463)+768739690)
+
+theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} {Pay : List Nat → Prop} {Carry : (List (TokL × Nat)) → Nat → Prop} (l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 : Nat)
     (T : List (TokL × Nat)) (A R : List Nat)
     (STail : ∃ g T0, T=(.Z,1)::(.W,2*g+1)::T0)
     (AN : A≠[]) (Size : A.length=344) (LR : 2≤R.length)
     (G : h452NormalizeTallHealth (2340267456+64) (A++((2340267456+64)*4^A.length+9)::R))
     (Wire : Pay (h452StartupFullPacket r25 r27 r29 A R))
+    (Payload : h452StartupGapCarry Carry l1 l3 l5 l7 l9 r3 r5 r7 r9 r11 r13 r15 r17 r19 r21 r23 r25 r27 r29 T)
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,2*l1+4294967295)::(.O,1)::(.W,2*l3+4294967295)::(.O,1)::(.W,2*l5+4294967296)::(.Z,0)::(.W,2*l7+4294967295)::(.O,0)::(.W,2*l9+4294967296)::T,(.O,0)::(.Z,0)::(.O,0)::(.W,2*r3+4294967295)::(.O,1)::(.W,2*r5+4294967295)::(.O,1)::(.W,2*r7+4294967295)::(.O,1)::(.W,2*r9+4294967295)::(.O,1)::(.W,2*r11+4294967295)::(.O,1)::(.W,2*r13+4294967295)::(.O,1)::(.W,2*r15+4294967295)::(.O,1)::(.W,2*r17+4294967295)::(.O,1)::(.W,2*r19+4294967295)::(.O,1)::(.W,2*r21+4294967295)::(.O,1)::(.W,2*r23+4294967295)::(.O,1)::(.W,2*r25+4294967295)::(.O,1)::(.W,2*r27+4294967295)::(.O,1)::(.W,2*r29+4294967295)::(corePack (clockSweep 0 (A++((2340267456+64)*4^A.length-25)::R)))⟩) :
     ∃ (t x y p r : Nat) (U : List (TokL × Nat)) (S : List Nat),
       t+11*A.length+72*4^(R.length+2)=72*4^(R.length+2+A.length) ∧
@@ -39,7 +47,7 @@ theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} {Pay : List Nat → Pr
       2*p+23=A.getLast?.getD 0-(2340267520*4^(A.length-1)-16) ∧
       (2*r+7)::clockSweep 592 S =
         clockSweep 148 (clockSweep (256*(4^A.length-1)) (clockSweep (2340267456*4^(A.length+1)) R)) ∧
-      H452ElevenTail x (2*y+6) ((.Z,0)::(.W,0)::U) Pay ∧
+      H452ElevenTail x (2*y+6) ((.Z,0)::(.W,0)::U) Pay Carry ∧
       MacroAt (n+h452NormalizeStartupTime (A++((2340267456+64)*4^A.length-25)::R)+
         t+2*coreCount (S.length+2)+coreCount (S.length+1)+coreCount S.length+59)
         ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*p+14)::(.Z,0)::(.W,2*x+7)::
@@ -92,8 +100,8 @@ theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} {Pay : List Nat → Pr
   obtain ⟨Q,QE,QL,QLast,Eq⟩ := Shape
   let k := r23+2142912811
   have E : 2*r23+4285825624=2*k+2 := by dsimp only [k]; omega
-  have B : H452ElevenTail x (2*y+6) ((.Z,0)::(.W,0)::U) Pay := by
-    refine ⟨y+2,k,Q,L'.drop 2,by omega,by simp [QL,Size],?_,?_,?_,?_⟩
+  have B : H452ElevenTail x (2*y+6) ((.Z,0)::(.W,0)::U) Pay Carry := by
+    refine ⟨y+2,k,Q,L'.drop 2,by omega,by simp [QL,Size],?_,?_,?_,?_,?_⟩
     · have V : L'=(.Z,0)::(.W,2*r23+4285825624)::L'.drop 2 := rfl
       calc
         _ = h452NormalizeElevenLeft Q ((.Z,0)::(.W,0)::L') := Eq
@@ -115,6 +123,11 @@ theorem bH452NormalizeStartupToFourWithHeadTail {n : Nat} {Pay : List Nat → Pr
       refine ⟨r25+1744830463,?_⟩
       rw [h452ElevenWriteSecond,QLast (by omega),Option.getD_some]
       simp only [b,Nat.mul_add,Nat.add_assoc,Nat.reduceMul,Nat.reduceAdd]
+    · intro c R
+      rw [h452ElevenWriteSecond,QLast (by omega),Option.getD_some,←E]
+      have K : 2*(b+2+1)+2=2*(r25+1744830463)+768739690 := by simp only [b,Nat.mul_add,Nat.add_assoc,Nat.reduceMul,Nat.reduceAdd]
+      rw [K]
+      exact Payload
   refine ⟨t,x,y,p',r,U,S,?_,by omega,Non,?_,?_,B,?_⟩
   · simpa only [LQ] using Tick
   · simpa only [TT,Nat.sub_sub,DS] using Head
