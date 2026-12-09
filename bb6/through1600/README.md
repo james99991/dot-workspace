@@ -244,4 +244,25 @@ python3 bb6/through1600/weak-ordinary-horizon.py candidate-donors.jsonl
 python3 bb6/through1600/emit-candidate2300.py candidate-donors.jsonl > H452Weak2300Fixture.lean
 ```
 
-The counted fourth-repair candidate has scale 2300, 1,149 W widths and proposed clock **6.379529074506 × 10^696** macro steps; the exact candidate tape digest is `b714532e400020d66087c6110140cc127dec76de65f09e2c8c5cab1a07a41b47`. That particular tape and clock are **counted-model proposals**, not a kernel-linked result. `H452WeakOrdinaryPrepay.lean` proves that for up to 281 weak ordinary turns the old widths and original head's retirement fund the entire span exactly; newly minted head funding is automatic. Compile it with the pinned corridor’s `OrdinaryWeakRun.olean` and then compile the generated fixture. Lean checked that the candidate pays 146 weak ordinary returns and fails the 147th guard. Its first limiting depth from the W2 marker is 1147. Guard failure is neither a failed machine instruction nor a halt.
+The counted fourth-repair candidate has scale 2300, 1,149 W widths and proposed clock **6.379529074506 × 10^696** macro steps; the exact candidate tape digest is `b714532e400020d66087c6110140cc127dec76de65f09e2c8c5cab1a07a41b47`. That particular tape and clock are **counted-model proposals**, not a kernel-linked result. `H452WeakOrdinaryPrepay.lean` proves that for up to 281 weak ordinary turns the old widths and original head's retirement fund the entire span exactly; newly minted head funding is automatic. Compile it with the pinned corridor’s `H452OrdinaryRetainedSpend.olean` and then compile the generated fixture. Lean checked that the candidate pays 146 weak ordinary returns and fails the 147th guard. Its first limiting depth from the W2 marker is 1147. Guard failure is neither a failed machine instruction nor a halt.
+
+### Where the marked width comes from
+
+`H452RootedMark2298Lineage.lean` checks the same one-based right alignment (depth 800 counting terminal W2) on five authentic blank-run tapes, from 2162 through 2298. The kernel checks both exceptional width transfers and the intervening 1- and 63-return debits **on those five tapes**. The resulting exact receiving mark is not based on tolerances or visual tape similarity. `H452MarkedNormalizedGuards.lean` checks the exact reduced Deep/Bottom/Older floors on the original quarter convention, the head and anchors, and how signed slack and exact marked equality transform under a four-fold scale change.
+
+`h452FirstMintedExactAge` now derives the ancestor width from any checked ordinary block: one mint, one retirement, then the actual aging debit. At 279 aging payments, it gives exactly the initial marked-ancestor equation. The weak checker cannot pay a 280th post-retirement debit in this family. `h452WeakOrdinaryClosedClock` verifies the exact elapsed clock and geometric scale of any checked ordinary span. `H452MarkedBirthJoin.lean` combines these facts with checked 1- and 63-return spans; only the two exceptional transfers and their retained coordinate alignment are hypotheses. If their algebra were unchanged under a different ordinary schedule, its three ages would have to satisfy `16*age + 4*gap1 + gap2 = 4531` to recreate the mark. With gap1 fixed at one and gap2 at most 281, age at most 265 cannot suffice. Those are conditional scope limits on a future invariant, not claims about which branch the blank machine takes.
+
+A paired counted replay perturbs **one** ancestral physical width by ±2 without changing parity:
+
+| Actual repair | Authentic output exponent | Prepared ±2 output exponents |
+| --- | ---: | ---: |
+| 2162 input | 2166 | 2158, 2158 |
+| 2168 input | 2172 | 2178, 2178 |
+
+For the first repair, the −2 run and authentic trace have identical counted boundaries through call 177,955 and differ at call 177,956 only by right W4 versus W6 at the counted-core entry. For +2 the first changed counted core is call 177,971, left W4 versus W2. These are divergence points in the *counted* engine, not assertions about the first differing literal microstep. A neighborhood of nearby width values does not justify using the same two fitted transfer rules. The perturbations are prepared tapes, not alternate authentic inputs.
+
+```sh
+node bb6/through1600/marked-ancestor-sensitivity.cjs bb6 proposal/donors.jsonl 1 near
+node bb6/through1600/marked-ancestor-sensitivity.cjs bb6 proposal/donors.jsonl 2 near
+node bb6/through1600/marked-ancestor-first-divergence.cjs bb6 proposal/donors.jsonl 1 -2
+```

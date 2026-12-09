@@ -1,7 +1,8 @@
-import OrdinaryWeakRun
+import H452OrdinaryRetainedSpend
 
 namespace BB6.H452
 set_option maxHeartbeats 0
+set_option maxRecDepth 65536
 
 /-- All payments by the inherited widths are checked at their original depths.
 The terminal two-cell marker is not in this vector. -/
@@ -173,6 +174,174 @@ theorem h452WeakOrdinaryPrepaidIff (k : Nat) (p : DTwoArithmetic) (B : k+1≤281
   · rintro ⟨Depth,Odd,Pay,R,T⟩
     exact h452WeakOrdinaryPrepaidSpan _ p B Depth Odd Pay (by simpa only [Nat.succ_sub_one] using R) T
 
+private theorem spanTriangular (k : Nat) :
+    k*(k-1)+2*k=(k+1)*k := by
+  cases k with
+  | zero => rfl
+  | succ k =>
+    change (k+1)*k+2*(k+1)=((k+1)+1)*(k+1)
+    simp only [Nat.add_mul,Nat.mul_add,Nat.one_mul,Nat.mul_one]
+    omega
+
+/-- Whole-span clock and scale, without simulating the intermediate
+tapes. The equation is multiplied by three to avoid division. -/
+theorem h452WeakOrdinaryClosedClock (k : Nat) (p r : DTwoArithmetic)
+    (Depth : 9≤p.tailWidths.length)
+    (Run : dTwoCheckedOrdinaryRunWeak k p=some r) :
+    r.tailWidths.length=p.tailWidths.length+k ∧ r.N=4^k*p.N ∧
+      3*r.time+29988*p.N =
+        3*p.time+29988*r.N+252*k*(p.tailWidths.length+2)+126*k*(k-1)+411752790*k := by
+  induction k generalizing p with
+  | zero =>
+    have E : p=r := Option.some.inj Run
+    subst r
+    simp
+  | succ k ih =>
+    cases C : p.checkWeak with
+    | false => simp [dTwoCheckedOrdinaryRunWeak,C] at Run
+    | true =>
+      simp only [dTwoCheckedOrdinaryRunWeak,C,ite_true] at Run
+      have L : p.next.tailWidths.length=p.tailWidths.length+1 := by
+        simp only [DTwoArithmetic.next,List.length_cons,debitLen]
+      have D : 9≤p.next.tailWidths.length := by omega
+      obtain ⟨Len,Scale,Clock⟩ := ih p.next D Run
+      have N : p.next.N=4*p.N := by
+        unfold DTwoArithmetic.N
+        rw [(prepayGeom p Depth).1]
+        ac_rfl
+      refine ⟨by omega,?_,?_⟩
+      · rw [Scale,N,Nat.pow_succ,Nat.mul_assoc]
+      · have P : p.next.time=p.time+(29988*p.N+84*(p.tailWidths.length+2)+137250930) := rfl
+        let l := p.tailWidths.length+2
+        have L' : p.next.tailWidths.length+2=l+1 := by dsimp [l]; omega
+        have W : 252*k*(l+1)=252*k*l+252*k := by rw [Nat.mul_add,Nat.mul_one]
+        have W' : 252*(k+1)*l=252*k*l+252*l := by
+          calc
+            _ = (252*k+252)*l := congrArg (fun u : Nat => u*l) (by omega)
+            _ = _ := Nat.add_mul _ _ _
+        have K : 126*(k+1)*((k+1)-1)=126*k*(k-1)+252*k := by
+          have F := congrArg (fun u : Nat => 126*u) (spanTriangular k)
+          simp only [Nat.mul_add,←Nat.mul_assoc] at F
+          rw [Nat.add_sub_cancel]
+          exact F.symm
+        rw [N,P,L',W] at Clock
+        change 3*r.time+29988*p.N=3*p.time+29988*r.N+
+          252*(k+1)*l+126*(k+1)*((k+1)-1)+411752790*(k+1)
+        rw [W',K]
+        change 3*r.time+29988*(4*p.N)=
+          3*(p.time+(29988*p.N+84*l+137250930))+29988*r.N+
+            (252*k*l+252*k)+126*k*(k-1)+411752790*k at Clock
+        omega
+
+private theorem weakAfterTwo (k : Nat) (p r : DTwoArithmetic)
+    (Run : dTwoCheckedOrdinaryRunWeak (k+2) p=some r) :
+    dTwoCheckedOrdinaryRunWeak k p.next.next=some r := by
+  change (if p.checkWeak then
+    (if p.next.checkWeak then dTwoCheckedOrdinaryRunWeak k p.next.next else none)
+    else none)=some r at Run
+  split at Run <;> try contradiction
+  split at Run <;> first | exact Run | contradiction
+
+/-- Exact reserve of a minted ordinary head at retirement. -/
+theorem h452MintedRetirementExact (p : DTwoArithmetic) (Depth : 9≤p.tailWidths.length) :
+    6*(p.next.head+2-dTwoHeadCharge p.next.q)=11728*(512*p.q)+30500212 := by
+  have Q : 16384≤p.q := by
+    unfold DTwoArithmetic.q
+    exact Nat.pow_le_pow_right (by decide : 0<(4:Nat)) (by omega : 7≤p.tailWidths.length-2)
+  have P (n : Nat) : (4:Nat)^n%3=1 := by
+    induction n with
+    | zero => decide
+    | succ n ih => rw [Nat.pow_succ,Nat.mul_mod,ih]
+  have Mod : p.q%3=1 := P _
+  rw [(prepayGeom p Depth).1]
+  change 6*(1179136*p.q+4824759+2-dTwoHeadCharge (4*p.q))=11728*(512*p.q)+30500212
+  unfold dTwoHeadCharge
+  omega
+
+#print axioms h452MintedRetirementExact
+
+private theorem finalOfReverseCons (w : Nat) (T : List Nat) :
+    (w::T).reverse[T.length]?.getD 0=w := by
+  rw [List.reverse_cons,List.getElem?_append_right (by simp)]
+  simp
+
+private theorem h452MintedRetiredRead (p : DTwoArithmetic) :
+    let i := p.tailWidths.length+1
+    i<p.next.next.tailWidths.length ∧
+      p.next.next.tailWidths.reverse[i]?.getD 0=p.next.head+2-dTwoHeadCharge p.next.q := by
+  dsimp only
+  let i := p.tailWidths.length+1
+  have L : p.next.tailWidths.length=i := by simp [i,DTwoArithmetic.next,debitLen]
+  have L2 : p.next.next.tailWidths.length=p.next.tailWidths.length+1 := by
+    change ((p.next.head+2-dTwoHeadCharge p.next.q)::dTwoDebitVector p.next.tailWidths).length=_
+    simp only [List.length_cons,debitLen]
+  refine ⟨by omega,?_⟩
+  have E : i=(dTwoDebitVector p.next.tailWidths).length := by rw [debitLen,L]
+  change ((p.next.head+2-dTwoHeadCharge p.next.q)::dTwoDebitVector p.next.tailWidths).reverse[i]?.getD 0=_
+  rw [E]
+  exact finalOfReverseCons _ _
+
+#print axioms h452MintedRetiredRead
+
+/-- The first head minted by a weak ordinary block has an exact
+transfer law: birth, retirement, and a checked number of payments.
+This allows arbitrary initial widths when the actual block is checked. -/
+theorem h452FirstMintedExactAge (age : Nat) (p r : DTwoArithmetic)
+    (Depth : 9≤p.tailWidths.length)
+    (Run : dTwoCheckedOrdinaryRunWeak (age+2) p=some r) :
+    let i := p.tailWidths.length+1
+    let E := 512*p.q
+    i<r.tailWidths.length ∧
+      6*(r.tailWidths.reverse[i]?.getD 0)+42*age*E=11728*E+30500212 := by
+  dsimp only
+  let i := p.tailWidths.length+1
+  let E := 512*p.q
+  have B : dTwoCheckedOrdinaryRunWeak age p.next.next=some r := weakAfterTwo age p r Run
+  obtain ⟨I,At⟩ := h452MintedRetiredRead p
+  obtain ⟨Length,Out⟩ := h452OrdinaryRetainedRunExact age p.next.next r B i I
+  have Retired := h452MintedRetirementExact p Depth
+  obtain ⟨_,Geom⟩ := prepayGeom p Depth
+  have Pow : (4:Nat)^i=64*p.q := by simpa [i,DTwoArithmetic.next,debitLen] using Geom
+  have Price : 56*4^i=7*E := by rw [Pow]; dsimp [E]; omega
+  let t := r.tailWidths.reverse[i]?.getD 0
+  change i<r.tailWidths.length ∧ 6*t+42*age*E=11728*E+30500212
+  change p.next.next.tailWidths.reverse[i]?.getD 0=t+age*(56*4^i) at Out
+  rw [Price,At] at Out
+  have Scaled : 6*(t+age*(7*E))=11728*E+30500212 := by
+    rw [←Out]
+    exact Retired
+  have Units : 6*(age*(7*E))=42*age*E := by
+    calc
+      _ = (6*7)*age*E := by ac_rfl
+      _ = _ := rfl
+  rw [Nat.mul_add,Units] at Scaled
+  exact ⟨Length,Scaled⟩
+
+/-- The weaker ordinary checker also has an absolute end:
+the first minted rail cannot pay 280 post-retirement debits. -/
+theorem h452WeakOrdinaryNoAge280 (age : Nat) (p : DTwoArithmetic)
+    (Depth : 9≤p.tailWidths.length) (Age : 280≤age) :
+    dTwoCheckedOrdinaryRunWeak (age+2) p=none := by
+  cases Run : dTwoCheckedOrdinaryRunWeak (age+2) p with
+  | none => rfl
+  | some r =>
+    have F := (h452FirstMintedExactAge age p r Depth Run).2
+    have Q : 16384≤p.q := by
+      unfold DTwoArithmetic.q
+      exact Nat.pow_le_pow_right (by decide : 0<(4:Nat)) (by omega : 7≤p.tailWidths.length-2)
+    have G := Nat.mul_le_mul_right (512*p.q) (show 11760≤42*age by omega)
+    change 6*(r.tailWidths.reverse[p.tailWidths.length+1]?.getD 0)+42*age*(512*p.q)=
+      11728*(512*p.q)+30500212 at F
+    exact False.elim (by omega)
+
+#print axioms h452WeakOrdinaryNoAge280
+theorem h452MarkedBirthAge279 (e t : Nat)
+    (Paid : 6*t+42*279*e=11728*e+30500212) :
+    6*t=10*e+30500212 := by omega
+
+#print axioms h452FirstMintedExactAge
+#print axioms h452MarkedBirthAge279
+#print axioms h452WeakOrdinaryClosedClock
 #print axioms h452WeakOrdinaryPrepaidIff
 #print axioms h452WeakOrdinaryPrepaidSpan
 end BB6.H452

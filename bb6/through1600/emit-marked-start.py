@@ -9,6 +9,7 @@ z,s1,s2,s3,s4,s5,s6=data["v"][1:8]
 get=lambda k:data[k]
 print("""import H452NextLateFromTiedStrip
 import H452Through2298FromE2
+import H452RootedMark2298Lineage
 namespace BB6.H452
 set_option maxHeartbeats 0
 set_option maxRecDepth 65536
@@ -83,6 +84,14 @@ def h452Marked2298Start : Config :=
 private theorem h452Marked2298TapeEq :
     h452Late2298O2P2Target.config = h452Marked2298Start := by decide +kernel
 
+private theorem h452Marked2298Mark :
+    3*(44*4^(qJ+14)+2*qH+2)+76250530=136*4^(qJ+14) := by
+  have E : markRightWidth h452Late2298O2P2Target.config marked2298PhysicalCoordinate =
+      44*4^(qJ+14)+2*qH+2 := by decide +kernel
+  have M := h452RootedMark2298Exact
+  rw [E] at M
+  simpa only [qJ] using M
+
 /-- The guarded marked repair now has an authentic blank-tape input. -/
 theorem blankH452ThroughMarked2298 :
     H452LateFundedReturn h452Late2298O2P2Target.time qJ qG qB
@@ -92,8 +101,19 @@ theorem blankH452ThroughMarked2298 :
   exact bH452MarkedD2CompleteReturn qJ qX qY qZ qS1 qS2 qS3 qS4 qS5 qS6 qH qG qB qU qL qR
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) deep2298Guard bottom2298Guard older2298Guard
+    h452Marked2298Mark (by decide +kernel) deep2298Guard bottom2298Guard older2298Guard
     (by decide +kernel) H
 
+/-- A normalized scale-2300 donor is reached on the authentic run.
+The clock and width witnesses here are existential, not values taken
+from the independent counted proposal. -/
+theorem blankH452HasScale2300Donor :
+    ∃ (m h : Nat) (T : List (TokL × Nat)), h452Late2298O2P2Target.time<m ∧
+      MacroAt m ⟨.mEL,(.O,2)::(.W,2*h)::T,
+        [(.W,1),(.O,1),(.W,4^1150-1),(.O,1),(.W,9)]⟩ := by
+  obtain ⟨m,h,T,Past,Reached,_⟩ := blankH452ThroughMarked2298
+  exact ⟨m,h,T,Past,by simpa only [qJ,show (784:Nat)+366=1150 by decide] using Reached⟩
+
 #print axioms blankH452ThroughMarked2298
+#print axioms blankH452HasScale2300Donor
 end BB6.H452""")
