@@ -477,3 +477,21 @@ H452StripRenewalFunding. The present indexed-source statement does not
 yet establish it, in particular on the newest strip coordinates.
 The output still does not prove that the blank orbit satisfies the
 bounds on future visits. No halting verdict is claimed.
+
+### The exact tape returned by the repair
+
+The three-round theorem now retains every outgoing left width, not
+just the scale and existence of a donor. The tied-strip theorem keeps
+the same entrance frame alongside that exact donor readout. The
+physical-width lemmas split the balance into the head, inherited right
+columns, and left deposits; the two end anchors lose 48 and 12 in total
+from the original repair input.
+
+For each of the fifteen exposed strip columns, the exact repair-funding
+threshold is 48*4^(j+i) on 2*U[364-i]+2. That minimum returns W2;
+it cannot pay the next ordinary debit. For a single exposed slot to
+also pay that debit the threshold is 272*4^(j+i); to meet the ordinary
+f=28 sufficient guard it is 352*4^(j+i). These are per-slot tests only.
+An ordinary continuation still needs its separate head, inherited
+and anchor bounds, or a proof for the actual exceptional continuation.
+No claim of blank-run re-entry or nonhalting follows.

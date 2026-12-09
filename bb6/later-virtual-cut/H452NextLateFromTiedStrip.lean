@@ -36,7 +36,11 @@ theorem bH452LateFromFundedTiedStrip {n : Nat}
     (Funding : ∀ U, U.length=j+366 → H452GapStripIndexed j Raw U → H452StripRenewalFunding j U) :
     ∃ (m h : Nat) (T : List (TokL × Nat)), n<m ∧
       MacroAt m ⟨.mEL,(.O,2)::(.W,2*h)::T,
-        [(.W,1),(.O,1),(.W,4^(j+366)-1),(.O,1),(.W,9)]⟩ := by
+        [(.W,1),(.O,1),(.W,4^(j+366)-1),(.O,1),(.W,9)]⟩ ∧
+      ∃ (e u v w : Nat) (U W : List Nat) (Y : H452Normalize33Tape),
+        n<e ∧ e<m ∧ U.length=j+366 ∧ H452GapStripIndexed j Raw U ∧
+        H452StripRenewalFunding j U ∧ W.length=j-2 ∧ Y.R.length+1=363 ∧
+        MacroAt e (h452Normalize33Frame Y W [(.O,1)]) ∧ H452LateDonorReadout Y W u v w h T := by
   obtain ⟨m,v0,v1,v2,v3,v4,v5,v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,v17,X,U,T,
     MN,XL,LU,Indexed,Tail,A0,A1,A2,Read,B0,_,Term,At⟩ := At
   have Fund := Funding U LU Indexed
@@ -79,7 +83,7 @@ theorem bH452LateFromFundedTiedStrip {n : Nat}
       List.getElem?_eq_getElem (by omega : 366<U.length),
       List.getElem?_eq_getElem (by omega : 367<U.length),
       List.getElem?_eq_getElem (by omega : 368<U.length),Option.getD_some,
-      Nat.add_sub_cancel,List.cons_append,List.append_assoc,List.nil_append,List.nil_append]
+      Nat.add_sub_cancel,List.cons_append,List.append_assoc,List.singleton_append,List.nil_append]
   let RR := [2*v12+1,2*v11+1,2*v10+1,2*v9+1,2*v8+1,2*v7+1,2*v6+1,2*v5+1,2*v4+1,2*v3+1,
       2*v2+1,2*v1+1,2*v0+1,2*v17+1]++R
   let Y : H452Normalize33Tape := ⟨v14-1,v15-1,v16-1,e+1,v13-6,RR⟩
@@ -127,9 +131,10 @@ theorem bH452LateFromFundedTiedStrip {n : Nat}
       192*4^(i+1)-3≤(h452Normalize33Writes Y.a Y.b Y.c Y.d W).reverse[i] := by
     simpa only [WE,YE.1,YE.2.1,YE.2.2.1,YE.2.2.2] using Pay i
       (by simpa only [WE,YE.1,YE.2.1,YE.2.2.1,YE.2.2.2] using I)
-  obtain ⟨k,h,L,Time,Result⟩ := bH452LateFundedFrameThroughAllRounds Y F' (t+1) (u+1) (v+1) (w+1)
+  obtain ⟨k,h,L,Time,OH,OL,Result⟩ := bH452LateFundedFrameThroughAllRounds Y F' (t+1) (u+1) (v+1) (w+1)
     (by omega) (by omega) (by omega) (by omega) NY P0 BR0 Pay0 RF0 AtY
-  refine ⟨k,h,L,by omega,?_⟩
+  refine ⟨k,h,L,by omega,?_,
+    m,u+1,v+1,w+1,U,W,Y,MN,Time,LU,Indexed,Fund,WL,LL,AtY,OH,OL⟩
   have Rfinal : (1024:Nat)*4^(W.length+Y.R.length+1)=4^(j+366) := by
     rw [show (1024:Nat)=4^5 by decide,←Nat.pow_add,
       show 5+(W.length+Y.R.length+1)=j+366 by omega]

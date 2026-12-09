@@ -4,6 +4,18 @@ set_option exponentiation.threshold 4096
 set_option maxHeartbeats 2400000
 set_option maxRecDepth 8192
 
+/-- Exact normalized donor coordinates of the entire three-round
+repair, including the chronological left shape. -/
+def H452LateDonorReadout (X : H452Normalize33Tape) (S : List Nat)
+    (u v w h : Nat) (Tail : List (TokL × Nat)) : Prop :=
+  let R := (2*X.p+13)::X.R
+  let D := (h452Normalize33Writes X.a X.b X.c X.d S).reverse
+  let Q := sweepOlderPrefix 252 (h452Normalize33Age 0 D)++clockSweep (64*4^(S.length+1)-4) R
+  let M := Q.reverse.map (fun x => (x-3)/2)
+  h=(Q.getLast?.getD 0-3)/2+1-64*4^Q.length ∧
+  Tail=(.Z,1)::h452LateWideTurnStack (h452LateDebitWithCredit 1 256 (M.drop 1)++[u-96,v-24])
+    [(.W,2*(w-6)+1),(.Z,1),(.W,1),(.O,1)]
+
 /-- All three measured repair rounds in one machine-level proof.
 Only the supplied first-frame bounds are used. This does not claim
 that the authentic gap supplies this frame or these bounds. -/
@@ -17,16 +29,20 @@ theorem bH452LateFundedFrameThroughAllRounds {n : Nat}
     (Terminal : let r := X.R.length+1
       4^r+16*4^(r+((L++[t,u,v,w,0]).length+1))+2≤X.R.getLast?.getD 0+1)
     (H : MacroAt n (h452Normalize33Frame X (L++[t,u,v,w,0]) [(.O,1)])) :
+    let S := L++[t,u,v,w,0]
+    let R := (2*X.p+13)::X.R
+    let D := (h452Normalize33Writes X.a X.b X.c X.d S).reverse
+    let Q := sweepOlderPrefix 252 (h452Normalize33Age 0 D)++clockSweep (64*4^(S.length+1)-4) R
+    let M := Q.reverse.map (fun x => (x-3)/2)
     ∃ (m h : Nat) (Tail : List (TokL × Nat)), n<m ∧
+      h=(Q.getLast?.getD 0-3)/2+1-64*4^Q.length ∧
+      Tail=(.Z,1)::h452LateWideTurnStack (h452LateDebitWithCredit 1 256 (M.drop 1)++[u-96,v-24])
+        [(.W,2*(w-6)+1),(.Z,1),(.W,1),(.O,1)] ∧
       MacroAt m ⟨.mEL,(.O,2)::(.W,2*h)::Tail,
         [(.W,1),(.O,1),(.W,1024*4^((L++[t,u,v,w,0]).length+X.R.length+1)-1),(.O,1),(.W,9)]⟩ := by
-  let S := L++[t,u,v,w,0]
-  let R := (2*X.p+13)::X.R
+  intro S R D Q F0
   let Y := h452Normalize33Result X S
-  let D := (h452Normalize33Writes X.a X.b X.c X.d S).reverse
   let A := sweepOlderPrefix 252 (h452Normalize33Age 0 D)
-  let Q := A++clockSweep (64*4^(S.length+1)-4) R
-  let F0 := Q.reverse.map (fun x => (x-3)/2)
   have Dlen : D.length=S.length := by
     have H (a b c d : Nat) (S : List Nat) : (h452Normalize33Writes a b c d S).length=S.length := by
       induction S generalizing a b c d with
@@ -79,7 +95,7 @@ theorem bH452LateFundedFrameThroughAllRounds {n : Nat}
   have Eq : b::c::d::e::(F++[t2,u-33,v-9]) =
       (b::c::d::e::(F++[t2]))++[u-33,v-9] := by
     simp only [List.cons_append,List.append_assoc,List.nil_append]
-  obtain ⟨m,h,Tail,Past,Last⟩ := bH452LateFirstReversalThroughDonor a b c d e
+  obtain ⟨m,h,Tail,Past,OH,OT,Last⟩ := bH452LateFirstReversalThroughDonor a b c d e
     (w-2) t2 (u-33) (v-9) F Ha Hb (by omega) Ht (by omega) (by omega) Locked
     (by
       intro x I
@@ -93,8 +109,25 @@ theorem bH452LateFundedFrameThroughAllRounds {n : Nat}
       rw [Eq,List.getElem?_append_left (by simp; omega)]
       exact Paid i I)
     At
-  refine ⟨m,h,Tail,by dsimp only [n'] at Past; omega,?_⟩
-  rwa [←LQ,Qlen] at Last
+  have Head : (Q.getLast?.getD 0-3)/2=a := by
+    have H : F0.head?.getD 0=(Q.getLast?.getD 0-3)/2 := by
+      change ((Q.reverse.map (fun x => (x-3)/2)).head?).getD 0=_
+      rw [List.getLast?_eq_head?_reverse,List.head?_map]
+      cases Q.reverse.head? <;> rfl
+    rw [E,List.head?_cons,Option.getD_some] at H
+    exact H.symm
+  have Pkt : (b::c::d::e::(F++[t2,u-33,v-9])).take (F.length+5)=F0.drop 1 := by
+    rw [E]
+    change (b::c::d::e::(F++[t2,u-33,v-9])).take (F.length+5)=b::c::d::e::(F++[t2])
+    rw [Eq,←show (b::c::d::e::(F++[t2])).length=F.length+5 by simp,List.take_left]
+  refine ⟨m,h,Tail,by dsimp only [n'] at Past; omega,?_,?_,?_⟩
+  · have Fee : (64:Nat)*4^Q.length=256*4^(F.length+5) := by
+      rw [LQ,show F.length+6=(F.length+5)+1 by omega,Nat.pow_succ]
+      omega
+    rw [OH,Head,Fee]
+  · rw [OT,Pkt,show u-33-63=u-96 by omega,show v-9-15=v-24 by omega,
+      show w-2-4=w-6 by omega]
+  · rwa [←LQ,Qlen] at Last
 
 #print axioms bH452LateFundedFrameThroughAllRounds
 end BB6.H452

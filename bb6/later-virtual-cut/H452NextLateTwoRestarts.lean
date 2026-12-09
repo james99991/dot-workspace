@@ -16,10 +16,16 @@ theorem bH452LateFirstReversalThroughDonor {n : Nat}
     (At : MacroAt n
       ⟨.mAR,(.O,0)::(.Z,0)::NormalizeTurn.h452PostBandTurnStack
         (a::b::c::d::e::(F++[t,u,v])) [(.W,2*z+1),(.Z,1),(.W,1),(.O,1)],[]⟩) :
+    let k := F.length+5
+    let B := (b::c::d::e::(F++[t,u,v])).take k
     ∃ (m h : Nat) (L : List (TokL × Nat)), n<m ∧
+      h=a+1-256*4^k ∧
+      L=(.Z,1)::h452LateWideTurnStack (h452LateDebitWithCredit 1 256 B++[u-63,v-15])
+        [(.W,2*(z-4)+1),(.Z,1),(.W,1),(.O,1)] ∧
       MacroAt m ⟨.mEL,(.O,2)::(.W,2*h)::L,
         [(.W,1),(.O,1),(.W,1024*4^(F.length+6)-1),(.O,1),(.W,9)]⟩ := by
-  let k := F.length+5
+  intro k B
+  have EK : k=F.length+5 := rfl
   let S := F++[t,u,v]
   let W0 := F.map (fun v => v+1)++[t+1,u+1,v+1,z,0]
   let X0 : H452Normalize33Tape := ⟨b-1,c,d,e+1,a-7,[17]⟩
@@ -140,14 +146,61 @@ theorem bH452LateFirstReversalThroughDonor {n : Nat}
     exact Right
   change h452Normalize33LeftPaid X.a X.b X.c X.d _ at Guard
   rw [LW] at Guard
-  obtain ⟨dt,h,L,_,_,Done⟩ := bH452LateThirdFrameToDonor X Q (last+1) (u-32+1) (v-8+1) (z-2)
+  obtain ⟨dt,h,L,CShape,_,Done⟩ := bH452LateThirdFrameToDonor X Q (last+1) (u-32+1) (v-8+1) (z-2)
     (by omega) (by omega) (by omega) (by omega) J Guard (by simpa only [LW,X] using Widths) H
-  let Y := h452Normalize33Result X (Q++[last+1,u-32+1,v-8+1,z-2,0])
-  let N0 := m+dt+(coreCount Y.R.length+shortCount (Y.R.length+1)+31)+
-    (1080*4^(Y.R.length+1)+14)+7*(Y.R.length+3)+183
-  refine ⟨N0,h,(.Z,1)::h452LateWideTurnStack L
-    [(.W,2*((z-2)-2)+1),(.Z,1),(.W,1),(.O,1)],by dsimp only [N0]; omega,?_⟩
-  rwa [Len,show F.length+5+1=F.length+6 by omega] at Done
+  have BLen : B.length=k := by
+    change ((b::c::d::e::(F++[t,u,v])).take k).length=k
+    simp [EK]
+  have E2 := h452LateSecondDepositsExact b c d e z S (by
+    intro i I
+    have H := Paid i (by simp [S] at I; omega)
+    simpa only [S,List.length_append,List.length_cons,List.length_nil,
+      show F.length+(0+1+1+1)+1=F.length+4 by omega] using H)
+  have P2Exact : P=h452LateDebitByAge 128 B := by
+    have SW : S.map (fun v => v+1)++[z,0]=W0 := by
+      simp only [W0,S,List.map_append,List.map_cons,List.map_nil,List.append_assoc,
+        List.cons_append,List.nil_append]
+    simpa only [SW,P,AA,D,show S.length+2=k by simp [S,EK]] using E2
+  have Cut : (f::c2::d2::e2::T).take (T.length+2)=f::P := by
+    rw [←Read,TL]
+    change f::((P++[u-32,v-8]).take k)=_
+    rw [←LP,List.take_left]
+  have E3 := h452LateThirdDepositsExact f c2 d2 e2 (z-2) T Pay3
+  rw [LW,Cut] at E3
+  let A3 := sweepOlderPrefix 252 (h452Normalize33Age 0 (h452Normalize33Writes X.a X.b X.c X.d
+    (Q++[last+1,u-32+1,v-8+1,z-2,0])).reverse)
+  change ((v-8+1-8)::((2*(u-32+1-32)+1)::A3).map (fun x => (x-1)/2)).reverse=h::L at CShape
+  simp only [List.map_cons,List.reverse_cons,List.map_reverse] at CShape
+  rw [List.append_assoc,List.singleton_append,show (2*(u-32+1-32)+1-1)/2=u-63 by omega,
+    show v-8+1-8=v-15 by omega] at CShape
+  have E4 : A3.reverse.map (fun x => (x-1)/2) =
+      h452LateDebitWithCredit 1 128 (f::P) := E3
+  rw [←List.map_reverse,E4,P2Exact] at CShape
+  have F0 : f=a-128*4^B.length := by rw [BLen]; dsimp only [f]; omega
+  rw [F0,h452LateDoubleDebit] at CShape
+  · simp only [List.cons_append] at CShape
+    have Hh := (List.cons.inj CShape).1
+    have HL := (List.cons.inj CShape).2
+    rw [BLen] at Hh
+    rw [←Hh,←HL] at Done
+    let Y := h452Normalize33Result X (Q++[last+1,u-32+1,v-8+1,z-2,0])
+    let N0 := m+dt+(coreCount Y.R.length+shortCount (Y.R.length+1)+31)+
+      (1080*4^(Y.R.length+1)+14)+7*(Y.R.length+3)+183
+    refine ⟨N0,a+1-256*4^k,_,by dsimp only [N0]; omega,rfl,rfl,?_⟩
+    rwa [Len,←EK,show z-2-2=z-4 by omega] at Done
+  · have P1 : 1≤(4:Nat)^k := Nat.one_le_pow _ _ (by decide)
+    rw [BLen]
+    omega
+  · intro i I
+    have K : i<F.length+5 := by omega
+    have E := Paid i K
+    change 512*4^(F.length+4-i)+2≤2*((b::c::d::e::S)[i]?.getD 0)+4 at E
+    have E1 : B[i]?.getD 0=(b::c::d::e::S)[i]?.getD 0 := by
+      change ((b::c::d::e::S).take k)[i]?.getD 0=_
+      simp only [List.getElem?_take,show i<k by omega,ite_true]
+    rw [BLen,E1,EK,show F.length+5-1-i=F.length+4-i by omega]
+    have P1 : 1≤(4:Nat)^(F.length+4-i) := Nat.one_le_pow _ _ (by decide)
+    omega
 
 #print axioms bH452LateFirstReversalThroughDonor
 end BB6.H452
