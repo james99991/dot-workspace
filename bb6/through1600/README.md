@@ -233,3 +233,15 @@ python3 bb6/through1600/link-after-e2.py proposal/ordinary2.jsonl > work/e2/H452
 ```
 
 `blankH452ThroughE2Part32` reaches **4.250099828692 × 10^658** macro steps (local SHA-256 `8ba0494cb6a046f05e5edb2f84bb07ed8a1d387e2695e6134a129dfa074a3792`). `blankH452Through2298FromE2` then checks the 63-return link through **5.844620045987 × 10^695** macro steps (local SHA-256 `a5fb79ff52c0b5c9c93246075aa02cb9a144c2428e592926b9582cfac6fd9e6b`). Both the exact clock and whole tape match at each join, and the kernel reports only standard axioms. The marked-start audit of the next donor passes numerically; it does not yet link the whole next repair in Lean. No unconditional verdict follows.
+
+## Fourth repair: marked input, exact guard arithmetic, and candidate horizon
+
+The rooted scale-2298 tape matches the input shape of `bH452MarkedD2CompleteReturn` at `j=784`. `check-marked-start.py` extracts all parameters, checks the exact physical-quarter arithmetic, and `emit-marked-start.py` emits the Lean kernel test and application. The whole source tape comparison and the three indexed guard vectors were checked separately. Do not treat those checks as a complete fourth-repair link without running `verify-marked2298.sh` against the pinned compiled corridor (source revision `8e10ae1a6a8fd0fc65fb0f36e806e91005c145cc`) and requiring the audited theorem `blankH452ThroughMarked2298`.
+
+```sh
+node bb6/through1600/propose-marked2298.cjs proposal/ordinary2.jsonl candidate > candidate-donors.jsonl
+python3 bb6/through1600/weak-ordinary-horizon.py candidate-donors.jsonl
+python3 bb6/through1600/emit-candidate2300.py candidate-donors.jsonl > H452Weak2300Fixture.lean
+```
+
+The counted fourth-repair candidate has scale 2300, 1,149 W widths and proposed clock **6.379529074506 × 10^696** macro steps; the exact candidate tape digest is `b714532e400020d66087c6110140cc127dec76de65f09e2c8c5cab1a07a41b47`. That particular tape and clock are **counted-model proposals**, not a kernel-linked result. `H452WeakOrdinaryPrepay.lean` proves that for up to 281 weak ordinary turns the old widths and original head's retirement fund the entire span exactly; newly minted head funding is automatic. Compile it with the pinned corridor’s `OrdinaryWeakRun.olean` and then compile the generated fixture. Lean checked that the candidate pays 146 weak ordinary returns and fails the 147th guard. Its first limiting depth from the W2 marker is 1147. Guard failure is neither a failed machine instruction nor a halt.

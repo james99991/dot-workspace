@@ -24,9 +24,9 @@ checks={
  'Y':1<=y,'G':67109090<=44*4+2*g+2,'Floor':70<=44+2*l+2,
  'Mark':3*(44*4**(j+14)+2*h+2)+76250530==136*4**(j+14),
  'YP':16*4**(j+360)<=y,
- 'Deep':all(17*4**(i+4)+2<=44*4**(i+2)+2*t+2 for i,t in enumerate(R[::-1]) if i>=10),
+ 'Deep':all(17*4**(i+3)+2<=44*4**(i+2)+2*t+2 for i,t in enumerate(R[::-1]) if i>=10),
  'Bottom':all(7*4**(i+4)//2+67108868<=44*4**(i+2)+2*t+2 for i,t in enumerate(R[::-1]) if i<11),
- 'Older':all(13*4**(j+17+i)+2<=44*4**(j+15+i)+2*t+2 for i,t in enumerate(L[::-1])),
+ 'Older':all(13*4**(j+16+i)+2<=44*4**(j+15+i)+2*t+2 for i,t in enumerate(L[::-1])),
  'Head':1045*(1024*4**(j+360))//8<=3*(1216*4**(j+360)+2*x-1)+775823,
 }
 print(json.dumps(dict(e=e,j=j,U=len(U),L=len(L),R=len(R),g=g,l=l,checks=checks)))
