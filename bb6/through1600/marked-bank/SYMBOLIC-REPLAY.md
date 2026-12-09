@@ -51,3 +51,36 @@ The imported `H452Rooted2592AnchorReadout.olean` was audited with Lean
 4.36.0-rc2: `blankH452Scale2592Readout` uses only `propext`,
 `Classical.choice`, and `Quot.sound`. The built object's SHA-256 was
 `25c48dc9d99be82363141c93612cfbe9dd8fe05984daeeb66fbee21e68ebcd18`.
+
+Three reusable Lean rules in `H452OrdinaryOffsetReadout.lean` preserve
+the same symbolic surplus across an ordinary span: one for inherited
+rails and one for the original head after it retires. Both require
+the lower representative itself to pay the whole debit. A third rule
+derives that a retained rail has even surplus over any even lower
+bound after a paid span. Lean checked all three with `propext` and
+`Quot.sound` only.
+
+An exploratory counted continuation shows why the proposed scale-2594
+packet is **not** yet a return to the ordinary cycle: its head does not
+pay the first ordinary charge. In the first same-scale bridge, the
+prepared packet kept its 1,296 words, spent exactly four times the
+depth unit at depths 1 through 1,293, and still had a head too small
+for an ordinary return. The following bridge reaches scale 2604 with
+1,301 words and another failed head guard. These prepared checkpoints
+are not a proof of future closure.
+
+The next prepared bridge shrinks from scale 2604 (1,301 words) to
+2598 (1,298 words). The counted ordinary recurrence then pays eight
+returns. Its next guard failure at scale 2614 comes from depth 1294,
+not the head. This rules out simply assuming every prepared recovery
+raises the packet's scale, even along this candidate trace.
+
+To reproduce the post-repair counted exploration:
+```sh
+node check-post-repair-donors.cjs "$bb6" donors.jsonl 3
+```
+
+`H452ExposedOffsetReadout.lean` checks how the 15 source-based exposed
+lower bounds carry through a paid ordinary span on the very same tape.
+Instantiating that rule at the full reachable family and verifying its
+next machine path remain separate tasks.
