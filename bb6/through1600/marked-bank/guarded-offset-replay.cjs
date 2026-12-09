@@ -23,6 +23,8 @@ const {skipCountOnly:skip}=require(path.join(dir,"h452-fast-counted.cjs"));
 const rows=fs.readFileSync(process.argv[3],"utf8").trim().split("\n").map(JSON.parse);
 const low=JSON.parse(fs.readFileSync(process.argv[4],"utf8"));
 const read=({q,l,r})=>({q,l:l.map(([k,w])=>[k,BigInt(w)]),r:r.map(([k,w])=>[k,BigInt(w)])});
+const last=Number(process.argv[5]??2);
+A(Number.isSafeInteger(last)&&last>=2&&last<rows.length);
 let s=read(rows[1].s),v=read(rows[1].s);
 const ix=s.l.flatMap(([k],i)=>k==="W"?[i]:[]);
 const ds=Object.keys(low).map(Number);
@@ -66,7 +68,7 @@ function prefixes(a,b){
 }
 const bins={}, occurrences={};
 let macro=0n;
-const want=read(rows[2].s),elapsed=BigInt(rows[2].i)-BigInt(rows[1].i);
+const want=read(rows[last].s),elapsed=BigInt(rows[last].i)-BigInt(rows[1].i);
 let tags=prefixes(s,v);
 for(let call=0;macro<elapsed;call++){
   const h=skip(s), kind=h?coreKind(h):"literal";
@@ -94,8 +96,9 @@ for(const [z,j,bits] of tags){
   const ix=loEnd.indexOf(j);A(ix!==-1);
   for(let k=0;k<ds.length;k++)if((bits>>BigInt(k))&1n)actual[ds[k]]=loEnd.length-1-ix;
 }
-for(const d of ds)A.equal(actual[d],d===1148?1147:d);
-const deltas=Object.fromEntries(ds.map(d=>[actual[d],BigInt(rows[1].s.l[ix.at(-1-d)][1])-BigInt(low[d])]));
+if(last===2)for(const d of ds)A.equal(actual[d],d===1148?1147:d);
+const deltas={};
+for(const d of ds){const n=actual[d];deltas[n]=(deltas[n]??0n)+BigInt(rows[1].s.l[ix.at(-1-d)][1])-BigInt(low[d]);}
 for(let i=0;i<loEnd.length;i++)A.equal(s.l[loEnd[i]][1]+(deltas[loEnd.length-1-i]??0n),want.l[wn[i]][1]);
 console.log(JSON.stringify({macro:String(macro),bins,occurrences,actual}));
 }

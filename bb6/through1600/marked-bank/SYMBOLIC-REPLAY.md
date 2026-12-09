@@ -98,3 +98,33 @@ of the proposed complete packet.
 ```sh
 python3 check-2592-width-bands.py "$marked_fixture_tools" "$ordinary2" donors.jsonl ranges.json
 ```
+
+## Kernel-checked symbolic rules
+
+`H452SymbolicLiteral.lean` checks symbolic literal moves in all five
+macro modes against the pinned source. Each variable contributes an
+arbitrary even nonnegative amount. The checker refuses to erase a
+tagged width at a zero boundary instead of testing one representative.
+`H452SymbolicCore.lean` checks both accelerated B-core types under
+a paid lower representative and composes chosen literal and core
+steps. `literal_sound`, `core_sound`, and `replay_sound` use only
+`propext`, `Classical.choice`, and `Quot.sound`. The interpreter
+is general; its existence alone does not certify the prepared path.
+
+The optional `--with-bands` build gives the exact 785 protected and
+347 front widths and the 15 exposed lower bounds on the **same**
+rooted scale-2592 witness. It also checks the separately exported
+result that each of those 15 exposed widths is its decimal lower
+representative plus a nonnegative even surplus. This is still a
+statement about the existing checkpoint, not a proof of the repair.
+
+The counted tagged comparison can be continued across the three
+following prepared bridges to scale 2598. It accepts 2,617,393
+chosen calls, including a few A/F compressions (which are **not**
+covered by the symbolic B-core Lean interpreter). The sixteen
+surpluses have the same final depth map as at scale 2594.
+
+```sh
+node check-post-repair-donors.cjs "$bb6" donors.jsonl 3 all-donors.jsonl
+node guarded-offset-replay.cjs "$bb6" all-donors.jsonl ranges.json 5
+```
