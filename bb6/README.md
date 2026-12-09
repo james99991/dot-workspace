@@ -2,7 +2,11 @@
 
 The objective is a reproducible, unconditional blank-tape halt or nonhalt proof for **one** of these exact tables. None has a verdict here yet.
 
-## Active checkpoint: 8 December 2026
+## Active checkpoint: 9 December 2026
+
+**No unconditional verdict.** The blank-tape H452 certificate now covers the complete third repair and all 63 ordinary returns up to the next marked donor, [5.844620045987 × 10^695 macro steps](through1600/README.md#reproduce-the-full-third-repair-and-the-next-63-ordinary-returns). The next concrete task is to verify the marked repair guards on that rooted tape; the arithmetic audit is positive but is not a new machine proof. Independent of that finite link, [Lean verifies the complete tall-cut choice for arbitrary odd stacks](affine-cap/README.md#competing-rails-and-all-four-child-digits): a fully paid descent, or the exact first W2/W4 and its conditional recovery.
+
+## Checkpoint: 8 December 2026
 
 **H452 remains undecided.** Lean verified the authentic blank run through the later buried depletion, then through 145 ordinary returns to the thin input at scale 2^1076. [Blank-to-786 CI](https://github.com/james99991/dot-workspace/actions/runs/48055391172) · [Blank-to-1076 CI](https://github.com/james99991/dot-workspace/actions/runs/48056326560). These are finite certified prefixes, not a nonhalting argument.
 

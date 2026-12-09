@@ -216,3 +216,20 @@ The intermediate theorem `blankH452Through2168FromE1` reaches **3.94527473983 ×
 ## Reproduce the third-repair link through E2P7
 
 The third-repair [frontier run](https://github.com/james99991/dot-workspace/actions/runs/48397450008) checked the three pieces of E2P1 (artifacts 16333256723, 16331612568, 16333054315, in order). Unpack them together and build the wrapper `H452Late2298E2P1.lean` included in part 0, with that directory and the pinned blank-648 ancestry on LEAN_PATH. Inspect the standard-axiom audit on each submodule and the wrapper. Add the previously checked E2P2 through E2P7 objects from the pinned proposal and corrected checker runs. Generate the same link as above with packet count 8 and file name `H452ThroughE2Part7.lean`, adding the E2P1 directory (or combined archive) to LEAN_PATH. The audited local theorem `blankH452ThroughE2Part7` certifies **4.177240753566 × 10^656** macro steps from blank; local object digest `aa7baf78360bf39ecc7893f87e0dccdf10c131db2deb71af64327d227a8690b8`. This is a finite prefix, not a verdict.
+
+## Reproduce the full third repair and the next 63 ordinary returns
+
+Use [the 33-entry archive manifest](e2-artifacts.json) to stage every verified E2 packet in `work/e2/olean`. Retain the three submodules shipped with each newly combined packet. The [frontier job](https://github.com/james99991/dot-workspace/actions/runs/48397450008) checked all missing submodules and wrappers at pinned commit `f02b95343f2e7b6a01d58ffdb9f449d90007d4a2`. The two earlier runs are pinned to `9872e71c9cc83dc3a6c0e4d1d946101501350866` and `ccf504` (see manifest run links in Actions). The same local proofs also passed when all eleven frontier wrappers were recompiled from the checked split modules.
+
+```sh
+python3 bb6/through1600/link-e2.py proposal 33 > work/e2/H452ThroughE2Part32.lean
+python3 bb6/through1600/link-after-e2.py proposal/ordinary2.jsonl > work/e2/H452Through2298FromE2.lean
+(
+  cd work/e2
+  export LEAN_PATH="$PWD:$PWD/olean:$PWD/../e1:$PWD/../e1/olean:$PWD/../e1/verify:$PWD/../ordinary:$PWD/..:$PWD/../proof:$PWD/../split"
+  lean -j1 -s 131072 -o H452ThroughE2Part32.olean H452ThroughE2Part32.lean
+  lean -j1 -s 131072 -o H452Through2298FromE2.olean H452Through2298FromE2.lean
+)
+```
+
+`blankH452ThroughE2Part32` reaches **4.250099828692 × 10^658** macro steps (local SHA-256 `8ba0494cb6a046f05e5edb2f84bb07ed8a1d387e2695e6134a129dfa074a3792`). `blankH452Through2298FromE2` then checks the 63-return link through **5.844620045987 × 10^695** macro steps (local SHA-256 `a5fb79ff52c0b5c9c93246075aa02cb9a144c2428e592926b9582cfac6fd9e6b`). Both the exact clock and whole tape match at each join, and the kernel reports only standard axioms. The marked-start audit of the next donor passes numerically; it does not yet link the whole next repair in Lean. No unconditional verdict follows.
