@@ -43,7 +43,7 @@ theorem bH452QuarterResetToCalibratedPeel {n : Nat} {G : Prop}
         [(.W,1),(.O,1)],[(.O,0)]⟩ := by
   let U' := b0::b1::b2::b3::U
   have LU' : U'.length=j+365 := by simp only [U',List.length_cons,LU]
-  obtain ⟨t,cS,Pos,Anc,Lower,B32,New,Top,Full,Odd,At⟩ := bH452QuarterResetThroughPeel
+  obtain ⟨t,cS,Pos,Anc,Lower,B32,New,Top,Full,Odd,_NewRead,At⟩ := bH452QuarterResetThroughPeel
     j m a p q f u ee U' P Q W LU' LP Real PRaw QRaw A0 End EL EM F0 F UP Ju PW QW H
   obtain ⟨B,LB,YS⟩ := h452FirstCutOlderDepositSuffix j p q b0 b1 b2 b3
     (m-44*4^(j+14)-3) U P Q LU LP Real P0 Q0 B0 B1

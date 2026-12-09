@@ -80,7 +80,7 @@ theorem bH452CalibratedTerminalThroughRawIndexedStrip {n : Nat}
   have Next := bH452PostPeelCutThroughStripWithIndexedAncestry (n:=t)
     j (2*(u-4)) A [4*4^(j+367)+1,48*4^(j+367)+1] [(.Z,0),(.W,0),(.Z,0),(.O,0)]
     LA (by omega) (48*4^(j+367)+1) rfl rfl rfl Q (by omega) (by omega) B1 DS Last Lead BV At
-  obtain ⟨d,p,U,td,LU,Scale,US,Run⟩ := Next
+  obtain ⟨d,p,U,td,LU,Scale,US,_,Run⟩ := Next
   refine ⟨d,p,U,Nat.le_trans nt td,LU,Scale,?_,Run⟩
   intro r r0 r1
   have P := h452GapRawFirstRead j r Qraw cS Traw LQ LT Anc (by omega) r1 (QPay r r0 r1)

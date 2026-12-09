@@ -1,5 +1,6 @@
 import H452NextGapBoundaryReads
 import H452NextLateZeroSource
+import H452NextLateStripLeftLedger
 import H452F4AfterStrip
 import ThinWideControlJoin
 import ThinAfterStripToF4
@@ -32,6 +33,7 @@ theorem bH452PostPeelCutThroughStripWithIndexedAncestry {n : Nat}
       2*p+1=(48*4^(j+367)+1)+16*(4^(j+367)-76250534*4^353)+1220008544*4^352+6 ∧
       (∀ i : Nat, i<351 → U[i]?.getD 0=
         (A[j+365-(i+1)]?.getD 0-4*4^(j+365-(i+1))-3)/2) ∧
+      H452StripTailReads j a A U ∧
       (let W := (U.take 366).map (fun v => v-1)
        let (a',b',R,dt) := h452NormalizeStripResult h452StripControl0 h452StripControl1 W [2*p+1,9]
        MacroAt (t+4+dt) ⟨.mBR,h452NormalizeStripLeft a' b' []
@@ -59,7 +61,7 @@ theorem bH452PostPeelCutThroughStripWithIndexedAncestry {n : Nat}
     exact DS.2.2
   rw [DG] at Ledger LInput BZ DZ BM ExactZ
   simp only [DS.1,DS.2.1,SF] at Ledger LInput BZ DZ BM ExactZ
-  obtain ⟨h,W0,HPos,HW,WP,WH,L1⟩ := h452WideLeftControls j a c A T W J0 L A0 Aeven AS
+  obtain ⟨h,W0,HPos,HW,WP,WH,L1,TailReads⟩ := h452WideLeftControlsExact j a c A T W J0 L A0 Aeven AS
     LInput (by intro i I M K; exact Wide i I M (by omega))
   let a0 := 2*h+2
   let U := h452MixedUniformLeftSlots W0 T
@@ -322,7 +324,14 @@ theorem bH452PostPeelCutThroughStripWithIndexedAncestry {n : Nat}
                 exact ⟨P.1,by omega⟩
               have Tail := TailEq
               simp only [EF] at Tail
-              refine ⟨_,P0,U0,by omega,by omega,EZ,?_,Q⟩
+              have NewTail : H452StripTailReads j a A U0 := by
+                apply h452StripRepeatSourceToTail j a h (r3-1) A U0
+                  ((AF.reverse.drop 1).map (fun v => (v-3)/2)) D W0
+                · simp [AL]
+                · rfl
+                · simpa only [List.append_assoc,List.cons_append] using TailEq
+                · exact TailReads
+              refine ⟨_,P0,U0,by omega,by omega,EZ,?_,NewTail,Q⟩
               intro i I
               by_cases Before : i<350
               · have P := h452GapPredonorRead j u v (c+2) r A Z S R U0

@@ -12,6 +12,7 @@ import MixedCutToPreDonorUniform
 import MixedRawNewPrefixUniform
 import MixedFirstPeelSplitUniform
 import CalibratedD2Peel
+import H452NextLateRawTail
 namespace BB6.H452
 set_option exponentiation.threshold 4096
 set_option maxHeartbeats 4500000
@@ -46,6 +47,7 @@ theorem bH452QuarterResetThroughPeel {n : Nat}
       ClockBudget 32 cS ∧ h452UniformDeposit 32 ee (cS.take (j+15)) ∧ 35≤cS.head?.getD 0 ∧
       (∀ i : Nat, j-2≤i → i≤j+16 → 32*4^i+8589934595≤(cS.drop i).head?.getD 0) ∧
       (∀ w∈h452FirstPeelLayout u cS, w%2=1) ∧
+      (∀ q : Nat, 1≤q → q<j → cS[q]?.getD 0=P[q-1]?.getD 0-(16*4^q-2)) ∧
       MacroAt t ⟨.mBR,passWidthStack (h452FirstPeelLayout u cS) [(.W,1),(.O,1)],[(.O,0)]⟩ := by
   let X := debitPrefix 14 P
   let Y := debitPrefix (6+4*peelCharge 14 P.length) Q
@@ -119,7 +121,7 @@ theorem bH452QuarterResetThroughPeel {n : Nat}
     have H := congrArg List.length Real
     simp only [List.length_reverse,peelDonors_length,List.length_append,List.length_cons,LU,LP] at H
     omega
-  obtain ⟨t,L,Time,Anc,Lower,B32,New,Top,Odd,NewW,OldW,At⟩ :=
+  obtain ⟨t,L,Time,Anc,Lower,B32,New,Top,Odd,NewW,OldW,ReadNew,At⟩ :=
     bH452QuarterCutThroughPeel j u w ee A R Q _ QL RForm LA (by omega)
       Residue V BA EL EM (by omega) Ahead RB (by omega) PV Cut
   rw [E,RV] at Anc
@@ -150,7 +152,7 @@ theorem bH452QuarterResetThroughPeel {n : Nat}
               exact Nat.le_trans (Nat.sub_le _ _) (Nat.mul_le_mul_right _ (Nat.sub_le _ _))
             _ = _ := by rw [Nat.mul_assoc,←Nat.pow_add]
         exact h452QuarterPreCutOldWidth j r _ _ Ju R0 Q0 (Nat.sub_le_sub_left B _)
-  exact ⟨t,L,by omega,Anc,Lower,B32,New,Top,Combined,Odd,At⟩
+  exact ⟨t,L,by omega,Anc,Lower,B32,New,Top,Combined,Odd,h452QuarterNewRawRead j f P A L LP rfl ReadNew,At⟩
 
 #print axioms bH452QuarterResetThroughPeel
 end

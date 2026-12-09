@@ -31,9 +31,10 @@ private theorem h452SplitLastFour (A : List Nat) (L : 4≤A.length) :
 transported by the machine proof. Right and left data cannot be picked
 from different prepared tapes. -/
 theorem bH452LateFromFundedTiedStrip {n : Nat}
-    (j : Nat) (Raw : List Nat) (J : 17≤j)
-    (At : H452AfterLongGapTied n j Raw)
-    (Funding : ∀ U, U.length=j+366 → H452GapStripIndexed j Raw U → H452StripRenewalFunding j U) :
+    (j : Nat) (Raw Source : List Nat) (J : 17≤j)
+    (At : H452AfterLongGapTied n j Raw Source)
+    (Funding : ∀ U, U.length=j+366 → H452GapStripIndexed j Raw U →
+      H452StripRawTailReads j Source U → H452StripRenewalFunding j U) :
     ∃ (m h : Nat) (T : List (TokL × Nat)), n<m ∧
       MacroAt m ⟨.mEL,(.O,2)::(.W,2*h)::T,
         [(.W,1),(.O,1),(.W,4^(j+366)-1),(.O,1),(.W,9)]⟩ ∧
@@ -42,8 +43,8 @@ theorem bH452LateFromFundedTiedStrip {n : Nat}
         H452StripRenewalFunding j U ∧ W.length=j-2 ∧ Y.R.length+1=363 ∧
         MacroAt e (h452Normalize33Frame Y W [(.O,1)]) ∧ H452LateDonorReadout Y W u v w h T := by
   obtain ⟨m,v0,v1,v2,v3,v4,v5,v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,v17,X,U,T,
-    MN,XL,LU,Indexed,Tail,A0,A1,A2,Read,B0,_,Term,At⟩ := At
-  have Fund := Funding U LU Indexed
+    MN,XL,LU,Indexed,RawTail,Tail,A0,A1,A2,Read,B0,_,Term,At⟩ := At
+  have Fund := Funding U LU Indexed RawTail
   let V := [2*v13+1,2*v12+1,2*v11+1,2*v10+1,2*v9+1,2*v8+1,2*v7+1,2*v6+1,
     2*v5+1,2*v4+1,2*v3+1,2*v2+1,2*v1+1,2*v0+1,2*v17+1]
   let R := clockSweep 3074958752 X

@@ -2,6 +2,7 @@ import H452QuarterSharpVector
 import MixedBorrowedDouble
 import MixedSharpRailMargin
 import MixedCutNewPeelUniform
+import H452QuarterFullNewVector
 namespace BB6.H452
 set_option maxHeartbeats 4500000
 set_option maxRecDepth 8192
@@ -31,6 +32,7 @@ theorem bH452QuarterCutThroughPeel {n : Nat} (j p w ee : Nat) (A R : List Nat)
       (∀ w∈h452FirstPeelLayout p cS, w%2=1) ∧
       (∀ i : Nat, j-2≤i → i≤j+12 → A[i]?.getD 0-12*4^i≤cS[i]?.getD 0) ∧
       (∀ r : Nat, r≤1 → Q[r]?.getD 0-32*4^(j+13+r)≤cS[j+13+r]?.getD 0) ∧
+      (∀ i : Nat, i<j → cS[i]?.getD 0=A[i]?.getD 0-12*4^i) ∧
       MacroAt t ⟨.mBR,passWidthStack (h452FirstPeelLayout p cS) [(.W,1),(.O,1)],[(.O,0)]⟩ := by
   let T : List (TokL × Nat) := [(.Z,0),(.W,0)]
   let g := dTwoShortWithResidual 42 j
@@ -207,7 +209,8 @@ theorem bH452QuarterCutThroughPeel {n : Nat} (j p w ee : Nat) (A R : List Nat)
           exact Nat.sub_le_sub_left (Nat.le_trans (Nat.sub_le _ _) (Nat.sub_le _ _)) _
         · rw [show j+13+1=j+14 by omega,New14,O1,List.getElem?_eq_getElem (by omega : 1<Q.length),Option.getD_some]
           exact Nat.sub_le_sub_left (Nat.le_trans (Nat.sub_le _ _) (Nat.sub_le _ _)) _
-      exact ⟨t,cS,by omega,C',by rw [HLast]; exact YL,B32,New,Top,Odd,NewWide,Older,Final⟩
+      exact ⟨t,cS,by omega,C',by rw [HLast]; exact YL,B32,New,Top,Odd,NewWide,Older,(h452QuarterPeelAllNewExact j p A Rshort cS (by omega)
+        (h452UniformMarginMono _ _ _ _ EM BA) (by intro Z; simp [Z] at RSL) ShortVec),Final⟩
 
 
 #print axioms bH452QuarterCutThroughPeel

@@ -11,6 +11,7 @@ import MixedStripDoublePlan
 import MixedZeroDoubleMargins
 import MixedFixedDoubleMargins
 import MixedLeftStripDouble
+import H452NextLateStripLeftLedger
 namespace BB6.H452
 set_option exponentiation.threshold 4096
 set_option maxHeartbeats 8500000
@@ -34,7 +35,7 @@ theorem bH452PostPeelCutThroughSecondBank {n : Nat} {WirePay : List Nat → Prop
     (V : ClockBudget 4 (A++(4*4^A.length+1)::R))
     (Wire : ∀ (p : Nat) (U : List Nat), U.length=j+366 →
       (∀ i : Nat, i<350 → U[i]?.getD 0=(A[j+365-(i+1)]?.getD 0-4*4^(j+365-(i+1))-3)/2) →
-      H452StripWireContext p U WirePay Carry)
+      H452StripTailReads j a A U → H452StripWireContext p U WirePay Carry)
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,
       oddRelayFeed (A++(4^(j+367)-dTwoPostPeelDef-1)::R)⟩) :
     H452SecondBankGoal n j x0 WirePay Carry := by
@@ -61,7 +62,7 @@ theorem bH452PostPeelCutThroughSecondBank {n : Nat} {WirePay : List Nat → Prop
     exact DS.2.2
   rw [DG] at Ledger LInput BZ DZ BM ExactZ
   simp only [DS.1,DS.2.1,SF] at Ledger LInput BZ DZ BM ExactZ
-  obtain ⟨h,W0,HPos,HW,WP,WH,L1⟩ := h452WideLeftControls j a c A T W J0 L A0 Aeven AS
+  obtain ⟨h,W0,HPos,HW,WP,WH,L1,TailReads⟩ := h452WideLeftControlsExact j a c A T W J0 L A0 Aeven AS
     LInput (by intro i I M K; exact Wide i I M (by omega))
   let a0 := 2*h+2
   let U := h452MixedUniformLeftSlots W0 T
@@ -373,8 +374,15 @@ theorem bH452PostPeelCutThroughSecondBank {n : Nat} {WirePay : List Nat → Prop
                   ((r3-1)::(D++h::W0)) RLen SL L ExactZ E Fig
                     (by intro k I K K1; exact Healthy k I (by omega) K1) Tail i I
                 simpa only [List.getElem?_eq_getElem (by omega : j+365-(i+1)<A.length),Option.getD_some] using P
+              have NewTail : H452StripTailReads j a A U0 := by
+                apply h452StripRepeatSourceToTail j a h (r3-1) A U0
+                  ((AF.reverse.drop 1).map (fun v => (v-3)/2)) D W0
+                · simp [AL]
+                · rfl
+                · simpa only [List.append_assoc,List.cons_append] using TailEq
+                · exact TailReads
               refine bH452AfterStripThroughSecondBank (j:=j) (p:=P0) (x0:=x0) U0 (by omega) (by omega)
-                (by omega) Exact EZ P2 A0 A1 A2 HLeft ?_ BroadU Lead (Wire P0 U0 (by omega) SlotReads) Q
+                (by omega) Exact EZ P2 A0 A1 A2 HLeft ?_ BroadU Lead (Wire P0 U0 (by omega) SlotReads NewTail) Q
               · exact h452StripDoubleControls U0 AF D W0 (r3-1) h AL
                   (by rfl) (by omega) UD (by omega) WP TailEq
 

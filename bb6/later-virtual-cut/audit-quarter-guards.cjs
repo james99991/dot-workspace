@@ -31,6 +31,16 @@ for(const f of files) for(const line of fs.readFileSync(f,"utf8").trim().split("
   A.equal(w[k],44n*F(d-2)+2n*R[i]+2n);
   A(i<11?w[k]>=7n*F(d)/2n+67108868n:4n*(w[k]-2n)>=15n*F(d));
  }
+ // The strengthened kernel corridor identifies 17, not the existing
+ // 15-quarter traversal guard, as the exact deep repair threshold.
+ let minLeftRepairQuarter, minLeftRepairRawIndex;
+ const leftRepairFailures=[];
+ for(let i=10;i+1<j;i++){
+  const d=i+4, k=h-d, c=4n*(w[k]-2n)/F(d);
+  if(minLeftRepairQuarter===undefined||c<minLeftRepairQuarter){ minLeftRepairQuarter=c; minLeftRepairRawIndex=i; }
+  if(c<17n) leftRepairFailures.push(i);
+ }
  console.log(JSON.stringify({row:r.index,h,olderQuarterWords:L.length,
-   newerQuarterWords:R.length-11,absoluteBottomChecks:13,verified:true}));
+   newerQuarterWords:R.length-11,absoluteBottomChecks:13,verified:true,
+   minLeftRepairQuarter:minLeftRepairQuarter.toString(),minLeftRepairRawIndex,leftRepairFailures}));
 }
