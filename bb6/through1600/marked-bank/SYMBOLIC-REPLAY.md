@@ -82,5 +82,19 @@ node check-post-repair-donors.cjs "$bb6" donors.jsonl 3
 
 `H452ExposedOffsetReadout.lean` checks how the 15 source-based exposed
 lower bounds carry through a paid ordinary span on the very same tape.
-Instantiating that rule at the full reachable family and verifying its
-next machine path remain separate tasks.
+The optional `--with-exposed` build then proves
+`blankH452MarkedThrough2592Exposed`, putting all fifteen lower
+bounds on the same actual scale-2592 witness. Verifying the next
+machine path is separate.
+
+Two more generic Lean rules, in `H452ExactBankAfterOrdinary.lean`,
+join the exact protected-bank and front-bank readouts to the same
+verified ordinary span. The companion arithmetic audit reproduced
+1,279 exact widths of the proposed scale-2592 packet and verified
+that its other 16 widths are above the indicated floors by even
+amounts. That checks the arithmetic, not the claimed reachability
+of the proposed complete packet.
+
+```sh
+python3 check-2592-width-bands.py "$marked_fixture_tools" "$ordinary2" donors.jsonl ranges.json
+```
