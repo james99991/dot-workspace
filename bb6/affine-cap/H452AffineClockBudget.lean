@@ -118,6 +118,55 @@ theorem fFourOpposedSuffix (u b z r0 mid r1 last : Nat)
       rw [Nat.mul_add,Nat.mul_one] at X
       omega
 
+theorem fFourSweepDrop (P V : List Nat) (k : Nat) (VN : V ≠ []) :
+    (clockSweep k (P++V)).drop P.length = clockSweep (4^P.length*k) V := by
+  induction P generalizing k with
+  | nil => simp
+  | cons w T ih =>
+    have N : T++V ≠ [] := by intro h; simp at h; exact VN h.2
+    cases C : T++V with
+    | nil => exact False.elim (N C)
+    | cons h r =>
+      have I := ih (4*k)
+      rw [C] at I
+      simpa only [List.cons_append,C,clockSweep,List.length_cons,List.drop_succ_cons,
+        Nat.pow_succ,Nat.mul_assoc] using I
+
+/-- Once a first even sweep is payable, the next budget can be
+back-propagated exactly as a sum. The first budget prevents
+subtraction truncation from hiding a spent rail. -/
+theorem h452ClockBudgetSweepIffAdd (a b : Nat) (rs : List Nat)
+    (E : a%2=0) (A : ClockBudget a rs) :
+    ClockBudget b (clockSweep a rs) ↔ ClockBudget (a+b) rs := by
+  refine ⟨?_,clockBudgetSweep a b rs E⟩
+  intro H
+  induction rs generalizing a b with
+  | nil => exact A.elim
+  | cons w T ih =>
+    cases T with
+    | nil => exact A
+    | cons v R =>
+      cases C : clockSweep (4*a) (v::R) with
+      | nil =>
+        have N := clockSweep_length (4*a) (v::R)
+        rw [C] at N
+        simp at N
+      | cons q Q =>
+        simp only [clockSweep,C,ClockBudget] at H
+        have Hr : ClockBudget (4*b) (clockSweep (4*a) (v::R)) := by
+          rw [C]
+          simpa only [clockSweep,C,ClockBudget] using H.2.2
+        have K := ih (4*a) (4*b) (by omega) A.2.2 Hr
+        refine ⟨A.1,?_,?_⟩
+        · have Hp : b+1≤w-a := by
+            simpa only [clockSweep,C,ClockBudget] using H.2.1
+          have Ap := A.2.1
+          omega
+        · rw [Nat.mul_add]
+          exact K
+
+#print axioms h452ClockBudgetSweepIffAdd
+#print axioms fFourSweepDrop
 #print axioms fFourOpposedSuffix
 #print axioms fFourClockBudgetAppend
 #print axioms fFourRightCaps_exact

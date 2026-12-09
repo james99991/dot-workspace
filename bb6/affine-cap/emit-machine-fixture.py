@@ -55,7 +55,7 @@ parameterized tapes is claimed. -/
 theorem h452RealF4Jump (n z : Nat) (T : List (TokL × Nat))
     (h : MacroAt n ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*fixtureFuel)::T,
        (.Z,0)::(.O,0)::(.W,fixtureHead0)::corePack (fixtureHead1::(fixturePrefixTail++fixtureEnd z))⟩) :
-    ∃ d e S,
+    ∃ d e S, clockSweep (6*fixturePeriods z) (fixturePrefix++fixtureEnd z) = d::e::S ∧
       MacroAt (n+fixturePeriods z * fFourCount (fixturePrefixTail++fixtureEnd z).length)
         ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*(fixtureFuel-fixturePeriods z))::T,
           (.Z,0)::(.O,0)::(.W,d)::corePack (e::S)⟩ ∧
@@ -65,13 +65,56 @@ theorem h452RealF4Jump (n z : Nat) (T : List (TokL × Nat))
   have F : 556≤fixtureFuel := by decide +kernel
   have Eq : 2*fixtureFuel = 2*(fixtureFuel-j)+2*j := by omega
   rw [Eq] at h
-  obtain ⟨d,e,S,_,H,K⟩ :=
+  obtain ⟨d,e,S,D,H,K⟩ :=
     fFourRepeat j (fixtureFuel-j) fixtureHead0 fixtureHead1 (fixturePrefixTail++fixtureEnd z) T
       (h452RealF4Cap z).1 h
-  exact ⟨d,e,S,H,K⟩
+  exact ⟨d,e,S,D,H,K⟩
 
 """)
 print("theorem h452RealF4Nominal : fixtureEnd 556 = ["+",".join(map(str,xs[817:]))+"] := by decide +kernel")
+print("""/-- On the phase-changing rail, the next tall B price is payable
+exactly on the positive side of the tied F-four cap. The target slot
+is the first variable rail (right stored index 817). -/
+theorem h452RealF4RailBoundary (z : Nat) :
+    4*4^817+1 ≤ fixtureRate*z+fixtureRem0-fixtureRate*fixturePeriods z ↔ 556 < z := by
+  let price := 4*4^817+1
+  have P₀ : fixtureRem0 < price := by decide +kernel
+  have P₁ : price ≤ fixtureRate := by decide +kernel
+  change price ≤ fixtureRate*z+fixtureRem0-fixtureRate*fixturePeriods z ↔ 556 < z
+  constructor
+  · intro H
+    by_cases C : z≤556
+    · have E : fixturePeriods z=z := by unfold fixturePeriods; omega
+      rw [E,Nat.add_sub_cancel_left] at H
+      omega
+    · omega
+  · intro Z
+    have X : fixturePeriods z+1≤z := by unfold fixturePeriods; omega
+    have Q := Nat.mul_le_mul_left fixtureRate X
+    rw [Nat.mul_add,Nat.mul_one] at Q
+    omega
+/-- The arithmetic rail really occurs in the post-loop right tape. -/
+theorem h452RealF4OutputRail (z : Nat) :
+    ((clockSweep (6*fixturePeriods z) (fixturePrefix++fixtureEnd z)).drop
+      fixturePrefix.length).head? =
+      some (fixtureRate*z+fixtureRem0-fixtureRate*fixturePeriods z) := by
+  rw [fFourSweepDrop fixturePrefix (fixtureEnd z) _ (by simp [fixtureEnd]),
+    ←Nat.mul_assoc,fixtureRateExact]
+  rfl
+
+/-- The connector is one literal step; it prepends separators and
+preserves the counted right rails entering the tall B configuration. -/
+theorem h452F4ExitToTallB {t p d e : Nat} (S : List Nat) (T : List (TokL × Nat))
+    (h : MacroAt t ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*p)::T,
+       (.Z,0)::(.O,0)::(.W,d)::corePack (e::S)⟩) :
+    MacroAt (t+1) ⟨.mBR,(.O,2)::(.W,2)::(.Z,0)::(.W,2*p)::T,
+       (.O,0)::(.Z,0)::(.O,0)::(.W,d)::corePack (e::S)⟩ :=
+  .next h (by core_step)
+
+#print axioms h452RealF4RailBoundary
+#print axioms h452RealF4OutputRail
+#print axioms h452F4ExitToTallB
+""")
 print("""theorem h452RealF4TentSamples :
     fixturePeriods 554=554 ∧ fixturePeriods 556=556 ∧ fixturePeriods 558=554 := by decide +kernel
 #print axioms h452RealF4Nominal
