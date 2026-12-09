@@ -282,3 +282,17 @@ The linked Lean object SHA-256 is `206f203c4829c10b8713f28a3c54f894860c78b5ff281
 - `blankH452Marked2300RetainedFunds` certifies the exact debit of 17 quarter-units at each of 785 positive right-aligned depths, and an even output width above the price for 123,296 ordinary payments at each of those depths individually. It does **not** prove that many ordinary returns, or even that the unverified front of the tape pays a single return. In the separate counted candidate, the first limiting depth is 1147, outside this proved suffix.
 
 This completes a finite blank-root repair, not an unconditional halt or nonhalt proof. The counted candidate's exact full output tape and **6.379529074506 × 10^696** clock remain unlinked to the rooted witness; the 146-return horizon belongs to that candidate until the equality is proved. For the global argument, the missing piece remains coverage of all future repair classes and their exact guard inputs, not merely a larger finite simulation.
+
+### The actual leading inherited width and its next ordinary limit
+
+The penultimate right bank after the late gap becomes the first inherited physical width (immediately to the right of the leading left-tape word in its stored list). At the same fourth repair proved above, Lean now reads this width **exactly** at donor scale 2300. The value is independent of the unknown end-clock witness and equals the separately counted candidate's first inherited width. This is a match of **one width**, not of the entire counted tape.
+
+At arbitrary guarded scale with parameter `j≥17`, the verified physical formula is `2045 · 4^(j+363) − B`, where the fixed debit `B` is defined in [H452MarkedBankArithmetic.lean](marked-bank/H452MarkedBankArithmetic.lean). At right-aligned depth `j+363`, that width alone pays 146 weak ordinary charges but not 147. The rooted theorem `blankH452Marked2300ExactOrdinaryCap` constructs the actual arithmetic donor at scale 2300 with 1,147 inherited widths and proves its weak ordinary checker **cannot certify 147 successive ordinary returns**. It does not assert that all 146 prior guards pass, nor that checker failure is a halt.
+
+Run the linked local verification after building the pinned corridor and the exact scale-2298 ancestors:
+
+```sh
+bash bb6/through1600/marked-bank/verify-root-bank.sh "$(command -v lean)" work marked-work proposal
+```
+
+The checked local object SHA-256 was `e009c1721eb345ee95115c76ef44b96ebcc54b7e7dc6ffd3655d60eeaccb8887`; both rooted theorems use only standard axioms. The independently checked [wire readout](marked-bank/H452NextGapExactWire.lean) also recovers the first 344 bank widths directly from their raw source coordinates **given the checked strip interface**. It is not yet threaded through the remaining root wrappers. The next narrower proof obligation is to thread that exact bank readout and account for the exposed edge widths and head retirement to show what happens before the 147th ordinary attempt. No halt or nonhalt verdict.
