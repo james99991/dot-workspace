@@ -53,3 +53,11 @@ and the existing marked traversal guards. It requires no independently
 supplied intermediate strip witness or separate repair funding
 hypothesis. It does **not** show the blank run keeps meeting its
 input guards, or that its output is in a family closed under future returns.
+
+For retained deep deposits, the same theorem also certifies the physical
+width across a marked return. At right-aligned depth `d=q+2` for
+`11 ≤ q < j`, the marked return subtracts exactly `17·4^d` from
+the original width. This is the machine-level debit for **one** marked
+return, not the nine-exception block's measured total debit. It agrees
+with every one of the 773 and 1,369 covered widths in the two counted
+fixtures.

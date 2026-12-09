@@ -1,4 +1,4 @@
-import H452NextLateStripFunding
+import H452NextLateTailDrift
 import H452NextLateFrame
 namespace BB6.H452
 set_option exponentiation.threshold 4096
@@ -29,14 +29,15 @@ private theorem h452SplitLastFour (A : List Nat) (L : 4≤A.length) :
 
 /-- The guarded marked corridor returns to a normalized donor
     and records every output width. -/
-def H452LateFundedReturn (n j : Nat) (Raw : List Nat) : Prop :=
+def H452LateFundedReturn (n j : Nat) (Raw Source : List Nat) : Prop :=
     ∃ (m h : Nat) (T : List (TokL × Nat)), n<m ∧
       MacroAt m ⟨.mEL,(.O,2)::(.W,2*h)::T,
         [(.W,1),(.O,1),(.W,4^(j+366)-1),(.O,1),(.W,9)]⟩ ∧
       ∃ (e u v w : Nat) (U W : List Nat) (Y : H452Normalize33Tape),
         n<e ∧ e<m ∧ U.length=j+366 ∧ H452GapStripIndexed j Raw U ∧
         H452StripRenewalFunding j U ∧ W.length=j-2 ∧ Y.R.length+1=363 ∧
-        MacroAt e (h452Normalize33Frame Y W [(.O,1)]) ∧ H452LateDonorReadout Y W u v w h T
+        MacroAt e (h452Normalize33Frame Y W [(.O,1)]) ∧ H452LateDonorReadout Y W u v w h T ∧
+        H452LateDeepDonorReads j Source Y W
 
 /-- This final bridge needs only inequalities on the very strip witness
 transported by the machine proof. Right and left data cannot be picked
@@ -47,7 +48,7 @@ theorem bH452LateFromFundedTiedStrip {n : Nat}
     (Funding : ∀ U, U.length=j+366 → H452GapStripIndexed j Raw U →
       H452StripRawTailReads j Source U → H452StripRawExposedPays j Source U →
       H452StripRawTailPays j l Source U → H452StripRenewalFunding j U) :
-    H452LateFundedReturn n j Raw := by
+    H452LateFundedReturn n j Raw Source := by
   obtain ⟨m,v0,v1,v2,v3,v4,v5,v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,v17,X,U,T,
     MN,XL,LU,Indexed,RawTail,RawRight,RawLeft,Tail,A0,A1,A2,Read,B0,_,Term,At⟩ := At
   have Fund := Funding U LU Indexed RawTail RawRight RawLeft
@@ -140,8 +141,14 @@ theorem bH452LateFromFundedTiedStrip {n : Nat}
       (by simpa only [WE,YE.1,YE.2.1,YE.2.2.1,YE.2.2.2] using I)
   obtain ⟨k,h,L,Time,OH,OL,Result⟩ := bH452LateFundedFrameThroughAllRounds Y F' (t+1) (u+1) (v+1) (w+1)
     (by omega) (by omega) (by omega) (by omega) NY P0 BR0 Pay0 RF0 AtY
+  have ProtectedDebit : H452LateDeepDonorReads j Source Y W := by
+    intro q low high
+    have BN : V++R≠[] := by simp [V]
+    have F := h452MarkedDonorRetainedReadout j b c d e (w+1) q U S Source (V++R) J LU SH Layout
+      Fund.2 RawTail low high BN BR Pay
+    simpa only [WE,YE.1,YE.2.1,YE.2.2.1,YE.2.2.2,RY] using F
   refine ⟨k,h,L,by omega,?_,
-    m,u+1,v+1,w+1,U,W,Y,MN,Time,LU,Indexed,Fund,WL,LL,AtY,OH,OL⟩
+    m,u+1,v+1,w+1,U,W,Y,MN,Time,LU,Indexed,Fund,WL,LL,AtY,⟨OH,OL⟩,ProtectedDebit⟩
   have Rfinal : (1024:Nat)*4^(W.length+Y.R.length+1)=4^(j+366) := by
     rw [show (1024:Nat)=4^5 by decide,←Nat.pow_add,
       show 5+(W.length+Y.R.length+1)=j+366 by omega]
@@ -156,7 +163,7 @@ theorem bH452LateFromRawFundedTiedStrip {n : Nat}
     (At : H452AfterLongGapTied n j l Raw Source)
     (Bottom : 12≤l)
     (Pay : ∀ q : Nat, 11≤q → q≤j+12 → 96*4^q-1≤Source[q-1]?.getD 0) :
-    H452LateFundedReturn n j Raw := by
+    H452LateFundedReturn n j Raw Source := by
   apply bH452LateFromFundedTiedStrip j l Raw Source J At
   intro U LU Old Tail Right Left
   exact ⟨Right (fun i I => Pay (j+i) (by omega) (by omega)),
@@ -168,7 +175,7 @@ theorem bH452LateFromPhysicalFundedTiedStrip {n : Nat}
     (Bottom : 70≤44*4^0+2*l+2)
     (Pay : ∀ (i : Nat) (I : i<R.reverse.length), 10≤i →
       h452QuarterCredit 17 (i+4) (44*4^(i+2)+2*R.reverse[i]+2)) :
-    H452LateFundedReturn n j Raw := by
+    H452LateFundedReturn n j Raw (R.reverse.map (fun v => 2*v-1)) := by
   apply bH452LateFromRawFundedTiedStrip j l Raw _ J At
   · simp only [Nat.pow_zero,Nat.mul_one] at Bottom
     omega
@@ -196,7 +203,7 @@ theorem bH452MarkedD2CompleteReturn {n : Nat}
         ⟨.mEL,(.O,2)::(.W,1216*Q+2*x-2)::(.Z,1)::
           passWidthStack (geoWidths 44 (y::z::s1::s2::s3::s4::s5::s6::U)) passBase,
           [(.W,1),(.O,1),(.W,N-1),(.O,1),(.W,9)]⟩) :
-    H452LateFundedReturn n j ((y::L).reverse.map (fun v => 2*v-1)) := by
+    H452LateFundedReturn n j ((y::L).reverse.map (fun v => 2*v-1)) (R.reverse.map (fun v => 2*v-1)) := by
   have B : ∀ (i : Nat) (I : i<R.reverse.length), 11≤i →
       h452QuarterCredit 15 (i+4) (44*4^(i+2)+2*R.reverse[i]+2) := by
     intro i I M
