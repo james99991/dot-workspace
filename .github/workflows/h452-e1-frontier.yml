@@ -1,4 +1,4 @@
-name: Check the next two missing H452 repair packets
+name: Check the remaining H452 second-repair packets
 on:
   push:
     branches: [main]
@@ -13,8 +13,9 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 8
       matrix:
-        shard: [E1P3, E1P4]
+        shard: [E1P6, E1P9, E1P14, E1P16, E1P21, E1P24, E1P25]
         index: [0, 1, 2, 3]
     env:
       SHARD: ${{ matrix.shard }}
@@ -70,11 +71,13 @@ jobs:
           if-no-files-found: error
   combine:
     needs: verify
+    if: always() && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
+      fail-fast: false
       matrix:
-        shard: [E1P3, E1P4]
+        shard: [E1P6, E1P9, E1P14, E1P16, E1P21, E1P24, E1P25]
     env:
       SHARD: ${{ matrix.shard }}
     steps:
