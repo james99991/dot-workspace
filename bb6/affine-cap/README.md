@@ -63,3 +63,11 @@ bash verify-nominal-closed.sh "$(command -v lean)" /path/to/proof p6.json /path/
 ```
 
 This recipe does not build the 26 descent batches. It checks the closed proof, an exact literal endpoint comparison, and the same downstream recovery theorem, with the standard-axiom audit.
+
+## Competing rails and all four child digits
+
+`H452TallCutMixed.lean` checks all four child-entry stencils, with one machine soundness theorem. For a checked mixed-child prefix, Lean verifies the exact right sweep at four times the base-four address, and the exact clock with the per-digit offsets. There is no assumption that the first limiting rail remains decisive.
+
+`H452TallMixedWeighted.lean` proves that every successful odd-width prefix really prepaid its surviving rails. At a live nonfinal head reached by such a prefix, the exact next affordable digit is bounded by the single common-denominator minimum of the surviving capacities. Subtracting a genuinely prepaid common amount preserves both the weighted order and ties. If a rail has consumed exactly all of its four-unit capacity, its odd residual is exactly stored 1 or 3. A generic seven-literal-step machine bridge checks the exit for either small head.
+
+The Lean fixtures cover a tied weighted minimum that reaches the shallower W4 by child 1, and a competing deeper rail that instead reaches W2 by children 0,2. In the actual nominal fixture, the JavaScript predictor selects the previously verified 817-child path. `node first-unpaid-rail.cjs p6.json` compares the whole-path minimum against an independently implemented greedy budget calculation on 24,000 deterministic cases. The full arbitrary-depth winner and tie-break theorem for this shortcut is **not** yet in Lean; the per-node minimum, paid-prefix shift, exact checked right tape and clock, and the two literal exits are checked.

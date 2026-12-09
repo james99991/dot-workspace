@@ -85,3 +85,20 @@ jobs:
           set -euo pipefail
           lean_bin="$(ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0-rc2 elan which lean)"
           bash verify-nominal-closed.sh "$lean_bin" /tmp/h452base p6.json /tmp/affine-closed
+      - name: Check competing rails and mixed child entries
+        working-directory: bb6/affine-cap
+        run: |
+          set -euo pipefail
+          lean_bin="$(ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0-rc2 elan which lean)"
+          node first-unpaid-rail.cjs p6.json
+          cp H452TallCutMixed.lean H452TallMixedScaledGuard.lean H452TallMixedWeighted.lean H452TallMixedExamples.lean /tmp/affine-closed/
+          cd /tmp/affine-closed
+          export LEAN_PATH="$PWD:/tmp/h452base"
+          {
+            for m in H452TallCutMixed H452TallMixedScaledGuard H452TallMixedWeighted H452TallMixedExamples; do
+              "$lean_bin" -j1 -s 131072 -o "$m.olean" "$m.lean"
+            done
+          } | tee mixed-audit.log
+          for thm in h452TallRunMixed_sound h452TallMixedClock h452TallMixedRight h452TallMixedActualDigitMinimum h452TallMixedPrepaid h452TallMixedTieExit h452TallMixedDeepExit; do
+            grep -Ex "'BB6\.H452\.${thm}' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" mixed-audit.log
+          done
