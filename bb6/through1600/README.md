@@ -1,5 +1,9 @@
 # H452: rooted prefix inside the first late repair
 
+The pinned Lean 4.36.0-rc2 kernel checked `BB6.H452.blankH452ThroughE0Part10` on 2026-12-09. It links the true blank tape to the end of the first **11** exceptional packets, at **2.92752619466 × 10^499 macro steps**. It has only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`. The proof checks the true clock and full tape at each join. It stops before the last four packets and does **not** decide halting or nonhalting. In the reproducer, E0P6 is checked in four sub-packets and recombined exactly rather than using the timed-out monolithic CI job.
+
+## Earlier six-packet checkpoint and common inputs
+
 The pinned Lean 4.36.0-rc2 kernel checked `BB6.H452.blankH452ThroughE0Part5` on 2026-12-09. It connects the certified scale-1644 blank theorem to the end of the first **six** exceptional packets, at approximately **9.57871224304 × 10^498 macro steps**. The kernel checked the exact natural clock and the complete tape at every join. This is a finite blank-tape prefix, not a proof of halting or nonhalting. It does not complete the first late repair.
 
 The local audit (Linux, one Lean thread): 10.509 s, peak RSS 3,492,660 KiB; the theorem depends only on `propext`, `Classical.choice`, and `Quot.sound`. The current all-stage CI and the local partial link are distinct. The first six packet modules were individually kernel- and axiom-checked by run 48269276707 at `9872e71c9cc83dc3a6c0e4d1d946101501350866`; the original blank theorem was checked by run 48142601615 at `19017fe5eb69cce19e1641f867f4e859e6aab360`.
@@ -36,3 +40,27 @@ python3 bb6/through1600/run-audited.py work/H452ThroughE0Part5.lean "$(command -
 ```
 
 Omit the `6` only when all 15 E0 packet modules are available; that emits the complete first-repair claim and still has to pass Lean. No ordinary-return proof modules are needed for this partial link. For all nine root archives plus the 13 already cached E0 archives, the central directories report 12,271,429,912 unique bytes of `.olean` files after 2,758,138,115 compressed bytes, with no differing duplicate Lean imports. This excludes the two missing packet archives and the toolchain. Archive sizes and CRCs are extraction diagnostics only; exact equalities, not archive hashes, justify the joins.
+
+
+## Reproduce the 11-packet checkpoint
+
+Use the same proposal and import archives above, plus these four checked archives:
+
+| Artifact | Workflow run | Artifact ID |
+| --- | ---: | ---: |
+| h452-through2298-checked-E0P8 | 48269276707 | 16271050385 |
+| h452-through2298-checked-E0P10 | 48269276707 | 16269533651 |
+| h452-through2298-checked-E0P7 | 48269276707 | 16268358195 |
+| h452-through2298-checked-E0P9 | 48269276707 | 16268294378 |
+
+Use the current repository's corrected `bb6/late-thin/emit.cjs` (which includes the file-backed certificate output fix). Compile the four pieces in sequence so they do not compete for memory:
+
+```sh
+python3 bb6/through1600/capacity.py work/proof archives/*.zip --extract
+python3 bb6/through1600/split-shard.py bb6/late-thin/emit.cjs proposal work/split E0P6 4
+bash bb6/through1600/verify-split.sh work "$(command -v lean)" E0P6 4
+python3 bb6/through1600/link-e0.py proposal 11 > work/H452ThroughE0Part10.lean
+python3 bb6/through1600/run-audited.py work/H452ThroughE0Part10.lean "$(command -v lean)" H452ThroughE0Part10 BB6.H452.blankH452ThroughE0Part10
+```
+
+The wrapper uses Lean exact definitional equality between each source and destination, not a tape hash. The checked local `.olean` artifact for this 11-packet theorem had SHA-256 `a4eccf3f51b8c1fd750f8f7b3905aff3eb335b07406e7ef8384c57ebd3dfdc2e`; use the axiom audit as the proof acceptance test, not the digest.
