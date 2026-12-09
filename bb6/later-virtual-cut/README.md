@@ -406,3 +406,19 @@ input. At depth q ≥ 1, h452LateRepeatDepositFunds reduces the
 corresponding deposit's reserve to the exact threshold 52*4^q+1.
 The theorem does not yet transport the entire resulting left tape
 through the normalization witnesses.
+
+### The W2 exit of the last repair round
+
+The first full sweep and reversal now has an exact output vector:
+new deposits have their indexed debit, and inherited widths pay one
+combined weighted sweep. The first restart connector preserves and
+re-encodes the untouched tail into the next sweep frame.
+
+The third round deliberately leaves a stored width of 1 (physical W2),
+which the old reversal lemma excluded by assuming every width was at
+least W4. The new literal rotation needs only the proved parity. This
+lowers the right-tail budget from 1016 to 1008 and gives an exact guarded
+exit for the special two-width input, at scale 1024*4^k when there are k
+preliminary advances. The proof still assumes the left deposits and
+ending controls are funded. It does not show that the machine from blank
+supplies those guards, or that the repair can be repeated indefinitely.
