@@ -53,6 +53,9 @@ theorem bH452CalibratedTerminalThroughSecondBank {n : Nat} {WirePay : List Nat �
         U[351-r]?.getD 0=((cS[j+13+r]?.getD 0-28*4^(j+13+r))-4*4^(j+13+r)-3)/2) →
       (∀ q : Nat, 11≤q → q<j →
         2*U[365+(j-1-q)]?.getD 0=cS[q]?.getD 0-(32*4^q+3)) →
+      (∀ i : Nat, i<15 →
+        2*U[364-i]?.getD 0+2=cS[j+i]?.getD 0-(32*4^(j+i)+1)) →
+      (17≤j → 10≤u → (∀ q : Nat, 11≤q → q<j → 80*4^q+1≤cS[q]?.getD 0) → H452StripTailPaid j U) →
       H452StripWireContext p U WirePay Carry)
     (H : MacroAt n ⟨.mBR,passWidthStack (h452FirstPeelLayout u cS)
           [(.W,1),(.O,1)],[(.O,0)]⟩) :
@@ -76,7 +79,7 @@ theorem bH452CalibratedTerminalThroughSecondBank {n : Nat} {WirePay : List Nat �
     j (2*(u-4)) x0 A [4*4^(j+367)+1,48*4^(j+367)+1] [(.Z,0),(.W,0),(.Z,0),(.O,0)]
     LA (by omega) (48*4^(j+367)+1) rfl rfl rfl Q (by omega) (by omega) B1 DS Last MRail (AWide True.intro) FL F4 F5 F6 Lead BV
     (by
-      intro p U LU Slots Trace
+      intro p U LU Slots Trace Right TailPay
       apply Wire p U LU
       · intro r r0 r1 Paid
         have E := Slots (351-r) (by omega)
@@ -90,6 +93,25 @@ theorem bH452CalibratedTerminalThroughSecondBank {n : Nat} {WirePay : List Nat �
           omega)
         have T := Trace.1 (j-1-q) (by omega)
         rw [show j-1-(j-1-q)=q by omega,R] at T
+        omega
+      · intro i I
+        let q := j+i
+        have LL : q<(cS.take (cS.length-1)).length := by simp [L,q]; omega
+        have P := (h452UniformDepositAt 32 67108864 _ Extra q LL).2
+        rw [List.getElem_take] at P
+        have R := Read q (by dsimp [q]; omega) (by dsimp [q]; omega) (by
+          rw [List.getElem?_eq_getElem (by dsimp [q]; omega : q<cS.length),Option.getD_some]
+          omega)
+        have T := Right i I
+        change 2*U[364-i]?.getD 0+2=A[q]?.getD 0-4*4^q-1 at T
+        rw [R] at T
+        change 2*U[364-i]?.getD 0+2=cS[q]?.getD 0-(32*4^q+1)
+        omega
+      · intro J0 U0 Pay
+        refine TailPay J0 (by omega) ?_
+        intro q low high
+        have G := Pay q low high
+        rw [Read q (by omega) (by omega) (by omega)]
         omega
       ) At
   obtain ⟨t',a',b',p',k',v',f',h',w',U',T',K',A',B',P',E',EX',Shape,At'⟩ := Next

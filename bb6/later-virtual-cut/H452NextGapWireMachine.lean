@@ -28,6 +28,8 @@ theorem bH452LaterD2ToFundedWireElevenWithCarry {n : Nat}
           ((((y::L).reverse.map (fun v => 2*v-1))[r]?.getD 0-
              60*4^(j+13+r)+76250534*4^r+2)-4*4^(j+13+r)-3)/2) →
       H452StripRawTailReads j (R.reverse.map (fun v => 2*v-1)) V →
+      H452StripRawExposedPays j (R.reverse.map (fun v => 2*v-1)) V →
+      H452StripRawTailPays j l (R.reverse.map (fun v => 2*v-1)) V →
       H452StripWireContext p V (fun _ => True) Carry)
     (H : let Q := 4^(U.length+6); let N := 1024*Q
       MacroAt n
@@ -40,7 +42,7 @@ theorem bH452LaterD2ToFundedWireElevenWithCarry {n : Nat}
   have YP0 : 8*4^(j+360)+4≤y := by omega
   refine bH452LaterD2ThroughSecondBankFromPhysicalQuarters j x y z s1 s2 s3 s4 s5 s6 h g l U L R
     J LU LL LR Split Y G F Mark YP0 Deep Bottom Older ?_ H
-  intro p V LV Slots Tail
+  intro p V LV Slots Tail Right Left
   unfold H452StripWireContext
   intro q r s u R A B
   dsimp only
@@ -60,7 +62,7 @@ theorem bH452LaterD2ToFundedWireElevenWithCarry {n : Nat}
   have End : Q[346]'(by omega)=2*y-1 := by
     have I : L.reverse.length≤346 := by simp [LL]
     simp only [Q,List.reverse_cons,List.getElem_map,List.getElem_append_right I,List.length_reverse,LL,Nat.sub_self,List.getElem_cons_zero]
-  have PC := Payload p V LV Slots Tail q r s u R A B Full Len LA LB Exact Healthy Lead WideSlots
+  have PC := Payload p V LV Slots Tail Right Left q r s u R A B Full Len LA LB Exact Healthy Lead WideSlots
   refine ⟨?_,PC.2⟩
   apply h452GapRawFullWirePayment j y h452StripControl0 h452StripControl1 p
     (2*q+9) (2*r+15) (2*s+39) (2*u+135) s u V R A B Q J (by omega) Len LA LB Full Exact Healthy LQ Raw _ Lead YP End
@@ -91,7 +93,7 @@ theorem bH452LaterD2ToFundedWireEleven {n : Nat}
     H452ElevenGoal n j x (H452GapFullWirePaid j) := by
   exact bH452LaterD2ToFundedWireElevenWithCarry j x y z s1 s2 s3 s4 s5 s6 h g l U L R
     J LU LL LR Split Y G F Mark YP Deep Bottom Older Head
-    (by intro p V LV Slots Tail; unfold H452StripWireContext; intros; exact ⟨trivial,trivial⟩) H
+    (by intro p V LV Slots Tail Right Left; unfold H452StripWireContext; intros; exact ⟨trivial,trivial⟩) H
 
 theorem bH452LaterD2ToFundedGapCarrying {n : Nat}
     {Carry : (List (TokL × Nat)) → Nat → Prop}
@@ -114,6 +116,8 @@ theorem bH452LaterD2ToFundedGapCarrying {n : Nat}
           ((((y::L).reverse.map (fun v => 2*v-1))[r]?.getD 0-
              60*4^(j+13+r)+76250534*4^r+2)-4*4^(j+13+r)-3)/2) →
       H452StripRawTailReads j (R.reverse.map (fun v => 2*v-1)) V →
+      H452StripRawExposedPays j (R.reverse.map (fun v => 2*v-1)) V →
+      H452StripRawTailPays j l (R.reverse.map (fun v => 2*v-1)) V →
       H452StripWireContext p V (fun _ => True) Carry)
     (H : let Q := 4^(U.length+6); let N := 1024*Q
       MacroAt n

@@ -44,6 +44,8 @@ theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat} {WirePay : List Nat �
           ((((y::L).reverse.map (fun v => 2*v-1))[r]?.getD 0-60*4^(j+13+r)
             +76250534*4^r+2)-4*4^(j+13+r)-3)/2) →
       H452StripRawTailReads j (R.reverse.map (fun v => 2*v-1)) V →
+      H452StripRawExposedPays j (R.reverse.map (fun v => 2*v-1)) V →
+      H452StripRawTailPays j l (R.reverse.map (fun v => 2*v-1)) V →
       H452StripWireContext p V WirePay Carry)
     (H : let Q := 4^(U.length+6); let N := 1024*Q
       MacroAt n
@@ -163,7 +165,7 @@ theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat} {WirePay : List Nat �
     simp only [Ls,Ly,List.length_cons,LL,show (346:Nat)+1+1-1-347=0 by decide,List.getElem_cons_zero,T,Q,LU,
       show j+354+6=j+360 by omega]
     omega
-  obtain ⟨t,cS,Pos,Len,Old,BC,Extra,Top,Head,MRail,PL,P4,Wide,Full,Odd,Anc,NewRead,Out⟩ := bH452QuarterResetToF4CalibratedPeel
+  obtain ⟨t,cS,Pos,Len,Old,BC,Extra,Top,Head,MRail,PL,P4,Wide,Full,Odd,Anc,NewRead,Fresh,OlderRead,Out⟩ := bH452QuarterResetToF4CalibratedPeel
     j m a p q (g-1) (l-2) b0 b1 T (y-1) 67108864 x U' Pr Qr Mark LU' LPr DX PRaw Raw
     R0 R1 R2 R3 R4 End (by decide) (by decide) (by omega) (by omega) (by omega) J P347 P349 WideQ PWide QW At
   have Lead : ∀ (i : Nat) (I : i<cS.length), j-2≤i → i≤j+16 → 32*4^i+8589934595≤cS[i] := by
@@ -179,14 +181,38 @@ theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat} {WirePay : List Nat �
     · exact WideQ True.intro r (by omega) (by omega) (by omega)
   have S2 := bH452CalibratedTerminalThroughSecondBank j (l-2) x cS (by omega) (by omega) Len BC Top Old Extra Odd Head MRail PL P4 (Wide True.intro) Lead
     (by
-      intro stripP V LV Read Tail
+      intro stripP V LV Read Tail Right TailPay
       have RawTail : H452StripRawTailReads j Pr V := by
         intro q low high
         have T := Tail q low high
         rw [NewRead q (by omega) high] at T
         have Pos : 1≤(4:Nat)^q := Nat.one_le_pow _ _ (by decide)
         omega
-      refine Wire stripP V LV ?_ RawTail
+      have Paid : H452StripRawExposedPays j Pr V := by
+        intro G i I
+        rw [Right i I]
+        have Pos : 1≤(4:Nat)^(j+i) := Nat.one_le_pow _ _ (by decide)
+        by_cases H : i<13
+        · have M := Fresh i H
+          have K := G i H
+          omega
+        · let r := i-13
+          have L0 : r<2 := by dsimp [r]; omega
+          have E : j+13+r=j+i := by dsimp [r]; omega
+          have K := QW r (by omega) (by omega)
+          have M := OlderRead r L0
+          rw [List.getElem?_eq_getElem (by omega : r<Qr.length),Option.getD_some,E] at M
+          rw [E] at K
+          omega
+      have LeftPaid : H452StripRawTailPays j l Pr V := by
+        intro L0 G
+        refine TailPay J (by omega) ?_
+        intro q low high
+        have P := G q low high
+        have Pos : 1≤(4:Nat)^q := Nat.one_le_pow _ _ (by decide)
+        rw [NewRead q (by omega) high]
+        omega
+      refine Wire stripP V LV ?_ RawTail Paid LeftPaid
       intro r r0 r1
       have E := h452GapRawFirstRead j r Qr cS [48*4^(j+365)+2783241,64*4^(j+365)+1]
         LenQ (by simp) Anc r0 (by omega) (Pay r r0 r1)
@@ -217,6 +243,8 @@ theorem bH452LaterD2ThroughSecondBankFromQuarters {n : Nat} {WirePay : List Nat 
           ((((y::L).reverse.map (fun v => 2*v-1))[r]?.getD 0-60*4^(j+13+r)
             +76250534*4^r+2)-4*4^(j+13+r)-3)/2) →
       H452StripRawTailReads j (R.reverse.map (fun v => 2*v-1)) V →
+      H452StripRawExposedPays j (R.reverse.map (fun v => 2*v-1)) V →
+      H452StripRawTailPays j l (R.reverse.map (fun v => 2*v-1)) V →
       H452StripWireContext p V WirePay Carry)
     (H : let Q := 4^(U.length+6); let N := 1024*Q
       MacroAt n

@@ -27,24 +27,30 @@ private theorem h452SplitLastFour (A : List Nat) (L : 4≤A.length) :
   rw [List.concat_eq_append] at E3
   exact ⟨F,t,u,v,w,by simp only [E,E1,E2,E3,List.append_assoc,List.cons_append,List.nil_append]⟩
 
-/-- This final bridge needs only inequalities on the very strip witness
-transported by the machine proof. Right and left data cannot be picked
-from different prepared tapes. -/
-theorem bH452LateFromFundedTiedStrip {n : Nat}
-    (j : Nat) (Raw Source : List Nat) (J : 17≤j)
-    (At : H452AfterLongGapTied n j Raw Source)
-    (Funding : ∀ U, U.length=j+366 → H452GapStripIndexed j Raw U →
-      H452StripRawTailReads j Source U → H452StripRenewalFunding j U) :
+/-- The guarded marked corridor returns to a normalized donor
+    and records every output width. -/
+def H452LateFundedReturn (n j : Nat) (Raw : List Nat) : Prop :=
     ∃ (m h : Nat) (T : List (TokL × Nat)), n<m ∧
       MacroAt m ⟨.mEL,(.O,2)::(.W,2*h)::T,
         [(.W,1),(.O,1),(.W,4^(j+366)-1),(.O,1),(.W,9)]⟩ ∧
       ∃ (e u v w : Nat) (U W : List Nat) (Y : H452Normalize33Tape),
         n<e ∧ e<m ∧ U.length=j+366 ∧ H452GapStripIndexed j Raw U ∧
         H452StripRenewalFunding j U ∧ W.length=j-2 ∧ Y.R.length+1=363 ∧
-        MacroAt e (h452Normalize33Frame Y W [(.O,1)]) ∧ H452LateDonorReadout Y W u v w h T := by
+        MacroAt e (h452Normalize33Frame Y W [(.O,1)]) ∧ H452LateDonorReadout Y W u v w h T
+
+/-- This final bridge needs only inequalities on the very strip witness
+transported by the machine proof. Right and left data cannot be picked
+from different prepared tapes. -/
+theorem bH452LateFromFundedTiedStrip {n : Nat}
+    (j l : Nat) (Raw Source : List Nat) (J : 17≤j)
+    (At : H452AfterLongGapTied n j l Raw Source)
+    (Funding : ∀ U, U.length=j+366 → H452GapStripIndexed j Raw U →
+      H452StripRawTailReads j Source U → H452StripRawExposedPays j Source U →
+      H452StripRawTailPays j l Source U → H452StripRenewalFunding j U) :
+    H452LateFundedReturn n j Raw := by
   obtain ⟨m,v0,v1,v2,v3,v4,v5,v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,v17,X,U,T,
-    MN,XL,LU,Indexed,RawTail,Tail,A0,A1,A2,Read,B0,_,Term,At⟩ := At
-  have Fund := Funding U LU Indexed RawTail
+    MN,XL,LU,Indexed,RawTail,RawRight,RawLeft,Tail,A0,A1,A2,Read,B0,_,Term,At⟩ := At
+  have Fund := Funding U LU Indexed RawTail RawRight RawLeft
   let V := [2*v13+1,2*v12+1,2*v11+1,2*v10+1,2*v9+1,2*v8+1,2*v7+1,2*v6+1,
     2*v5+1,2*v4+1,2*v3+1,2*v2+1,2*v1+1,2*v0+1,2*v17+1]
   let R := clockSweep 3074958752 X
@@ -141,5 +147,67 @@ theorem bH452LateFromFundedTiedStrip {n : Nat}
       show 5+(W.length+Y.R.length+1)=j+366 by omega]
   rwa [Rfinal] at Result
 
+/-- One complete marked repair, paid entirely from explicit raw
+    source checks on the actual D2 input. No existential repair tape
+    is supplied as a separate hypothesis. The next donor's continued
+    eligibility remains a separate statement. -/
+theorem bH452LateFromRawFundedTiedStrip {n : Nat}
+    (j l : Nat) (Raw Source : List Nat) (J : 17≤j)
+    (At : H452AfterLongGapTied n j l Raw Source)
+    (Bottom : 12≤l)
+    (Pay : ∀ q : Nat, 11≤q → q≤j+12 → 96*4^q-1≤Source[q-1]?.getD 0) :
+    H452LateFundedReturn n j Raw := by
+  apply bH452LateFromFundedTiedStrip j l Raw Source J At
+  intro U LU Old Tail Right Left
+  exact ⟨Right (fun i I => Pay (j+i) (by omega) (by omega)),
+    Left Bottom (fun q L H => Pay q L (by omega))⟩
+
+theorem bH452LateFromPhysicalFundedTiedStrip {n : Nat}
+    (j l : Nat) (Raw R : List Nat) (J : 17≤j) (LR : R.length=j+12)
+    (At : H452AfterLongGapTied n j l Raw (R.reverse.map (fun v => 2*v-1)))
+    (Bottom : 70≤44*4^0+2*l+2)
+    (Pay : ∀ (i : Nat) (I : i<R.reverse.length), 10≤i →
+      h452QuarterCredit 17 (i+4) (44*4^(i+2)+2*R.reverse[i]+2)) :
+    H452LateFundedReturn n j Raw := by
+  apply bH452LateFromRawFundedTiedStrip j l Raw _ J At
+  · simp only [Nat.pow_zero,Nat.mul_one] at Bottom
+    omega
+  · exact h452WholeRawFundingOfQuarters j R J LR Pay
+
+/-- A single complete return from the original marked D2 machine
+    configuration, with all repair guards pulled back to that input.
+    This is not a blank-prefix reachability or closure theorem. -/
+theorem bH452MarkedD2CompleteReturn {n : Nat}
+    (j x y z s1 s2 s3 s4 s5 s6 h g l : Nat) (U L R : List Nat)
+    (J : 17≤j) (LU : U.length=j+354) (LL : L.length=346) (LR : R.length=j+12)
+    (Split : z::s1::s2::s3::s4::s5::s6::U=(L++h::R)++[g,l])
+    (Y : 1≤y) (G : 67109090≤44*4^1+2*g+2) (Floor : 70≤44*4^0+2*l+2)
+    (Mark : 3*(44*4^(j+14)+2*h+2)+76250530=136*4^(j+14))
+    (YP : 16*4^(j+360)≤y)
+    (Deep : ∀ (i : Nat) (I : i<R.reverse.length), 10≤i →
+      h452QuarterCredit 17 (i+4) (44*4^(i+2)+2*R.reverse[i]+2))
+    (Bottom : ∀ (i : Nat) (I : i<R.reverse.length), i<11 →
+      7*4^(i+4)/2+67108868≤44*4^(i+2)+2*R.reverse[i]+2)
+    (Older : ∀ (i : Nat) (I : i<L.reverse.length),
+      h452QuarterCredit 13 (j+17+i) (44*4^(j+15+i)+2*L.reverse[i]+2))
+    (Head : 1045*(1024*4^(j+360))/8≤3*(1216*4^(j+360)+2*x-1)+775823)
+    (H : let Q := 4^(U.length+6); let N := 1024*Q
+      MacroAt n
+        ⟨.mEL,(.O,2)::(.W,1216*Q+2*x-2)::(.Z,1)::
+          passWidthStack (geoWidths 44 (y::z::s1::s2::s3::s4::s5::s6::U)) passBase,
+          [(.W,1),(.O,1),(.W,N-1),(.O,1),(.W,9)]⟩) :
+    H452LateFundedReturn n j ((y::L).reverse.map (fun v => 2*v-1)) := by
+  have B : ∀ (i : Nat) (I : i<R.reverse.length), 11≤i →
+      h452QuarterCredit 15 (i+4) (44*4^(i+2)+2*R.reverse[i]+2) := by
+    intro i I M
+    have H := Deep i I (by omega)
+    exact Nat.le_trans (Nat.mul_le_mul_right _ (by decide : 15≤17)) H
+  apply bH452LateFromPhysicalFundedTiedStrip j l _ R J LR _ Floor Deep
+  exact bH452GuardedD2ThroughLongGapTied j x y z s1 s2 s3 s4 s5 s6 h g l U L R
+    J LU LL LR Split Y G (by omega) Mark YP B Bottom Older Head H
+
 #print axioms bH452LateFromFundedTiedStrip
+#print axioms bH452LateFromRawFundedTiedStrip
+#print axioms bH452LateFromPhysicalFundedTiedStrip
+#print axioms bH452MarkedD2CompleteReturn
 end BB6.H452

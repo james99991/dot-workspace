@@ -11,7 +11,8 @@ import MixedStripDoublePlan
 import MixedZeroDoubleMargins
 import MixedFixedDoubleMargins
 import MixedLeftStripDouble
-import H452NextLateStripLeftLedger
+import H452NextLateExposedSource
+import H452NextLateFixedSource
 namespace BB6.H452
 set_option exponentiation.threshold 4096
 set_option maxHeartbeats 8500000
@@ -35,7 +36,9 @@ theorem bH452PostPeelCutThroughSecondBank {n : Nat} {WirePay : List Nat → Prop
     (V : ClockBudget 4 (A++(4*4^A.length+1)::R))
     (Wire : ∀ (p : Nat) (U : List Nat), U.length=j+366 →
       (∀ i : Nat, i<350 → U[i]?.getD 0=(A[j+365-(i+1)]?.getD 0-4*4^(j+365-(i+1))-3)/2) →
-      H452StripTailReads j a A U → H452StripWireContext p U WirePay Carry)
+      H452StripTailReads j a A U → H452StripExposedReads j A U →
+      (17≤j → 12≤a → (∀ q : Nat, 11≤q → q<j → 52*4^q+1≤A[q]?.getD 0) → H452StripTailPaid j U) →
+      H452StripWireContext p U WirePay Carry)
     (H : MacroAt n ⟨.mBR,(.O,2)::(.W,a+2)::T,
       oddRelayFeed (A++(4^(j+367)-dTwoPostPeelDef-1)::R)⟩) :
     H452SecondBankGoal n j x0 WirePay Carry := by
@@ -62,12 +65,11 @@ theorem bH452PostPeelCutThroughSecondBank {n : Nat} {WirePay : List Nat → Prop
     exact DS.2.2
   rw [DG] at Ledger LInput BZ DZ BM ExactZ
   simp only [DS.1,DS.2.1,SF] at Ledger LInput BZ DZ BM ExactZ
-  obtain ⟨h,W0,HPos,HW,WP,WH,L1,TailReads⟩ := h452WideLeftControlsExact j a c A T W J0 L A0 Aeven AS
-    LInput (by intro i I M K; exact Wide i I M (by omega))
+  obtain ⟨h,W0,l3,l7,l11,l13,l15,l19,l21,l23,l27,l29,l31,l35,l37,l41,HPos,HW,WP,WH,TailReads,LPos,LF,FixedReads⟩ :=
+    h452WideLeftControlsWithRegisterTrace j a c A T W J0 L A0 Aeven AS
+      LInput (by intro i I M K; exact Wide i I M (by omega))
   let a0 := 2*h+2
   let U := h452MixedUniformLeftSlots W0 T
-  obtain ⟨l3,l7,l11,l13,l15,l19,l21,l23,l27,l29,l31,l35,l37,l41,LPos,LF⟩ :=
-    dTwoPostPeelFixedWideMargins (by decide : 8589934594≤8589934594) L1
   have SZ : Z.length=352 := by omega
   have SQ : Q.length=2 := LQ.trans LR
   have Zy : y=1 := by rw [←SZ] at DZ; exact dTwoPostPeelOnlyZeroDigits Z.length y DZ
@@ -381,8 +383,37 @@ theorem bH452PostPeelCutThroughSecondBank {n : Nat} {WirePay : List Nat → Prop
                 · rfl
                 · simpa only [List.append_assoc,List.cons_append] using TailEq
                 · exact TailReads
+              have Exposed : H452StripExposedReads j A U0 := by
+                let C : List Nat := [l41,l37,l35,l31,l29,l27,l23,l21,l19,l15,l13,l11,l7,l3]
+                have I : j+14<A.length := by omega
+                have BLast : S.getLast?.getD 0 ∈ Z := by
+                  rcases List.eq_nil_or_concat S with Nil | ⟨S',b,Eq⟩
+                  · simp [Nil] at SL
+                  · rw [List.concat_eq_append] at Eq
+                    have Br : b∈Z.reverse := by rw [E,Eq]; simp
+                    simpa [Eq] using Br
+                have Facts := h452UniformAll 305002136 67108864 Z BM _ BLast
+                have ZSource := h452LateZeroBridge j ((v-5)/2) (c+2) r r3 305002135 A Z S R [u,v] [u]
+                  I (by intro Nil; simp [Nil] at SL)
+                  (h452LateZeroBridgeSlope j) ExactZ (by simpa using E) Fig Facts.1
+                  (by omega) RH rPos
+                have B0 := (h452UniformDepositAt 4 67108864 A AS (j+14) I)
+                apply h452StripExposedSource j (r3-1) A U0
+                  ((AF.reverse.drop 1).map (fun v => (v-3)/2)) C (h::W0)
+                · simp [AL]
+                · rfl
+                · simpa only [C,List.reverse_cons,List.reverse_nil,List.nil_append,List.append_assoc,
+                    List.cons_append,List.singleton_append,List.map_cons,List.map_nil,D,Nat.pred_eq_sub_one] using TailEq
+                · intro c M
+                  have P := LPos c (by simpa [C,or_comm,or_left_comm,or_assoc] using M)
+                  omega
+                · exact FixedReads
+                · simpa only [List.getElem?_eq_getElem I,Option.getD_some] using ZSource
+                · simpa only [List.getElem?_eq_getElem I,Option.getD_some] using (show 4*4^(j+14)+3≤A[j+14]'I by omega)
+                · simpa only [List.getElem?_eq_getElem I,Option.getD_some] using B0.1
               refine bH452AfterStripThroughSecondBank (j:=j) (p:=P0) (x0:=x0) U0 (by omega) (by omega)
-                (by omega) Exact EZ P2 A0 A1 A2 HLeft ?_ BroadU Lead (Wire P0 U0 (by omega) SlotReads NewTail) Q
+                (by omega) Exact EZ P2 A0 A1 A2 HLeft ?_ BroadU Lead (Wire P0 U0 (by omega) SlotReads NewTail Exposed
+                  (fun J A0 G => h452StripTailFundingFromSource j a A U0 J L (by omega) A0 AS NewTail G)) Q
               · exact h452StripDoubleControls U0 AF D W0 (r3-1) h AL
                   (by rfl) (by omega) UD (by omega) WP TailEq
 

@@ -34,3 +34,22 @@ is 7,123,666 at the second input. If that same debit continued with
 no replenishment, at most 210 further repetitions could preserve a
 width of at least two there. This is a conditional budget calculation,
 not a forecast of the machine's next exception or of a halt.
+
+## Whole marked repair from its source
+
+The exposed strip now has an exact source rule too. The 14 mixed
+controls have distinct digit offsets, but all those offsets cancel
+against their own sweep slopes. The remaining zero-band word has
+the same readout. For every exposed slot `i < 15`,
+`2·U[364−i]+2 = A[j+i] − 4·4^(j+i) − 1` at the second cut.
+The first 13 are funded from the newer original source; the last
+two are funded by the existing older-bank guard.
+
+`bH452MarkedD2CompleteReturn` proves one whole marked return,
+including the exact donor tape, from the original guarded D2 machine
+configuration. It takes 17 quarter credits across newer source
+indices 10 through `j+11`, the absolute bottom width at least 70,
+and the existing marked traversal guards. It requires no independently
+supplied intermediate strip witness or separate repair funding
+hypothesis. It does **not** show the blank run keeps meeting its
+input guards, or that its output is in a family closed under future returns.

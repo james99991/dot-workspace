@@ -180,6 +180,12 @@ theorem h452StripTailFundingFromSource (j a : Nat) (A U : List Nat)
     simp only [Nat.pow_zero,Nat.pow_one,show (4:Nat)^2=16 by decide] at B0 B1 B2
     exact ⟨by omega,by omega,by omega,by omega⟩
 
+def H452StripTailPaid (j : Nat) (U : List Nat) : Prop :=
+  (∀ i : Nat, i<j+1 → 1≤U[365+i]?.getD 0) ∧
+  (∀ i : Nat, i<j-2 → 192*4^(j-2-i)≤2*U[365+i]?.getD 0+2) ∧
+  ∀ (F : List Nat) (t u v w : Nat), U.drop 369=F++[t,u,v,w] →
+    128≤t ∧ 95≤u ∧ 24≤v ∧ 5≤w
+
 #print axioms h452StripTailFundingFromSource
 #print axioms h452StripRepeatSourceToTail
 #print axioms h452WideLeftControlsExact
