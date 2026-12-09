@@ -18,7 +18,7 @@ theorem bH452LaterD2ThroughSecondBankFromPhysicalQuarters {n : Nat} {WirePay : L
     (Older : ∀ (i : Nat) (I : i<L.reverse.length),
       h452QuarterCredit 13 (j+17+i) (44*4^(j+15+i)+2*L.reverse[i]+2))
     (Wire : ∀ (p : Nat) (V : List Nat), V.length=j+366 →
-      (∀ r : Nat, 2≤r → r≤345 →
+      (∀ r : Nat, 2≤r → r≤346 →
         V[351-r]?.getD 0=
           ((((y::L).reverse.map (fun v => 2*v-1))[r]?.getD 0-60*4^(j+13+r)
             +76250534*4^r+2)-4*4^(j+13+r)-3)/2) →

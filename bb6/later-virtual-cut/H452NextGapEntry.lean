@@ -19,13 +19,15 @@ theorem bH452GapEntryAfterUpper {Pay : List Nat → Prop} (n j x : Nat) (At : H4
     let K := D-5-2*(N-8700)-2*z
     let M := E-4*C-16*J-168
     ∃ (t h i F v17 : Nat) (W R : List Nat) (L : List (TokL × Nat)), n≤t ∧
-      W.length=343 ∧ R.length=348 ∧ Pay ((i::W).reverse.map (fun v => 2*v+3)) ∧
+      W.length=343 ∧ R.length=348 ∧ Pay (((i::W).reverse.map (fun v => 2*v+3))++[2*h+5]) ∧
+      (K%2=0 ∧ M%2=0 ∧ F%2=0 ∧ 102*N-168≤M) ∧
+      3*K+521*N/4=3*(1216*Q+2*x-1)+2*J+775833 ∧
       R=(((i::W).reverse.map (fun v => 2*v+3))++
         [2*h+5,K-5,M-41,F+16*C+64*J+831]) ∧ H452GapLeftShape L ∧
       MacroAt (t+(64512*N-576*J-454189980)+3795)
         ⟨.mBR,L,(.O,0)::(.Z,0)::(.O,0)::(.Z,0)::(.W,2*v17+768739690)::corePack R⟩ := by
   intro Q N J C D E z K M
-  obtain ⟨t,h,i,F,W,U,Tm,WL,Wire,K0,M0,F0,Kbal,Ret⟩ := bH452AfterElevenFromUpper n j x At
+  obtain ⟨t,h,i,F,W,U,Tm,WL,Wire,K0,M0,F0,Kbal,Credits,Ret⟩ := bH452AfterElevenFromUpper n j x At
   rcases List.eq_nil_or_concat W with WW | ⟨V,v,WW⟩
   · simp [WW] at WL
   rw [List.concat_eq_append] at WW
@@ -35,7 +37,7 @@ theorem bH452GapEntryAfterUpper {Pay : List Nat → Prop} (n j x : Nat) (At : H4
   have E0 : W=W0++[u,v] := by simp [WW,VV,List.append_assoc]
   have L0 : W0.length=343 := by simp [E0] at WL; omega
   rw [E0] at Ret Wire
-  have Wpay : Pay ((i::W0).reverse.map (fun v => 2*v+3)) := by simpa [List.append_assoc] using Wire
+  have Wpay : Pay (((i::W0).reverse.map (fun v => 2*v+3))++[2*h+5]) := by simpa [List.append_assoc] using Wire
   let R0 : List (TokR × Nat) :=
     [(.O,1),(.W,K-5),(.O,1),(.W,M-41),(.O,1),(.W,F+16*C+64*J+831)]
   change (let (a,c,R) := h452NormalizeElevenWrite i (h+2) (W0++[u,v]) R0
@@ -56,7 +58,7 @@ theorem bH452GapEntryAfterUpper {Pay : List Nat → Prop} (n j x : Nat) (At : H4
     rfl
   have Eq0 : 2*(u+1)+2=2*v17+768739690 := H17
   rw [Eq,Eq0] at In
-  exact ⟨t,h,i,F,v17,W0,R,_,Tm,L0,Lr,Wpay,rfl,Left,In⟩
+  exact ⟨t,h,i,F,v17,W0,R,_,Tm,L0,Lr,Wpay,Credits,Kbal,rfl,Left,In⟩
 
 theorem bH452RunFromGapEntry {n v17 : Nat} (R : List Nat) (L : List (TokL × Nat))
     (N : R≠[]) (B : ClockBudget 3074958752 R) (S : H452GapLeftShape L)

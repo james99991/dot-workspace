@@ -17,7 +17,8 @@ def H452ElevenGoal (n j x : Nat) (Pay : List Nat → Prop := fun _ => True) : Pr
   let K := D-5-2*(N-8700)-2*z
   let M := E-4*C-16*J-168
   ∃ (t h w F : Nat) (T : List (TokL × Nat)), n≤t ∧ 6≤K ∧ 42≤M ∧ 2≤F ∧
-    3*K+521*N/4=3*(1216*Q+2*x-1)+2*J+775833 ∧ H452ElevenTail w T Pay ∧
+    3*K+521*N/4=3*(1216*Q+2*x-1)+2*J+775833 ∧ H452ElevenTail h w T Pay ∧
+    (K%2=0 ∧ M%2=0 ∧ F%2=0 ∧ 102*N-168≤M) ∧
     MacroAt (t+(64512*N-576*J-454189980))
       ⟨.mBR,(.O,0)::(.W,w)::T,
         [(.O,0),(.Z,0),(.O,0),(.Z,0),(.W,2*h+6),(.O,1),(.W,K-5),
@@ -89,7 +90,11 @@ theorem bH452SecondBankToEleven {Pay : List Nat → Prop} (n j x : Nat) (JJ : 1�
   have Run := bH452JoinUpperToEleven A B C D E F G k q m z w T A0 B0 (by rw [KJ]; exact C0)
     ⟨DP,by omega,by dsimp only [F]; omega,by dsimp only [G]; omega⟩
     ⟨DL,by rw [KJ]; exact EL,by dsimp only [F]; omega,by dsimp only [G]; omega,by dsimp only [m]; omega⟩ At1
-  refine ⟨t,h,w,F,T,Nt,by omega,by omega,by dsimp only [F]; omega,DK,Shape,?_⟩
+  have DE : h452UpperEDebt%2=0 := by decide +kernel
+  have EO : E%2=0 := by dsimp only [E]; omega
+  have F0 : F%2=0 := by dsimp only [F]; omega
+  refine ⟨t,h,w,F,T,Nt,by omega,by omega,by dsimp only [F]; omega,DK,Shape,
+    ⟨by omega,by omega,F0,EM⟩,?_⟩
   have ETime : t+59748+27648*q+1728*m+1728*z=t+(64512*N-576*J-454189980) := by
     simpa only [Nat.add_assoc] using congrArg (fun t' : Nat => t+t') Time
   rw [ETime] at Run

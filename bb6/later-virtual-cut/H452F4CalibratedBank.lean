@@ -49,7 +49,7 @@ theorem bH452CalibratedTerminalThroughSecondBank {n : Nat} {WirePay : List Nat �
       32*4^(j+13+r)+76250534*4^r+9≤(cS.drop (j+13+r)).head?.getD 0)
     (Wide : ∀ (i : Nat) (I : i<cS.length), j-2≤i → i≤j+16 → 32*4^i+8589934595≤cS[i])
     (Wire : ∀ (p : Nat) (U : List Nat), U.length=j+366 →
-      (∀ r : Nat, 2≤r → r≤345 → 32*4^(j+13+r)+1≤cS[j+13+r]?.getD 0 →
+      (∀ r : Nat, 2≤r → r≤346 → 32*4^(j+13+r)+1≤cS[j+13+r]?.getD 0 →
         U[351-r]?.getD 0=((cS[j+13+r]?.getD 0-28*4^(j+13+r))-4*4^(j+13+r)-3)/2) →
       H452StripWireContext p U WirePay)
     (H : MacroAt n ⟨.mBR,passWidthStack (h452FirstPeelLayout u cS)

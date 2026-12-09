@@ -351,3 +351,34 @@ Eleven, and can be reused with stronger properties.
 bank bounds, and the final wall's parity, to run the gap. A whole
 return to D2, preservation of its guards, and an unconditional
 blank-tape verdict remain open.
+
+### The guarded machine crosses the whole 348-width gap
+
+`bH452GuardedD2ThroughLongGap` uses the physical quarter, marked-wall,
+bottom-anchor, and head guards of the preceding corridor. It strengthens
+the guard on the second physical left wall to `16*4^(j+360) ≤ y` in
+its half-width coordinate. This extra condition pays the actual first
+Tall control when it is deposited at gap index 344. Both bank widths
+have their required lower bounds and parity, and the final wall is odd.
+The kernel theorem applies the 275-call gap proof to that exact tape.
+
+The resulting right packet has enough reserve on all 348 inherited
+walls for the later bill indexed by `j−1`; this includes the terminal
+wall, whose reserve follows already from the C bank. This is not yet a
+proof of the next three machine rounds. Their fifteen exposed right
+walls, left deposits and ending anchors still need matching bounds on
+the actual output, and the resulting return must preserve a guard
+that can be proved from blank. There is no halting verdict.
+
+`H452NextLateLeadReads` and `H452NextLateHeadArithmetic` identify
+the strip input coordinates needed for the exposed walls, and verify
+the subsequent budget algebra. For example, the twelve moved startup
+walls at exposed indices 3–14 reduce to a lower bound on strip input
+slots 361 down to 350: `6144*4^(j−1+i) ≤ U[361−i]+1`.
+An 18-quarter newer-wall premise is sufficient for the arithmetic
+part of several such bounds under the stated debit and offset
+assumptions. It is not assumed to be necessary, or established along
+the blank run.
+The new indexed-peel lemma retains the exact consumed width at any
+position of the actual mixed peel ledger, without reconstructing the
+width from a lower-bound witness.

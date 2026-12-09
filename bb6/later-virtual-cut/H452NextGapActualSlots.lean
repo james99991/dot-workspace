@@ -31,7 +31,7 @@ theorem h452GapActualPredonorSlots
 /-- Arithmetic directly from the actual predonor formula. The old raw
 read has odd stored parity, so the two half-width decoders cancel exactly. -/
 theorem h452GapActualProtected (j i raw slot va : Nat)
-    (_I : i≤341) (_J : 17≤j) (Q : 128*4^(j+17+i)-1≤raw) (Odd : raw%2=1)
+    (Q : 128*4^(j+17+i)-1≤raw) (Odd : raw%2=1)
     (U : slot=((raw-60*4^(j+13+(i+4))+76250534*4^(i+4)+2)
        -4*4^(j+13+(i+4))-3)/2)
     (V : va=2*(slot-1)+5-17179869184*4^i) :
@@ -53,7 +53,7 @@ theorem h452GapActualProtected (j i raw slot va : Nat)
 theorem h452GapProtectedSlotsRead (a b p x y z u s t j i : Nat) (U R Qraw : List Nat)
     (LU : 366≤U.length) (Len : R.length=364) (LQ : Qraw.length=352)
     (Full : (h452NormalizeStripResult a b ((U.take 366).map (fun v => v-1)) [2*p+1,9]).2.2.1=x::y::z::u::R)
-    (I : i≤341) (J : 17≤j)
+    (I : i≤341) (_J : 17≤j)
     (Q : 128*4^(j+17+i)-1≤Qraw[i+4]'(by omega)) (Odd : Qraw[i+4]'(by omega)%2=1)
     (Slot : U[351-(i+4)]?.getD 0=
       ((Qraw[i+4]'(by omega)-60*4^(j+13+(i+4))+76250534*4^(i+4)+2)-4*4^(j+13+(i+4))-3)/2) :
@@ -61,7 +61,7 @@ theorem h452GapProtectedSlotsRead (a b p x y z u s t j i : Nat) (U R Qraw : List
       2340267520*4^i+(Qraw[i+4]'(by omega)-64*4^(j+17+i))+2 := by
   have E := h452GapProtectedRead a b p x y z u s t U R LU Len Full i (by omega)
   rw [show 351-(i+4)=347-i by omega,List.getElem?_eq_getElem (by omega),Option.getD_some] at Slot
-  exact h452GapActualProtected j i _ _ _ I J Q Odd Slot E
+  exact h452GapActualProtected j i _ _ _ Q Odd Slot E
 
 #print axioms h452GapActualPredonorSlots
 #print axioms h452GapActualProtected

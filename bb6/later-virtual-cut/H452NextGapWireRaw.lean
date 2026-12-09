@@ -77,7 +77,7 @@ theorem h452GapRawWirePayment (j a b p x y z u s t : Nat) (U R A B Q : List Nat)
     rw [Exact,List.getElem?_append_left (by omega : i<A.length),
       List.getElem?_eq_getElem (by omega : i<A.length),Option.getD_some] at E
     rw [show 351-(i+4)=347-i by omega,List.getElem?_eq_getElem (by omega : 347-i<U.length),Option.getD_some] at Slot
-    have Protected := h452GapActualProtected j i _ _ _ I J Cred Parity Slot E
+    have Protected := h452GapActualProtected j i _ _ _ Cred Parity Slot E
     refine ⟨Q[i+4]'(by omega),Cred,Protected,?_⟩
     have P0 : (2340267520*4^i:Nat)%2=0 := by rw [Nat.mul_mod]; simp
     apply h452GapProtectedOdd _ _ _ _ Parity (by rw [Nat.mul_mod]; simp) P0 _ Protected

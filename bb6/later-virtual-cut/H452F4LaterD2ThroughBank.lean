@@ -39,7 +39,7 @@ theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat} {WirePay : List Nat �
       let S := ((T::y::L).reverse.map (fun v => 2*v-1))
       ∀ (r : Nat) (I : r<S.length), r≤3 → 128*4^(j+13+r)-1≤S[r])
     (Wire : ∀ (p : Nat) (V : List Nat), V.length=j+366 →
-      (∀ r : Nat, 2≤r → r≤345 →
+      (∀ r : Nat, 2≤r → r≤346 →
         V[351-r]?.getD 0=
           ((((y::L).reverse.map (fun v => 2*v-1))[r]?.getD 0-60*4^(j+13+r)
             +76250534*4^r+2)-4*4^(j+13+r)-3)/2) →
@@ -170,7 +170,7 @@ theorem bH452LaterD2ThroughSecondBankQuarterRaw {n : Nat} {WirePay : List Nat �
     have T := Full i M K
     simpa only [List.head?_drop,List.getElem?_eq_getElem I,Option.getD_some] using T
   have LenQ : Qr.length=352 := by simp [Qr,Ly,LL]
-  have Pay (r : Nat) (I : 2≤r) (A : r≤345) : 64*4^(j+13+r)+7≤Qr[r]'(by omega) := by
+  have Pay (r : Nat) (I : 2≤r) (A : r≤346) : 64*4^(j+13+r)+7≤Qr[r]'(by omega) := by
     by_cases D : r≤3
     · have W := QW r (by omega) D
       have P : 1≤(4:Nat)^(j+13+r) := Nat.one_le_pow _ _ (by decide)
@@ -205,7 +205,7 @@ theorem bH452LaterD2ThroughSecondBankFromQuarters {n : Nat} {WirePay : List Nat 
     (Bottom : ∀ (i : Nat) (I : i<R.reverse.length), i<11 → 96*4^i+33554433≤R.reverse[i])
     (Older : ∀ (i : Nat) (I : i<L.reverse.length), 64*4^(j+13+i)≤L.reverse[i])
     (Wire : ∀ (p : Nat) (V : List Nat), V.length=j+366 →
-      (∀ r : Nat, 2≤r → r≤345 →
+      (∀ r : Nat, 2≤r → r≤346 →
         V[351-r]?.getD 0=
           ((((y::L).reverse.map (fun v => 2*v-1))[r]?.getD 0-60*4^(j+13+r)
             +76250534*4^r+2)-4*4^(j+13+r)-3)/2) →

@@ -21,7 +21,7 @@ def H452StripWireContext (p : Nat) (U : List Nat) (WirePay : List Nat → Prop) 
       S.drop 14=A++(2340267520*4^A.length-25)::B →
       h452NormalizeTallHealth 2340267520 (A++(2340267520*4^A.length+9)::B) →
       (∀ i : Nat, i<14 → (S[i]?.getD 0)%2=1 ∧ 4294967295≤S[i]?.getD 0) →
-      WirePay (h452StartupWirePacket ((S[11]?.getD 0-4294967295)/2)
+      WirePay (h452StartupFullPacket ((S[11]?.getD 0-4294967295)/2)
         ((S[12]?.getD 0-4294967295)/2) ((S[13]?.getD 0-4294967295)/2) A B)
 
 theorem bH452AfterStripThroughSecondBank {n t j p x0 : Nat} {WirePay : List Nat → Prop} 

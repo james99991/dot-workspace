@@ -1,9 +1,11 @@
 import H452NextGapEntry
-import H452NextGapWireRaw
+import H452NextGapFullWire
+import H452NextGapWireCompleteBudget
 import H452NextUpperExact
 namespace BB6.H452
 set_option exponentiation.threshold 4096
-set_option maxHeartbeats 1500000
+set_option maxHeartbeats 4500000
+set_option maxRecDepth 65536
 
 theorem bH452LaterD2ToFundedWireEleven {n : Nat}
     (j x y z s1 s2 s3 s4 s5 s6 h g l : Nat) (U L R : List Nat)
@@ -11,7 +13,7 @@ theorem bH452LaterD2ToFundedWireEleven {n : Nat}
     (Split : z::s1::s2::s3::s4::s5::s6::U=(L++h::R)++[g,l])
     (Y : 1≤y) (G : 67109090≤44*4^1+2*g+2) (F : 66≤44*4^0+2*l+2)
     (Mark : 3*(44*4^(j+14)+2*h+2)+76250530=136*4^(j+14))
-    (YP : 8*4^(j+360)+4≤y)
+    (YP : 16*4^(j+360)≤y)
     (Deep : ∀ (i : Nat) (I : i<R.reverse.length), 11≤i →
       h452QuarterCredit 15 (i+4) (44*4^(i+2)+2*R.reverse[i]+2))
     (Bottom : ∀ (i : Nat) (I : i<R.reverse.length), i<11 →
@@ -24,10 +26,12 @@ theorem bH452LaterD2ToFundedWireEleven {n : Nat}
         ⟨.mEL,(.O,2)::(.W,1216*Q+2*x-2)::(.Z,1)::
           passWidthStack (geoWidths 44 (y::z::s1::s2::s3::s4::s5::s6::U)) passBase,
           [(.W,1),(.O,1),(.W,N-1),(.O,1),(.W,9)]⟩) :
-    H452ElevenGoal n j x (H452GapWirePaid j) := by
+    H452ElevenGoal n j x (H452GapFullWirePaid j) := by
   apply bH452SecondBankToEleven n j x (by omega) Head
+  have Qp : 1≤(4:Nat)^(j+360) := Nat.one_le_pow _ _ (by decide)
+  have YP0 : 8*4^(j+360)+4≤y := by omega
   refine bH452LaterD2ThroughSecondBankFromPhysicalQuarters j x y z s1 s2 s3 s4 s5 s6 h g l U L R
-    J LU LL LR Split Y G F Mark YP Deep Bottom Older ?_ H
+    J LU LL LR Split Y G F Mark YP0 Deep Bottom Older ?_ H
   intro p V LV Slots
   unfold H452StripWireContext
   intro q r s u R A B
@@ -45,8 +49,11 @@ theorem bH452LaterD2ToFundedWireEleven {n : Nat}
     rw [E]
     have P : 1≤(4:Nat)^(j+13+r) := Nat.one_le_pow _ _ (by decide)
     omega
-  apply h452GapRawWirePayment j h452StripControl0 h452StripControl1 p
-    (2*q+9) (2*r+15) (2*s+39) (2*u+135) s u V R A B Q J (by omega) Len LA LB Full Exact Healthy LQ Raw _ Lead
+  have End : Q[346]'(by omega)=2*y-1 := by
+    have I : L.reverse.length≤346 := by simp [LL]
+    simp only [Q,List.reverse_cons,List.getElem_map,List.getElem_append_right I,List.length_reverse,LL,Nat.sub_self,List.getElem_cons_zero]
+  apply h452GapRawFullWirePayment j y h452StripControl0 h452StripControl1 p
+    (2*q+9) (2*r+15) (2*s+39) (2*u+135) s u V R A B Q J (by omega) Len LA LB Full Exact Healthy LQ Raw _ Lead YP End
   intro r I K
   have E := Slots r I K
   change V[351-r]?.getD 0=((Q[r]?.getD 0-60*4^(j+13+r)+76250534*4^r+2)-4*4^(j+13+r)-3)/2 at E
@@ -58,7 +65,7 @@ theorem bH452LaterD2ToFundedGap {n : Nat}
     (Split : z::s1::s2::s3::s4::s5::s6::U=(L++h::R)++[g,l])
     (Y : 1≤y) (G : 67109090≤44*4^1+2*g+2) (F : 66≤44*4^0+2*l+2)
     (Mark : 3*(44*4^(j+14)+2*h+2)+76250530=136*4^(j+14))
-    (YP : 8*4^(j+360)+4≤y)
+    (YP : 16*4^(j+360)≤y)
     (Deep : ∀ (i : Nat) (I : i<R.reverse.length), 11≤i →
       h452QuarterCredit 15 (i+4) (44*4^(i+2)+2*R.reverse[i]+2))
     (Bottom : ∀ (i : Nat) (I : i<R.reverse.length), i<11 →
@@ -81,7 +88,9 @@ theorem bH452LaterD2ToFundedGap {n : Nat}
     let K := D-5-2*(N-8700)-2*z
     let M := E-4*C-16*J-168
     ∃ (t h i F v17 : Nat) (W R : List Nat) (L : List (TokL × Nat)), n≤t ∧
-      W.length=343 ∧ R.length=348 ∧ H452GapWirePaid j ((i::W).reverse.map (fun v => 2*v+3)) ∧
+      W.length=343 ∧ R.length=348 ∧ H452GapFullWirePaid j (((i::W).reverse.map (fun v => 2*v+3))++[2*h+5]) ∧
+      (K%2=0 ∧ M%2=0 ∧ F%2=0 ∧ 102*N-168≤M) ∧
+      3*K+521*N/4=3*(1216*Q+2*x-1)+2*J+775833 ∧
       R=(((i::W).reverse.map (fun v => 2*v+3))++
         [2*h+5,K-5,M-41,F+16*C+64*J+831]) ∧ H452GapLeftShape L ∧
       MacroAt (t+(64512*N-576*J-454189980)+3795)

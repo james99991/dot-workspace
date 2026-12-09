@@ -11,7 +11,7 @@ def H452SecondBankGoal (n j x : Nat) (Pay : List Nat → Prop := fun _ => True) 
     2*b+3=24576*4^(j+360)-208753 ∧
     2*(p+k)+7=229376*4^(j+360)-1577057 ∧
     100000000000*4^350-44642304≤24*k+2*v+203 ∧
-    24*k+2*v+204=1048576*4^(j+360)-h452UpperEDebt ∧ H452ElevenTail w T Pay ∧
+    24*k+2*v+204=1048576*4^(j+360)-h452UpperEDebt ∧ H452ElevenTail h w T Pay ∧
     MacroAt t
       ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,0)::(.Z,0)::(.W,2*p+1)::
         (.O,1)::(.W,0)::(.Z,0)::(.W,2*b+1)::(.O,1)::(.W,2*a+1)::(.O,1)::(.W,2)::

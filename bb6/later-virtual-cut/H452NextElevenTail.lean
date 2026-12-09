@@ -48,11 +48,11 @@ theorem h452ElevenWriteSecond (a c v : Nat) (W : List Nat) (R : List (TokR × Na
 
 def H452GapRightHead (a : Nat) : Prop := ∃ v, a=2*v+768739690
 
-def H452ElevenTail (w : Nat) (T : List (TokL × Nat)) (Pay : List Nat → Prop := fun _ => True) : Prop :=
+def H452ElevenTail (h w : Nat) (T : List (TokL × Nat)) (Pay : List Nat → Prop := fun _ => True) : Prop :=
   ∃ (i v : Nat) (W0 : List Nat) (U : List (TokL × Nat)),
     w=2*i+2 ∧ (W0++[v]).length=345 ∧ T=h452NormalizeElevenLeft (W0++[v]) U ∧
     H452GapLeftShape ((.O,0)::(.W,2*v+2)::U) ∧
-    Pay ((i::W0.dropLast).reverse.map (fun v => 2*v+3)) ∧
+    Pay (((i::W0.dropLast).reverse.map (fun v => 2*v+3))++[2*h+5]) ∧
     (∀ c R, H452GapRightHead (2*(h452NormalizeElevenWrite i c (W0++[v]) R).2.1+2))
 
 #print axioms h452TallRunElevenShape

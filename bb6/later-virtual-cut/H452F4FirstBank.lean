@@ -10,7 +10,7 @@ def h452UpperCarry (h w : Nat) (T : List (TokL × Nat)) : List (TokL × Nat) :=
 
 def H452FirstBankGoal (n j x : Nat) (Pay : List Nat → Prop := fun _ => True) : Prop :=
   ∃ (t e f h w : Nat) (T : List (TokL × Nat)), n≤t ∧ e%2=1 ∧ f%2=1 ∧
-    100000000000*4^350-44642304≤e ∧ e+1=1048576*4^(j+360)-h452UpperEDebt ∧ H452ElevenTail w T Pay ∧
+    100000000000*4^350-44642304≤e ∧ e+1=1048576*4^(j+360)-h452UpperEDebt ∧ H452ElevenTail h w T Pay ∧
     MacroAt t
       ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,448*4^(j+360)+2*x-14522)::h452UpperCarry h w T,
        (.Z,0)::(.O,0)::(.W,8192*4^(j+360)-43805)::

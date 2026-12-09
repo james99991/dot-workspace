@@ -11,7 +11,7 @@ def H452F4RefinedGoal (n : Nat) (A B : List Nat) (Pay : List Nat → Prop := fun
     2*p+23=A.getLast?.getD 0-(2340267520*4^343-16) ∧
     (2*r+7)::clockSweep 592 S =
       clockSweep 148 (clockSweep (256*(4^344-1)) (clockSweep (2340267456*4^345) B)) ∧
-    H452ElevenTail (2*y+6) ((.Z,0)::(.W,0)::U) Pay ∧
+    H452ElevenTail x (2*y+6) ((.Z,0)::(.W,0)::U) Pay ∧
     MacroAt t ⟨.mFL,(.O,0)::(.W,3)::(.Z,0)::(.W,2*p+14)::(.Z,0)::(.W,2*x+7)::(.O,1)::(.W,0)::
           (.Z,0)::(.W,2*y+6)::(.Z,0)::(.W,0)::U,
        (.Z,0)::(.O,0)::(.W,2*r+7)::corePack (clockSweep 592 S)⟩
@@ -38,7 +38,7 @@ theorem bH452ThinReadyToF4Refined {n : Nat} {Pay : List Nat → Prop} (a b c d e
     (RC : ∀ (i : Nat) (I : i<R.length), i<14 → R[i]%2=1 ∧ 4294967295≤R[i])
     (Exact : R.drop 14=A++(2340267520*4^A.length-25)::B)
     (Health : h452NormalizeTallHealth 2340267520 (A++(2340267520*4^A.length+9)::B))
-    (Wire : Pay (h452StartupWirePacket ((R[11]?.getD 0-4294967295)/2) ((R[12]?.getD 0-4294967295)/2) ((R[13]?.getD 0-4294967295)/2) A B))
+    (Wire : Pay (h452StartupFullPacket ((R[11]?.getD 0-4294967295)/2) ((R[12]?.getD 0-4294967295)/2) ((R[13]?.getD 0-4294967295)/2) A B))
     (At : MacroAt n ⟨.mBR,(.O,2)::(.W,2*a+7)::(.O,1)::(.W,2*b+7)::(.O,1)::(.W,2*c+8)::(.Z,0)::(.W,2*d+9)::(.O,0)::(.W,2*e+6)::T,oddRelayFeed R⟩) :
     H452F4RefinedGoal n A B Pay := by
   let w0 := R[0]'(by omega)
@@ -134,7 +134,7 @@ theorem bH452ThinReadyToF4Refined {n : Nat} {Pay : List Nat → Prop} (a b c d e
     rw [L0,L1,L2,L3,L4,E0,E1,E2,E3,E4,E5,E6,E7,E8,E9,E10,E11,E12,E13,h452StartupClockZero]
     rw [Split] at At
     simpa only [oddRelayFeed,corePack,List.cons_append,List.nil_append] using At
-  have HWire : Pay (h452StartupWirePacket r25 r27 r29 A B) := by
+  have HWire : Pay (h452StartupFullPacket r25 r27 r29 A B) := by
     simpa only [r25,r27,r29,w11,w12,w13,
       List.getElem?_eq_getElem (by omega : 11<R.length),
       List.getElem?_eq_getElem (by omega : 12<R.length),

@@ -52,6 +52,7 @@ theorem bH452NormalizeTallRunToFourWithHeadTail {n : Nat}
       S.length+1=R.length ∧ S≠[] ∧
       2*p+23=A.getLast?.getD 0-16*(4^j-1) ∧
       (2*r+7)::clockSweep 592 S=clockSweep 148 (clockSweep (256*(4^j-1)) R) ∧
+      x=(h452TallPaidAt (A++(16*4^A.length-25)::R) (j-1)-21)/2 ∧
       y=(h452TallPaidAt (A++(16*4^A.length-25)::R) (j-2)-21)/2-1 ∧
       (∃ W : List Nat, W=(h452TallRetired j a b (A++(16*4^A.length-25)::R)).reverse ∧ W.length=j ∧ (0<j → W.getLast?=some (b+2)) ∧
         (.Z,0)::(.W,0)::U=h452NormalizeElevenLeft W ((.Z,0)::(.W,0)::T)) ∧
@@ -110,11 +111,16 @@ theorem bH452NormalizeTallRunToFourWithHeadTail {n : Nat}
     have Sh : ∃ W : List Nat, W=(h452TallRetired j a b V).reverse ∧ W.length=j ∧ (0<j → W.getLast?=some (b+2)) ∧
         (.Z,0)::(.W,0)::U=h452NormalizeElevenLeft W ((.Z,0)::(.W,0)::T) :=
       ⟨_,rfl,by simpa only [List.length_reverse] using SL0,Last,Shape⟩
+    have CX : x=(h452TallPaidAt V (j-1)-21)/2 := by
+      have BJ : h452NormalizeTallRunBudget ((j-1)+1) a V := by
+        rwa [show j-1+1=j by omega]
+      have P := h452TallRunFirstControl (j-1) a b V T BJ (by omega)
+      rwa [show j-1+1=j by omega,X_original] at P
     have CY : y=(h452TallPaidAt V (j-2)-21)/2-1 := by
       have BJ : h452NormalizeTallRunBudget ((j-2)+2) a V := by
         rwa [show j-2+2=j by omega]
       have P := h452TallRunSecondControl (j-2) a b V T BJ (by omega)
       rwa [show j-2+2=j by omega,X_original] at P
-    exact ⟨t,x,y,p,r,U,S,T1,SL,SN,h452NormalizeTallMarkedReadyHead j p r A R S L RR,X,CY,Sh,bH452NormalizeMarkedExitToFour x y p r S U SN BR C⟩
+    exact ⟨t,x,y,p,r,U,S,T1,SL,SN,h452NormalizeTallMarkedReadyHead j p r A R S L RR,X,CX,CY,Sh,bH452NormalizeMarkedExitToFour x y p r S U SN BR C⟩
 #print axioms bH452NormalizeTallRunToFourWithHeadTail
 end BB6.H452
