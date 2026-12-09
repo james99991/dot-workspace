@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'bb6/through2298/**'
+      - 'bb6/late-thin/emit.cjs'
       - '.github/workflows/h452-through2298.yml'
   workflow_dispatch:
 permissions:

@@ -61,9 +61,18 @@ local instance : DecidableEq Config := by
     (s:=${id}S${i}) (by decide +kernel) h`);
     else {
       const ext=id+"Internal"+i;
-      const out=cp.execFileSync(process.execPath,[path.join(__dirname,"..","h452-donor-second-certificate.cjs"),
-        "--ledger",ledger,String(i),String(i+1),ext,"--seed"],{encoding:"utf8"});
-      console.log(out.slice(out.indexOf("private theorem "),out.indexOf("\ntheorem "))
+      // Large exact tape literals can exceed execFileSync's default pipe limit.
+      // Keep the child exit status check, but send its source directly to disk.
+      const source=path.join(tmp,"child.lean");
+      const fd=fs.openSync(source,"w");
+      try {
+        cp.execFileSync(process.execPath,[path.join(__dirname,"..","h452-donor-second-certificate.cjs"),
+          "--ledger",ledger,String(i),String(i+1),ext,"--seed"],{stdio:["ignore",fd,"inherit"]});
+      } finally { fs.closeSync(fd); }
+      const out=fs.readFileSync(source,"utf8");
+      const first=out.indexOf("private theorem "),last=out.indexOf("\ntheorem ",first);
+      assert(first>=0&&last>first,"missing generated certificate body");
+      console.log(out.slice(first,last)
         .replaceAll(ext+"Start",id+"S"+i).replaceAll(ext+"End",id+"S"+(i+1))
         .replaceAll(ext+"Step"+n0,id+"Step"+i));
     }
