@@ -19,6 +19,18 @@ compile H452WeakOrdinaryPrepay "$src/../H452WeakOrdinaryPrepay.lean"
 for m in H452MarkedBankArithmetic H452NextGapBankTied H452NextLateBankTied H452MarkedBankOrdinaryLimit   H452NextGapExactWire H452NextGapExactFullWire H452NextGapExactMachine H452NextGapExactBankTied   H452NextLateFrontTied H452F4ExposedRetain H452NextGapRichMachine H452NextGapRichBankTied   H452NextLateRichTied H452MarkedFullOrdinary; do
   compile "$m" "$src/$m.lean"
 done
-python3 "$src/emit-root-rich.py" "$src/.." "$proposal" > H452Rooted2592Floor.lean
-compile H452Rooted2592Floor "$PWD/H452Rooted2592Floor.lean"
-grep -Ex "'BB6\.H452\.blankH452MarkedThrough2592' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" H452Rooted2592Floor.log
+root=H452Rooted2592Floor
+extra=()
+if [[ "${5:-}" == "--with-residual" ]]; then
+  compile H452MarkedOrdinaryResidual "$src/H452MarkedOrdinaryResidual.lean"
+  root=H452Rooted2592Rich
+  extra+=(--with-residual)
+fi
+python3 "$src/emit-root-rich.py" "$src/.." "$proposal" "${extra[@]}" > "$root.lean"
+compile "$root" "$PWD/$root.lean"
+grep -Ex "'BB6\.H452\.blankH452MarkedThrough2592' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" "$root.log"
+if [[ "$root" == H452Rooted2592Rich ]]; then
+  for m in H452OrdinaryFullReadout H452PayloadLiteral H452PayloadCore H452Next2592FirstPayload; do
+    compile "$m" "$src/$m.lean"
+  done
+fi
