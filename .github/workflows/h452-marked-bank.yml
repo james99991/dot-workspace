@@ -1,0 +1,30 @@
+name: Check H452 marked bank arithmetic
+on:
+  push:
+    branches: ['proof/h452-marked-bank']
+    paths:
+      - 'bb6/through1600/H452MarkedBankArithmetic.lean'
+      - '.github/workflows/h452-marked-bank.yml'
+permissions:
+  contents: read
+jobs:
+  arithmetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check both arithmetic theorems
+        run: |
+          set -euo pipefail
+          lean +leanprover/lean4:v4.36.0-rc2 -j1 -s 131072 bb6/through1600/H452MarkedBankArithmetic.lean | tee bank.log
+          for thm in h452MarkedPenultClosed h452MarkedPenultChargeExact; do
+            grep -Ex "'BB6\.H452\.MarkedBankArithmetic\.${thm}' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" bank.log
+          done
