@@ -79,7 +79,7 @@ two prepared passes; the tightest nontrivial ratios were 15 and 4.
 
 Two shapes connect the measured passes:
 
-- **A to B (prepared replay)** (111577→111630, 163483→163536, and 215429→215482): starts with
+- **A to B** (111577→111630, 163483→163536, and 215429→215482): starts with
   `O1 W1 Z2 W_a ++ L` and the singleton `W_b`, where a is even
   ≥2 and b odd ≥5. It returns with `O2 W_b O1 W_(a−1) ++ L`
   and `W7` after exactly 105 stack macros (53 dispatches).
@@ -103,5 +103,11 @@ Recheck the new kernel theorems with
 `bash recheck-post-w10-normalization.sh ../..` and the pinned
 `CanonicalRenewal` and `ShallowD2Core` imports on `LEAN_PATH`.
 `h452PostW10TransferToReverse` and `h452PostW10TransferOneWidth`
-have only standard Lean axioms. The A-to-B and final narrow exits
-above are independent replay findings at this checkpoint.
+have only standard Lean axioms. The A-to-B junction is checked by `h452PostW10ReverseToTransfer`.
+`h452PostW10SmallExit` checks the final 28-dispatch exit when its
+left side is `O2 W_b O1 W1 Z2 W_c ++ L` and the right side is
+`W7`. The output is E, `O3 W_(c−1) ++ L` on the left and
+`W2 O2 W_(b−1) O2 W10` on the right, in exactly 80 macros.
+The later segment, including these local junctions, remains conditional.
+See [the earlier transfers](FIFTH-EARLY-POST-W10.md) for the part of
+the same prepared continuation preceding the first A reversal.
