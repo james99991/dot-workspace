@@ -98,3 +98,19 @@ H452_COMPARE=1 H452_TRACE=1 node audit-h452-reset-invariant.cjs <bb6-root> \
   fifth-repair-input/scale2592-proposal.jsonl \
   fifth-repair-input/uncertain-ranges.json 2
 ```
+
+## Aligning the real fork
+
+With `H452_COMMON=1`, replay forces literal moves for both donors
+where the available accelerations disagree. The first structural
+fork is then at aligned dispatch **151,424**, not 94,774. Both are
+in F with an O3 prefix followed by an O2 after a W word. The first
+has W1, which F consumes and merges the resulting adjacent O
+tokens. The other has a wide W, which F shortens and retains. They
+both reach B on the next step. This change in tape shape, not the
+optional tall acceleration, is the entry for the two reset cases.
+
+`H452ResetFFork.lean` checks both literal outcomes for arbitrary
+unread suffixes. The open proof obligation is to carry the closed
+family's reserve/remainder constraints forward through each F
+outcome to an admissible donor or a strictly ranked reset.
