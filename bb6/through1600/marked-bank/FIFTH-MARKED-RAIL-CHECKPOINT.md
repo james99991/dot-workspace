@@ -37,3 +37,18 @@ Recheck with pinned Lean 4.36.0-rc2 and prebuilt dependencies on
 `H452RootedTriplePayerArithmetic`, and `H452RootedFullDigits`.
 The axiom printouts of the new theorems use only standard Lean
 axioms.
+
+## Other interior widths
+
+`H452CanonOtherFloorTransport.lean` checks
+`rootedOtherRailsFloor`: at the authentic residual bank before the
+common postpay debit, every interior index i other than 1,136
+has stored width at least `11993088*4^i+1`. The terminal width is
+excluded because it receives a credit. The proof transports the
+patched-input reserve through the checked canonical transfer and
+uses the single-index patch relation to recover the original bank.
+The axiom printout is `[propext, Classical.choice, Quot.sound]`.
+
+The check does not itself execute the next relay. The separate
+integration with the exact marked rail and guarded postpay proof
+is required before advancing the blank-root frontier.
