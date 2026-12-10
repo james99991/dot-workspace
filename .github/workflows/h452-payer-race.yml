@@ -1,0 +1,41 @@
+name: H452 payer rebase arithmetic
+on:
+  push:
+    paths:
+      - 'bb6/through1600/marked-bank/H452PayerRace.lean'
+      - 'bb6/through1600/marked-bank/audit-rooted-payer-race.cjs'
+      - '.github/workflows/h452-payer-race.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-race:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ELAN_TOOLCHAIN: leanprover/lean4:v4.36.0-rc2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$ELAN_TOOLCHAIN"
+      - name: Check both reserve intervals and the two-slot inequality
+        working-directory: bb6/through1600/marked-bank
+        run: |
+          set -euo pipefail
+          lean -j1 H452PayerRace.lean | tee /tmp/h452-payer-race.log
+          grep -F 'payerWinsRelativeRebase' /tmp/h452-payer-race.log
+          grep -F 'rootedRaceTwoSlotsArithmetic' /tmp/h452-payer-race.log
+          grep -F 'payerRaceGapCommonDebit' /tmp/h452-payer-race.log
+          ! grep -Eq 'sorryAx|ofReduceBool|implemented_by' /tmp/h452-payer-race.log
+      - name: Recompute the prepared canonical reserve gap independently
+        working-directory: bb6/through1600/marked-bank
+        run: |
+          set -euo pipefail
+          H452_CANONICAL_JSON=1 node audit-fifth-canonical-transfer.cjs ../.. \
+            fifth-repair-input/scale2592-proposal.jsonl \
+            fifth-repair-input/uncertain-ranges.json > /tmp/canonical.json
+          node audit-rooted-payer-race.cjs /tmp/canonical.json
