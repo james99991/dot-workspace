@@ -1,0 +1,46 @@
+{"checkpoint":{"dispatch":215510,"scale":2594,"rails":1296,"headUnits":"1","requiredHeadUnits":"696","minDeepReserve":"10","ordinaryDeepRequired":14,"underpaidDepths":[1294],"terminalWidth":"10"}}
+{"checkpoint":{"dispatch":497016,"scale":2594,"rails":1296,"headUnits":"85","requiredHeadUnits":"696","minDeepReserve":"6","ordinaryDeepRequired":14,"underpaidDepths":[1294],"terminalWidth":"10","debitFourDepthCount":1293,"debitFourFirst":1,"debitFourLast":1293,"headIncreased":true,"criticalDebitWholeUnits":"3","criticalDebitExactFour":false,"criticalBorrowsRemainder":true,"beforeRemainderTop1024":"0","afterRemainderTop1024":"0","sameScaleResetRankBefore":"2","sameScaleResetRankAfter":"1"}}
+{"pairedPrefix":94774,"before":[[1,[["O","3"],["W","7149307"],["Z","1"],["W","1"],["Z","1"],["O","1"]],[["O","1"],["Z","1"],["O","1"],["W","418867562"],["O","2"],["W","bits:34"],["O","2"],["W","bits:34"]]],[1,[["O","3"],["W","7149291"],["Z","1"],["W","1"],["Z","1"],["O","1"]],[["O","1"],["Z","1"],["O","1"],["W","418867498"],["O","2"],["W","bits:34"],["O","2"],["W","bits:34"]]]],"chosenCore":[false,true],"after":[[0,8,2594,"OWOWZWZO","OWOWOWOW"],[1,6,2593,"OWZWZO","WOWOWOWO"]],"tallCoreUnpaid":[[{"depthFromHead":1293,"depthFromTerminal":3,"even":true,"widthUnits":"0","shortfallUnitsCeil":"1"}],[]]}
+{"pairedPrefix":94774,"rightWidthTagChanges":[[[1289,"2"],[1290,"4"],[1291,"8"],[1292,"16"]],[[1289,"2"],[1290,"4"],[1291,"8"],[1292,"16"]]]}
+{
+  "preparedOnly": true,
+  "results": [
+    {
+      "dispatch": 215510,
+      "scale": 2594,
+      "rails": 1296,
+      "headUnits": "1",
+      "requiredHeadUnits": "696",
+      "minDeepReserve": "10",
+      "ordinaryDeepRequired": 14,
+      "underpaidDepths": [
+        1294
+      ],
+      "terminalWidth": "10"
+    },
+    {
+      "dispatch": 497016,
+      "scale": 2594,
+      "rails": 1296,
+      "headUnits": "85",
+      "requiredHeadUnits": "696",
+      "minDeepReserve": "6",
+      "ordinaryDeepRequired": 14,
+      "underpaidDepths": [
+        1294
+      ],
+      "terminalWidth": "10",
+      "debitFourDepthCount": 1293,
+      "debitFourFirst": 1,
+      "debitFourLast": 1293,
+      "headIncreased": true,
+      "criticalDebitWholeUnits": "3",
+      "criticalDebitExactFour": false,
+      "criticalBorrowsRemainder": true,
+      "beforeRemainderTop1024": "0",
+      "afterRemainderTop1024": "0",
+      "sameScaleResetRankBefore": "2",
+      "sameScaleResetRankAfter": "1"
+    }
+  ]
+}
