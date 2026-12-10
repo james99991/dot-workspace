@@ -63,3 +63,45 @@ ledger's geometric charge and closed clock. Their axiom lists
 contain only standard Lean axioms. The finite B fold still asks
 for its stated width guards on each block; the prepared-model
 audit is not a blank-path proof of those hypotheses.
+
+## Whole-pass budget and the repeated junctions
+
+`H452PostW10GrowingBudget.lean` checks a sufficient one-shot budget
+for the growing fold. With one odd right width initially, there is
+no initial deep bank to prepay. Each fresh deposit then only has to
+cover its own remaining horizon: for k more growing blocks, the
+stored parameter a of the depositing frame must satisfy
+`4^(k+1) ≤ 2*a+4`, equivalent to the physical inequality above.
+The theorem `h452PostW10TransferOneWidth` checks the exact tape and
+clock for a whole finite pass under these local inequalities.
+Independent replay checked all 2,589 deposit inequalities on the
+two prepared passes; the tightest nontrivial ratios were 15 and 4.
+
+Two shapes connect the measured passes:
+
+- **A to B (prepared replay)** (111577→111630, 163483→163536, and 215429→215482): starts with
+  `O1 W1 Z2 W_a ++ L` and the singleton `W_b`, where a is even
+  ≥2 and b odd ≥5. It returns with `O2 W_b O1 W_(a−1) ++ L`
+  and `W7` after exactly 105 stack macros (53 dispatches).
+- **B to A** (154332→154411 and 206271→206350): starts with
+  `O2 W_a O1 W1 O2` and n≥2 old widths, with a odd ≥7, first
+  old width odd ≥15, and remaining widths even. It changes the
+  left side to `O1 W1 O2` and prepends `W1, W_(a−3)` to the bank
+  (with O2 separators). The old head pays 13, each old interior
+  width i≥1 pays 12·4^i, and the old terminal receives that amount.
+  The three tall calls fall at offsets 10, 40, and 48; the clock is
+  54·4^n+19. The audit checks both prepared full tapes and another
+  560 synthetic banks, including widths at the payment threshold.
+
+Still open: the prepared entry gap (86963→102512) has 365 compressed
+calls, and the final A-to-B junction returns with W1 on the left, too narrow
+for the ordinary growing transfer. Its following 28 dispatches
+reach the prepared donor at 215510. No invariant yet carries these maps
+through that exception or links the whole phase to blank.
+
+Recheck the new kernel theorems with
+`bash recheck-post-w10-normalization.sh ../..` and the pinned
+`CanonicalRenewal` and `ShallowD2Core` imports on `LEAN_PATH`.
+`h452PostW10TransferToReverse` and `h452PostW10TransferOneWidth`
+have only standard Lean axioms. The A-to-B and final narrow exits
+above are independent replay findings at this checkpoint.
