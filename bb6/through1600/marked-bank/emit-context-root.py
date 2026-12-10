@@ -4,7 +4,7 @@ from pathlib import Path
 src=json.loads(Path(sys.argv[1]).read_text())
 k=int(sys.argv[2])
 name=sys.argv[3]
-assert 0<k<=164 and re.fullmatch(r'Context\d+',name)
+assert 0<k<=164 and re.fullmatch(r'Context[A-Za-z]*\d+',name)
 a=src['start']
 data=a['left'][:3+2*k]
 assert [x['tag'] for x in data[:3]]==['O','W','Z']
