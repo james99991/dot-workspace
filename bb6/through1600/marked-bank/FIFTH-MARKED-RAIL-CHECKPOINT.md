@@ -52,3 +52,30 @@ The axiom printout is `[propext, Classical.choice, Quot.sound]`.
 The check does not itself execute the next relay. The separate
 integration with the exact marked rail and guarded postpay proof
 is required before advancing the blank-root frontier.
+
+## Joining the tape bounds without evaluating the whole tape
+
+`H452ExactPostpayAbstract.lean` checks the generic join: an old
+postpay budget of 507,904, the one marked width inequality, and
+the off-mark floors imply a postpay budget of 524,287. The lemma
+quantifies over the bank rather than normalizing the large tape.
+
+`H452CanonPayerEnvelope.lean` checks both sides of the marked
+width inequality without evaluating the giant numeral again:
+the deficit is positive and less than 4^369, which is within one
+unit of size 4^1136. The envelope funds 4,128,767 on the original
+bank but rules out 4,128,768 at the measured coordinate.
+
+`H452FullDigitSingleMark.lean` checks that the 1,136-digit
+schedule is funded when the post-relay bank has the exact marked
+width, a starting budget of 15, and the stated simple off-mark
+floor. Its final exposed width is exactly W10 under the marked
+hypothesis. This theorem does not show that the blank machine
+visits the post-relay bank.
+
+The independent prepared-fixture arithmetic agrees with the
+exact budget band: 4,128,767 before the common debit, 524,287
+afterward, and 15 after the next local relay's debit. In each
+case, one more unit fails. Run
+`bash recheck-postpay-band.sh ../..` to compile the new generic
+statements and reproduce this independent arithmetic.
