@@ -31,3 +31,12 @@ two later verified debit/relocation rules its reserve becomes 3 and
 then 1 at index 1145. Each numerical theorem depends only on
 `[propext, Quot.sound]`. This statement is about the value transported
 by the canonical rule; the sweep's entry from blank remains separate.
+
+The separate theorem `h452CanonicalThirdOldExact` reads this rail
+without comparing the 1,141 newly deposited widths. If the third old
+rail is `z`, the canonical sweep places `z-16·reserve(k)` at
+head-outward index `k+2` after `k` repeats, assuming the left
+payment ledger and a nonempty older tail after that rail. Thus the
+authentic sweep only needs to carry the old input value rather than
+rebuild its value from the rest of the output. Local Lean verified
+the theorem with the standard three axioms.
