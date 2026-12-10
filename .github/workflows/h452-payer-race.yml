@@ -26,6 +26,7 @@ jobs:
         working-directory: bb6/through1600/marked-bank
         run: |
           set -euo pipefail
+          lean --version
           lean -j1 H452PayerRace.lean 2>&1 | tee /tmp/h452-payer-race.log
           grep -F 'payerWinsRelativeRebase' /tmp/h452-payer-race.log
           grep -F 'rootedRaceTwoSlotsArithmetic' /tmp/h452-payer-race.log
