@@ -186,3 +186,22 @@ contiguous kernel-check candidates (no pre-claimed successes).
 Each candidate uses the same tail-recursive proof checker and names
 its input and output explicitly. `emit-symbolic-join.py` joins any
 completed prefix by exact Lean equality. 
+
+The checked 4,841-call prefix has since been joined to another 500
+symbolic calls, giving `h452RepairThrough5341Symbolic` on the same
+prepared seed. The new exact boundary is independently generated:
+
+```sh
+node emit-symbolic-slice.cjs "$bb6" donors.jsonl ranges.json 4841 5341 RepairNext500 > H452SymbolicNext500.lean
+```
+
+The inherited suffix has a simple candidate ledger even where the
+front grows or shrinks. The prepared replay shows debits of 3, 4,
+22, and 10 times the depth unit on successive repairs, with each
+hold covering at least the first 1,145 depths. Across all four,
+the effect is exactly a debit of `39*4^d` at each retained depth
+`1 ≤ d ≤ 1145`. It does not show that those payments can continue
+forever. `analyze-repair-debits.py all-donors.jsonl` reproduces the
+numerical check, and `symbolicSuffixDebitOfCheck` is the Lean rule
+that removes any dependence on the surplus when two symbolic
+widths have the same variable list.
