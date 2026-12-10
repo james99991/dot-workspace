@@ -1,0 +1,27 @@
+name: F321 High-Far proof verification
+on:
+  push:
+    paths:
+      - 'bb6/F321*.lean'
+      - 'bb6/f321-hf-three-block.cjs'
+      - 'bb6/recheck-f321-hf.sh'
+      - '.github/workflows/f321-hf.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-three-block:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ELAN_TOOLCHAIN: leanprover/lean4:v4.36.0-rc2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$ELAN_TOOLCHAIN"
+      - name: Rebuild guarded F321 proofs and independently check the criterion
+        run: bash bb6/recheck-f321-hf.sh
