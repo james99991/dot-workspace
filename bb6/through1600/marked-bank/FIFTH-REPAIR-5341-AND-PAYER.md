@@ -52,9 +52,24 @@ both accelerated cores, not just ledger arithmetic. Its object uses
 only standard axioms (SHA-256
 `6350003cb1d06f58f7f2f34934af7f66218ffe218f7fb604e2fe0580b3d44f1d`).
 It is a family of prepared inputs, not a proof of entry from blank.
-Independent counted trials at 8, 9, 23, 32, and 100 rails use the same
-schedule and clock formula `144·4^(railCount-2)-6`; a structural Lean
-theorem for arbitrary length remains future work.
+The stronger `H452FirstPayerParametric.lean` checks the same 34 calls
+with **any nonempty right bank** behind the seven fixed head rails.
+The bank entry requires `ClockBudget 32768 R`, exactly the two coarse
+units plus the stored oddness constraints. The returned bank is
+`clockSweep 32768 R`. The two tall cores inspect one fewer rail, and
+the macro clock is exactly `144·4^(railCount-2)-6`. The output short
+guard on the deep bank is equivalent to its original tall guard:
+`ClockBudget 32768 (clockSweep 32768 R) ↔ ClockBudget 65536 R`.
+Thus the first deep-bank failure forces the second on this connector
+whenever the weaker budget for the two shifted payments holds. This is
+universal over the bank's length and widths, **not** over the seven
+head widths or the left shape. The local object SHA-256 is
+`b1abbde865fa43e504198bd3e6f060a2d9097c582cb66637ac12d4b18f3bace5`.
+Regenerate the source with the eight-rail probe:
+`H452_PAYER_FRAMES=1 node emit-first-payer-connector.cjs ../.. fifth-repair-input/scale2592-proposal.jsonl fifth-repair-input/uncertain-ranges.json 8 > payer-frames.json`,
+then `python3 emit-first-payer-parametric.py payer-frames.json`.
+Lean checks the resulting equations on the original macro relation
+with no dependence on the Node proposal.
 
 Next: compress the pre-failure transfer into parametric sweep blocks,
 link the connector's required shallow entry and deep floors to the

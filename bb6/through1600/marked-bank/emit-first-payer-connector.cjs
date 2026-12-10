@@ -47,8 +47,9 @@ const mk=(s,t)=>{
  return z;
 };
 const start=mk(s,t);
-let elapsed=0n,schedule="";
+let elapsed=0n,schedule="",frames=[];
 for(let j=42762;j<42796;j++){
+ if(process.env.H452_PAYER_FRAMES==="1")frames.push(mk(s,t));
  const a=skip(actual), c=a?skip(s):null;
  const b=a?skip(t,c?.ms):null;
  if(a)A(b&&c&&b.ms===c.ms);
@@ -57,8 +58,9 @@ for(let j=42762;j<42796;j++){
  s=x;t=y;elapsed+=c?.ms??1n;schedule+=a?"1":"0";
 }
 const stop=mk(s,t);
+if(process.env.H452_PAYER_FRAMES==="1")frames.push(stop);
 let common=0;
 while(common<Math.min(start.left.length,stop.left.length)&&JSON.stringify(start.left.at(-1-common))===JSON.stringify(stop.left.at(-1-common))) common++;
 const keep=Math.max(start.left.length-common,20);
 console.error(JSON.stringify({keep,common,startL:start.left.length,stopL:stop.left.length,schedule,numTagged:ix.length-tagged}));
-console.log(JSON.stringify({start,stop,schedule,elapsed:String(elapsed),keep}));
+console.log(JSON.stringify({start,stop,schedule,elapsed:String(elapsed),keep,frames}));
