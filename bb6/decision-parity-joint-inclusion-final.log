@@ -1,0 +1,4 @@
+{"cutoff": 3, "modulus": 2, "runs": 2, "ones_cap": 16, "span_cap": 16, "end_bits": 4, "hash_mod": 17, "joint": true, "outcome": "sampled-successor-inclusion", "checked": 17577}
+{"cutoff": 4, "modulus": 2, "runs": 3, "ones_cap": 16, "span_cap": 16, "end_bits": 4, "hash_mod": 17, "joint": true, "outcome": "sampled-successor-inclusion", "checked": 17577}
+{"cutoff": 4, "modulus": 4, "runs": 3, "ones_cap": 16, "span_cap": 16, "end_bits": 4, "hash_mod": 17, "joint": true, "outcome": "sampled-successor-inclusion", "checked": 17577}
+{"cutoff": 8, "modulus": 2, "runs": 4, "ones_cap": 16, "span_cap": 16, "end_bits": 4, "hash_mod": 17, "joint": true, "outcome": "sampled-successor-inclusion", "checked": 17577}
