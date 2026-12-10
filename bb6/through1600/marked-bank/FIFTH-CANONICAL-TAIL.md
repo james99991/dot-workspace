@@ -40,3 +40,21 @@ input offsets affect output indices 782 through 796 and 1144, not
 Next: validate the formula-backed deep left bank, apply the existing
 1,141-repeat theorem to the real 5,008-call checkpoint, then link that
 output through these connectors.
+
+## Variable-length certificate
+
+`H452CanonicalTailParametric.lean` checks the same connector without
+fixing the bank length. The seven shallow right rails and shallow left
+entry remain fixed. For any deep right bank `R` with
+`ClockBudget 3080192 R`, the result places it two rails farther from
+the head as `clockSweep 3080192 R`, with exactly
+`3384*4^(R.length+6)-7` macro transitions. The budget is 188 units
+at the original first deep index 7, with the usual parity constraint.
+This directly uses the pinned macro-step relation and the certified
+B-core theorems, not a series of tests at selected bank lengths.
+
+To regenerate, set `H452_PAYER_FRAMES=1` on the Node command above,
+then use `python3 emit-canonical-tail-parametric.py canonical-tail-101.json`.
+Local Lean verifies `BB6.H452.h452CanonicalTail101` with only
+`propext`, `Classical.choice`, and `Quot.sound`. Object SHA-256:
+`afc3a8f0c97f3503c0343f5d54b01bdd8b9328ac4d459e2081a5a89be993c6d5`.
