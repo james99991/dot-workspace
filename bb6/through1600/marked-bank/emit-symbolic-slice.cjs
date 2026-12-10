@@ -48,11 +48,12 @@ for(let i=0;i<to;i++){
 }
 const last=ser(s,u);
 const acc=process.env.H452_USE_ACC==="1";
+const flagText=flags.length>8192?JSON.stringify(flags.map(f=>f==="true"?"1":"0").join(""))+".toList.map (· == '1')":"["+flags.join(",")+"]";
 console.log("import H452Symbolic"+(acc?"Acc":"Core")+"\nnamespace BB6.H452.Symbolic\n"+
   "set_option exponentiation.threshold 4096\nset_option maxHeartbeats 0\nset_option maxRecDepth 65536\n"+
   "def actual"+which+"In : SymConfig := "+first+"\n"+
   "def actual"+which+"Out : SymConfig := "+last+"\n"+
-  "def actual"+which+"Schedule : List Bool := ["+flags.join(",")+"]\n"+
+  "def actual"+which+"Schedule : List Bool := "+flagText+"\n"+
   "theorem actual"+which+"Calc : "+(acc?"replayAcc":"replay")+" actual"+which+"Schedule actual"+which+"In"+(acc?" 0":"")+"=some ("+k+",actual"+which+"Out) := by\n"+
   "  decide +kernel\n"+
   "theorem actual"+which+"Sound (e : Nat → Nat) (n : Nat) (H : MacroAt n (interp e actual"+which+"In)) :\n"+

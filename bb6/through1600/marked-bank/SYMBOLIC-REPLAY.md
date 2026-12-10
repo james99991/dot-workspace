@@ -150,3 +150,19 @@ and front exact readouts and the exposed lower readouts still refer
 to that one authenticated witness. The tail-recursive replay wrapper
 also checks the same semantics in `replayTail_sound`; set
 `H452_USE_ACC=1` when generating a larger slice.
+
+## Composed symbolic prefix
+
+Lean also checked calls 0–4800 as one prepared symbolic tranche
+and joined its exact output to the checked 40-call payload-sensitive
+tranche. The result `h452RepairThrough4841Symbolic` covers 4,841
+consecutive calls for every assignment, after its stated start
+configuration. It is not yet a statement about the blank run.
+
+```sh
+node emit-symbolic-slice.cjs "$bb6" donors.jsonl ranges.json 0 4801 RepairToActive > H452SymbolicToActive.lean
+```
+
+Compile `H452SymbolicToActive` and `H452SymbolicActive40`, then
+`H452SymbolicJoined4841`. Its imported tranches meet by definitional
+equality, not approximate comparison of prepared tapes.
