@@ -10,6 +10,10 @@ def evaluate(env):
     a,b,c,d=(L[0]-4)//2,(L[1]-3)//2,(L[2]-2)//2,(L[3]-1)//2
     W=[(w-1)//2 for w in L[4:]]
     k=len(W)
+    if not any(env):
+        assert (a,b,c,d)==tuple(int(D[k]) for k in "abcd")
+        assert W==list(map(int,D["W"]))
+        assert V==[2*int(D["p"])+13]+list(map(int,D["R"]))
     writes=[]
     for e in W:
         writes.append(2*a+1)
