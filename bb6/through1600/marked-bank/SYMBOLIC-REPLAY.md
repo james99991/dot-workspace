@@ -166,3 +166,23 @@ node emit-symbolic-slice.cjs "$bb6" donors.jsonl ranges.json 0 4801 RepairToActi
 Compile `H452SymbolicToActive` and `H452SymbolicActive40`, then
 `H452SymbolicJoined4841`. Its imported tranches meet by definitional
 equality, not approximate comparison of prepared tapes.
+
+## Whole fifth repair, executable comparison
+
+Running the compiled Lean interpreter (not a kernel replay theorem)
+on the entire prepared symbolic repair accepted all 215,510 calls
+and exactly matched the independent JavaScript final tape, surviving
+variables, and macro clock. The elapsed macro count is about
+2.009891051079 × 10^782. This checks compatibility of the
+two implementations, not blank reachability or the all-time result.
+
+```sh
+H452_USE_JSON=1 node emit-symbolic-slice.cjs "$bb6" donors.jsonl ranges.json 0 215510 RepairFullCandidate > symbolic-full.json
+lean --run run-symbolic-json.lean symbolic-full.json
+```
+
+The remaining suffix after call 4,841 is split into 44 generated,
+contiguous kernel-check candidates (no pre-claimed successes).
+Each candidate uses the same tail-recursive proof checker and names
+its input and output explicitly. `emit-symbolic-join.py` joins any
+completed prefix by exact Lean equality. 

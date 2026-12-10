@@ -16,7 +16,7 @@ for(let k=0;k<ds.length;k++){
   const d=ds[k],i=ix.at(-1-d);
   s.l[i][1]=BigInt(low[d]);u.l[i][1]=s.l[i][1]+(2n<<BigInt(k));
 }
-const ser=(s,u)=>{
+const frame=(s,u)=>{
   A.equal(s.q,u.q);
   let live=0n;
   const st=(side)=>{
@@ -30,23 +30,32 @@ const ser=(s,u)=>{
       A.equal(live&mask,0n);
       live|=mask;
       const slots=ds.flatMap((_,k)=>(mask>>BigInt(k))&1n?k:[]);
-      return "(."+t+", "+(v-1n)+", ["+slots.join(",")+"])";
-    }).join(",\n");
+      return {tag:t,base:String(v-1n),tags:slots};
+    });
   };
-  const out="⟨."+["mAR","mBR","mCL",null,"mEL","mFL"][s.q]+", [\n"+st("l")+"\n], [\n"+st("r")+"\n]⟩";
+  const out={mode:["mAR","mBR","mCL",null,"mEL","mFL"][s.q],left:st("l"),right:st("r")};
   A.equal(live,(1n<<BigInt(ds.length))-1n);
   return out;
 };
 let flags=[], k=0n, first;
 for(let i=0;i<to;i++){
-  if(i===from) first=ser(s,u);
+  if(i===from) first=frame(s,u);
   const c=skip(s),y=c??step(s), z=c?skip(u,c.ms):step(u);
   A(y&&z);
   if(c){A.equal(z.ms,c.ms);A(!c.ffour&&!c.apacket&&!c.along&&!c.aodd);}
   if(i>=from){flags.push(c?"true":"false");k+=c?c.ms:1n;}
   s=y;u=z;
 }
-const last=ser(s,u);
+const final=frame(s,u);
+if(process.env.H452_USE_JSON==="1"){
+  console.log(JSON.stringify({start:first,stop:final,schedule:flags.map(f=>f==="true"?"1":"0").join(""),elapsed:String(k)}));
+  process.exit(0);
+}
+const ser=f=>{
+  const st=a=>a.map(({tag,base,tags})=>"(."+tag+", "+base+", ["+tags.join(",")+"])").join(",\n");
+  return "⟨."+f.mode+", [\n"+st(f.left)+"\n], [\n"+st(f.right)+"\n]⟩";
+};
+const last=ser(final);first=ser(first);
 const acc=process.env.H452_USE_ACC==="1";
 const flagText=flags.length>8192?JSON.stringify(flags.map(f=>f==="true"?"1":"0").join(""))+".toList.map (· == '1')":"["+flags.join(",")+"]";
 console.log("import H452Symbolic"+(acc?"Acc":"Core")+"\nnamespace BB6.H452.Symbolic\n"+
