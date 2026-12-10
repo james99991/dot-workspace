@@ -137,6 +137,7 @@ if(process.env.H452_COMMON==="1"&&prev.j!==before.j){
   if(!common&&(U||V)&&firstSkipDifference===null)firstSkipDifference={aligned,macro:String(logical),offered:[!!U,!!V]};
   const A1=common?U:step(L),B1=common?V:step(R);
   if(!A1||!B1||JSON.stringify(sig(A1))!==JSON.stringify(sig(B1))){
+   if(process.env.H452_FORK_OUT)fs.writeFileSync(process.env.H452_FORK_OUT,JSON.stringify([L,R],(_,v)=>typeof v==="bigint"?String(v):v));
    console.log(JSON.stringify({firstStructuralFork:aligned,macro:String(logical),firstSkipDifference,
       before:[detail(L),detail(R)],after:[A1?sig(A1):null,B1?sig(B1):null]}));found=true;break;
   }
