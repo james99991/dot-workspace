@@ -79,3 +79,11 @@ afterward, and 15 after the next local relay's debit. In each
 case, one more unit fails. Run
 `bash recheck-postpay-band.sh ../..` to compile the new generic
 statements and reproduce this independent arithmetic.
+
+## Authentic exact budget is now checked
+
+`H452CanonExactFloorOpaque.lean` instantiates the generic join
+on the actual residual bank. The kernel checks that for every
+authentic surplus assignment, the bank after the common debit
+pays 524,287 in `ClockBudget`. This is the guard used by the next
+relay, not itself the theorem that runs it.
