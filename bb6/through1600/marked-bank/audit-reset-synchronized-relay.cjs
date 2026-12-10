@@ -68,6 +68,10 @@ if(process.argv[3]){
  out.firstUnequalRightOrMode=literal;
  out.unequalRightTop=pair.map(s=>[s.r[0][0],s.r[0][1].toString(2).length]);
  A.equal(literal,578); A.equal(pair[0].q,pair[1].q); A.equal(pair[0].r[0][1],2n);
+ A.equal(pair[1].r[0][1],x[1].l[1][1]+1n);
+ A.deepEqual(pair[0].r.slice(1),pair[1].r.slice(1));
+ out.wideWordDeltaOnReappearance=1;
+ out.rightSuffixStillEqual=true;
  out.actualPreparedFork=x.map(s=>{
   const {t,T}=prep(s), z=relay(t);
   A.deepEqual(z.t.l.slice(-(T.length+1)),[O(2n),...T]);
