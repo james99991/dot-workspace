@@ -205,3 +205,22 @@ forever. `analyze-repair-debits.py all-donors.jsonl` reproduces the
 numerical check, and `symbolicSuffixDebitOfCheck` is the Lean rule
 that removes any dependence on the surplus when two symbolic
 widths have the same variable list.
+
+## The blank-root symbolic seed
+
+Lean theorem `blankH452HasSymbolicSeed` now puts the actual
+scale-2592 configuration in the symbolic family. The statement
+chooses one assignment of the sixteen even surpluses and one
+authentic blank-root clock; it fixes every other width exactly.
+No measured absolute clock is substituted. To combine with the
+prepared-prefix certificates, the generated start packet still
+needs to be checked equal to this rooted symbolic seed.
+
+The first prepared repair's endpoint ledger is also checked in
+Lean: `h452FifthPreparedDebit` accounts for a debit of `3*4^d`
+at all 1,145 old depths, for every assignment. This arithmetic
+statement does not assert reachability of the endpoint.
+
+```sh
+python3 emit-symbolic-debit.py symbolic-full.json 3 1145 > H452SymbolicFifthPreparedDebit.lean
+```

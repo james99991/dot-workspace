@@ -54,4 +54,8 @@ if [[ "${5:-}" == "--with-head" ]]; then
   python3 "$src/emit-root-bands-head.py" "$src/emit-root-exposed.py" "$src/emit-root-rich.py" "$src/.." "$proposal" --with-head > H452Rooted2592BandsAndHead.lean
   compile H452Rooted2592BandsAndHead "$PWD/H452Rooted2592BandsAndHead.lean"
   grep -Ex "'BB6\.H452\.blankH452MarkedThrough2592BandsAndHead' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" H452Rooted2592BandsAndHead.log
+  for m in H452SymbolicMintedWidth H452SymbolicFrameProof H452SymbolicSeedBranches H452SymbolicExposureEven H452Rooted2592SymbolicSeed; do
+    compile "$m" "$src/$m.lean"
+  done
+  grep -Ex "'BB6\.H452\.Symbolic\.blankH452HasSymbolicSeed' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" H452Rooted2592SymbolicSeed.log
 fi
