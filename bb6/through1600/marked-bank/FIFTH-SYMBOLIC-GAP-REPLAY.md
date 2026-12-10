@@ -42,13 +42,18 @@ conditional transition from the end of the earlier
 1,136 selected digits. It leaves the concrete blank-run
 connection and final W10 bridge to separate theorems.
 
-## Kernel-checked first gap
+## Kernel-checked gaps and generic input bridge
 
 `H452EarlyContextGap86963.lean` checks the full 253-dispatch
 route with all of these even tags, including an opaque left
 suffix. Its exact clock is 1,419,881,040·4^147−31 stack macros.
 `early86963Sound` uses only the standard axioms printed in the
-proof. The second gap is still a generated candidate.
+proof.
+
+`H452EarlyContextGap93600.lean` checks the second 324-dispatch
+route. Its exact clock is 119,926,229,870,880·4^495+94 stack macros.
+The interfaces accept an arbitrary unread left suffix and each of
+the even width additions independently.
 
 `h452InterpretTaggedMinimumBank` in
 `H452TaggedMinimumBank.lean` checks that any actual right bank
@@ -56,3 +61,10 @@ satisfying the scalar budget can be represented by the minimum
 bank and fresh even tags. All earlier environment slots are
 unchanged. This is the numerical input bridge, not evidence that
 the blank machine has reached the exposed shape.
+
+`H452SymbolicContextLink.lean` also verifies generic attachment:
+if the older tags live below the new bank's first index, attaching
+the arbitrary left suffix and any bank satisfying the scalar fee
+does not change either exposed prefix. This isolates what still
+needs proof for a blank-run attachment: the actual exposed input
+shape, bank length and budget.
