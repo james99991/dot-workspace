@@ -41,3 +41,18 @@ conditional transition from the end of the earlier
 363-call relay through the next two literal moves and all
 1,136 selected digits. It leaves the concrete blank-run
 connection and final W10 bridge to separate theorems.
+
+## Kernel-checked first gap
+
+`H452EarlyContextGap86963.lean` checks the full 253-dispatch
+route with all of these even tags, including an opaque left
+suffix. Its exact clock is 1,419,881,040·4^147−31 stack macros.
+`early86963Sound` uses only the standard axioms printed in the
+proof. The second gap is still a generated candidate.
+
+`h452InterpretTaggedMinimumBank` in
+`H452TaggedMinimumBank.lean` checks that any actual right bank
+satisfying the scalar budget can be represented by the minimum
+bank and fresh even tags. All earlier environment slots are
+unchanged. This is the numerical input bridge, not evidence that
+the blank machine has reached the exposed shape.
