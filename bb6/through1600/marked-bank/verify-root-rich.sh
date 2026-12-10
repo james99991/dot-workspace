@@ -21,7 +21,7 @@ for m in H452MarkedBankArithmetic H452NextGapBankTied H452NextLateBankTied H452M
 done
 root=H452Rooted2592Floor
 extra=()
-if [[ "${5:-}" == "--with-residual" || "${5:-}" == "--with-exposed" || "${5:-}" == "--with-bands" ]]; then
+if [[ "${5:-}" == "--with-residual" || "${5:-}" == "--with-exposed" || "${5:-}" == "--with-bands" || "${5:-}" == "--with-head" ]]; then
   compile H452MarkedOrdinaryResidual "$src/H452MarkedOrdinaryResidual.lean"
   root=H452Rooted2592Rich
   extra+=(--with-residual)
@@ -30,13 +30,13 @@ python3 "$src/emit-root-rich.py" "$src/.." "$proposal" "${extra[@]}" > "$root.le
 compile "$root" "$PWD/$root.lean"
 grep -Ex "'BB6\.H452\.blankH452MarkedThrough2592' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" "$root.log"
 if [[ "$root" == H452Rooted2592Rich ]]; then
-  for m in H452OrdinaryFullReadout H452OrdinaryOffsetReadout H452ExposedOffsetReadout H452ExactBankAfterOrdinary H452RetiredHeadFloor H452PayloadLiteral H452PayloadCore H452Rooted2592AnchorReadout H452Next2592FirstPayload H452SymbolicPrimitives H452SymbolicLiteral H452SymbolicCore; do
+  for m in H452OrdinaryFullReadout H452OrdinaryOffsetReadout H452ExposedOffsetReadout H452ExactBankAfterOrdinary H452RetiredHeadFloor H452PayloadLiteral H452PayloadCore H452Rooted2592AnchorReadout H452Next2592FirstPayload H452SymbolicPrimitives H452SymbolicLiteral H452SymbolicCore H452SymbolicAcc; do
     compile "$m" "$src/$m.lean"
   done
   grep -Ex "'BB6\.H452\.blankH452Scale2592Readout' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" H452Rooted2592AnchorReadout.log
 fi
 
-if [[ "${5:-}" == "--with-exposed" || "${5:-}" == "--with-bands" ]]; then
+if [[ "${5:-}" == "--with-exposed" || "${5:-}" == "--with-bands" || "${5:-}" == "--with-head" ]]; then
   python3 "$src/emit-root-exposed.py" "$src/emit-root-rich.py" "$src/.." "$proposal" > H452Rooted2592Exposed.lean
   compile H452Rooted2592Exposed "$PWD/H452Rooted2592Exposed.lean"
   compile H452Rooted2592ExposedDeltas "$src/H452Rooted2592ExposedDeltas.lean"
@@ -48,4 +48,10 @@ if [[ "${5:-}" == "--with-bands" ]]; then
   python3 "$src/emit-root-bands.py" "$src/emit-root-exposed.py" "$src/emit-root-rich.py" "$src/.." "$proposal" > H452Rooted2592Bands.lean
   compile H452Rooted2592Bands "$PWD/H452Rooted2592Bands.lean"
   grep -Ex "'BB6\.H452\.blankH452MarkedThrough2592Bands' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" H452Rooted2592Bands.log
+fi
+
+if [[ "${5:-}" == "--with-head" ]]; then
+  python3 "$src/emit-root-bands-head.py" "$src/emit-root-exposed.py" "$src/emit-root-rich.py" "$src/.." "$proposal" --with-head > H452Rooted2592BandsAndHead.lean
+  compile H452Rooted2592BandsAndHead "$PWD/H452Rooted2592BandsAndHead.lean"
+  grep -Ex "'BB6\.H452\.blankH452MarkedThrough2592BandsAndHead' depends on axioms: \[propext, (Classical\.choice, )?Quot\.sound\]" H452Rooted2592BandsAndHead.log
 fi

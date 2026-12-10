@@ -128,3 +128,25 @@ surpluses have the same final depth map as at scale 2594.
 node check-post-repair-donors.cjs "$bb6" donors.jsonl 3 all-donors.jsonl
 node guarded-offset-replay.cjs "$bb6" all-donors.jsonl ranges.json 5
 ```
+
+Two generated slices were replayed by Lean's kernel on full symbolic
+packets: the first 25 counted calls (129 macros), and calls 4801–4840
+around the first payload-sensitive boundary (40 calls including two
+checked B cores). Both theorems quantify over every assignment of the
+16 independent even increments. Their input cases are still
+prepared; reaching the entry and composing all slices is separate.
+
+```sh
+node emit-symbolic-slice.cjs "$bb6" donors.jsonl ranges.json 0 25 RepairInitial > H452SymbolicInitial25.lean
+node emit-symbolic-slice.cjs "$bb6" donors.jsonl ranges.json 4801 4841 RepairActive > H452SymbolicActive40.lean
+```
+
+Compile those generated files with the same pinned `LEAN_PATH` as
+`H452SymbolicCore`. They print their axiom dependencies.
+
+The `--with-head` build includes the original retired head as the
+sixteenth even-surplus width (physical depth 1148). The protected
+and front exact readouts and the exposed lower readouts still refer
+to that one authenticated witness. The tail-recursive replay wrapper
+also checks the same semantics in `replayTail_sound`; set
+`H452_USE_ACC=1` when generating a larger slice.
