@@ -1,0 +1,77 @@
+{
+  "cappedSuffixes": 464,
+  "safeBlocks": 143833,
+  "checkedPending": 143840,
+  "firstOutsideRoster": 310,
+  "exactTerminalPairs": 7,
+  "cylinders": 98,
+  "allIncomingLabelsOnes": true,
+  "cut": [
+    [
+      "081744a0d4ec04af17cc",
+      307,
+      72,
+      8,
+      274,
+      315
+    ],
+    [
+      "8c1c2b448e42aa87f4a9",
+      303,
+      11,
+      215,
+      223,
+      519
+    ],
+    [
+      "b78934fcc02644f3faca",
+      307,
+      4,
+      6,
+      34,
+      314
+    ],
+    [
+      "33c9d8fe8e154c4c4a09",
+      307,
+      4,
+      7,
+      35,
+      315
+    ],
+    [
+      "41c1d88628f0080078cf",
+      307,
+      1,
+      6,
+      6,
+      314
+    ],
+    [
+      "e4bb5a232b2e4205092c",
+      307,
+      5,
+      17,
+      17,
+      325
+    ],
+    [
+      "fc86df1bb62e7bd8b030",
+      307,
+      1,
+      1,
+      1,
+      309
+    ]
+  ],
+  "witness": {
+    "initialDegree": 309,
+    "source": "CUVUVUVUVUVUVUUBUVUVUVUUVUB",
+    "initialValuation": 1,
+    "laterValuation": 307,
+    "ordinaryTicks": 5281027,
+    "head": -3465,
+    "queried": "D1",
+    "notBlank": true
+  }
+}
