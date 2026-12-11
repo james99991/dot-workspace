@@ -26,14 +26,14 @@ def Frame : Mode → Side → Prop
 private theorem appendP {R : Side} (h : TailOK R) : Stack (P R) :=
   h.elim bootStack (pushStack true)
 
-private theorem modeStack {m : Mode} {R : Side} (h : Frame m R) :
+theorem modeStack {m : Mode} {R : Side} (h : Frame m R) :
     Stack (m.right R) := by
   cases m with
   | p => exact appendP h
   | qp => exact pushStack false (appendP h)
   | qq => exact pushStack false (pushStack false h)
 
-private theorem shiftFrame {m : Mode} {R : Side} (h : Frame m R) :
+theorem shiftFrame {m : Mode} {R : Side} (h : Frame m R) :
     Frame m.addQ (m.qTail R) := by
   cases m with
   | p => exact h
@@ -43,18 +43,18 @@ private theorem shiftFrame {m : Mode} {R : Side} (h : Frame m R) :
 private theorem asLoop {s : S} (h : Good s) : Loop s :=
   h.elim Or.inl (fun x => Or.inr (Or.inr x))
 
-private theorem tailLanguage (w : List Bool) (g : Good (run .s0 w))
+theorem tailLanguage (w : List Bool) (g : Good (run .s0 w))
     {R : Side} (h : TailOK R) : Lang (pre w R) := by
   rcases h with h | ⟨S,bs,h,rfl⟩
   · exact goodConcat w g h
   · exact finishPack w (asLoop g) bs h
 
-private theorem stackLanguage (w : List Bool) (g : Loop (run .s0 w))
+theorem stackLanguage (w : List Bool) (g : Loop (run .s0 w))
     {R : Side} (h : Stack R) : Lang (pre w R) := by
   obtain ⟨S,bs,h,rfl⟩ := h
   exact finishPack w g bs h
 
-private theorem connectorStackSuffix (w : List Bool) (g : Loop (run .s3 w))
+theorem connectorStackSuffix (w : List Bool) (g : Loop (run .s3 w))
     {R : Side} (h : Stack R) :
     ∃ v, pre w R=pre v zeroSide ∧ Good (run .s3 v) := by
   obtain ⟨T,bs,h,rfl⟩ := h
@@ -70,7 +70,7 @@ private theorem connectorStackSuffix (w : List Bool) (g : Loop (run .s3 w))
       rw [List.foldl_append]
       rcases K with K|K <;> rw [show List.foldl step .s3 (w++words bs++p)=_ from K] <;> exact hu
 
-private theorem connectorBase (w : List Bool) (g : Good (run .s3 w))
+theorem connectorBase (w : List Bool) (g : Good (run .s3 w))
     {R : Side} (h : TailOK R) : Base (push false (pre w R)) := by
   apply Or.inr
   rcases h with (rfl | ⟨u,rfl,hu⟩) | hs
@@ -84,7 +84,7 @@ private theorem connectorBase (w : List Bool) (g : Good (run .s3 w))
   · obtain ⟨v,e,hv⟩ := connectorStackSuffix w (asLoop g) hs
     exact ⟨v,congrArg (push false) e,hv⟩
 
-private theorem connectorStack (w : List Bool) (g : Loop (run .s3 w))
+theorem connectorStack (w : List Bool) (g : Loop (run .s3 w))
     {R : Side} (h : Stack R) : Base (push false (pre w R)) := by
   obtain ⟨v,e,hv⟩ := connectorStackSuffix w g h
   exact Or.inr ⟨v,congrArg (push false) e,hv⟩

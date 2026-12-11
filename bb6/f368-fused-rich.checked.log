@@ -1,0 +1,179 @@
+F368RawFourTrigger.lean:356:57: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [h] at hr
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+'BB6.F368.RawFour.fourBeforeDOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.triggerGivesDOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffTrigger' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffOneSidedGate' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffPositiveGate' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.tickRefines' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.zrunRefines' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.rightPair' does not depend on any axioms
+'BB6.F368.TwoSweep.left10' does not depend on any axioms
+'BB6.F368.TwoSweep.blankSeven' depends on axioms: [Quot.sound]
+'BB6.F368.TwoSweep.manyThreePairs' depends on axioms: [propext]
+'BB6.F368.TwoSweep.alternatingReturns' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepSound' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepGateExact' depends on axioms: [propext]
+'BB6.F368.TwoSweep.onePairRemainder' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.twoPairRemainder' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepNormalizes' does not depend on any axioms
+'BB6.F368.TwoSweep.outerTotal' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.outerTotalFinite' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.bankTwoRemainder' depends on axioms: [propext]
+'BB6.F368.TwoSweep.preparedGuardCounterexample' depends on axioms: [propext]
+'BB6.F368.TwoSweep.normalizedBankSuffix' depends on axioms: [propext]
+'BB6.F368.ThinGate.scannerExact' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.finiteThinEpisode' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.oneSeamScanner' depends on axioms: [propext]
+'BB6.F368.ThinGate.preparedWideD1' does not depend on any axioms
+'BB6.F368.ThinGate.pairedEntrance' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.enter' does not depend on any axioms
+'BB6.F368.ThinGate.startsThinHit' depends on axioms: [propext]
+'BB6.F368.WideGate.widePairedSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.groupThenSeam' depends on axioms: [propext]
+'BB6.F368.WideGate.seamPQQSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.headOneSeamSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.seamPrefixSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.strongerBadD1' does not depend on any axioms
+'BB6.F368.WideGate.badNextWideD1' does not depend on any axioms
+'BB6.F368.WideGate.wideEpisode' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightEnd.outerEndTotal' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightEnd.outerEndStep' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightEnd.blankEnd101' depends on axioms: [Quot.sound]
+'BB6.F368.RightLanguage.noCrowdedData' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.penultimateZero' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.firstPacketP' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.firstDepositOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.firstPAdaptor' depends on axioms: [propext]
+'BB6.F368.RightLanguage.noPAdaptor' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.acceptedTokenWord' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.preparedLongSeamD1' does not depend on any axioms
+'BB6.F368.RightLanguage.preparedEmptyStrongerD1' does not depend on any axioms
+'BB6.F368.RightLanguage.outerDfaTotal' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.blankRightDfa' depends on axioms: [Quot.sound]
+'BB6.F368.RightLanguage.preparedDfaStopLiteral' does not depend on any axioms
+'BB6.F368.LeftProvenance.thinExitSurvivor' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.fusedExitSurvivor' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.erasureIffBankGone' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.depositOrigin' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.surviveBirthBeforeBankEnd' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.fusedBirth' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.guardedSeamErased' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.normalizedSurvivor' does not depend on any axioms
+'BB6.F368.LeftProvenance.outerBirth' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.thinRestartRepair' depends on axioms: [propext]
+'BB6.F368.TailPhase.repairedTag' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.separatedRestartRepair' depends on axioms: [propext]
+'BB6.F368.TailPhase.tailBlindSurvives' does not depend on any axioms
+'BB6.F368.TailPhase.thinHaltD1' does not depend on any axioms
+'BB6.F368.TailPhase.suffixAphase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F368.TailPhase.thinEmptyWide' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.thinThreePairsWide' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.compensatedBatch' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.thinGroupWide' depends on axioms: [propext]
+'BB6.F368.TailPhase.thinGroupRestart' depends on axioms: [propext]
+'BB6.F368.TailPhase.restartBoundary' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.alwaysBreakP' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.alwaysBreakQQ' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.alwaysEof' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.erasureRow' depends on axioms: [propext]
+'BB6.F368.TailPhase.tokenSepErase' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.stampTokens' does not depend on any axioms
+'BB6.F368.HomogeneousSeam.stampTagRows' depends on axioms: [propext]
+'BB6.F368.HomogeneousSeam.homogeneousEven' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.homogeneousOdd' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.homogeneousOddShort' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.wideBootEOF' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.wideBootSeparator' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.evenTransferCore' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.oddTransferCore' depends on axioms: [propext, Quot.sound]
+'BB6.F368.DigitGrammar.preparedEarlyRightLang' does not depend on any axioms
+'BB6.F368.DigitGrammar.preparedEarlyBirth' does not depend on any axioms
+'BB6.F368.DigitGrammar.preparedEarlyPersists' does not depend on any axioms
+'BB6.F368.DigitGrammar.parseComplete' depends on axioms: [propext, Quot.sound]
+'BB6.F368.DigitGrammar.preparedLoneFamily' depends on axioms: [propext, Quot.sound]
+'BB6.F368.DigitGrammar.outputBits' depends on axioms: [propext]
+'BB6.F368.DigitGrammar.mixedBlock' depends on axioms: [propext, Quot.sound]
+'BB6.F368.DigitGrammar.grammarClose' depends on axioms: [propext, Quot.sound]
+'BB6.F368.DigitGrammar.grammarLone' depends on axioms: [propext, Quot.sound]
+'BB6.F368.DigitGrammar.grammarEarly' depends on axioms: [propext, Quot.sound]
+'BB6.F368.DigitGrammar.grammarObserver' depends on axioms: [propext, Quot.sound]
+'BB6.F368.DigitGrammar.thinShortOld' does not depend on any axioms
+'BB6.F368.DigitGrammar.thinLongOld' does not depend on any axioms
+'BB6.F368.DigitGrammar.dShortOld' does not depend on any axioms
+'BB6.F368.SeparatorReset.seamEvenRightTokens' depends on axioms: [propext, Quot.sound]
+'BB6.F368.SeparatorReset.separatorCycleCore' does not depend on any axioms
+'BB6.F368.SeparatorReset.separatorCycle' depends on axioms: [propext]
+'BB6.F368.SeparatorReset.separatorCycleEof' depends on axioms: [propext, Quot.sound]
+'BB6.F368.SeparatorReset.oddRightTokens' does not depend on any axioms
+'BB6.F368.SeparatorReset.evenRightTokens' does not depend on any axioms
+'BB6.F368.SeparatorReset.separatorMixedEof' depends on axioms: [propext, Quot.sound]
+'BB6.F368.SeparatorReset.separatorOddEmpty' depends on axioms: [propext, Quot.sound]
+'BB6.F368.SeparatorReset.separatorEvenEmpty' depends on axioms: [propext, Quot.sound]
+'BB6.F368.SeparatorReset.separatorMixedBirth' does not depend on any axioms
+'BB6.F368.SeparatorReset.separatorMixedBirthW' does not depend on any axioms
+'BB6.F368.SeparatorResidue.nineGuard' does not depend on any axioms
+'BB6.F368.SeparatorResidue.nineGuardSource' depends on axioms: [propext]
+'BB6.F368.SeparatorResidue.eightFails' does not depend on any axioms
+'BB6.F368.SeparatorResidue.thinA1WideSeparator' depends on axioms: [propext]
+'BB6.F368.SeparatorResidue.thinA1WideErasure' depends on axioms: [propext, Quot.sound]
+'BB6.F368.SeparatorResidue.thinA1LatentSeparator' depends on axioms: [propext]
+'BB6.F368.SeparatorResidue.latentPrepared' depends on axioms: [propext, Quot.sound]
+'BB6.F368.SeparatorResidue.separatorScan' depends on axioms: [propext, Quot.sound]
+'BB6.F368.SeparatorResidue.residueZeroEven' depends on axioms: [propext, Quot.sound]
+'BB6.F368.SeparatorResidue.residueZeroOdd' depends on axioms: [propext, Quot.sound]
+'BB6.F368.SeparatorResidue.residueOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.SeparatorResidue.residueTwoPlus' depends on axioms: [propext, Quot.sound]
+'BB6.F368.SeparatorResidue.residueTwoPrepared' depends on axioms: [propext, Quot.sound]
+'BB6.F368.FusedBoundary.thinExitFrame' depends on axioms: [propext, Quot.sound]
+'BB6.F368.FusedBoundary.fusedEpisodeFrame' depends on axioms: [propext, Quot.sound]
+'BB6.F368.FusedBoundary.zeroHeadFourthZero' does not depend on any axioms
+'BB6.F368.FusedBoundary.blankDefinedOfFamily' depends on axioms: [propext, Quot.sound]
+'BB6.F368.FusedExcludedRay.rayLanguage' does not depend on any axioms
+'BB6.F368.FusedExcludedRay.rayEvenD1' depends on axioms: [propext, Quot.sound]
+'BB6.F368.FusedExcludedRay.rayOddD1' depends on axioms: [propext, Quot.sound]
+'BB6.F368.FusedExcludedRay.rayNotBoundary' does not depend on any axioms
+'BB6.F368.FusedFlatRank.thinExitRanked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F368.FusedFlatRank.depositForcedPast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F368.FusedFlatRank.dropsBound' depends on axioms: [propext, Quot.sound]
+'BB6.F368.FusedFlatRank.fusedEpisodeRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F368.FusedFlatRank.nextRichOrStop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F368.FusedFlatRank.nextRichOrStopTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F368.FusedFlatRank.firstRichAt28' depends on axioms: [propext, Quot.sound]
+'BB6.F368.FusedFlatRank.firstRichInLanguage' depends on axioms: [propext, Quot.sound]
+{"ray":{"variants":512,"maxClock":3593},"macro":{"inputs":1920,"halt":418,"returnCount":1502,"cases":[408,216,568,310],"throughFlat":504,"flatThenStop":46,"flatThenRich":458,"maxFlatDrop":1},"seed":"7 literal steps: A0, empty left, right 101"}
+{"k":8,"layers":0,"i":5,"stats":[[7,13,13],[13,21,21],[21,27,27],[33,115,92],[46,220,176]],"prepared":{"word":"101010101110110101#01010110101","x":"0","L":"1010110101","R":"101011011101010101","clock":24},"lineage":[{"inventedAt":5,"word":"101010101110110101#01010110101","configuration":{"x":"0","L":"1010110101","R":"101011011101010101"},"cut":{"suffix":"0110101#01010110101"}}],"trail":[[5,5,24]],"cuts":[]}
+{"k":12,"layers":0,"i":6,"stats":[[7,13,13],[13,21,21],[21,27,27],[21,39,45],[31,81,79],[61,221,197]],"prepared":{"word":"1010101010101010101#010100010101","x":"0","L":"10100010101","R":"1010101010101010101","clock":51},"lineage":[{"inventedAt":6,"word":"1010101010101010101#010100010101","configuration":{"x":"0","L":"10100010101","R":"1010101010101010101"},"cut":{"suffix":"010101#010100010101"}}],"trail":[[6,6,51]],"cuts":[]}
+{"k":24,"layers":0,"i":8,"stats":[[7,13,13],[13,21,21],[21,27,27],[27,39,39],[39,53,53],[53,67,67],[67,103,103],[191,693,719]],"prepared":{"word":"101010101110101010101110101#11101010001010101010100010101","x":"1","L":"1101010001010101010100010101","R":"101011101010101011101010101","clock":126},"lineage":[{"inventedAt":8,"word":"101010101110101010101110101#11101010001010101010100010101","configuration":{"x":"1","L":"1101010001010101010100010101","R":"101011101010101011101010101"},"cut":{"prefix":"101010101110101010101110101#"}}],"trail":[[8,8,126]],"cuts":[]}
+{"k":8,"layers":1,"i":6,"stats":[[7,13,13],[13,21,21],[21,27,27],[62,98,142],[34,113,83],[62,198,152]],"prepared":{"word":"10101010101110101#01010110101","x":"0","L":"1010110101","R":"10101110101010101","clock":56},"lineage":[{"inventedAt":6,"word":"10101010101110101#01010110101","configuration":{"x":"0","L":"1010110101","R":"10101110101010101"},"cut":{"prefix":"10101010101110101#0101011"}}],"trail":[[6,6,56]],"cuts":[]}
+{"k":12,"layers":1,"i":8,"stats":[[7,13,13],[13,21,21],[21,27,27],[33,37,39],[39,63,75],[155,233,377],[127,213,228],[756,521,1241]],"prepared":{"word":"10101010101110110101#01010110101","x":"0","L":"1010110101","R":"10101101110101010101","clock":24},"lineage":[{"inventedAt":8,"word":"10101010101110110101#01010110101","configuration":{"x":"0","L":"1010110101","R":"10101101110101010101"},"cut":{"suffix":"0110101#01010110101"}}],"trail":[[8,8,24]],"cuts":[]}
+{"k":24,"layers":1,"i":10,"stats":[[7,13,13],[13,21,21],[21,27,27],[27,39,39],[39,53,53],[53,67,67],[67,103,103],[213,327,622],[364,649,1158],[2009,2463,2553]],"prepared":{"word":"10101010101010101010101110101110101#0101011010101010100010101","x":"0","L":"101011010101010100010101","R":"10101110101110101010101010101010101","clock":100},"lineage":[{"step":10,"from":"1010101010101010101010111011010101110101#01010101010100010101","to":"10101010101010101010101110101110101#0101011010101010100010101"},{"inventedAt":9,"word":"1010101010101010101010111011010101110101#01010101010100010101","configuration":{"x":"0","L":"1010101010100010101","R":"1010111010101101110101010101010101010101"},"cut":{"prefix":"1010101010101010101010111011"}}],"trail":[[10,9,100]],"cuts":[]}
+{"k":8,"layers":0,"i":5,"stats":[[7,13,13],[13,21,21],[21,27,27],[36,111,87],[52,222,188]],"prepared":{"word":"101010101110110101#01010110101","x":"0","L":"1010110101","R":"101011011101010101","clock":24},"lineage":[{"inventedAt":5,"word":"101010101110110101#01010110101","configuration":{"x":"0","L":"1010110101","R":"101011011101010101"},"cut":{"prefix":"101010101110110101#"}}],"trail":[[5,5,24]],"cuts":[]}
+{"k":12,"layers":0,"i":7,"stats":[[7,13,13],[13,21,21],[21,27,27],[21,39,45],[31,81,79],[68,259,200],[183,765,801]],"prepared":{"word":"101010101010101010101#0010110100010101","x":"0","L":"010110100010101","R":"101010101010101010101","clock":61},"lineage":[{"inventedAt":7,"word":"101010101010101010101#0010110100010101","configuration":{"x":"0","L":"010110100010101","R":"101010101010101010101"},"cut":{"suffix":"0010110100010101"}}],"trail":[[7,7,61]],"cuts":[]}
+{"k":24,"layers":0,"i":8,"stats":[[7,13,13],[13,21,21],[21,27,27],[27,39,39],[39,53,53],[53,67,67],[67,103,103],[199,701,753]],"prepared":{"word":"1010101011101010101011101010101#0101010001010101010100010101","x":"0","L":"101010001010101010100010101","R":"1010101011101010101011101010101","clock":135},"lineage":[{"inventedAt":8,"word":"1010101011101010101011101010101#0101010001010101010100010101","configuration":{"x":"0","L":"101010001010101010100010101","R":"1010101011101010101011101010101"},"cut":{"suffix":"#0101010001010101010100010101"}}],"trail":[[8,8,135]],"cuts":[]}
+{"k":8,"layers":1,"i":6,"stats":[[7,13,13],[13,21,21],[21,27,27],[76,132,229],[68,135,131],[101,228,261]],"prepared":{"word":"10101010101110101#01010110101","x":"0","L":"1010110101","R":"10101110101010101","clock":56},"lineage":[{"inventedAt":6,"word":"10101010101110101#01010110101","configuration":{"x":"0","L":"1010110101","R":"10101110101010101"},"cut":{"prefix":"10101010101110101#0101011"}}],"trail":[[6,6,56]],"cuts":[]}
+{"k":12,"layers":1,"i":8,"stats":[[7,13,13],[13,21,21],[21,27,27],[33,37,39],[39,63,75],[157,237,389],[132,226,243],[424,737,1491]],"prepared":{"word":"10101010101110110101#01010110100010101","x":"0","L":"1010110100010101","R":"10101101110101010101","clock":24},"lineage":[{"inventedAt":8,"word":"10101010101110110101#01010110100010101","configuration":{"x":"0","L":"1010110100010101","R":"10101101110101010101"},"cut":{"suffix":"0110101#01010110100010101"}}],"trail":[[8,8,24]],"cuts":[]}
+{"k":24,"layers":1,"i":10,"stats":[[7,13,13],[13,21,21],[21,27,27],[27,39,39],[39,53,53],[53,67,67],[67,103,103],[217,339,654],[416,708,1321],[1739,2570,2230]],"prepared":{"word":"10101010101010101010101110101110101#0101011010101010100010101","x":"0","L":"101011010101010100010101","R":"10101110101110101010101010101010101","clock":100},"lineage":[{"step":10,"from":"1010101010101010101010111011010101110101#01010101010100010101","to":"10101010101010101010101110101110101#0101011010101010100010101"},{"inventedAt":9,"word":"1010101010101010101010111011010101110101#01010101010100010101","configuration":{"x":"0","L":"1010101010100010101","R":"1010111010101101110101010101010101010101"},"cut":{"prefix":"1010101010101010101010111011"}}],"trail":[[10,9,100]],"cuts":[]}
+{"label":"Q-ray-33","parts":["101110",{"star":"101110"},"1#01010001010001010001010001010110101"],"haltOnly":true,"steps":[{"n":51,"w":"1011101011101#01010001010001010001010001010110101"}],"emptyAt":1}
+{"label":"Q-ray-wide","parts":["101110",{"star":"101110"},"1#01010001",{"anyBits":true}],"haltOnly":true,"steps":[{"n":44,"w":"1011101#010100011"}],"emptyAt":1}
+{"label":"Q-ray-wider","parts":["101110",{"star":"101110"},"1#0",{"anyBits":true}],"haltOnly":true,"steps":[{"n":31,"w":"1011101#011"}],"emptyAt":1}
+{"label":"cut-8-exact","parts":["101010101110110101#01010110101"],"haltOnly":true,"steps":[{"n":32,"w":"101010101110110101#01010110101"},{"n":55,"w":"101110101#1001000001010110101"},{"n":59,"w":"1010101#11001000001010110101"},{"n":29,"w":"101#01001001000001010110101"}],"emptyAt":4}
+{"label":"cut-8-open-left","parts":["101010101110110101#01010110101",{"anyBits":true}],"haltOnly":true,"steps":[{"n":33,"w":"101010101110110101#01010110101"},{"n":56,"w":"101110101#1001000001010110101"},{"n":60,"w":"1010101#11001000001010110101"},{"n":30,"w":"101#01001001000001010110101"}],"emptyAt":4}
+{"label":"cut-8-open-ends","cap":25000,"error":"determinization cap"}
+{"label":"cut-10-lineage","parts":["101010101011101101011010101110101#0"],"haltOnly":false,"steps":[{"n":37,"w":"101010101011101101011010101110101#0"},{"n":100,"w":"10111010101#100100010010001"},{"n":129,"w":"1010101#100000100010010001"},{"n":107,"w":"101#010000000100010010001"},{"n":67,"w":"101#010001011100010010001"},{"n":31,"w":"101#0100010111000100100011011"}],"emptyAt":6}
+{"label":"cut-24-lineage","parts":["1010101010101010101010111011010101110101#01010101010100010101"],"haltOnly":false,"steps":[{"n":63,"w":"1010101010101010101010111011010101110101#01010101010100010101","product":953,"live":258},{"n":206,"w":"101110101010101010101#00000100010000000001010101010100010101","product":2347,"live":525},{"n":389,"w":"101110101010101010101#0000010001001000100000100010101","product":3352,"live":791},{"n":591,"w":"101110101010101010101#000001000100100011000101","product":3949,"live":965},{"n":725,"w":"10101010111010101#000100001000100100011000101","product":4064,"live":1015},{"n":776,"w":"101110101110101#0100100001000100100011000101","product":3570,"live":1011},{"n":780,"w":"10101010101#0000100100001000100100011000101","product":3076,"live":934},{"n":727,"w":"101110101#11000100100001000100100011000101","product":2487,"live":761},{"n":611,"w":"10101#00011000100100001000100100011000101","product":1869,"live":564},{"n":458,"w":"10101#00011000100110111000100100011000101","product":1298,"live":367},{"n":304,"w":"10101#00011000100110111000100100011001010011","product":493,"live":145},{"n":131,"w":"10101#000110001001101110001001000110010111111010011","product":91,"live":0}],"emptyAt":12}
+{"label":"cut-8-open-left","parts":["101010101110110101#01010110101",{"anyBits":true}],"haltOnly":true,"steps":[{"n":33,"w":"101010101110110101#01010110101","product":324,"live":58},{"n":44,"w":"101110101#1001000001010110101","product":319,"live":32},{"n":31,"w":"10101#0001001000001010110101","product":91,"live":0}],"emptyAt":3}
+{"dir":"post","k":8,"both":true,"guardHalt":false,"i":3,"stats":[[13,21,21],[21,27,27],[41,165,154]],"prepared":{"x":"0","L":"110100010101","R":"101011101","clock":56,"via":[]},"lineage":[{"inventedAt":3,"word":"101110101#0110100010101","x":"0","L":"110100010101","R":"101011101"}]}
+{"dir":"post","k":12,"both":true,"guardHalt":false,"i":6,"stats":[[13,21,21],[21,27,27],[27,39,39],[37,59,63],[106,268,243],[131,613,569]],"prepared":{"x":"0","L":"1010110100010101","R":"10101110101010101010101","clock":70,"via":[]},"lineage":[{"step":6,"from":"1010101010101011010101110101#010100010101","to":"10101010101010101110101#01010110100010101"},{"inventedAt":5,"word":"1010101010101011010101110101#010100010101","x":"0","L":"10100010101","R":"1010111010101101010101010101"}]}
+{"dir":"post","k":24,"both":true,"guardHalt":false,"i":7,"stats":[[13,21,21],[21,27,27],[27,39,39],[39,53,53],[53,67,67],[67,103,103],[179,544,620]],"prepared":{"x":"0","L":"101010101010100010100010101","R":"1010101101011101010101011101010101","clock":21,"via":[]},"lineage":[{"inventedAt":7,"word":"1010101011101010101011101011010101#0101010101010100010100010101","x":"0","L":"101010101010100010100010101","R":"1010101101011101010101011101010101"}]}
+{"dir":"post","k":32,"both":true,"guardHalt":false,"i":9,"stats":[[13,21,21],[21,27,27],[27,39,39],[39,53,53],[53,67,67],[67,103,103],[103,136,136],[136,148,148],[190,471,485]],"prepared":{"x":"0","L":"110001010001010101010101010100010101","R":"101011101010101011101010101011101010101","clock":182,"via":[]},"lineage":[{"inventedAt":9,"word":"101010101110101010101110101010101110101#0110001010001010101010101010100010101","x":"0","L":"110001010001010101010101010100010101","R":"101011101010101011101010101011101010101"}]}
+{"direction":"backward","k":3,"guardDepth":0,"i":3,"stats":[[66,293,818,770],[29,78,305,291],[37,123,420,404]],"seedInAbstractBad":true}
+{"direction":"backward","k":5,"guardDepth":0,"i":4,"stats":[[66,293,818,770],[165,218,601,582],[132,285,641,619],[139,244,780,754]],"seedInAbstractBad":true}
+{"direction":"backward","k":3,"guardDepth":5,"i":2,"stats":[[66,293,818,770],[29,78,305,291],[77,310,1208,1162]],"protectedConflict":"10101010111010101010101110101#0"}
+{"direction":"backward","k":5,"guardDepth":5,"i":2,"stats":[[66,293,818,770],[165,218,601,582],[160,432,1264,1219]],"protectedConflict":"10101010111010101010101110101#0"}
+{"label":"rich-8-broad","parts":["101110101#011",{"anyBits":true}],"haltOnly":true,"steps":[{"n":16,"w":"101110101#011","product":137,"live":14},{"n":15,"w":"10101#000011","product":91,"live":0}],"emptyAt":2}
+{"label":"rich-12-lineage","parts":["1010101010101011010101110101#010100010101"],"haltOnly":false,"steps":[{"n":43,"w":"1010101010101011010101110101#010100010101","product":650,"live":131},{"n":110,"w":"101110101010101#010001000000010100010101","product":1157,"live":210},{"n":165,"w":"101110101010101#0100011000100000101","product":1431,"live":243},{"n":187,"w":"101110101010101#010001100011","product":1220,"live":206},{"n":168,"w":"101010101#01010110001100011","product":699,"live":124},{"n":107,"w":"10110101#011010110001100011","product":323,"live":44},{"n":44,"w":"10110101#0110101100011000110111","product":99,"live":0}],"emptyAt":7}

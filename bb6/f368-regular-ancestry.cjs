@@ -1,10 +1,11 @@
 "use strict";
 const A=require("node:assert/strict");
-const {canon,product,complement,nfa,determinize,image,singleton,directImage}=require("./f368-regular-quotient.cjs");
+const {canon,tagged,product,complement,nfa,determinize,image,singleton,directImage}=require("./f368-regular-quotient.cjs");
 const {specialize,minimize,commonWord,accept,encode,decoder}=require("./f368-outer-preimage.cjs");
 const {episode}=require("./f368-wide-gate.cjs");
 const {transition}=require("./f368-replay.cjs");
 const {tape,sides}=require("./f368-two-sweep.cjs");
+const {exactPre}=require("./f368-success-preimage.cjs");
 const seed=encode("0","","101"),empty={t:[[0,0,0]],a:[false]};
 function language(parts,cap,pad=true){
  const n=nfa(cap*4),s=n.id();
@@ -34,11 +35,12 @@ function rawCheck(w,stop=false){
  return h.clock;
 }
 function ancestry(label,parts,cap,depth,haltOnly){
+ const useTags=process.env.F368_TAGGED==="1",useFast=process.env.F368_PREFAST==="1",dom=useTags?tagged(cap):canon;
  const bad1=minimize(specialize(empty,cap));
  const target=language(parts,cap);
- let d=minimize(product(canon,target,(a,b)=>a&&b));
+ let d=minimize(product(dom,target,(a,b)=>a&&b));
  if(haltOnly)d=minimize(product(d,bad1,(a,b)=>a&&b));
- const guard=minimize(product(canon,bad1,(a,b)=>a&&!b));
+ const guard=minimize(product(dom,bad1,(a,b)=>a&&!b));
  const steps=[];
  for(let i=0;i<=depth;i++){
   const w=commonWord(d,d);
@@ -46,6 +48,11 @@ function ancestry(label,parts,cap,depth,haltOnly){
   A(!accept(d,seed),label+": blank appears in ancestor");
   steps.push({n:d.t.length,w});
   if(i===depth)break;
+  let next;
+  if(useFast){
+   const q=exactPre(d,dom,cap);
+   next=q.dfa;steps.at(-1).product=q.nodes;steps.at(-1).live=q.live;
+  }else{
   // Canonicalize output target without restricting zero padding of the
   // transducer image. Re-add both pads only around already canonical
   // accepted target words.
@@ -62,7 +69,8 @@ function ancestry(label,parts,cap,depth,haltOnly){
   const pad=minimize(determinize(n,[q],cap));
   const pre=specialize(pad,cap,guard);
   // Guarded specialize returns guard \ Pre, not Pre.
-  const next=minimize(product(guard,pre,(a,b)=>a&&!b));
+  next=minimize(product(guard,pre,(a,b)=>a&&!b));
+  }
   const u=commonWord(next,next);
   if(u!==null){
    rawCheck(u);
@@ -86,7 +94,9 @@ const cases=[
  ["cut-24-parametric",["1",{star:"01"},"0111011010101110101#01010101010100010101"]],
  ["cut-24-open-tail",["1",{star:"01"},"0111011010101110101#01010101010100010101",{anyBits:true}]],
  ["cut-8-open-left",["101010101110110101#01010110101",{anyBits:true}]],
- ["cut-8-open-ends",[{anyBits:true},"1110110101#01010110101",{anyBits:true}]]
+ ["cut-8-open-ends",[{anyBits:true},"1110110101#01010110101",{anyBits:true}]],
+ ["rich-8-broad",["101110101#011",{anyBits:true}]],
+ ["rich-12-lineage",["1010101010101011010101110101#010100010101"]]
 ];
 if(require.main===module){
  for(const [label,parts] of cases){

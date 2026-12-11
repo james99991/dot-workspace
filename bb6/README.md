@@ -4,7 +4,7 @@ The objective is a reproducible, unconditional blank-tape halt or nonhalt proof 
 
 ## Active checkpoint: 11 December 2026
 
-**No unconditional verdict.** The [fused F368 return proof](F368-FUSED-BOUNDARY.md) certifies four exact return shapes and excludes an infinite family of genuinely halting prepared tapes from blank-rooted fused entrances. The automata search still needs a closed family that covers the authentic run. The [F321 terminal-Far classification](F321-G12-TERMINAL-FAR.md) and [leading-Far bound](F321-G12-LEADING-FAR-TOWER.md) narrow older-reset paths without proving reachability or nonhalting.
+**No unconditional verdict.** The [fused F368 return proof](F368-FUSED-BOUNDARY.md) certifies four exact return shapes and excludes an infinite family of genuinely halting prepared tapes from blank-rooted fused entrances. The [ranked rich-return reduction](F368-RICH-RETURN.md) proves that a halt or a return with right `11` occurs in at most two fused episodes. The automata search still needs a closed family covering the authentic run. The [F321 terminal-Far classification](F321-G12-TERMINAL-FAR.md) and [leading-Far bound](F321-G12-LEADING-FAR-TOWER.md) narrow older-reset paths without proving reachability or nonhalting.
 
 ## Active checkpoint: 9 December 2026
 

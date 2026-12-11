@@ -40,6 +40,9 @@ No member of the ray can appear as an authentic fused entrance.
 This does not exclude other halting motifs or settle the packed
 polynomial's order-303 question.
 
+For the stronger two-episode return and old-left rank theorem, see
+[the rich-return continuation](F368-RICH-RETURN.md).
+
 ## Search experiments and limits
 
 The next aim is the sort of positive-time returning family used

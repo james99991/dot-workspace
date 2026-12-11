@@ -5,7 +5,7 @@ here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
-for file in F368RawFourTrigger F368TwoSweep F368ThinGate F368WideGate F368RightEnd F368RightLanguage F368LeftProvenance F368TailPhase F368HomogeneousSeam F368DigitGrammar F368SeparatorReset F368SeparatorResidue F368FusedBoundary F368FusedExcludedRay; do
+for file in F368RawFourTrigger F368TwoSweep F368ThinGate F368WideGate F368RightEnd F368RightLanguage F368LeftProvenance F368TailPhase F368HomogeneousSeam F368DigitGrammar F368SeparatorReset F368SeparatorResidue F368FusedBoundary F368FusedExcludedRay F368FusedFlatRank; do
   cp "$here/$file.lean" .
   LEAN_PATH="$tmp" "${LEAN:-lean}" -o "$file.olean" "$file.lean"
 done
@@ -15,3 +15,10 @@ F368_TAGGED=1 F368_BOTH=1 node "$here/f368-regular-quotient.cjs" 8,12,24 0,1 500
 node "$here/f368-regular-ancestry.cjs" 25000 16 Q-ray
 node "$here/f368-regular-ancestry.cjs" 25000 16 cut-8
 node "$here/f368-regular-ancestry.cjs" 25000 16 cut-10-lineage
+
+F368_PREFAST=1 F368_TAGGED=1 node "$here/f368-regular-ancestry.cjs" 50000 16 cut-24-lineage
+F368_PREFAST=1 F368_TAGGED=1 node "$here/f368-regular-ancestry.cjs" 50000 16 cut-8-open-left
+F368_BOTH=1 node "$here/f368-rich-quotient.cjs" 8,12,24,32 post 50000 24
+node "$here/f368-success-preimage.cjs" 3,5 0,5 35000 10
+
+F368_PREFAST=1 F368_TAGGED=1 node "$here/f368-regular-ancestry.cjs" 50000 16 rich-

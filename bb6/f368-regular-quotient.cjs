@@ -351,4 +351,4 @@ if(require.main===module){
    catch(e){if(!/ cap$/.test(e.message))throw e;console.log(JSON.stringify({k,l,cap,error:e.message}));}
   }
 }
-module.exports={canon,tagged,tagAllowed,complement,product,nfa,determinize,image,singleton,directImage,search};
+module.exports={canon,tagged,tagAllowed,complement,product,nfa,determinize,widen,reverseDFA,image,singleton,directImage,search};
