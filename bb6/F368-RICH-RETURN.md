@@ -37,6 +37,8 @@ head alone.
 
 The [exact flat scanner continuation](F368-FLAT-WORD.md) certifies the raw consumed word, clock and minimum right length. It removes the remaining short-flat parent of the head-zero shortest-rich halt cylinder in the executable return model.
 
+The [PQP origin proof](F368-PQP-ORIGIN.md) kernel-checks an unbounded-prefix left restriction when the exact right is `101011101`, ruling out several otherwise valid halt cylinders at these rich cuts.
+
 ## Use in the decision search
 
 The [rich-only automata search](f368-rich-quotient.cjs) starts from

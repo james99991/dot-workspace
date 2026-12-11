@@ -1,6 +1,6 @@
 "use strict";
 const A=require("node:assert/strict");
-const {canon,tagged,longTagged,product,complement,nfa,determinize,image,singleton,directImage}=require("./f368-regular-quotient.cjs");
+const {canon,tagged,longTagged,qualifiedTagged,product,complement,nfa,determinize,image,singleton,directImage}=require("./f368-regular-quotient.cjs");
 const {specialize,minimize,commonWord,accept,encode,decoder}=require("./f368-outer-preimage.cjs");
 const {episode}=require("./f368-wide-gate.cjs");
 const {transition}=require("./f368-replay.cjs");
@@ -35,7 +35,7 @@ function rawCheck(w,stop=false){
  return h.clock;
 }
 function ancestry(label,parts,cap,depth,haltOnly){
- const useTags=process.env.F368_TAGGED==="1",useFast=process.env.F368_PREFAST==="1",dom=useTags?(process.env.F368_LONG_FLAT==="1"?longTagged(cap):tagged(cap)):canon;
+ const useTags=process.env.F368_TAGGED==="1",useFast=process.env.F368_PREFAST==="1",dom=useTags?(process.env.F368_QUALIFIED==="1"?qualifiedTagged(cap):process.env.F368_LONG_FLAT==="1"?longTagged(cap):tagged(cap)):canon;
  const bad1=minimize(specialize(empty,cap));
  const target=language(parts,cap);
  let d=minimize(product(dom,target,(a,b)=>a&&b));

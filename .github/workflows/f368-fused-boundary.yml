@@ -39,6 +39,6 @@ jobs:
             echo "Unexpected proof trust dependency"
             exit 1
           fi
-          for name in thinExitFrame fusedEpisodeFrame blankDefinedOfFamily rayLanguage rayEvenD1 rayOddD1 rayNotBoundary fusedEpisodeRank nextRichOrStopTwo firstRichAt28 flatWordExact flatWordRun sourceHeadZero sourceHeadOne fusedFlatLengthTagged shortRichPrepared; do
+          for name in thinExitFrame fusedEpisodeFrame blankDefinedOfFamily rayLanguage rayEvenD1 rayOddD1 rayNotBoundary fusedEpisodeRank nextRichOrStopTwo firstRichAt28 flatWordExact flatWordRun sourceHeadZero sourceHeadOne fusedFlatLengthTagged shortRichPrepared qualifiedRoot qualifiedNext shortestLeftOrigin; do
             grep -F ".$name'" f368-fused-boundary.log
           done

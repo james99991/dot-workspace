@@ -271,13 +271,31 @@ function longTagged(cap){
  const keep=minimize(product(product(width,rightAdj,(a,b)=>a||b),singleton(seed),(a,b)=>a||b));
  return minimize(product(tagged(cap),keep,(a,b)=>a&&b));
 }
+function qualifiedTagged(cap){
+ const w="101110101#0",n=nfa(cap),s=n.id(),z=n.id(),p=[n.id(),n.id()],wait=[n.id(),n.id()],end=n.id();
+ n.a[z]=true;n.a[end]=true;n.edge(s,w,z);n.edge(z,"0",z);n.edge(s,w,p[0]);
+ for(const x of [0,1]){
+  n.edge(wait[x],"0",p[x]);
+  for(const d of [0,1])n.edge(p[x],String(d),wait[d]);
+  const first=n.id(),second=n.id(),third=n.id();
+  n.edge(p[x],"1",first);n.edge(first,"0",second);
+  n.edge(second,"0",third);n.edge(second,"1",third);
+  n.edge(third,"0",end);if(x===1)n.edge(third,"1",end);
+  // Missing farther left bits in a canonical tape are zeros.
+  n.a[first]=n.a[second]=n.a[third]=true;
+ }
+ n.edge(end,"0",end);n.edge(end,"1",end);
+ const good=determinize(n,[s],cap);
+ const deny=product(prefixLanguage(w),good,(a,b)=>a&&!b);
+ return minimize(product(longTagged(cap),deny,(a,b)=>a&&!b));
+}
 function search(k,layers,cap,rounds,refinements=[]){
  let bad=empty, bad1;
  for(let i=0;i<Math.max(layers,1);i++){
   bad=minimize(specialize(bad,cap));
   if(i===0)bad1=bad;
  }
- const useTags=process.env.F368_TAGGED==="1",domain=useTags?(process.env.F368_LONG_FLAT==="1"?longTagged(cap):tagged(cap)):canon;
+ const useTags=process.env.F368_TAGGED==="1",domain=useTags?(process.env.F368_QUALIFIED==="1"?qualifiedTagged(cap):process.env.F368_LONG_FLAT==="1"?longTagged(cap):tagged(cap)):canon;
  const guard=layers?product(domain,bad,(a,b)=>a&&!b):domain;
  const both=process.env.F368_BOTH==="1",rg=both?(layers?product(reverseDFA(domain,cap),reverseDFA(bad,cap),(a,b)=>a&&!b):reverseDFA(domain,cap)):null;
  let d=singleton(seed), history=[],joins=[];
@@ -358,4 +376,4 @@ if(require.main===module){
    catch(e){if(!/ cap$/.test(e.message))throw e;console.log(JSON.stringify({k,l,cap,error:e.message}));}
   }
 }
-module.exports={canon,tagged,longTagged,tagAllowed,complement,product,nfa,determinize,widen,reverseDFA,image,singleton,directImage,search};
+module.exports={canon,tagged,longTagged,qualifiedTagged,tagAllowed,complement,product,nfa,determinize,widen,reverseDFA,image,singleton,directImage,search};

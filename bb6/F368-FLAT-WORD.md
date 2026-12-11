@@ -46,6 +46,8 @@ tagged model, so the rich halt cylinder has no remaining predecessor
 there. There is not yet a Lean equivalence theorem for the whole
 executable transducer.
 
+The [subsequent PQP origin proof](F368-PQP-ORIGIN.md) now checks the full exclusion in Lean, and covers additional left prefixes.
+
 ## Independent checks
 
 The [literal audit](f368-flat-family-audit.cjs) matches full output

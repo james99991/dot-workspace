@@ -5,7 +5,7 @@ here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
-for file in F368RawFourTrigger F368TwoSweep F368ThinGate F368WideGate F368RightEnd F368RightLanguage F368LeftProvenance F368TailPhase F368HomogeneousSeam F368DigitGrammar F368SeparatorReset F368SeparatorResidue F368FusedBoundary F368FusedExcludedRay F368FusedFlatRank F368FlatWord F368FlatFamily F368FlatLower; do
+for file in F368RawFourTrigger F368TwoSweep F368ThinGate F368WideGate F368RightEnd F368RightLanguage F368LeftProvenance F368TailPhase F368HomogeneousSeam F368DigitGrammar F368SeparatorReset F368SeparatorResidue F368FusedBoundary F368FusedExcludedRay F368FusedFlatRank F368FlatWord F368FlatFamily F368FlatLower F368ShortestRich; do
   cp "$here/$file.lean" .
   LEAN_PATH="$tmp" "${LEAN:-lean}" -o "$file.olean" "$file.lean"
 done
@@ -26,3 +26,5 @@ F368_PREFAST=1 F368_TAGGED=1 node "$here/f368-regular-ancestry.cjs" 50000 16 ric
 node "$here/f368-flat-family-audit.cjs"
 F368_PREFAST=1 F368_TAGGED=1 F368_LONG_FLAT=1 node "$here/f368-regular-ancestry.cjs" 50000 16 rich-
 F368_BOTH=1 F368_LONG_FLAT=1 node "$here/f368-rich-quotient.cjs" 8,12,24 post 50000 24
+
+F368_BOTH=1 F368_QUALIFIED=1 node "$here/f368-rich-quotient.cjs" 8,12,24,32 post 50000 24
