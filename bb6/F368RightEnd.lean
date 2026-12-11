@@ -91,7 +91,7 @@ theorem outerEndStep {x L R n LL RR m c}
   · exact Or.inr ⟨n+m+j,y,L',R',by omega,by
       rw [zrunAdd,zrunAdd,rex,Option.bind_some,lex,Option.bind_some]; exact jj,en'⟩
 
-private theorem leftFiniteBound (m : Nat) (L R : Side) (f : ∀ i≥m, L i=false) :
+theorem leftFiniteBound (m : Nat) (L R : Side) (f : ∀ i≥m, L i=false) :
     ∃ n c, LeftSweep L R n c := by
   induction m generalizing L R with
   | zero =>

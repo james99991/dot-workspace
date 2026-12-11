@@ -1,0 +1,76 @@
+F368RawFourTrigger.lean:356:57: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [h] at hr
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+'BB6.F368.RawFour.fourBeforeDOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.triggerGivesDOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffTrigger' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffOneSidedGate' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffPositiveGate' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.tickRefines' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.zrunRefines' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.rightPair' does not depend on any axioms
+'BB6.F368.TwoSweep.left10' does not depend on any axioms
+'BB6.F368.TwoSweep.blankSeven' depends on axioms: [Quot.sound]
+'BB6.F368.TwoSweep.manyThreePairs' depends on axioms: [propext]
+'BB6.F368.TwoSweep.alternatingReturns' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepSound' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepGateExact' depends on axioms: [propext]
+'BB6.F368.TwoSweep.onePairRemainder' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.twoPairRemainder' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepNormalizes' does not depend on any axioms
+'BB6.F368.TwoSweep.outerTotal' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.outerTotalFinite' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.bankTwoRemainder' depends on axioms: [propext]
+'BB6.F368.TwoSweep.preparedGuardCounterexample' depends on axioms: [propext]
+'BB6.F368.TwoSweep.normalizedBankSuffix' depends on axioms: [propext]
+'BB6.F368.ThinGate.scannerExact' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.finiteThinEpisode' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.oneSeamScanner' depends on axioms: [propext]
+'BB6.F368.ThinGate.preparedWideD1' does not depend on any axioms
+'BB6.F368.ThinGate.pairedEntrance' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.enter' does not depend on any axioms
+'BB6.F368.ThinGate.startsThinHit' depends on axioms: [propext]
+'BB6.F368.WideGate.widePairedSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.groupThenSeam' depends on axioms: [propext]
+'BB6.F368.WideGate.seamPQQSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.headOneSeamSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.seamPrefixSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.strongerBadD1' does not depend on any axioms
+'BB6.F368.WideGate.badNextWideD1' does not depend on any axioms
+'BB6.F368.WideGate.wideEpisode' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightEnd.outerEndTotal' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightEnd.outerEndStep' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightEnd.blankEnd101' depends on axioms: [Quot.sound]
+'BB6.F368.RightLanguage.noCrowdedData' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.penultimateZero' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.firstPacketP' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.firstDepositOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.firstPAdaptor' depends on axioms: [propext]
+'BB6.F368.RightLanguage.noPAdaptor' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.acceptedTokenWord' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.preparedLongSeamD1' does not depend on any axioms
+'BB6.F368.RightLanguage.preparedEmptyStrongerD1' does not depend on any axioms
+'BB6.F368.RightLanguage.outerDfaTotal' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.blankRightDfa' depends on axioms: [Quot.sound]
+'BB6.F368.RightLanguage.preparedDfaStopLiteral' does not depend on any axioms
+{"n":26112,"stops":3742,"root":{"wide":310,"seams":26,"rootClock":1273593},"prepared":{"x":"0","L":"1","R":"1010111010101101","firstReturn":27,"stop":69},"minima":[{"k":1,"type":"right9","states":21,"data":null},{"k":1,"type":"seam101","states":34,"data":null},{"k":1,"type":"leftend","states":40,"data":null},{"k":1,"type":"seamdeep","states":46,"data":null},{"k":2,"type":"right9","states":21,"data":{"x":"0","L":"1","R":"1010111010101101","clock":69,"count":2}},{"k":2,"type":"seam101","states":34,"data":{"x":"0","L":"1","R":"101011101010101110101011101","clock":171,"count":2}},{"k":2,"type":"leftend","states":40,"data":{"x":"0","L":"10101","R":"101011101010101110101011101","clock":171,"count":2}},{"k":2,"type":"seamdeep","states":46,"data":null},{"k":3,"type":"right9","states":21,"data":{"x":"0","L":"1","R":"1010111010101101","clock":69,"count":2}},{"k":3,"type":"seam101","states":34,"data":{"x":"0","L":"0001","R":"1010110101101","clock":88,"count":3}},{"k":3,"type":"leftend","states":40,"data":{"x":"0","L":"000101","R":"1010110101101","clock":88,"count":3}},{"k":3,"type":"seamdeep","states":46,"data":{"x":"0","L":"000101","R":"1010110101101","clock":88,"count":3}},{"k":4,"type":"right9","states":21,"data":{"x":"0","L":"1","R":"1010111010101101","clock":69,"count":2}},{"k":4,"type":"seam101","states":34,"data":{"x":"0","L":"0001","R":"1010110101101","clock":88,"count":3}},{"k":4,"type":"leftend","states":40,"data":{"x":"0","L":"","R":"101011010110101101","clock":115,"count":4}},{"k":4,"type":"seamdeep","states":46,"data":{"x":"0","L":"","R":"101011010110101101","clock":115,"count":4}}]}
+{"retained":{"k":1,"dfa":68,"product":163,"det":171,"keepsBlank":true,"lost":"10101#0000001","closed":false}}
+{"retained":{"k":2,"dfa":283,"product":522,"det":613,"keepsBlank":true,"lost":"1010110101#00001","closed":false}}
+{"retained":{"k":3,"dfa":1121,"product":2275,"det":2652,"keepsBlank":true,"lost":"101011010110101#0","closed":false}}
+{"retained":{"k":4,"dfa":4755,"product":9500,"det":10944,"keepsBlank":true,"lost":"1011010110110101#0","closed":false}}
+{"retained":{"k":5,"dfa":18620,"product":38750,"det":44527,"keepsBlank":true,"lost":"101011011010110101#0","closed":false}}
+{"retained":{"k":6,"dfa":75655,"product":154772,"det":177562,"keepsBlank":true,"lost":"1011010110110110110101#0","closed":false}}
+{"retained":{"k":7,"cap":180000,"capped":"determinization cap"}}
+{"retained":{"k":1,"dfa":240,"product":369,"det":500,"keepsBlank":true,"lost":"10101#0000001","closed":false}}
+{"retained":{"k":2,"dfa":1292,"product":2211,"det":2913,"keepsBlank":true,"lost":"1011010110101#0","closed":false}}
+{"retained":{"k":3,"dfa":7221,"product":12194,"det":16212,"keepsBlank":true,"lost":"10101#000010001","closed":false}}
+{"retained":{"k":4,"dfa":39733,"product":67957,"det":89351,"keepsBlank":true,"lost":"1011010110110110101#0","closed":false}}
+{"retained":{"k":5,"cap":180000,"capped":"determinization cap"}}
+{"retained":{"k":1,"dfa":324,"product":382,"det":658,"keepsBlank":true,"lost":"10101#0000101","closed":false}}
+{"retained":{"k":2,"dfa":1666,"product":2334,"det":3851,"keepsBlank":true,"lost":"1011010110101#0","closed":false}}
+{"retained":{"k":3,"dfa":9049,"product":12747,"det":21266,"keepsBlank":true,"lost":"1011010110110101#0","closed":false}}
+{"retained":{"k":4,"dfa":49033,"product":70635,"det":116877,"keepsBlank":true,"lost":"1011010110110110101#0","closed":false}}
+{"retained":{"k":5,"cap":180000,"capped":"determinization cap"}}

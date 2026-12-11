@@ -240,31 +240,58 @@ function closureWitness(candidate,cap=120000){
 // Local family conjectured from actual wide samples: head 0, right
 // prefix 1010, first deposited 1, pair bank or guarded leading seam.
 // This is an exact DFA for that family; no training or width cap.
+const RIGHT9=[[1,2],[1,1],[3,1],[1,4],[3,5],[3,6],[7,1],[1,8],[3,6]];
+function right9(R){
+ let s=0;for(const b of trim(R))s=RIGHT9[s][+b];
+ return s===4||s===8;
+}
+function back9(mask,b){
+ if(mask===-2&&b==="0")return -2;
+ if(mask===-2)mask=(1<<4)|(1<<8);
+ let out=0;
+ for(let s=0;s<9;s++)if((mask>>RIGHT9[s][+b])&1)out|=1<<s;
+ return out;
+}
+// Bank reading automaton for (11b)*101 followed by arbitrary digits.
+const BD=[[4,1],[2,3],[4,5],[0,0],[4,4],[5,5]];
 function guardedCandidate(requirePenultimate,requireEnd101=false){
- const near=["0101","1110101"];
+ const near=["0101",requireEnd101===5?rev("101011101011101"):"1110101"];
  const suffixes=[...new Set(near.flatMap(s=>Array.from({length:s.length+1},(_,i)=>s.slice(0,i))))].sort((a,b)=>b.length-a.length);
  const rstart=["O"];
  function parser(S,b){
   const next=[];
   for(const s of S){
-   if(s==="O"){next.push("O");if(b==="0")next.push("V0");}
+   if(s==="O"){next.push("O");if(b==="0")next.push("V00");}
    else if(s[0]==="V"){
-    const n=Number(s[1]);
-    if(n!==1||!requirePenultimate||b==="0")next.push("S"+Math.min(n+1,2));
-   }else if(b==="1")next.push("V"+s[1]);
+    const n=Number(s[1]),d=Number(s[2]);
+    if(n!==1||!requirePenultimate||b==="0")
+     next.push("S"+Math.min(n+1,2)+(n===0||requireEnd101<3?d:BD[d][1-Number(b)]));
+   }else if(b==="1")next.push("V"+s.slice(1));
   }
   return [...new Set(next)].sort();
  }
  function step(s,b){
   const [m,u,G,E]=s;
   if(m==="R"){
-   if(b==="#")return (E===3&&u.endsWith(near[0])&&G.includes("V2"))?["H",u===near[1]]:["X"];
-   const ending=E===3?3:E===0?Number(b):b==="101"[E]?E+1:-1;
-   if(ending===-1)return ["X"];
+   if(b==="#"){
+    const ok=requireEnd101>=2?E>=0&&(E&1)!==0:E===3;
+    const G2=G.filter(w=>w.startsWith("V2"));
+    if(!ok||!u.endsWith(near[0])||G2.length===0)return ["X"];
+    const seam=u===near[1]&&(requireEnd101<3||G2.some(w=>BD[Number(w[2])][1]===5));
+    return ["H",seam];
+   }
+   const ending=requireEnd101>=2?back9(E,b):E===3?3:E===0?Number(b):b==="101"[E]?E+1:-1;
+   if(ending===-1||requireEnd101>=2&&ending===0)return ["X"];
    return ["R",suffixes.find(k=>(u+b).endsWith(k)),parser(G,b),ending];
   }
   if(m==="H")return b==="0"?["L",u]:["X"];
   if(b==="#")return ["X"];
+  if(requireEnd101>=4&&["L","A","B"].includes(m)){
+   if(m==="L"&&b==="1"&&!u||m==="B"&&b==="1")return ["X"];
+   const w=(m==="L"?"":u)+b, p=["0101","010","01","0",""].find(p=>w.endsWith(p));
+   const last=b==="1"?p==="0101"?2:1:m==="L"?0:G;
+   return [m==="A"||m==="L"&&b==="1"?"B":"A",p,last];
+  }
   if(m==="L")return b==="0"?["A"]:u?["B"]:["X"];
   if(m==="A")return ["B"];
   if(m==="B")return b==="0"?["A"]:["X"];
@@ -276,9 +303,9 @@ function guardedCandidate(requirePenultimate,requireEnd101=false){
   if(!ids.has(key)){ids.set(key,states.length);states.push(s);}
   return ids.get(key);
  }
- intern(["R","0",parser(parser(rstart,"0"),"0"),requireEnd101?0:3]);
+ intern(["R","0",parser(parser(rstart,"0"),"0"),requireEnd101>=2?-2:requireEnd101?0:3]);
  for(let j=0;j<states.length;j++){
-  const s=states[j];a.push(["L","A","B"].includes(s[0]));
+  const s=states[j];a.push(s[0]==="L"||["A","B"].includes(s[0])&&(requireEnd101<4||s[2]!==1));
   t.push(ALPH.map(b=>intern(step(s,b))));
  }
  return minimize({t,a});
@@ -372,10 +399,10 @@ function audit(){
 }
 if(require.main===module){
  if(process.argv[2]==="--prune"){
-  maximumSafe(Number(process.argv[3]??180000),process.argv[4]!=="loose",15,process.argv[4]==="end101");
+  maximumSafe(Number(process.argv[3]??180000),process.argv[4]!=="loose",15,process.argv[4]==="seamdeep"?5:process.argv[4]==="leftend"?4:process.argv[4]==="right9"?2:process.argv[4]==="seam101"?3:process.argv[4]==="end101");
  }else if(process.argv[2]==="--candidate"){
   const d=JSON.parse(require("node:fs").readFileSync(process.argv[3],"utf8"));
   console.log(JSON.stringify(closureWitness(d,Number(process.argv[4]??120000))));
  }else audit();
 }
-module.exports={run,encode,decoder,specialize,minimize,accept,closureWitness,guardedCandidate,ALPH};
+module.exports={run,encode,decoder,specialize,minimize,accept,closureWitness,guardedCandidate,right9,commonWord,ALPH};
