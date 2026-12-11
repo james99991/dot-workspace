@@ -1,0 +1,8 @@
+{"exhaustiveTargets":1997,"exactEdges":440,"symbolicNodes":38534}
+{"anchor":["24","1"],"terminalHighs":"2","pred":[],"visited":4,"cut":0,"towers":1,"farInTowers":1,"capped":0,"stoppedByDepth":0,"complete":true}
+{"anchor":["55","1"],"terminalHighs":"3","pred":[],"visited":0,"cut":0,"towers":0,"farInTowers":0,"capped":0,"stoppedByDepth":0,"complete":true}
+{"anchor":["118","1"],"terminalHighs":"4","pred":[{"a":"84","d":"1","word":"HHHHM"}],"visited":37,"cut":0,"towers":2,"farInTowers":2,"capped":0,"stoppedByDepth":0,"complete":true}
+{"anchor":["1011","1"],"terminalHighs":"7","pred":[],"visited":0,"cut":0,"towers":0,"farInTowers":0,"capped":0,"stoppedByDepth":0,"complete":true}
+{"anchor":["8176","1"],"terminalHighs":"10","pred":[],"visited":0,"cut":0,"towers":0,"farInTowers":0,"capped":0,"stoppedByDepth":0,"complete":true}
+{"anchor":["524266","1"],"terminalHighs":"16","pred":[],"visited":2,"cut":0,"towers":0,"farInTowers":0,"capped":0,"stoppedByDepth":0,"complete":true}
+{"anchor":["8388582","1"],"terminalHighs":"20","pred":[],"visited":108248,"cut":0,"towers":7870,"farInTowers":10450,"capped":0,"stoppedByDepth":0,"complete":true}

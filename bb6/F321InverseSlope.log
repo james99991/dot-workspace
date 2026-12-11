@@ -1,0 +1,8 @@
+'BB6.F321.inverseBudgetCovered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.terminalWordOneResidue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.highLineOdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.farLineOdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.highLineEval' depends on axioms: [propext, Quot.sound]
+'BB6.F321.farLineEval' depends on axioms: [propext, Quot.sound]
+'BB6.F321.highLineGuardUnique' depends on axioms: [propext, Quot.sound]
+'BB6.F321.farLineGuardUnique' depends on axioms: [propext, Quot.sound]
