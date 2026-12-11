@@ -1,0 +1,109 @@
+'BB6.F321.none_iff' depends on axioms: [propext, Quot.sound]
+'BB6.F321.gate_predecessor_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.blankPrefix' does not depend on any axioms
+'BB6.F321.ghostHighFormula' depends on axioms: [propext, Quot.sound]
+'BB6.F321.dyadicGhostGate' depends on axioms: [propext, Quot.sound]
+'BB6.F321.stepSumGrows' depends on axioms: [propext, Quot.sound]
+'BB6.F321.dyadicInductivePredicateMeetsDiagonal' depends on axioms: [propext, Quot.sound]
+'BB6.F321.inductivePredicateHasLargeSum' depends on axioms: [propext, Quot.sound]
+'BB6.F321.ghostFromFormula' depends on axioms: [propext, Quot.sound]
+'BB6.F321.dyadicGhostFromGate' depends on axioms: [propext, Quot.sound]
+'BB6.F321.inductivePredicateHasBothLarge' depends on axioms: [propext, Quot.sound]
+'BB6.F321.dyadicAbstractHighFromMeetsDiagonal' depends on axioms: [propext, Quot.sound]
+'BB6.F321.noDyadicTailInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+F321.lean:416:19: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+'BB6.F321.preparedAnchorLarge' depends on axioms: [propext, Quot.sound]
+'BB6.F321.preparedAnchorNext' depends on axioms: [propext, Quot.sound]
+'BB6.F321.preparedHighAnchorHalts' depends on axioms: [propext, Quot.sound]
+'BB6.F321.dyadicPreparedAnchorCongruence' depends on axioms: [propext, Quot.sound]
+'BB6.F321.dyadicPreparedTerminalDense' depends on axioms: [propext, Quot.sound]
+F321.lean:540:19: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+F321.lean:551:19: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+F321.lean:551:30: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+F321.lean:551:41: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+F321.lean:551:52: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+'BB6.F321.terminalFromDyadicPreparation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.preparedHFAllTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.periodicSmallSquareCoverage' does not depend on any axioms
+'BB6.F321.tinyPeriodChecks' does not depend on any axioms
+'BB6.F321.step_d_not_multiple_three' depends on axioms: [propext, Quot.sound]
+'BB6.F321.authentic_excludes_HF_ray' depends on axioms: [propext, Quot.sound]
+F321.lean:703:50: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+F321.lean:703:31: warning: This simp argument is unused:
+  Prod.fst
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bitCoords, bitStep, Prod.snd, if_true, Prod.mk.injEq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+F321.lean:703:40: warning: This simp argument is unused:
+  Prod.snd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bitCoords, bitStep, Prod.fst, if_true, Prod.mk.injEq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'BB6.F321.bitLedger_gate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.high_is_one_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.far_is_two_bits' depends on axioms: [propext, Quot.sound]
+'BB6.F321.bitLedger_mass' depends on axioms: [propext, Quot.sound]
+'BB6.F321.bitLedger_clock' depends on axioms: [propext, Quot.sound]
+'BB6.F321.highBlockExactExit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.farBlockExactExit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.highBlockHitsGate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.farBlockHitsGate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.checkedBlockTraceTerminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.checkedBlockTraceExample' does not depend on any axioms
+'BB6.F321.gateOneModEightNotAuthentic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.inverseAboveReset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.gateEvenNotAuthentic' depends on axioms: [propext, Quot.sound]
+'BB6.F321.gateOddValuationNotAuthentic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.equalOutputOddValuationNotAuthentic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.counterRunReach' depends on axioms: [propext]
+'BB6.F321.evenAboveResetInverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.authEvenHasFourValuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.evenOddValuationNotAuthentic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoPureHighOddIndexValuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoPureHighThreeModSixteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoNextIsHigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.evenOutputStructure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.authenticEvenSecondValuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.noAuthenticEvenSecondOddValuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoSeventyNotAuthentic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoSeventyReallyStops' does not depend on any axioms
+'BB6.F321.authenticCounterPolarity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.authenticGateOneModSix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.authenticOddFirstModFour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.peelFarTower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.evenAboveResetOddSource' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.gateOddSourceMismatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.gateTwentySevenModThirtyTwoNotAuthentic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseOnePureHighEighteenModThirtyTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.twoFarThenHighPhaseOneFamilyNoRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseOneTwoFarOneHighStopNoRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.priorExamplePreparedOnly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.priorExampleReallyStops' does not depend on any axioms
+'BB6.F321.oneFarFourHighPreparedFamilyNoRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.oneFarSevenHighPreparedFamilyNoRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+{"model":"F321 counter model; not a blank-tape verdict","auth":{"steps":200001,"oddFirst":99270,"evenAbove":329,"maxK":6,"checkedPeels":473},"halt":{"dValues":32766,"evenHighParentConsidered":32766,"oldReject":21844,"newReject":5461,"remainingAfterBoth":5461,"newRejectAfterPolarity":1820},"phaseOne":{"cases":256,"oldReject":171,"newReject":43,"remainingAfterBoth":42,"forcedProgression":32},"preparedGate91":[[33,143],[138,44],[92,91]],"mixed":[{"m":2,"r":1,"cause":"Equal d multiple of 3","checkedIndices":[33,93,153,213,273,333,393,453]},{"m":1,"r":4,"cause":"Equal d multiple of 3","checkedIndices":[12,60,108,156,204,252,300,348]},{"m":1,"r":7,"cause":"Equal parent even with odd valuation","checkedIndices":[313,697,1081,1465,1849,2233,2617,3001]}]}
