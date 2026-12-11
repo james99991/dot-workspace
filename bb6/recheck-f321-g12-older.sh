@@ -16,6 +16,7 @@ node "$here/f321-g12-twofar-affine-audit.cjs"
 node "$here/f321-g12-twofar-complement-audit.cjs"
 node "$here/f321-g12-adjacent-eight-onefar-audit.cjs"
 node "$here/f321-g12-adjacent-eight-onefar-prepared-audit.cjs"
+node "$here/f321-hf-reverse-audit.cjs"
 cd "$tmp"
 export LEAN_PATH=.
 for module in F321 F321EvenValuation F321ResetTwoValuation F321OddSourceTower \
@@ -29,7 +30,10 @@ for module in F321 F321EvenValuation F321ResetTwoValuation F321OddSourceTower \
   F321G12TwoFarComplementScale F321G12TwoFarAdjacentVal F321G12AdjacentEightPrepared F321G12AdjacentEightOrigins \
   F321G12AdjacentEightOneFar F321G12AdjacentEightResidues F321G12AdjacentEightMiddleFar \
   F321G12AdjacentEightLowLedger F321G12AdjacentEightLowBranches F321G12AdjacentEightLowRefs \
-  F321G12AdjacentEightLowPrepared F321G12AdjacentEightLowParentCuts; do
+  F321G12AdjacentEightLowPrepared F321G12AdjacentEightLowParentCuts \
+  F321HFReverseLedger F321HFReverseGeometry F321HFReverseTerminal F321G12ReverseGeometry \
+  F321HFReverseMassBudget F321G12ReverseTerminal F321G12ReversePhase F321G12ReverseAllWords F321HFReverseOffset \
+  F321G12ReverseEdgeCuts F321HFReverseBits F321HFReverseCanonicalBits; do
   cp "$here/$module.lean" .
   printf 'Checking %s\n' "$module"
   "$lean" -o "$module.olean" "$module.lean" 2>&1 | tee "$module.log"

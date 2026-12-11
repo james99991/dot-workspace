@@ -1,0 +1,11 @@
+Fri Dec 11 20:38:11 UTC 2026
+{"rootResets":1800,"rootedCounterSteps":935279,"intervals":699,"blocks":1755,"oneFar":363,"twoFar":163,"threeOrMore":173,"maxFar":11,"firstGap":493,"secondFar":232,"generatedLedgers":8388,"phaseWeights":699,"olderMiddleWeights":7,"terminalFarResidues":53}
+Checking F321G12ReverseEdgeCuts
+'BB6.F321.nineG12HighPhaseOneGapLoss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12TerminalFarSingle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.hfLeadingFarGapWithLoss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking F321HFReverseBits
+'BB6.F321.hfReverseBitsExact' depends on axioms: [propext, Quot.sound]
+'BB6.F321.hfReverseBinaryEnvelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking F321HFReverseCanonicalBits
+'BB6.F321.hfCanonicalTerminalBaseOdd' depends on axioms: [propext, Quot.sound]
