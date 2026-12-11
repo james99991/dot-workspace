@@ -152,4 +152,4 @@ if(require.main===module){
  if(process.argv.includes("--lean"))emit();
  else audit();
 }
-module.exports={at,leaf,split,selected};
+module.exports={at,leaf,split,selected,climb,generate};

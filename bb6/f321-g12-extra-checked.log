@@ -1,0 +1,6 @@
+Checking F321G12ExactMod
+F321G12ExactMod.lean:60:78: warning: exponent 143753628 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+'BB6.F321.smallPowMod_correct' depends on axioms: [propext, Quot.sound]
+'BB6.F321.nineG12FixedHigher4456' depends on axioms: [propext, Quot.sound]
+Checking F321G12LowThree
+'BB6.F321.nineG12OlderLowTwoNoThree' depends on axioms: [propext, Classical.choice, Quot.sound]

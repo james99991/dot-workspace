@@ -1,0 +1,27 @@
+name: F321 older reset and moving modulus
+on:
+  push:
+    paths:
+      - '.github/workflows/f321-g12-older.yml'
+      - 'bb6/F321*.lean'
+      - 'bb6/f321-g12-*.cjs'
+      - 'bb6/f321-affine-branch.cjs'
+      - 'bb6/recheck-f321-g12-older.sh'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.36.0-rc2
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.36.0-rc2/lean-4.36.0-rc2-linux.tar.zst -o lean.tar.zst
+          tar --zstd -xf lean.tar.zst
+          echo "$RUNNER_TEMP/lean-4.36.0-rc2-linux/bin" >> "$GITHUB_PATH"
+      - name: Check generated proofs and independent arithmetic audits
+        run: bash bb6/recheck-f321-g12-older.sh

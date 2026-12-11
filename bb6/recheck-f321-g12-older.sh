@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+lean=$(command -v "${LEAN:-lean}")
+lean=$(realpath "$lean")
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+node "$here/f321-g12-powers.cjs" > "$tmp/powers"
+cmp "$tmp/powers" "$here/F321G12Powers.lean"
+node "$here/f321-g12-equal-cuts.cjs" --lean > "$tmp/cuts"
+cmp "$tmp/cuts" "$here/F321G12EqualCuts.lean"
+node "$here/f321-g12-equal-cuts.cjs"
+node "$here/f321-g12-older-audit.cjs" "$@"
+node "$here/f321-g12-moving-window.cjs"
+cd "$tmp"
+export LEAN_PATH=.
+for module in F321 F321EvenValuation F321ResetTwoValuation F321OddSourceTower \
+  F321PhaseOneCut F321PhaseTwoConnector F321MovingHighGate F321DirectReset \
+  F321OlderReset F321G12Powers F321G12Residues F321G12Equal F321G12EqualCuts \
+  F321G12OlderHighCut F321G12EarlierDirect F321G12OlderMixed F321G12Determinant \
+  F321G12DeterminantWindow F321G12OlderBounds F321MovingModulus F321G12MovingCut \
+  F321G12AllScale F321G12ExactMod F321G12LowThree; do
+  cp "$here/$module.lean" .
+  printf 'Checking %s\n' "$module"
+  "$lean" -o "$module.olean" "$module.lean" 2>&1 | tee "$module.log"
+  if grep -Eq 'error:|sorryAx|ofReduceBool|implemented_by' "$module.log"; then exit 1; fi
+done
