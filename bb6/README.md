@@ -2,6 +2,10 @@
 
 The objective is a reproducible, unconditional blank-tape halt or nonhalt proof for **one** of these exact tables. None has a verdict here yet.
 
+## Active checkpoint: 11 December 2026
+
+**No unconditional verdict.** The [fused F368 return proof](F368-FUSED-BOUNDARY.md) certifies four exact return shapes and excludes an infinite family of genuinely halting prepared tapes from blank-rooted fused entrances. The automata search still needs a closed family that covers the authentic run. The [F321 terminal-Far classification](F321-G12-TERMINAL-FAR.md) and [leading-Far bound](F321-G12-LEADING-FAR-TOWER.md) narrow older-reset paths without proving reachability or nonhalting.
+
 ## Active checkpoint: 9 December 2026
 
 **No unconditional verdict.** [The authentic H452 run now survives at least 10^784 macro steps](through1600/README.md#exactly-146-verified-ordinary-returns-after-the-fourth-repair), reaching scale 2592 after 146 verified ordinary returns beyond the fourth repair. The following weak guard fails, not the machine. Earlier proof checkpoints: The blank-tape H452 certificate now covers the complete third repair and all 63 ordinary returns up to the next marked donor, [5.844620045987 × 10^695 macro steps](through1600/README.md#reproduce-the-full-third-repair-and-the-next-63-ordinary-returns). The [complete fourth repair is also rooted](through1600/README.md#rooted-scale-2300-certificate): Lean establishes a scale-2300 donor and its exact 785-depth retained debit. The counted model's proposed output clock and complete tape are separate and have not yet been linked to that donor. Independent of that finite link, [Lean verifies the complete tall-cut choice for arbitrary odd stacks](affine-cap/README.md#competing-rails-and-all-four-child-digits): a fully paid descent, or the exact first W2/W4 and its conditional recovery.
