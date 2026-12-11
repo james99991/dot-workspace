@@ -1,0 +1,8 @@
+'BB6.F321.phaseTwoPureHighOddIndexValuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoPureHighThreeModSixteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoNextIsHigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.evenOutputStructure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.authenticEvenSecondValuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.noAuthenticEvenSecondOddValuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoSeventyNotAuthentic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoSeventyReallyStops' does not depend on any axioms
