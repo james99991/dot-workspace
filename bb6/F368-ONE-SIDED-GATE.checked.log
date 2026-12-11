@@ -1,0 +1,14 @@
+'BB6.F368.PairDrain.pureZeros' depends on axioms: [propext, Quot.sound]
+'BB6.F368.PairDrain.oneMarker' depends on axioms: [propext, Quot.sound]
+F368RawFourTrigger.lean:356:57: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [h] at hr
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+'BB6.F368.RawFour.fourBeforeDOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.triggerGivesDOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffTrigger' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffOneSidedGate' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffPositiveGate' depends on axioms: [propext, Quot.sound]
+{"model":"F368 pair-stack local drain; not a blank-tape verdict","universal":2560,"marked":6384,"markedNeedsFurtherDrain":3276,"literal":16316,"counts":{"BR2":344,"Dnil":3694,"AR":13,"Fnil":20,"Dt1":4,"AL":21},"raw":{"checked":3072,"exactWindows":32},"oneSidedExactClocks":1028,"probes":[{"input":"actual blank","ordinaryMoves":1273215,"drains":{},"rawTriggers":0,"stopped":false,"start":null,"gate":null},{"input":"prepared fatal","ordinaryMoves":14978808,"drains":{},"rawTriggers":1,"stopped":true,"start":{"at":14978804,"q":2,"head":-5652},"gate":{"at":14978804,"k":1,"head":-5652,"haltAt":14978808}}]}
