@@ -254,10 +254,11 @@ function back9(mask,b){
 }
 // Bank reading automaton for (11b)*101 followed by arbitrary digits.
 const BD=[[4,1],[2,3],[4,5],[0,0],[4,4],[5,5]];
+const CUT=[[4,1],[2,3],[3,2],[0,0],[5,5],[5,5]];
 function guardedCandidate(requirePenultimate,requireEnd101=false){
  const near=["0101",requireEnd101===5?rev("101011101011101"):"1110101"];
  const suffixes=[...new Set(near.flatMap(s=>Array.from({length:s.length+1},(_,i)=>s.slice(0,i))))].sort((a,b)=>b.length-a.length);
- const rstart=["O"];
+ const rstart=["O"], observe=requireEnd101===6?CUT:BD;
  function parser(S,b){
   const next=[];
   for(const s of S){
@@ -265,7 +266,7 @@ function guardedCandidate(requirePenultimate,requireEnd101=false){
    else if(s[0]==="V"){
     const n=Number(s[1]),d=Number(s[2]);
     if(n!==1||!requirePenultimate||b==="0")
-     next.push("S"+Math.min(n+1,2)+(n===0||requireEnd101<3?d:BD[d][1-Number(b)]));
+     next.push("S"+Math.min(n+1,2)+(n===0||requireEnd101<3?d:observe[d][1-Number(b)]));
    }else if(b==="1")next.push("V"+s.slice(1));
   }
   return [...new Set(next)].sort();
@@ -277,7 +278,9 @@ function guardedCandidate(requirePenultimate,requireEnd101=false){
     const ok=requireEnd101>=2?E>=0&&(E&1)!==0:E===3;
     const G2=G.filter(w=>w.startsWith("V2"));
     if(!ok||!u.endsWith(near[0])||G2.length===0)return ["X"];
-    const seam=u===near[1]&&(requireEnd101<3||G2.some(w=>BD[Number(w[2])][1]===5));
+    const seam=requireEnd101===6
+     ? G2.some(w=>![1,5].includes(observe[Number(w[2])][1]))
+     : u===near[1]&&(requireEnd101<3||G2.some(w=>observe[Number(w[2])][1]===5));
     return ["H",seam];
    }
    const ending=requireEnd101>=2?back9(E,b):E===3?3:E===0?Number(b):b==="101"[E]?E+1:-1;
@@ -399,10 +402,10 @@ function audit(){
 }
 if(require.main===module){
  if(process.argv[2]==="--prune"){
-  maximumSafe(Number(process.argv[3]??180000),process.argv[4]!=="loose",15,process.argv[4]==="seamdeep"?5:process.argv[4]==="leftend"?4:process.argv[4]==="right9"?2:process.argv[4]==="seam101"?3:process.argv[4]==="end101");
+  maximumSafe(Number(process.argv[3]??180000),process.argv[4]!=="loose",15,process.argv[4]==="erasure"?6:process.argv[4]==="seamdeep"?5:process.argv[4]==="leftend"?4:process.argv[4]==="right9"?2:process.argv[4]==="seam101"?3:process.argv[4]==="end101");
  }else if(process.argv[2]==="--candidate"){
   const d=JSON.parse(require("node:fs").readFileSync(process.argv[3],"utf8"));
   console.log(JSON.stringify(closureWitness(d,Number(process.argv[4]??120000))));
  }else audit();
 }
-module.exports={run,encode,decoder,specialize,minimize,accept,closureWitness,guardedCandidate,right9,commonWord,ALPH};
+module.exports={run,encode,decoder,specialize,minimize,accept,closureWitness,guardedCandidate,right9,commonWord,advance,finish,init,ALPH};
