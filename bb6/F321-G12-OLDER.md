@@ -95,6 +95,9 @@ representatives. Thus the positive-tail one-Far route is excluded at the
 four representative points by the combined check, **not** at all lifts
 of the four residue classes.
 
+The [follow-up on two separated Far moves](F321-G12-TWO-FAR.md) treats
+the next older ancestry shape with the two-length ledger and residue cuts.
+
 ## Reproduce
 
 From this directory with Lean 4.36.0-rc2 and Node.js:

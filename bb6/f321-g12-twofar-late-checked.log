@@ -1,0 +1,23 @@
+Fri Dec 11 19:14:05 UTC 2026
+Checking F321G12TwoFarValuation
+'BB6.F321.nineG12TwoFarLowTwoMovingValuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12TwoFarLowTwoNoFive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking F321G12TwoFarDual
+'BB6.F321.twoFarDualModulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking F321G12TwoFarReserve
+'BB6.F321.nineG12OlderTwoFarCoupledQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12OlderTwoFarCoupledReserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking F321G12TwoFarAdjacent
+F321G12TwoFarAdjacent.lean:128:23: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'BB6.F321.nineG12OlderAdjacentPhaseTwoLedger' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12OlderAdjacentPhaseTwoFourOrEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.F321G12TwoFarAdjacent.0.BB6.F321.adjacentTwoFarCoordinates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BB6.F321.nineG12OlderAdjacentTwoFarCut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking F321G12TwoFarAdjacentFixed
+'BB6.F321.nineG12OlderAdjacentPhaseTwoBlockedFourBases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12AdjacentPhaseTwoNoFourBaseIndices' depends on axioms: [propext, Quot.sound]
