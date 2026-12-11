@@ -149,4 +149,4 @@ if(require.main===module){
   console.log(json({anchor:[a,d],terminalHighs:h,...inv,pred:[...inv.pred.values()]}));
  }
 }
-module.exports={resetPred,outputs,checkRoute,fullStep};
+module.exports={resetPred,outputs,checkRoute,fullStep,clip,high,far,forcedFarTower};
