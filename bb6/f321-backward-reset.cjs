@@ -64,11 +64,16 @@ function outputs(a,d){
  }
  return out;
 }
-function resetPred(a,d,{cap=1000000,maxWord=Infinity,fromClock=0n,jump=true}={}){
+function resetPred(a,d,{cap=1000000,maxWord=Infinity,fromClock=0n,jump=true,rejectAuthentic=null}={}){
  const q=outputs(a,d),pred=new Map();
- let visited=0,stoppedByDepth=0,cut=0,towers=0,farInTowers=0;
+ let visited=0,stoppedByDepth=0,cut=0,towers=0,farInTowers=0,authenticPruned=0;
  while(q.length&&visited<cap){
   const s=q.pop();visited++;
+  // Only for the authentic-ancestry mode. Keep ordinary prepared
+  // reset enumeration exact and do not collapse parameter intervals.
+  if(rejectAuthentic&&s.len===0n&&rejectAuthentic(s.a,s.d)){
+   authenticPruned++;continue;
+  }
   if(s.a+s.d+(s.da+s.dd)*s.len<fromClock){cut++;continue;}
   for(const phase of [1n,2n]){
    const num=phase-s.d;
@@ -94,7 +99,7 @@ function resetPred(a,d,{cap=1000000,maxWord=Infinity,fromClock=0n,jump=true}={})
   for(const t of high(s)) q.push(t);
   for(const t of far(s)) q.push(t);
  }
- return {pred,visited,cut,towers,farInTowers,capped:q.length,stoppedByDepth,complete:q.length===0&&stoppedByDepth===0};
+ return {pred,visited,cut,authenticPruned,towers,farInTowers,capped:q.length,stoppedByDepth,complete:q.length===0&&stoppedByDepth===0};
 }
 function fullStep(a,d){
  if(a>=d+2n)return [a-d-2n,2n*d+3n,"H"];
