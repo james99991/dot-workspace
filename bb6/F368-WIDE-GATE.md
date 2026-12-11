@@ -70,3 +70,22 @@ Reproduce with:
 ```sh
 LEAN=/path/to/lean bash bb6/recheck-f368-wide-gate.sh
 ```
+
+### A stronger closure attempt also fails
+
+All 310 measured wide entrances have first deposited digit 1
+(equivalently, the penultimate right pair has data bit 0).
+That rules out the simplest direct seam from an empty group, where the
+first two deposited digits would have to be 01. Among the 26 observed
+seam births, four came from a wide return after at least one group,
+and 22 from a thin F exit with right prefix PQP.
+
+Adding that penultimate-pair condition still does **not** close the
+prepared family. Head 0, left `1`, right `101011101111101` satisfies
+both it and the seven-bit seam guard. After 43 defined moves it returns
+at head 0 with left `101011`, right `10101110101`: the left now has more
+than the permitted one seam. It reaches D1 after 85 moves total.
+Lean checked the literal 85-move stop and Node checked both tapes
+and the final undefined query. A useful invariant must constrain
+the inherited old-left alignment or the right structure beyond the
+last-pair test. Neither prepared example is blank-reachable evidence.

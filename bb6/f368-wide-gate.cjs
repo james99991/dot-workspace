@@ -74,6 +74,19 @@ function audit(){
   if(i===14)A.deepEqual(sides(raw),{x:p.x,L:p.L,R:p.R});
  }
  A(raw.q===3&&raw.ones.has(raw.head)&&!transition(raw));
+ const strong={x:"0",L:"1",R:"101011101111101"};
+ const w2=episode(strong.x,strong.L,strong.R), q2=episode(w2.x,w2.L,w2.R);
+ A.deepEqual([w2.x,w2.L,w2.R,w2.clock,w2.hit],["0","101011","10101110101",43,false]);
+ A(q2.hit); A.equal(w2.clock+q2.clock,85);
+ let delim=0;while(at(strong.R,delim)==="1")delim+=2;
+ A.equal(at(strong.R,delim-3),"0");
+ A(strong.R.startsWith("1010111"));
+ const raw2=tape(strong.x,strong.L,strong.R);
+ for(let i=0;i<85;i++){
+  A(transition(raw2));
+  if(i===42)A.deepEqual(sides(raw2),{x:w2.x,L:w2.L,R:w2.R});
+ }
+ A(raw2.q===3&&raw2.ones.has(raw2.head)&&!transition(raw2));
  // Compute the pre-composition closure of the finite right observer.
  const monoid=[id];
  for(let i=0;i<monoid.length;i++)for(const d of f){
@@ -88,7 +101,7 @@ function audit(){
  A(!row.includes(1));
  console.log(JSON.stringify({n,direct,thin,monoid:monoid.length,forcedPrefixRow:row,
   blankDiagnostic:{wide,seams,ct,matchedSeamPrefix:maxSeamPrefix,firstDepositedOne,groupSeams,thinSeams},
-  preparedNextWide:{...w,firstReturn:p.clock,definedMoves:p.clock+q.clock}}));
+  preparedNextWide:{...w,firstReturn:p.clock,definedMoves:p.clock+q.clock},strongerCounterexample:{...strong,firstReturn:w2.clock,definedMoves:85}}));
 }
 if(require.main===module)audit();
 module.exports={select,accept,episode};

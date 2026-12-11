@@ -371,6 +371,14 @@ theorem badNextWideD1 : ∃ c, zrun 38 preparedBad=some c ∧ c.q=.d ∧ c.bit=t
   exact ⟨_,rfl,rfl,rfl⟩
 
 #print axioms seamPrefixSafe
+def preparedStrongerBad : Zip :=
+  a false (push true zeroSide)
+    (pre [true,false,true,false,true,true,true,false,true,true,true,true,true,false,true] zeroSide)
+
+theorem strongerBadD1 : ∃ c, zrun 85 preparedStrongerBad=some c ∧ c.q=.d ∧ c.bit=true := by
+  exact ⟨_,rfl,rfl,rfl⟩
+
+#print axioms strongerBadD1
 #print axioms badNextWideD1
 #print axioms wideEpisode
 end BB6.F368.WideGate
