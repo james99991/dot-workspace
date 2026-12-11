@@ -1,0 +1,91 @@
+F368RawFourTrigger.lean:356:57: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [h] at hr
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+'BB6.F368.RawFour.fourBeforeDOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.triggerGivesDOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffTrigger' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffOneSidedGate' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffPositiveGate' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.tickRefines' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.zrunRefines' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.rightPair' does not depend on any axioms
+'BB6.F368.TwoSweep.left10' does not depend on any axioms
+'BB6.F368.TwoSweep.blankSeven' depends on axioms: [Quot.sound]
+'BB6.F368.TwoSweep.manyThreePairs' depends on axioms: [propext]
+'BB6.F368.TwoSweep.alternatingReturns' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepSound' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepGateExact' depends on axioms: [propext]
+'BB6.F368.TwoSweep.onePairRemainder' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.twoPairRemainder' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepNormalizes' does not depend on any axioms
+'BB6.F368.TwoSweep.outerTotal' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.outerTotalFinite' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.bankTwoRemainder' depends on axioms: [propext]
+'BB6.F368.TwoSweep.preparedGuardCounterexample' depends on axioms: [propext]
+'BB6.F368.TwoSweep.normalizedBankSuffix' depends on axioms: [propext]
+'BB6.F368.ThinGate.scannerExact' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.finiteThinEpisode' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.oneSeamScanner' depends on axioms: [propext]
+'BB6.F368.ThinGate.preparedWideD1' does not depend on any axioms
+'BB6.F368.ThinGate.pairedEntrance' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.enter' does not depend on any axioms
+'BB6.F368.ThinGate.startsThinHit' depends on axioms: [propext]
+'BB6.F368.WideGate.widePairedSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.groupThenSeam' depends on axioms: [propext]
+'BB6.F368.WideGate.seamPQQSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.headOneSeamSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.seamPrefixSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.strongerBadD1' does not depend on any axioms
+'BB6.F368.WideGate.badNextWideD1' does not depend on any axioms
+'BB6.F368.WideGate.wideEpisode' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightEnd.outerEndTotal' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightEnd.outerEndStep' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightEnd.blankEnd101' depends on axioms: [Quot.sound]
+'BB6.F368.EpisodePreimage.preparedEmptyLeftD1' does not depend on any axioms
+'BB6.F368.EpisodePreimage.fusedF' depends on axioms: [propext]
+'BB6.F368.EpisodePreimage.fusedB' depends on axioms: [propext]
+'BB6.F368.EpisodePreimage.thinDelayLiteral' depends on axioms: [propext]
+{"fused":false,"transducerAudit":{"n":32768,"halts":3996}}
+{"k":1,"product":51,"det":52,"dfa":21,"paddingStates":23,"blank":false,"sample":{"x":"1","L":"11","R":"101","clock":14,"steps":1}}
+{"k":2,"product":252,"det":255,"dfa":102,"paddingStates":107,"blank":false,"sample":{"x":"0","L":"1011","R":"101","clock":42,"steps":2}}
+{"k":3,"product":851,"det":851,"dfa":339,"paddingStates":354,"blank":false,"sample":{"x":"0","L":"1","R":"10111","clock":55,"steps":3}}
+{"k":4,"product":2450,"det":2409,"dfa":932,"paddingStates":967,"blank":false,"sample":{"x":"0","L":"110011","R":"10101","clock":70,"steps":4}}
+{"k":5,"product":6266,"det":6132,"dfa":2381,"paddingStates":2462,"blank":false,"sample":{"x":"1","L":"011","R":"1010101","clock":79,"steps":5}}
+{"k":6,"product":15147,"det":14856,"dfa":5786,"paddingStates":5970,"blank":false,"sample":{"x":"0","L":"100011","R":"101","clock":98,"steps":6}}
+{"k":7,"product":35448,"det":34830,"dfa":13574,"paddingStates":13982,"blank":false,"sample":{"x":"1","L":"011","R":"10111","clock":111,"steps":7}}
+{"k":8,"product":80202,"det":78781,"dfa":30548,"paddingStates":31435,"blank":false,"sample":{"x":"0","L":"111","R":"1010111","clock":137,"steps":8}}
+{"k":9,"product":176684,"det":173531,"dfa":67206,"paddingStates":69097,"blank":false,"sample":{"x":"1","L":"00011","R":"10111","clock":167,"steps":9}}
+{"k":10,"cap":180000,"capped":true}
+{"fused":true,"transducerAudit":{"n":32768,"halts":5458}}
+{"regularClosure":{"penultimate":false,"states":16,"steps":15,"word":"1110101#0","input":{"x":"0","L":"","R":"1010111"},"output":"0101#010101000000000000","productStates":129}}
+{"regularClosure":{"penultimate":true,"states":23,"steps":21,"word":"11100101#0","input":{"x":"0","L":"","R":"10100111"},"output":"001110101110101#00000000","productStates":180}}
+{"candidateBad":{"penultimate":false,"end101":false,"k":1,"w":null,"prepared":null}}
+{"candidateBad":{"penultimate":true,"end101":false,"k":1,"w":null,"prepared":null}}
+{"candidateBad":{"penultimate":true,"end101":true,"k":1,"w":null,"prepared":null}}
+{"k":1,"product":56,"det":63,"dfa":34,"paddingStates":38,"blank":false,"sample":{"x":"1","L":"11","R":"101","clock":14,"steps":1}}
+{"candidateBad":{"penultimate":false,"end101":false,"k":2,"w":"111110101#01","prepared":{"x":"0","L":"1","R":"101011111","clock":43,"steps":2}}}
+{"candidateBad":{"penultimate":true,"end101":false,"k":2,"w":"101111101110101#01","prepared":{"x":"0","L":"1","R":"101011101111101","clock":85,"steps":2}}}
+{"candidateBad":{"penultimate":true,"end101":true,"k":2,"w":"101111101110101#01","prepared":{"x":"0","L":"1","R":"101011101111101","clock":85,"steps":2}}}
+{"k":2,"product":361,"det":415,"dfa":213,"paddingStates":231,"blank":false,"sample":{"x":"0","L":"1011","R":"101","clock":42,"steps":2}}
+{"candidateBad":{"penultimate":false,"end101":false,"k":3,"w":"111110101#01","prepared":{"x":"0","L":"1","R":"101011111","clock":43,"steps":2}}}
+{"candidateBad":{"penultimate":true,"end101":false,"k":3,"w":"1010011100101#0","prepared":{"x":"0","L":"","R":"1010011100101","clock":65,"steps":3}}}
+{"candidateBad":{"penultimate":true,"end101":true,"k":3,"w":"1010011100101#0","prepared":{"x":"0","L":"","R":"1010011100101","clock":65,"steps":3}}}
+{"k":3,"product":1775,"det":2089,"dfa":1180,"paddingStates":1261,"blank":false,"sample":{"x":"0","L":"1","R":"10111","clock":55,"steps":3}}
+{"candidateBad":{"penultimate":false,"end101":false,"k":4,"w":"111110101#01","prepared":{"x":"0","L":"1","R":"101011111","clock":43,"steps":2}}}
+{"candidateBad":{"penultimate":true,"end101":false,"k":4,"w":"1010011100101#0","prepared":{"x":"0","L":"","R":"1010011100101","clock":65,"steps":3}}}
+{"candidateBad":{"penultimate":true,"end101":true,"k":4,"w":"1010011100101#0","prepared":{"x":"0","L":"","R":"1010011100101","clock":65,"steps":3}}}
+{"k":4,"product":8293,"det":10028,"dfa":5842,"paddingStates":6188,"blank":false,"sample":{"x":"1","L":"011","R":"10111","clock":111,"steps":4}}
+{"candidateBad":{"penultimate":false,"end101":false,"k":5,"w":"111110101#01","prepared":{"x":"0","L":"1","R":"101011111","clock":43,"steps":2}}}
+{"candidateBad":{"penultimate":true,"end101":false,"k":5,"w":"1010011100101#0","prepared":{"x":"0","L":"","R":"1010011100101","clock":65,"steps":3}}}
+{"candidateBad":{"penultimate":true,"end101":true,"k":5,"w":"1010011100101#0","prepared":{"x":"0","L":"","R":"1010011100101","clock":65,"steps":3}}}
+{"k":5,"product":36509,"det":45010,"dfa":26955,"paddingStates":28397,"blank":false,"sample":{"x":"1","L":"00011","R":"10111","clock":167,"steps":5}}
+{"k":6,"cap":180000,"capped":true}
+{"retained":{"k":1,"dfa":114,"product":265,"det":391,"keepsBlank":true,"lost":"10101#0000001","closed":false}}
+{"retained":{"k":2,"dfa":539,"product":1090,"det":1776,"keepsBlank":true,"lost":"101111000101#0","closed":false}}
+{"retained":{"k":3,"dfa":2330,"product":5038,"det":8272,"keepsBlank":true,"lost":"1010010100101#0","closed":false}}
+{"retained":{"k":4,"dfa":10111,"product":22012,"det":35337,"keepsBlank":true,"lost":"101001000101#0","closed":false}}
+{"retained":{"k":5,"dfa":41347,"product":93463,"det":149472,"keepsBlank":true,"lost":"1011010000101#0","closed":false}}
+{"retained":{"k":6,"cap":180000,"capped":"determinization cap"}}
