@@ -1,0 +1,14 @@
+Lean 4.36.0-rc2: final connector modules passed
+'BB6.F321.farTowerReach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoConnectorIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoFarBlocked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.typeOneLineModEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoFamilySevenEvenMiddleOnly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoFamilyNineMiddleOnly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoTwentySixAuthentic' depends on axioms: [propext]
+'BB6.F321.phaseTwoTwentySixOnlyFar' depends on axioms: [propext, Quot.sound]
+'BB6.F321.phaseTwoEighteenOnlyMiddle' depends on axioms: [propext, Quot.sound]
+'BB6.F321.phaseTwoEighteenAuthentic' depends on axioms: [propext]
+'BB6.F321.phaseTwoTwentySixNoMiddle' depends on axioms: [propext, Quot.sound]
+'BB6.F321.phaseTwoEighteenNoFar' depends on axioms: [propext, Quot.sound]
+{"model":"F321 counter model, no blank verdict","inputs":"19966","compared":159722,"authenticTwoMillionSteps":{"phaseTwo":1250,"middle":1249,"far":1,"aliasesSeven":3,"aliasesNine":40,"checkedLines":248891},"reverseSearchComparison":{"examples":1681,"baseline":49096,"compact":45979},"preparedProfiles":[{"h":174,"family":7,"allowFar":false,"refinedPieces":2},{"h":558,"family":7,"allowFar":true,"refinedPieces":2},{"h":942,"family":7,"allowFar":false,"refinedPieces":1},{"h":1326,"family":7,"allowFar":true,"refinedPieces":2},{"h":20892,"family":9,"allowFar":false,"refinedPieces":2},{"h":53148,"family":9,"allowFar":false,"refinedPieces":2},{"h":85404,"family":9,"allowFar":false,"refinedPieces":2},{"h":117660,"family":9,"allowFar":false,"refinedPieces":2}]}

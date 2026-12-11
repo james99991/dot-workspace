@@ -4,6 +4,7 @@
 // search; returning incomplete does not exclude any target.
 const A=require("node:assert/strict");
 const {fullStep,checkRoute,outputs,clip,high,far,forcedFarTower}=require("./f321-backward-reset.cjs");
+const {phaseTwoPieces}=require("./f321-phase-two-pieces.cjs");
 const gcd=(a,b)=>b===0n?a:gcd(b,a%b);
 function atD(s,d){
  const v=d-s.d;
@@ -60,10 +61,10 @@ function narrow(s){
  }
  return result;
 }
-function rootAncestry(a,d,{cap=1000000,prune=true,jump=true}={}){
+function rootAncestry(a,d,{cap=1000000,prune=true,jump=true,phaseTwo=false}={}){
  const init={a,d,da:0n,dd:0n,len:0n,word:"",lastR:""};
  const q=[init],seen=new Set();
- let expanded=0,popped=0,frontier=1,exactResets=0,farJumps=0;
+ let expanded=0,popped=0,frontier=1,exactResets=0,farJumps=0,phaseTwoConnectors=0;
  const push=t=>q.push(t);
  while(q.length&&popped<cap){
   let S=q.pop();popped++;
@@ -79,7 +80,13 @@ function rootAncestry(a,d,{cap=1000000,prune=true,jump=true}={}){
    seen.add(key);expanded++;
    if(atD(s,1n)===1n){
     A.deepEqual(checkRoute(1n,1n,s.word),[a,d]);
-    return {root:true,complete:true,popped,expanded,pending:q.length,frontier,exactResets,farJumps,word:s.word};
+    return {root:true,complete:true,popped,expanded,pending:q.length,frontier,exactResets,farJumps,phaseTwoConnectors,word:s.word};
+   }
+   if(phaseTwo&&s.d===2n&&s.len===0n){
+    for(const t of phaseTwoPieces(s.a,s.word,true))push(t);
+    phaseTwoConnectors++;
+    frontier=Math.max(frontier,q.length);
+    continue;
    }
    for(const p of [1n,2n]){
     const a=atD(s,p);
@@ -98,7 +105,7 @@ function rootAncestry(a,d,{cap=1000000,prune=true,jump=true}={}){
    frontier=Math.max(frontier,q.length);
   }
  }
- return {root:q.length?null:false,complete:q.length===0,popped,expanded,pending:q.length,frontier,exactResets,farJumps};
+ return {root:q.length?null:false,complete:q.length===0,popped,expanded,pending:q.length,frontier,exactResets,farJumps,phaseTwoConnectors};
 }
 function selfTest(){
  const bound=240n,F=new Set();
