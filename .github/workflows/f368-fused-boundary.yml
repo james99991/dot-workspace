@@ -5,6 +5,7 @@ on:
       - 'bb6/F368*.lean'
       - 'bb6/f368-regular-*.cjs'
       - 'bb6/f368-fused-boundary-audit.cjs'
+      - 'bb6/f368-flat-family-audit.cjs'
       - 'bb6/f368-rich-quotient.cjs'
       - 'bb6/f368-success-preimage.cjs'
       - 'bb6/f368-outer-preimage.cjs'
@@ -38,6 +39,6 @@ jobs:
             echo "Unexpected proof trust dependency"
             exit 1
           fi
-          for name in thinExitFrame fusedEpisodeFrame blankDefinedOfFamily rayLanguage rayEvenD1 rayOddD1 rayNotBoundary fusedEpisodeRank nextRichOrStopTwo firstRichAt28; do
+          for name in thinExitFrame fusedEpisodeFrame blankDefinedOfFamily rayLanguage rayEvenD1 rayOddD1 rayNotBoundary fusedEpisodeRank nextRichOrStopTwo firstRichAt28 flatWordExact flatWordRun sourceHeadZero sourceHeadOne fusedFlatLengthTagged shortRichPrepared; do
             grep -F ".$name'" f368-fused-boundary.log
           done

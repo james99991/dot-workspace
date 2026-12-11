@@ -1,6 +1,6 @@
 "use strict";
 const A=require("node:assert/strict");
-const {image,tagged,product,complement,singleton,directImage,widen,reverseDFA}=require("./f368-regular-quotient.cjs");
+const {image,tagged,longTagged,product,complement,singleton,directImage,widen,reverseDFA}=require("./f368-regular-quotient.cjs");
 const {exactPre}=require("./f368-success-preimage.cjs");
 const {encode,decoder,accept,commonWord,minimize,specialize}=require("./f368-outer-preimage.cjs");
 const {episode}=require("./f368-wide-gate.cjs");
@@ -13,7 +13,7 @@ const meet=(a,b)=>minimize(product(a,b,and)),join=(a,b)=>minimize(product(a,b,or
 const difference=(a,b)=>minimize(product(a,b,diff));
 const empty={t:[[0,0,0]],a:[false]};
 function model(cap){
- const all=tagged(cap),rich=meet(all,hasAdj),flat=difference(all,hasAdj);
+ const all=process.env.F368_LONG_FLAT==="1"?longTagged(cap):tagged(cap),rich=meet(all,hasAdj),flat=difference(all,hasAdj);
  const bad1=minimize(specialize(empty,cap));
  const bad2=exactPre(meet(flat,bad1),rich,cap).dfa;
  const hazard=join(meet(rich,bad1),bad2);

@@ -53,7 +53,7 @@ private theorem noAdjTail01 {R : Side} (h : ¬ BadTail (pre [false,true] R)) :
   · exact prefixAdj [false,true] b
 
 def Escort (m : Mode) (L R : Side) (c : Zip) : Prop :=
-  Has11 c.r ∨ (m=.p ∧ ¬ BadTail R ∧ ∃ j, FlatLeave L c.l j)
+  Has11 c.r ∨ (m=.p ∧ ¬ BadTail R ∧ ∃ j, FlatLeave L c.l j ∧ c.r=P (alternating (j+1) R))
 
 theorem thinExitRanked {m : Mode} {L R : Side} (h : ThinLeave m L)
     (fr : Frame m R) :
@@ -77,7 +77,7 @@ theorem thinExitRanked {m : Mode} {L R : Side} (h : ThinLeave m L)
       rcases q with q | q
       · exact ⟨4,rfl,q⟩
       · exact prefixAdj [true,false,true,false,true] q
-    · exact Or.inr ⟨rfl,q,0,.terminal L⟩
+    · exact Or.inr ⟨rfl,q,0,.terminal L,rfl⟩
   | bQP L =>
     exact ⟨3,_,by decide,bOnQP L R,.bQP L R,
       tailLanguage [true,false,true,true,true,false,true] (Or.inr rfl) fr,
@@ -104,9 +104,12 @@ theorem thinExitRanked {m : Mode} {L R : Side} (h : ThinLeave m L)
     refine ⟨3+(9+n),c,by omega,?_,e,l,?_⟩
     · rw [zrunAdd,Mode.right,fOnP,Option.bind_some,zrunAdd,enter,Option.bind_some]
       exact hh
-    · rcases u with a|⟨_,bad,j,f⟩
+    · rcases u with a|⟨_,bad,j,f,rr⟩
       · exact Or.inl a
-      · exact Or.inr ⟨rfl,noAdjTail01 bad,j+1,.more _ f⟩
+      · refine Or.inr ⟨rfl,noAdjTail01 bad,j+1,.more _ f,?_⟩
+        rw [rr]
+        change P (alternating (j+1) (alternating 1 R))=_
+        rw [←BB6.F368.TailPhase.alternatingAdd]
   | @thinB L h ih =>
     obtain ⟨n,c,hn,hh,e,l,u⟩ := ih (R:=push false (pre [true,true] R))
       (Or.inl (connectorStack [true,true] (Or.inr (Or.inl rfl)) fr))
@@ -287,7 +290,7 @@ theorem fusedEpisodeRank (x : Bool) (L R : Side)
     have Z : zrun (n+3+k) (a x L R)=some c := by rw [zrunAdd,reach,Option.bind_some]; exact j
     obtain ⟨flc,frc⟩ := finiteRuns fl ⟨_,fj⟩ Z
     refine Or.inr ⟨n+3+k,c,by omega,Z,l,u,flc,frc,?_⟩
-    exact rank.elim Or.inl (fun ⟨_,_,_,f⟩ =>
+    exact rank.elim Or.inl (fun ⟨_,_,_,f,_⟩ =>
       Or.inr ⟨depositForcedPast (hb.symm.trans e) f,notFlatLeave rv (hb.symm.trans e) pr f⟩)
 
 def Rich (c : Zip) : Prop :=

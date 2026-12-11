@@ -35,6 +35,8 @@ of the deposited pair bank are zero, so this bit is strictly beyond
 the bank. A flat return cannot be explained by changing the relative
 head alone.
 
+The [exact flat scanner continuation](F368-FLAT-WORD.md) certifies the raw consumed word, clock and minimum right length. It removes the remaining short-flat parent of the head-zero shortest-rich halt cylinder in the executable return model.
+
 ## Use in the decision search
 
 The [rich-only automata search](f368-rich-quotient.cjs) starts from

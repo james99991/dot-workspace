@@ -264,13 +264,20 @@ function tagged(cap){
  }
  return d;
 }
+const rightAdj={t:[[0,1,3],[0,2,3],[2,2,4],[3,3,3],[4,4,4]],a:[false,false,false,false,true]};
+function longTagged(cap){
+ const t=Array.from({length:14},(_,i)=>i<=11?[Math.min(11,i+1),Math.min(11,i+1),i===11?12:13]:[i,i,i]);
+ const width={t,a:t.map((_,i)=>i===12)};
+ const keep=minimize(product(product(width,rightAdj,(a,b)=>a||b),singleton(seed),(a,b)=>a||b));
+ return minimize(product(tagged(cap),keep,(a,b)=>a&&b));
+}
 function search(k,layers,cap,rounds,refinements=[]){
  let bad=empty, bad1;
  for(let i=0;i<Math.max(layers,1);i++){
   bad=minimize(specialize(bad,cap));
   if(i===0)bad1=bad;
  }
- const useTags=process.env.F368_TAGGED==="1",domain=useTags?tagged(cap):canon;
+ const useTags=process.env.F368_TAGGED==="1",domain=useTags?(process.env.F368_LONG_FLAT==="1"?longTagged(cap):tagged(cap)):canon;
  const guard=layers?product(domain,bad,(a,b)=>a&&!b):domain;
  const both=process.env.F368_BOTH==="1",rg=both?(layers?product(reverseDFA(domain,cap),reverseDFA(bad,cap),(a,b)=>a&&!b):reverseDFA(domain,cap)):null;
  let d=singleton(seed), history=[],joins=[];
@@ -351,4 +358,4 @@ if(require.main===module){
    catch(e){if(!/ cap$/.test(e.message))throw e;console.log(JSON.stringify({k,l,cap,error:e.message}));}
   }
 }
-module.exports={canon,tagged,tagAllowed,complement,product,nfa,determinize,widen,reverseDFA,image,singleton,directImage,search};
+module.exports={canon,tagged,longTagged,tagAllowed,complement,product,nfa,determinize,widen,reverseDFA,image,singleton,directImage,search};
