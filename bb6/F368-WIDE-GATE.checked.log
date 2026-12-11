@@ -1,0 +1,43 @@
+F368RawFourTrigger.lean:356:57: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [h] at hr
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+'BB6.F368.RawFour.fourBeforeDOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.triggerGivesDOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffTrigger' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffOneSidedGate' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffPositiveGate' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.tickRefines' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.zrunRefines' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.rightPair' does not depend on any axioms
+'BB6.F368.TwoSweep.left10' does not depend on any axioms
+'BB6.F368.TwoSweep.blankSeven' depends on axioms: [Quot.sound]
+'BB6.F368.TwoSweep.manyThreePairs' depends on axioms: [propext]
+'BB6.F368.TwoSweep.alternatingReturns' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepSound' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepGateExact' depends on axioms: [propext]
+'BB6.F368.TwoSweep.onePairRemainder' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.twoPairRemainder' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepNormalizes' does not depend on any axioms
+'BB6.F368.TwoSweep.outerTotal' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.outerTotalFinite' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.bankTwoRemainder' depends on axioms: [propext]
+'BB6.F368.TwoSweep.preparedGuardCounterexample' depends on axioms: [propext]
+'BB6.F368.TwoSweep.normalizedBankSuffix' depends on axioms: [propext]
+'BB6.F368.ThinGate.scannerExact' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.finiteThinEpisode' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.oneSeamScanner' depends on axioms: [propext]
+'BB6.F368.ThinGate.preparedWideD1' does not depend on any axioms
+'BB6.F368.ThinGate.pairedEntrance' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.enter' does not depend on any axioms
+'BB6.F368.ThinGate.startsThinHit' depends on axioms: [propext]
+'BB6.F368.WideGate.widePairedSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.groupThenSeam' depends on axioms: [propext]
+'BB6.F368.WideGate.seamPQQSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.headOneSeamSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.seamPrefixSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.badNextWideD1' does not depend on any axioms
+'BB6.F368.WideGate.wideEpisode' depends on axioms: [propext, Quot.sound]
+{"n":131072,"direct":16996,"thin":6175,"monoid":110,"forcedPrefixRow":[4,2,3,0,4],"blankDiagnostic":{"wide":310,"seams":26,"ct":[66,2,109,110,23],"matchedSeamPrefix":15,"firstDepositedOne":310,"groupSeams":4,"thinSeams":22},"preparedNextWide":{"x":"0","L":"","R":"101011100101","firstReturn":15,"definedMoves":38}}
