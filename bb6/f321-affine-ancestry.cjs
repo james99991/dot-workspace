@@ -83,7 +83,7 @@ function rootAncestry(a,d,{cap=1000000,prune=true,jump=true,phaseTwo=false}={}){
     return {root:true,complete:true,popped,expanded,pending:q.length,frontier,exactResets,farJumps,phaseTwoConnectors,word:s.word};
    }
    if(phaseTwo&&s.d===2n&&s.len===0n){
-    for(const t of phaseTwoPieces(s.a,s.word,true))push(t);
+    for(const t of phaseTwoPieces(s.a,s.word,true,true))push(t);
     phaseTwoConnectors++;
     frontier=Math.max(frontier,q.length);
     continue;

@@ -1,0 +1,10 @@
+Lean 4.36.0-rc2: final module passed
+'BB6.F321.armNineteenValuationNecessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.armNineteenMaximalOddPart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.armNineteenIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.armNineteenDigit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.armThirteenNoHigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.armThirteenForcedFar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoFamilyNineOddPartMod128' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.armThirteenSecondForcedFar' depends on axioms: [propext, Classical.choice, Quot.sound]
+{"model":"F321 counter model; not a blank-tape verdict","tested":102115,"survivors":34031,"fixedRejected":63831,"maxBands":6,"authenticNineteen":51,"authenticMiddleRangeNineteen":19,"authenticStrictRangeNineteen":0,"authenticStrictRangeThirteen":8,"authenticThirteenFar":36,"authenticThirteenTwoFar":0,"queries":2401,"largeFamily":{"h":20892,"armCandidateDecimalDigits":6288,"affineBands":10444,"allPhaseTwoPieces":10451,"furthestFarDepth":10444}}

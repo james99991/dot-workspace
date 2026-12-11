@@ -1,6 +1,7 @@
 "use strict";
+const {armNineteenBands}=require("./f321-arm-nineteen.cjs");
 const mod=(a,m)=>(a%m+m)%m;
-function phaseTwoPieces(a,word="",correlated=false){
+function phaseTwoPieces(a,word="",correlated=false,tower=false){
  let U=a+2n,k=0n;
  while(U%4n===0n){U/=4n;k++;}
  if(k===0n||U<=1n||U%2n===0n)return [];
@@ -20,7 +21,32 @@ function phaseTwoPieces(a,word="",correlated=false){
   const x=floor>2n?floor:3n;
   for(const r of [13n,19n]){
    const q=x+mod(r-x,24n);
-   if(q<=upper)emit(q,24n,upper);
+   if(q>upper)continue;
+   if(r===19n&&tower){
+    for(const s of armNineteenBands(U,q,(upper-q)/24n,pref+"M"+word))
+     pieces.push({...s,kind:"M"});
+   }else if(r===13n&&tower){
+    // When t>0 and t=0 mod 4 the z=13+24t arm is forced Far.
+    const n=(q-13n)/24n,len=(upper-q)/24n;
+    for(let i=0n;i<4n&&i<=len;i++){
+     let Z=q+24n*i,L=(len-i)/4n;
+     if((n+i)%4n!==0n){emit(Z,96n,Z+96n*L);continue;}
+     if(Z===13n){emit(Z,0n,Z);Z+=96n;L--;}
+     if(L<0n)continue;
+     const farSlice=(z,span,dz,second)=>{
+      const x=(U+z-6n)/4n,y=z+3n*x,dx=dz/4n,dy=dz+3n*dx;
+      const a=second?(x-6n)/4n:x,da=second?dx/4n:dx;
+      const d=second?y+3n*a:y,dd=second?dy+3n*da:dy;
+      pieces.push({a,d,da,dd,len:span,lastR:"",word:(second?"FF":"F")+pref+"M"+word,kind:"M"});
+     };
+     if(U%128n===17n){
+      for(let j=0n;j<4n&&j<=L;j++){
+       const z=Z+96n*j;
+       farSlice(z,(L-j)/4n,384n,((z-13n)/24n)%16n===4n);
+      }
+     }else farSlice(Z,L,96n,false);
+    }
+   }else emit(q,24n,upper);
   }
  }else if(first<=upper)emit(first,6n,upper);
  return pieces;
