@@ -1,0 +1,67 @@
+Fri Dec 11 19:35:38 UTC 2026
+{"complementaryDivisors":1584,"exactPreparedResidues":3652,"lifts":[{"j0":"4456","min":"1642","count":913,"tPeriod":"3506833"},{"j0":"24219","min":"1080","count":913,"tPeriod":"3506833"},{"j0":"30454","min":"1583","count":913,"tPeriod":"3506833"},{"j0":"35269","min":"311","count":913,"tPeriod":"3506833"}]}
+Checking F321G12TwoFarAdjacentVal
+F321G12TwoFarAdjacentVal.lean:104:5: warning: Variable name `hm` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hm
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'BB6.F321.nineG12OlderAdjacentEightNoDirectAncestor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12OlderAdjacentPhaseTwoNoFour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12OlderAdjacentPhaseTwoOnlyEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking F321G12AdjacentEightPrepared
+F321G12AdjacentEightPrepared.lean:12:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+F321G12AdjacentEightPrepared.lean:12:24: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+F321G12AdjacentEightPrepared.lean:12:42: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+F321G12AdjacentEightPrepared.lean:12:60: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+F321G12AdjacentEightPrepared.lean:29:38: warning: This simp argument is unused:
+  show (312 : Nat) % 16 = 8 by decide
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [show (3841 : Nat) % 16 = 1 by decide, Nat.one_mul, Nat.mod_mod,
+    show (15 : Nat) % 16 * 8 % 16 = 8 by decide, Nat.zero_add] at E
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+F321G12AdjacentEightPrepared.lean:129:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+F321G12AdjacentEightPrepared.lean:129:24: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+F321G12AdjacentEightPrepared.lean:129:42: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+F321G12AdjacentEightPrepared.lean:129:60: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+F321G12AdjacentEightPrepared.lean:130:4: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'BB6.F321.nineG12AdjacentEightPreparedThroughMiddle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12AdjacentEightPrepared' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking F321G12AdjacentEightOrigins
+F321G12AdjacentEightOrigins.lean:32:5: warning: Variable name `P0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _P0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'BB6.F321.nineG12AdjacentEightNoPureHighOrigin' depends on axioms: [propext, Classical.choice, Quot.sound]

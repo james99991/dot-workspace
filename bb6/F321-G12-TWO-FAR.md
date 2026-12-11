@@ -70,8 +70,8 @@ proves 2^g floor(C/2^g) = 9298 modulo 64513 whenever k+g≥h+35.
 The proof does not assume k is fixed.
 
 `twoFarDualModulus` also eliminates 2^k from the exact ledger rather
-than 2^g. It leaves a divisor with the offset 3·2^g+1; a size bound
-that exploits this dual identity remains to be proved.
+than 2^g. The [complementary bound](F321-G12-COMPLEMENT.md) now uses
+this offset to remove the logarithmic exception entirely.
 
 ## Adjacent Far moves
 
@@ -83,7 +83,9 @@ higher phase-two arm. `nineG12OlderAdjacentPhaseTwoBlockedFourBases`
 then excludes both lengths at all four base indices (4456, 24219,
 30454, 35269) using kernel-checked modular certificates for the exact
 ledger. This does not exclude other lifts of the four residue classes.
-The lower phase-two and higher phase-one adjacent arms remain open.
+The [follow-up valuation proof](F321-G12-COMPLEMENT.md) excludes g=4 at
+all lifts and rules out a direct older source for g=8. The lower
+phase-two and higher phase-one adjacent arms remain open.
 
 ## Reproduce
 

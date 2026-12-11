@@ -13,6 +13,7 @@ node "$here/f321-g12-equal-cuts.cjs"
 node "$here/f321-g12-older-audit.cjs" "$@"
 node "$here/f321-g12-moving-window.cjs"
 node "$here/f321-g12-twofar-affine-audit.cjs"
+node "$here/f321-g12-twofar-complement-audit.cjs"
 cd "$tmp"
 export LEAN_PATH=.
 for module in F321 F321EvenValuation F321ResetTwoValuation F321OddSourceTower \
@@ -22,7 +23,8 @@ for module in F321 F321EvenValuation F321ResetTwoValuation F321OddSourceTower \
   F321G12DeterminantWindow F321G12OlderBounds F321MovingModulus F321G12MovingCut \
   F321G12AllScale F321G12ExactMod F321G12LowThree F321G12TwoFar \
   F321MovingBase F321G12TwoFarScale F321G12TwoFarCut F321G12TwoFarResidues F321G12TwoFarValuation F321G12TwoFarDual F321G12TwoFarReserve \
-  F321G12TwoFarAdjacent F321G12TwoFarAdjacentFixed; do
+  F321G12TwoFarAdjacent F321G12TwoFarAdjacentFixed F321G12TwoFarComplement \
+  F321G12TwoFarComplementScale F321G12TwoFarAdjacentVal F321G12AdjacentEightPrepared F321G12AdjacentEightOrigins; do
   cp "$here/$module.lean" .
   printf 'Checking %s\n' "$module"
   "$lean" -o "$module.olean" "$module.lean" 2>&1 | tee "$module.log"
