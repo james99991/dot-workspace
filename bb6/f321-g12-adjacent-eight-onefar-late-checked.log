@@ -1,0 +1,32 @@
+Fri Dec 11 20:12:18 UTC 2026
+{"symbolicPreparedSegments":[{"j":"16777094724","h":"541161967438236","c":1,"g":11,"preparedAnchorMod48":32,"preparedAnchorMod32":16},{"j":"59927607892","h":"1933024920185244","c":2,"g":8,"preparedAnchorMod48":34,"preparedAnchorMod32":18}]}
+Checking F321G12AdjacentEightLowPrepared
+F321G12AdjacentEightLowPrepared.lean:26:33: warning: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+F321G12AdjacentEightLowPrepared.lean:26:42: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+F321G12AdjacentEightLowPrepared.lean:42:40: warning: Variable name `xl` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _xl
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'BB6.F321.eightLowerOneFarPreparedThroughMiddle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking F321G12AdjacentEightLowParentCuts
+F321G12AdjacentEightLowParentCuts.lean:63:52: warning: This simp argument is unused:
+  Nat.zero_mod
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [show (258052 : Nat) % 2048 = 4 by decide, show (64513 : Nat) % 2048 * 412 % 2048 = 412 by decide,
+    show (304160 : Nat) % 2048 = 1056 by decide, show (327680 : Nat) % 2048 = 0 by decide, Nat.zero_mul] at E
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'BB6.F321.eightOldAnchorOneModThirtyTwoAtFour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12AdjacentEightOneFarAtFour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseOneNoSixteenModThirtyTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.noOddFivePhaseTwoFarParent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseTwoTwentyModThirtyTwoHasNoFarOrigin' depends on axioms: [propext, Classical.choice, Quot.sound]

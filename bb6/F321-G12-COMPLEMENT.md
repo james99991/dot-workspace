@@ -57,7 +57,9 @@ parent of the same anchor. Its shifted second counter must lie
 strictly between 5·2^h/4 and 2·2^h, an interval containing no qualifying
 High exit from either reset phase. Lean therefore excludes both
 origins after a High-only interval from an authentic even-first reset
-shape. Mixed ancestry and the remaining arms are not excluded.
+shape. Mixed ancestry and the remaining arms are not excluded. The
+[one-Far follow-up](F321-G12-ADJACENT-EIGHT-ONE-FAR.md) treats the
+first mixed earlier interval and leaves only its lower Middle arms.
 
 The four least index representatives do not settle the g=8 lifts.
 An independent CRT audit finds 913 candidates modulo 3,506,833 in the
