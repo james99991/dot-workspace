@@ -108,4 +108,8 @@ for(let j=0;j<120;j++){
  const L=(j*331+791).toString(2),c=tape("0","1"+L,P+"01".repeat(3*j+2));
  walk(c,14*j+23);A.equal(c.q,3);A.equal(sides(c).x,"1");A(!transition(c));
 }
-console.log(JSON.stringify({seen,mixed,max,moves,endings,outTag,prepared,haltFamilyChecks:120}));
+const obstruction = tape("0","","101011101010110101");
+walk(obstruction,27);boundary(obstruction,0,"0","10101","1010111010101");
+A.equal(tag(sides(obstruction).R),"escape");
+walk(obstruction,29);boundary(obstruction,0,"0","1010110101","101011101");
+console.log(JSON.stringify({seen,mixed,max,moves,endings,outTag,prepared,haltFamilyChecks:120,persistentPreparedSeam:[27,56]}));

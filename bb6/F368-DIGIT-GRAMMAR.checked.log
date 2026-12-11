@@ -91,6 +91,9 @@ Note: This linter can be disabled with `set_option linter.unnecessarySimpa false
 'BB6.F368.HomogeneousSeam.wideBootSeparator' depends on axioms: [propext, Quot.sound]
 'BB6.F368.HomogeneousSeam.evenTransferCore' depends on axioms: [propext, Quot.sound]
 'BB6.F368.HomogeneousSeam.oddTransferCore' depends on axioms: [propext, Quot.sound]
+'BB6.F368.DigitGrammar.preparedEarlyRightLang' does not depend on any axioms
+'BB6.F368.DigitGrammar.preparedEarlyBirth' does not depend on any axioms
+'BB6.F368.DigitGrammar.preparedEarlyPersists' does not depend on any axioms
 'BB6.F368.DigitGrammar.parseComplete' depends on axioms: [propext, Quot.sound]
 'BB6.F368.DigitGrammar.preparedLoneFamily' depends on axioms: [propext, Quot.sound]
 'BB6.F368.DigitGrammar.outputBits' depends on axioms: [propext]
@@ -105,4 +108,4 @@ Note: This linter can be disabled with `set_option linter.unnecessarySimpa false
 {"retainsLeader":821,"L":"10101","ending":"thin46"}
 {"retainsLeader":14921,"L":"10101","ending":"thin28"}
 {"retainsLeader":38939,"L":"10101","ending":"thin28"}
-{"seen":26,"mixed":597,"max":67,"moves":78555,"endings":{"d11":17,"thin46":1,"d30":1,"thin20":5,"thin28":2},"outTag":{"P:0":10,"QP:01":5,"P:1":2},"prepared":2500,"haltFamilyChecks":120}
+{"seen":26,"mixed":597,"max":67,"moves":78555,"endings":{"d11":17,"thin46":1,"d30":1,"thin20":5,"thin28":2},"outTag":{"P:0":10,"QP:01":5,"P:1":2},"prepared":2500,"haltFamilyChecks":120,"persistentPreparedSeam":[27,56]}

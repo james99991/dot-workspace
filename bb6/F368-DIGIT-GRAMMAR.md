@@ -69,3 +69,11 @@ Reproduce:
 ```sh
 LEAN=/path/to/lean bash bb6/recheck-f368-digit-grammar.sh
 ```
+
+One sharper obstruction: prepared wide A0 with **empty** left and
+right `101011101010110101` passes the right-language test. It reaches
+a leading 1 over a left pair bank at move 27. At the very next wide return,
+move 56, the left is `1010110101`, with adjacent `11` still present.
+The right-language invariant and an empty left therefore do not
+suffice to establish safe seam creation even over two wide returns.
+This tape is not blank-rooted, and the example is not a halt claim.

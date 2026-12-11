@@ -388,6 +388,25 @@ theorem parseComplete (w : List Bool) (h : Clean w) :
     rw [e,H,List.append_assoc]
 termination_by w.length
 
+def preparedEarlyRight : Side := pre [true,false,true,false,true,true,true,false,true,false,true,false,true,true,false,true,false,true] zeroSide
+
+theorem preparedEarlyRightLang : BB6.F368.RightLanguage.Lang preparedEarlyRight := by
+  refine ⟨_,rfl,?_⟩
+  first | exact Or.inl rfl | exact Or.inr rfl
+
+theorem preparedEarlyBirth :
+    zrun 27 (a false zeroSide preparedEarlyRight) =
+      some (a false (pre [true,false,true,false,true] zeroSide) (pre [true,false,true,false,true,true,true,false,true,false,true,false,true] zeroSide)) := rfl
+
+theorem preparedEarlyPersists :
+    ∃ c, zrun 56 (a false zeroSide preparedEarlyRight)=some c ∧
+      c.q=.a ∧ c.bit=false ∧ c.l 4=true ∧ c.l 5=true ∧ c.r 4=true := by
+  -- The adjacent left bits are not trimmed or inferred from the model.
+  exact ⟨_,rfl,rfl,rfl,rfl,rfl,rfl⟩
+
+#print axioms preparedEarlyRightLang
+#print axioms preparedEarlyBirth
+#print axioms preparedEarlyPersists
 #print axioms parseComplete
 #print axioms preparedLoneFamily
 #print axioms outputBits
