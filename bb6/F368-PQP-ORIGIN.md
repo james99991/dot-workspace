@@ -50,6 +50,8 @@ This excludes the prepared left-prefix cylinders behind the
 **parent relation**, not the flat length alone, that rules it out
 as a selected blank-rooted cut.
 
+The [subsequent seam-provenance proof](F368-SEAM-PROVENANCE.md) uses the qualified cuts to trace every left adjacency and gives a clean-return certificate interface.
+
 ## Independent search
 
 The [literal and regular-model audit](f368-flat-family-audit.cjs)

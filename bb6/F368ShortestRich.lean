@@ -1,10 +1,12 @@
 import F368FlatLower
+import F368FirstExit
 
 namespace BB6.F368.ShortestRich
 open BB6.F368.TwoSweep
 open BB6.F368.ThinGate
 open BB6.F368.FusedBoundary
 open BB6.F368.FusedFlatRank
+open BB6.F368.FirstExit (FirstCut cutPrefix cutVirtual)
 open BB6.F368.RightLanguage (Base Stack words p packet Lang Good run step firstDepositOne rightBase)
 open BB6.F368.LeftProvenance (preIndex Has11)
 open BB6.F368.WideGate (finitePre finiteRightSweep finiteSuffix)
@@ -69,24 +71,27 @@ right tag or puts a 1 into the now-empty stored tail. -/
 theorem thinExitShortest {m : Mode} {L R : Side} (h : ThinLeave m L)
     (fr : Frame m R) :
     ∃ n c, 0<n ∧ zrun n (d0 L (m.right R))=some c ∧
-      ExitShape c ∧ Lang c.r ∧ SmallSpec m L R c ∧ Escort m L R c := by
+      ExitShape c ∧ Lang c.r ∧ SmallSpec m L R c ∧ Escort m L R c ∧ FirstCut (.start m) L c.l := by
   induction h generalizing R with
   | fQP b L =>
     refine ⟨3,_,by decide,fOnQ b L (P R),.fQP b L R,
-      tailLanguage [true,false,true,false,true,true,true,false,true] (Or.inr rfl) fr,?_,Or.inl ⟨4,rfl,rfl⟩⟩
+      tailLanguage [true,false,true,false,true,true,true,false,true] (Or.inr rfl) fr,?_,Or.inl ⟨4,rfl,rfl⟩,
+      [false,false,b],L,by simp,rfl,Or.inl rfl,rfl,by intro h; cases h⟩
     intro hb hR
     change b=false at hb
     subst b
     exact ⟨shortTail hR,Or.inl ⟨rfl,rfl⟩⟩
   | fQQ b L =>
     refine ⟨3,_,by decide,fOnQ b L (Q R),.fQQ b L R,
-      stackLanguage [true,false,true,false,true,true,false,true,true] (Or.inr (Or.inl rfl)) fr,?_,Or.inl ⟨4,rfl,rfl⟩⟩
+      stackLanguage [true,false,true,false,true,true,false,true,true] (Or.inr (Or.inl rfl)) fr,?_,Or.inl ⟨4,rfl,rfl⟩,
+      [false,false,b],L,by simp,rfl,Or.inl rfl,rfl,by intro h; cases h⟩
     intro _ hR
     have H := congrFun hR 6
     cases H
   | bP L =>
     refine ⟨10,_,by decide,bOnP L R,.bP L R,
-      tailLanguage [true,false,true,false,true] (Or.inl rfl) fr,?_,?_⟩
+      tailLanguage [true,false,true,false,true] (Or.inl rfl) fr,?_,?_,
+      [true,true],L,by simp,rfl,Or.inl rfl,rfl,by intro h; cases h⟩
     · intro _ hR
       exact False.elim (frameNoLeading11 fr ⟨congrFun hR 5,congrFun hR 6⟩)
     · classical
@@ -98,20 +103,23 @@ theorem thinExitShortest {m : Mode} {L R : Side} (h : ThinLeave m L)
       · exact Or.inr ⟨rfl,q,0,.terminal L,rfl⟩
   | bQP L =>
     refine ⟨3,_,by decide,bOnQP L R,.bQP L R,
-      tailLanguage [true,false,true,true,true,false,true] (Or.inr rfl) fr,?_,Or.inl ⟨2,rfl,rfl⟩⟩
+      tailLanguage [true,false,true,true,true,false,true] (Or.inr rfl) fr,?_,Or.inl ⟨2,rfl,rfl⟩,
+      [true,true],L,by simp,rfl,Or.inr rfl,rfl,by intro h; cases h⟩
     intro hb _
     cases hb
   | @packetP m L h ih =>
-    obtain ⟨n,c,hn,hh,e,l,u,rank⟩ := ih (R:=m.right R) (Or.inr (modeStack fr))
-    refine ⟨3+n,c,by omega,by rw [zrunAdd,left010,Option.bind_some]; exact hh,e,l,?_,?_⟩
+    obtain ⟨n,c,hn,hh,e,l,u,rank,cut⟩ := ih (R:=m.right R) (Or.inr (modeStack fr))
+    refine ⟨3+n,c,by omega,by rw [zrunAdd,left010,Option.bind_some]; exact hh,e,l,?_,?_,cutPrefix (.start m) [false,true,false] cut⟩
     · intro x r
       exact False.elim (modeNonzero m R (u x r).1)
     · rcases rank with a|⟨_,bad,_⟩
       · exact Or.inl a
       · exact False.elim (bad (rightModeBad m R))
   | @packetQ m L b h ih =>
-    obtain ⟨n,c,hn,hh,e,l,u,rank⟩ := ih (R:=m.qTail R) (shiftFrame fr)
-    refine ⟨(if b then 5 else 7)+n,c,by omega,?_,e,l,?_,?_⟩
+    obtain ⟨n,c,hn,hh,e,l,u,rank,cut⟩ := ih (R:=m.qTail R) (shiftFrame fr)
+    have C : FirstCut (.start m) (pre [true,false,b] L) c.l := by
+      cases b <;> exact cutPrefix (.start m) [true,false,_] cut
+    refine ⟨(if b then 5 else 7)+n,c,by omega,?_,e,l,?_,?_,C⟩
     · rw [zrunAdd,left10,Option.bind_some]
       change zrun n (d0 L (Q (m.right R)))=_
       rw [qShift]
@@ -131,9 +139,11 @@ theorem thinExitShortest {m : Mode} {L R : Side} (h : ThinLeave m L)
       · exact Or.inl a
       · cases m <;> contradiction
   | @thinF b L h ih =>
-    obtain ⟨n,c,hn,hh,e,l,u,rank⟩ := ih (R:=push false (push true R))
+    obtain ⟨n,c,hn,hh,e,l,u,rank,cut⟩ := ih (R:=push false (push true R))
       (Or.inl (connectorBase [true] (Or.inl rfl) fr))
-    refine ⟨3+(9+n),c,by omega,?_,e,l,?_,?_⟩
+    refine ⟨3+(9+n),c,by omega,?_,e,l,?_,?_,
+      cutVirtual (bs:=[!b]) (cut:=[false,false,b]) cut (by simp) (by simp)
+        (by cases b <;> rfl) (by cases b <;> decide)⟩
     · rw [zrunAdd,Mode.right,fOnP,Option.bind_some,zrunAdd,enter,Option.bind_some]
       exact hh
     · intro x r
@@ -146,9 +156,10 @@ theorem thinExitShortest {m : Mode} {L R : Side} (h : ThinLeave m L)
         change P (alternating (j+1) (alternating 1 R))=_
         rw [←BB6.F368.TailPhase.alternatingAdd]
   | @thinB L h ih =>
-    obtain ⟨n,c,hn,hh,e,l,u,rank⟩ := ih (R:=push false (pre [true,true] R))
+    obtain ⟨n,c,hn,hh,e,l,u,rank,cut⟩ := ih (R:=push false (pre [true,true] R))
       (Or.inl (connectorStack [true,true] (Or.inr (Or.inl rfl)) fr))
-    refine ⟨3+(9+n),c,by omega,?_,e,l,?_,?_⟩
+    refine ⟨3+(9+n),c,by omega,?_,e,l,?_,?_,
+      cutVirtual (bs:=[false,false]) (cut:=[true,true]) cut (by simp) (by simp) rfl (by decide)⟩
     · rw [zrunAdd,Mode.right,bOnQQ,Option.bind_some,zrunAdd,enter,Option.bind_some]
       exact hh
     · intro x r
@@ -612,10 +623,19 @@ def Qualified (c : Zip) : Prop :=
 /-- The selected next fused boundary retains the lower bound on
 flat output and excludes the whole 56-move shortest-rich cylinder.
 A D1 stop on a different route is still possible. -/
-theorem qualifiedNext (x : Bool) (L R : Side) (tag : LongTag x L R)
+def RawCut (x : Bool) (L R U : Side) : Prop :=
+  ∃ vs D T, R=pre (rightWords vs) (push false D) ∧
+    pre (deposition x vs) L=pre [false,true,false] T ∧
+    FirstCut (.start .qp) (pre (deposition x vs) L) U
+
+def BankHit (x : Bool) (L R : Side) : Prop :=
+  ∃ vs D, R=pre (rightWords vs) (push false D) ∧
+    Accepts (.start .qp) (pre (deposition x vs) L)
+
+theorem qualifiedCutNext (x : Bool) (L R : Side) (tag : LongTag x L R)
     (fl : FiniteSide L) (fr : FiniteSide R) (pr : Prefix101 R) (hr : Lang R) :
-    (∃ n J K, 0<n ∧ zrun n (a x L R)=some (d1 J K)) ∨
-    (∃ n c, 0<n ∧ zrun n (a x L R)=some c ∧ Qualified c) := by
+    ((∃ n J K, 0<n ∧ zrun n (a x L R)=some (d1 J K)) ∧ BankHit x L R) ∨
+    (∃ n c, 0<n ∧ zrun n (a x L R)=some c ∧ Qualified c ∧ RawCut x L R c.l) := by
   obtain ⟨j,fj⟩ := fr
   obtain ⟨n,LL,RR,hs⟩ := finiteRightSweep j x L R fj
   obtain ⟨T,e⟩ := firstDepositOne hs hr pr
@@ -633,14 +653,19 @@ theorem qualifiedNext (x : Bool) (L R : Side) (tag : LongTag x L R)
   rcases zerosResolve (w.foldl readBit (.start .p)) with yes|no
   · have good : Accepts (.start .p) (pre w zeroSide) := acceptPref (bs:=w) ⟨9,yes⟩
     obtain ⟨k,J,K,hh⟩ := thinHitSound ((scannerExact _ _).mp good) RR
-    exact Or.inl ⟨n+3+k,J,K,by omega,by rw [zrunAdd,reach,Option.bind_some]; exact hh⟩
+    have all : Accepts (.start .qp) LL := e.symm ▸ acceptPref (bs:=[false,true,false]) good
+    exact Or.inl ⟨⟨n+3+k,J,K,by omega,by rw [zrunAdd,reach,Option.bind_some]; exact hh⟩,
+      ⟨vs,W,rv,hb ▸ all⟩⟩
   · have hh : feed (w.length+9) (.start .p) (pre w zeroSide)=.exit :=
       (feedPrefix w (.start .p) zeroSide 9).trans no
-    obtain ⟨k,c,hk,j,l,u,small,rank⟩ := thinExitShortest (exitImpliesLeave _ _ _ hh) (R:=RR)
+    obtain ⟨k,c,hk,j,l,u,small,rank,cut⟩ := thinExitShortest (exitImpliesLeave _ _ _ hh) (R:=RR)
       (Or.inl (rightBase hs hr))
     have Z : zrun (n+3+k) (a x L R)=some c := by rw [zrunAdd,reach,Option.bind_some]; exact j
     obtain ⟨flc,frc⟩ := finiteRuns fl ⟨_,fj⟩ Z
-    refine Or.inr ⟨n+3+k,c,by omega,Z,l,u,flc,frc,?_,?_⟩
+    have cut' := cutPrefix (.start .qp) [false,true,false] cut
+    rw [←e,hb] at cut'
+    refine Or.inr ⟨n+3+k,c,by omega,Z,⟨l,u,flc,frc,?_,?_⟩,
+      ⟨vs,W,pre w zeroSide,rv,hb.symm.trans e,cut'⟩⟩
     · intro noAdj
       rcases rank with a|⟨_,_,j,f,E⟩
       · exact False.elim (noAdj a)
@@ -658,6 +683,14 @@ theorem qualifiedNext (x : Bool) (L R : Side) (tag : LongTag x L R)
           rw [←hb,e,hh,←preAppend]
           rfl
         exact cu (shortestLeftOrigin tag pr hr eRight eBank)
+
+theorem qualifiedNext (x : Bool) (L R : Side) (tag : LongTag x L R)
+    (fl : FiniteSide L) (fr : FiniteSide R) (pr : Prefix101 R) (hr : Lang R) :
+    (∃ n J K, 0<n ∧ zrun n (a x L R)=some (d1 J K)) ∨
+    (∃ n c, 0<n ∧ zrun n (a x L R)=some c ∧ Qualified c) := by
+  rcases qualifiedCutNext x L R tag fl fr pr hr with a|⟨n,c,p,e,h,_⟩
+  · exact Or.inl a.1
+  · exact Or.inr ⟨n,c,p,e,h⟩
 
 theorem qualifiedLong {c : Zip} (h : Qualified c) :
     LongTag c.bit c.l c.r := by
@@ -690,6 +723,7 @@ theorem qualifiedRoot : zrun 28 (readRaw BB6.F368.RawFour.blank)=some firstRich 
 
 #print axioms qualifiedRoot
 #print axioms qualifiedNext
+#print axioms qualifiedCutNext
 #print axioms noShortestRichBank
 #print axioms noShortestOddFirst
 #print axioms shortestLeftOrigin
