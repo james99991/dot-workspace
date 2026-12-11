@@ -1,0 +1,3 @@
+'BB6.F368.Cycle.phaseRankStrict' depends on axioms: [propext, Quot.sound]
+'BB6.F368.Cycle.noPositiveRankCycle' depends on axioms: [propext, Quot.sound]
+'BB6.F368.Cycle.quotient_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
