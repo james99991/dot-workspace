@@ -1,0 +1,9 @@
+Checking F321G12TerminalFar
+'BB6.F321.nineG12SplitTerminalFar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12NoHighOnlyBeforeTerminalFar' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking F321G12TerminalFarHigh
+'BB6.F321.phaseOneTwentyTwoNotEqual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12HighTerminalFarNineSource24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12HighTerminalFarNineLedger' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12HighTerminalFarNine' depends on axioms: [propext, Classical.choice, Quot.sound]
+{"tested":79924,"rows":[{"j0":4456,"period":19981,"count":13,"minLift":158,"parentFirstMod24":14,"sourceFirstMod24":22,"preparedGuardsVerified":true,"blankReachabilityEstablished":false},{"j0":24219,"period":19981,"count":13,"minLift":86,"parentFirstMod24":14,"sourceFirstMod24":22,"preparedGuardsVerified":true,"blankReachabilityEstablished":false},{"j0":30454,"period":19981,"count":13,"minLift":144,"parentFirstMod24":14,"sourceFirstMod24":22,"preparedGuardsVerified":true,"blankReachabilityEstablished":false},{"j0":35269,"period":19981,"count":13,"minLift":5711,"parentFirstMod24":14,"sourceFirstMod24":22,"preparedGuardsVerified":true,"blankReachabilityEstablished":false}]}

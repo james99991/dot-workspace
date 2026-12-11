@@ -1,0 +1,5 @@
+Checking F321G12AdjacentThreePrepared
+'BB6.F321.nineG12ThreePreparedThroughMiddle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking F321G12AdjacentThreeLiftMod
+'BB6.F321.nineG12ThreeLiftModuli' depends on axioms: [propext, Classical.choice, Quot.sound]
+{"j0":24219,"t":44,"j":2187083,"h":70546570140,"g":2,"m":3,"Umod64":17,"Wmod64":9,"Vmod64":24,"preFarAmod384":60,"preparedResetAmod384":156,"Zmod384":334,"preparedGuardsVerified":true,"blankReachabilityEstablished":false}
