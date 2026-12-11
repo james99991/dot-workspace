@@ -17,6 +17,10 @@ node "$here/f321-g12-twofar-complement-audit.cjs"
 node "$here/f321-g12-adjacent-eight-onefar-audit.cjs"
 node "$here/f321-g12-adjacent-eight-onefar-prepared-audit.cjs"
 node "$here/f321-hf-reverse-audit.cjs"
+node "$here/f321-g12-leading-tower-audit.cjs" | tee "$tmp/tower-audit"
+head -n 1 "$here/f321-g12-leading-tower-audit.jsonl" | cmp - "$tmp/tower-audit"
+node "$here/f321-g12-lift-counterexample-audit.cjs" | tee "$tmp/tower-lift"
+cmp "$here/f321-g12-lift-counterexample-audit.json" "$tmp/tower-lift"
 cd "$tmp"
 export LEAN_PATH=.
 for module in F321 F321EvenValuation F321ResetTwoValuation F321OddSourceTower \
@@ -33,7 +37,10 @@ for module in F321 F321EvenValuation F321ResetTwoValuation F321OddSourceTower \
   F321G12AdjacentEightLowPrepared F321G12AdjacentEightLowParentCuts \
   F321HFReverseLedger F321HFReverseGeometry F321HFReverseTerminal F321G12ReverseGeometry \
   F321HFReverseMassBudget F321G12ReverseTerminal F321G12ReversePhase F321G12ReverseAllWords F321HFReverseOffset \
-  F321G12ReverseEdgeCuts F321HFReverseBits F321HFReverseCanonicalBits; do
+  F321G12ReverseEdgeCuts F321HFReverseBits F321HFReverseCanonicalBits \
+  F321HFLeadingTower F321HFLeadingTowerDual F321G12LeadingTower F321G12LeadingTowerBound \
+  F321G12LeadingTowerPhase F321G12AdjacentTowerPhase F321G12AdjacentTowerFour \
+  F321G12AdjacentThreePrepared F321G12AdjacentThreeLiftMod; do
   cp "$here/$module.lean" .
   printf 'Checking %s\n' "$module"
   "$lean" -o "$module.olean" "$module.lean" 2>&1 | tee "$module.log"
