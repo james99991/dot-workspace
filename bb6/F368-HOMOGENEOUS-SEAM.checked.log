@@ -1,0 +1,94 @@
+F368RawFourTrigger.lean:356:57: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [h] at hr
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+'BB6.F368.RawFour.fourBeforeDOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.triggerGivesDOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffTrigger' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffOneSidedGate' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RawFour.blankDOneIffPositiveGate' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.tickRefines' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.zrunRefines' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.rightPair' does not depend on any axioms
+'BB6.F368.TwoSweep.left10' does not depend on any axioms
+'BB6.F368.TwoSweep.blankSeven' depends on axioms: [Quot.sound]
+'BB6.F368.TwoSweep.manyThreePairs' depends on axioms: [propext]
+'BB6.F368.TwoSweep.alternatingReturns' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepSound' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepGateExact' depends on axioms: [propext]
+'BB6.F368.TwoSweep.onePairRemainder' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.twoPairRemainder' depends on axioms: [propext]
+'BB6.F368.TwoSweep.leftSweepNormalizes' does not depend on any axioms
+'BB6.F368.TwoSweep.outerTotal' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.outerTotalFinite' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TwoSweep.bankTwoRemainder' depends on axioms: [propext]
+'BB6.F368.TwoSweep.preparedGuardCounterexample' depends on axioms: [propext]
+'BB6.F368.TwoSweep.normalizedBankSuffix' depends on axioms: [propext]
+'BB6.F368.ThinGate.scannerExact' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.finiteThinEpisode' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.oneSeamScanner' depends on axioms: [propext]
+'BB6.F368.ThinGate.preparedWideD1' does not depend on any axioms
+'BB6.F368.ThinGate.pairedEntrance' depends on axioms: [propext, Quot.sound]
+'BB6.F368.ThinGate.enter' does not depend on any axioms
+'BB6.F368.ThinGate.startsThinHit' depends on axioms: [propext]
+'BB6.F368.WideGate.widePairedSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.groupThenSeam' depends on axioms: [propext]
+'BB6.F368.WideGate.seamPQQSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.headOneSeamSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.seamPrefixSafe' depends on axioms: [propext, Quot.sound]
+'BB6.F368.WideGate.strongerBadD1' does not depend on any axioms
+'BB6.F368.WideGate.badNextWideD1' does not depend on any axioms
+'BB6.F368.WideGate.wideEpisode' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightEnd.outerEndTotal' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightEnd.outerEndStep' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightEnd.blankEnd101' depends on axioms: [Quot.sound]
+'BB6.F368.RightLanguage.noCrowdedData' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.penultimateZero' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.firstPacketP' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.firstDepositOne' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.firstPAdaptor' depends on axioms: [propext]
+'BB6.F368.RightLanguage.noPAdaptor' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.acceptedTokenWord' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.preparedLongSeamD1' does not depend on any axioms
+'BB6.F368.RightLanguage.preparedEmptyStrongerD1' does not depend on any axioms
+'BB6.F368.RightLanguage.outerDfaTotal' depends on axioms: [propext, Quot.sound]
+'BB6.F368.RightLanguage.blankRightDfa' depends on axioms: [Quot.sound]
+'BB6.F368.RightLanguage.preparedDfaStopLiteral' does not depend on any axioms
+'BB6.F368.LeftProvenance.thinExitSurvivor' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.fusedExitSurvivor' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.erasureIffBankGone' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.depositOrigin' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.surviveBirthBeforeBankEnd' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.fusedBirth' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.guardedSeamErased' depends on axioms: [propext, Quot.sound]
+'BB6.F368.LeftProvenance.normalizedSurvivor' does not depend on any axioms
+'BB6.F368.LeftProvenance.outerBirth' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.thinRestartRepair' depends on axioms: [propext]
+'BB6.F368.TailPhase.repairedTag' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.separatedRestartRepair' depends on axioms: [propext]
+'BB6.F368.TailPhase.tailBlindSurvives' does not depend on any axioms
+'BB6.F368.TailPhase.thinHaltD1' does not depend on any axioms
+'BB6.F368.TailPhase.suffixAphase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F368.TailPhase.thinEmptyWide' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.thinThreePairsWide' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.compensatedBatch' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.thinGroupWide' depends on axioms: [propext]
+'BB6.F368.TailPhase.thinGroupRestart' depends on axioms: [propext]
+'BB6.F368.TailPhase.restartBoundary' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.alwaysBreakP' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.alwaysBreakQQ' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.alwaysEof' depends on axioms: [propext, Quot.sound]
+'BB6.F368.TailPhase.erasureRow' depends on axioms: [propext]
+'BB6.F368.TailPhase.tokenSepErase' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.stampTokens' does not depend on any axioms
+'BB6.F368.HomogeneousSeam.stampTagRows' depends on axioms: [propext]
+'BB6.F368.HomogeneousSeam.homogeneousEven' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.homogeneousOdd' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.homogeneousOddShort' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.wideBootEOF' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.wideBootSeparator' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.evenTransferCore' depends on axioms: [propext, Quot.sound]
+'BB6.F368.HomogeneousSeam.oddTransferCore' depends on axioms: [propext, Quot.sound]
+{"cases":6240,"moves":4772560,"observed":{"evenEOF":2,"oddEOF":1,"evenSep":3,"oddSep":0,"other":20,"evenThenWide":5},"starts":[{"i":39,"n":6,"sep":false,"coveredTo":"wide A0"},{"i":179,"n":12,"sep":false,"coveredTo":"wide A0"},{"i":821,"n":23,"sep":false,"coveredTo":"D0"},{"i":858,"n":4,"sep":true,"coveredTo":"wide A0"},{"i":15168,"n":2,"sep":true,"coveredTo":"wide A0"},{"i":39312,"n":2,"sep":true,"coveredTo":"wide A0"}],"mixedCases":20,"mixedStamps":390,"homogeneousStamps":19}
