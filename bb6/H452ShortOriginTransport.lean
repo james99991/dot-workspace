@@ -7,9 +7,9 @@ private theorem pathCell {T : Int → Bool} (h : patternHolds cShort ⟨.C,T⟩)
     (i : Int) (v : Bool) (atCell : (i,v) ∈ cShort.cells) : T i=v :=
   h.2 _ atCell
 
-theorem shortRun {T : Int → Bool} (h : patternHolds cShort ⟨.C,T⟩) :
+theorem shortRunBoth {T : Int → Bool} (h : patternHolds cShort ⟨.C,T⟩) :
     ∃ U, walk 6 ⟨.C,T⟩ = some ⟨.C,U⟩ ∧
-        ∀ i ≥ 5, U i = T (i-2) := by
+        (∀ i ≥ 5, U i = T (i-2)) ∧ (∀ i ≤ 0, U i = T (i-2)) := by
   let t1 := moved 1 true T
   let t2 := moved 1 true t1
   let t3 := moved (-1) true t2
@@ -36,7 +36,7 @@ theorem shortRun {T : Int → Bool} (h : patternHolds cShort ⟨.C,T⟩) :
   have z6 : step ⟨.E,t5⟩ = some ⟨.C,t6⟩ := by
     have r : t5 0=false := by simp [t5,t4,t3,t2,t1,moved,HL]
     simp [step,instruction,r,t6]
-  refine ⟨t6,?_,?_⟩
+  refine ⟨t6,?_,?_,?_⟩
   · rw [walk,z1]
     change walk 5 ⟨.A,t1⟩ = _
     rw [walk,z2]
@@ -59,6 +59,21 @@ theorem shortRun {T : Int → Bool} (h : patternHolds cShort ⟨.C,T⟩) :
     have eq : i + (-1) + (-1) + (-1) + (-1) + 1 + 1 = i - 2 := by omega
     simp only [t6,t5,t4,t3,t2,t1,moved,a1,a2,a3,a4,a5,a6,ite_false]
     rw [eq]
+  · intro i hi
+    have a1 : i + (-1) ≠ 0 := by omega
+    have a2 : i + (-1) + (-1) ≠ 0 := by omega
+    have a3 : i + (-1) + (-1) + (-1) ≠ 0 := by omega
+    have a4 : i + (-1) + (-1) + (-1) + (-1) ≠ 0 := by omega
+    have a5 : i + (-1) + (-1) + (-1) + (-1) + 1 ≠ 0 := by omega
+    have a6 : i + (-1) + (-1) + (-1) + (-1) + 1 + 1 ≠ 0 := by omega
+    have eq : i + (-1) + (-1) + (-1) + (-1) + 1 + 1 = i - 2 := by omega
+    simp only [t6,t5,t4,t3,t2,t1,moved,a1,a2,a3,a4,a5,a6,ite_false]
+    rw [eq]
+
+theorem shortRun {T : Int → Bool} (h : patternHolds cShort ⟨.C,T⟩) :
+    ∃ U, walk 6 ⟨.C,T⟩ = some ⟨.C,U⟩ ∧ ∀ i ≥ 5, U i = T (i-2) := by
+  obtain ⟨U,w,right,_⟩ := shortRunBoth h
+  exact ⟨U,w,right⟩
 
 theorem shortCannotCarryOneFromBlankRight {T : Int → Bool} {s : Cfg}
     (h : patternHolds cShort ⟨.C,T⟩) (w : walk 6 ⟨.C,T⟩=some s)
@@ -143,10 +158,12 @@ def Tile (T : Int → Bool) (j : Int) : Prop :=
 def Tiles (T : Int → Bool) (n : Nat) : Prop :=
   ∀ j : Nat, j<n → Tile T (7*(j : Int))
 
-theorem peelOne {s : Cfg} (hr : Reach s) (head : CHead s) (tile : Tile s.tape 0) :
+def CHeadSeven (s : Cfg) : Prop := CHead s ∧ LeftSeven s.tape
+
+theorem peelOneSeven {s : Cfg} (hr : Reach s) (head : CHead s) (tile : Tile s.tape 0) :
     ∃ u, Reach u ∧
-      ((patternHolds cShort u ∧ u.tape 5=true ∧ walk 6 u=some s) ∨
-       (CHead u ∧ (∀ i ≥ 1, u.tape i = s.tape (i+7)) ∧ walk 7 u=some s)) := by
+      ((patternHolds cShort u ∧ u.tape 5=true ∧ (∀ i ≤ 0, u.tape (i-2)=s.tape i) ∧ walk 6 u=some s) ∨
+       (CHeadSeven u ∧ (∀ i ≥ 1, u.tape i = s.tape (i+7)) ∧ walk 7 u=some s)) := by
   obtain ⟨mode,h0,h1,h2⟩ := head
   obtain ⟨r1,r2,r3,r4,r5,r6,r7⟩ := tile
   simp only [Int.zero_add] at r1 r2 r3 r4 r5 r6 r7
@@ -159,12 +176,15 @@ theorem peelOne {s : Cfg} (hr : Reach s) (head : CHead s) (tile : Tile s.tape 0)
   · rcases u with ⟨q,T⟩
     have Q : q=.C := hs.1
     subst q
-    obtain ⟨U,run,away⟩ := shortRun hs
+    obtain ⟨U,run,away,left⟩ := shortRunBoth hs
     have es : s = ⟨.C,U⟩ := Option.some.inj (ws.symm.trans run)
-    refine ⟨_,hu,Or.inl ⟨hs,?_,ws⟩⟩
-    have e := away 7 (by decide)
-    rw [es] at r7
-    exact e.symm.trans r7
+    refine ⟨_,hu,Or.inl ⟨hs,?_,?_,ws⟩⟩
+    · have e := away 7 (by decide)
+      rw [es] at r7
+      exact e.symm.trans r7
+    · intro i hi
+      rw [es]
+      exact (left i hi).symm
   · rcases u with ⟨q,T⟩
     have Q : q=.C := hl.1
     subst q
@@ -173,13 +193,21 @@ theorem peelOne {s : Cfg} (hr : Reach s) (head : CHead s) (tile : Tile s.tape 0)
       hl.2 (-5,true) (by decide),hl.2 (-6,false) (by decide)⟩
     obtain ⟨U,run,away⟩ := longRun H
     have es : s = ⟨.C,U⟩ := Option.some.inj (wl.symm.trans run)
-    refine ⟨_,hu,Or.inr ⟨⟨rfl,?_,?_,?_⟩,?_,wl⟩⟩
+    refine ⟨_,hu,Or.inr ⟨⟨⟨rfl,?_,?_,?_⟩,H⟩,?_,wl⟩⟩
     · exact hl.2 (0,true) (by decide)
     · exact hl.2 (-1,true) (by decide)
     · exact hl.2 (-2,true) (by decide)
     · intro i hi
       rw [es]
       exact (away i hi).symm
+
+theorem peelOne {s : Cfg} (hr : Reach s) (head : CHead s) (tile : Tile s.tape 0) :
+    ∃ u, Reach u ∧
+      ((patternHolds cShort u ∧ u.tape 5=true ∧ walk 6 u=some s) ∨
+       (CHead u ∧ (∀ i ≥ 1, u.tape i = s.tape (i+7)) ∧ walk 7 u=some s)) := by
+  obtain ⟨u,hu,⟨p,h,_,w⟩|⟨head,shift,w⟩⟩ := peelOneSeven hr head tile
+  · exact ⟨u,hu,Or.inl ⟨p,h,w⟩⟩
+  · exact ⟨u,hu,Or.inr ⟨head.1,shift,w⟩⟩
 
 theorem tilesAfterOne {s u : Cfg} {n : Nat} (tiles : Tiles s.tape (n+1))
     (shift : ∀ i ≥ 1, u.tape i=s.tape (i+7)) : Tiles u.tape n := by
@@ -208,6 +236,28 @@ theorem peelRepeated (n : Nat) {s : Cfg} (hr : Reach s) (head : CHead s)
     have tile : Tile s.tape 0 := by simpa using tiles 0 (by omega)
     obtain ⟨u,hu,⟨p,h,_⟩|⟨uhead,shift,_⟩⟩ := peelOne hr head tile
     · exact Or.inl ⟨u,hu,p,h⟩
+    · have R := tilesAfterOne tiles shift
+      rcases ih hu uhead R with obstruction | ⟨v,hv,vhead,E⟩
+      · exact Or.inl obstruction
+      · refine Or.inr ⟨v,hv,vhead,?_⟩
+        intro i hi
+        rw [E i hi,shift _ (by omega)]
+        congr 1 <;> omega
+
+theorem peelRepeatedSeven (n : Nat) {s : Cfg} (hr : Reach s) (head : CHeadSeven s)
+    (tiles : Tiles s.tape n) :
+    (∃ u, Reach u ∧ patternHolds cShort u ∧ u.tape 5=true ∧ u.tape (-5)=false ∧ u.tape (-6)=true ∧ u.tape (-7)=true ∧ u.tape (-8)=false) ∨
+    (∃ u, Reach u ∧ CHeadSeven u ∧ ∀ i ≥ 1, u.tape i = s.tape (i+7*(n : Int))) := by
+  induction n generalizing s with
+  | zero =>
+    exact Or.inr ⟨s,hr,head,by intro i hi; simp⟩
+  | succ n ih =>
+    have tile : Tile s.tape 0 := by simpa using tiles 0 (by omega)
+    obtain ⟨u,hu,⟨p,h,e,_⟩|⟨uhead,shift,_⟩⟩ := peelOneSeven hr head.1 tile
+    · exact Or.inl ⟨u,hu,p,h,(e (-3) (by decide)).trans head.2.2.2.2.1,
+        (e (-4) (by decide)).trans head.2.2.2.2.2.1,
+        (e (-5) (by decide)).trans head.2.2.2.2.2.2.1,
+        (e (-6) (by decide)).trans head.2.2.2.2.2.2.2⟩
     · have R := tilesAfterOne tiles shift
       rcases ih hu uhead R with obstruction | ⟨v,hv,vhead,E⟩
       · exact Or.inl obstruction

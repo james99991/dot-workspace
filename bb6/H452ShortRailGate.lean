@@ -98,6 +98,30 @@ theorem gateRepeatedRailOrigin (n : Nat) {s : Cfg} (r : Reach s)
     exact Or.inl ⟨k,L,R,hR,hr⟩
   · exact Or.inr h
 
+/-- After a forced long tile the short branch has exactly three left ones.
+The inherited left tail begins 110, so only one fixed entrance cylinder remains
+as the possible short obstruction, independent of the number of repeated tiles. -/
+theorem gateRepeatedFixedRail (n : Nat) {s : Cfg} (r : Reach s)
+    (arm : BB6.H452.GateTileOrigin.AtGateArm s)
+    (tiles : BB6.H452.ShortOriginTransport.Tiles s.tape (n+1)) :
+    (∃ L R, L 0=true ∧ L 1=true ∧ L 2=false ∧ R 0=true ∧ Reach (rail 1 1 L R)) ∨
+    (∃ u, Reach u ∧ BB6.H452.ShortOriginTransport.CHeadSeven u ∧
+      ∀ i ≥ 1, u.tape i=s.tape (i+7*((n+1 : Nat) : Int))) := by
+  rcases BB6.H452.GateTileOrigin.gateRepeatedOriginSeven n r arm tiles with
+    ⟨u,hu,hp,hc,h5,h6,h7,h8⟩|h
+  · obtain ⟨k,L,R,hR,E⟩ := canonicalShort hu hp hc
+    cases k with
+    | zero =>
+      rw [E] at h6 h7 h8 hu
+      exact Or.inl ⟨L,R,h6,h7,h8,hR,(shortRail 0 L R).1.mp hu⟩
+    | succ k =>
+      rw [E] at h5
+      change true=false at h5
+      cases h5
+  · exact Or.inr h
+
+#print axioms gateRepeatedFixedRail
+
 #print axioms shortObstructionRail
 #print axioms gateRepeatedRailOrigin
 end BB6.H452.ShortRail

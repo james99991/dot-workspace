@@ -39,3 +39,26 @@ Replay on Lean 4.36.0-rc2: `bash bb6/recheck-h452-short-rail.sh`.
 The script regenerates the ordered predecessor certificates, checks them
 with Lean, and independently tests 1,536 prepared single/composed paths over
 30,336 literal moves. The prepared tests are not claims of blank reachability.
+
+## The repeated halt arm needs only a fixed entrance
+
+The general corridor theorem is useful for arbitrary short C0 tapes, but
+the repeated-tile gate imposes a stronger requirement. The first long tile
+forces the entire seven-cell left prefix `1110110` of the earlier C state,
+not just its first three 1s. Each additional long tile has the same property.
+On the alternative short step, the entire left half of the newer C is the
+left half of the older C shifted by two cells; no bit in it is rewritten.
+Hence any live short branch of the repeated gate has exactly three left 1s,
+then a zero and `110`. Plugging m=3 into the corridor gives a **one-bit**
+runway and exactly seven moves from the fixed A0 entrance:
+
+```
+A0, left 010110…, right 10100001…
+```
+
+This holds for any number of repeated right tiles. It neither asserts this
+fixed cylinder is reachable from blank nor excludes all halt routes.
+The exact front of the backward fork is C0 with left `00110`, right
+`010100001`, or F1 with left `1010110`, right `0100001`. No assertion
+that either is reachable is made. The combined theorem is
+`BB6.H452.ShortRail.gateRepeatedFixedRail`.

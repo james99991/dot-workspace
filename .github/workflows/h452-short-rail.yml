@@ -37,4 +37,5 @@ jobs:
           grep -F ".ShortRail.shortRail'" rail.log
           grep -F ".ShortRail.shortObstructionRail'" rail.log
           grep -F ".ShortRail.gateRepeatedRailOrigin'" rail.log
+          grep -F ".ShortRail.gateRepeatedFixedRail'" rail.log
           grep -F '"ticks":30336' rail.log
