@@ -1,0 +1,36 @@
+name: H452 exact origin paths at the deep halt gate
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/H452Backward.lean'
+      - 'bb6/h452-deep-origin-audit.cjs'
+      - 'bb6/h452-short-origin-raw.cjs'
+      - 'bb6/recheck-h452-deep-origin.sh'
+      - '.github/workflows/h452-deep-origin.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Check literal ancestry and closed alternative branches
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-h452-deep-origin.sh | tee origin.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' origin.log; then
+            exit 1
+          fi
+          grep -F ".exactCOriginFork'" origin.log
+          grep -F ".L00111.earlierA'" origin.log
+          test "$(grep -c "\.earlierC'" origin.log)" -eq 4
