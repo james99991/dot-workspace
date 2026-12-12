@@ -1,6 +1,6 @@
 # BB(6) workspace
 
-The latest [F368 authentic boundary invariant](F368-AUTHENTIC-ALLOWED.md) excludes two infinite prepared-halting families from literal blank-rooted episode boundaries. F368, F321, and H452 are all still undecided.
+The latest [F368 separator invariant](F368-EXTENDED-FATAL.md) excludes two more infinite prepared-halting families from literal blank-rooted episode boundaries. F368, F321, and H452 are all still undecided.
 
 The objective is a reproducible, unconditional blank-tape halt or nonhalt proof for **one** of these exact tables. None has a verdict here yet.
 

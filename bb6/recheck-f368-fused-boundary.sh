@@ -5,7 +5,7 @@ here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
-for file in F368RawFourTrigger F368TwoSweep F368ThinGate F368WideGate F368RightEnd F368RightLanguage F368LeftProvenance F368TailPhase F368HomogeneousSeam F368DigitGrammar F368SeparatorReset F368SeparatorResidue F368FusedBoundary F368FusedExcludedRay F368FusedFlatRank F368FlatWord F368FlatFamily F368FlatLower F368FirstExit F368ShortestRich F368NearSeam F368CleanSeam F368BirthRepair F368ReverseSweep F368FiniteProduct F368FatalProductCertificate F368PrunedProduct F368PaddingSound F368AllowedClosure F368BufferedStep F368BufferedFrame F368BufferedEpisode F368BufferedWire F368SymbolicOuter F368SymbolicPath F368PhysicalPath F368CanonicalPath F368BufferedTable F368CodeWords F368AuthenticAllowed F368ShortRayCertificate F368ShortOrigin F368PumpedSeamCertificate F368PumpedSeam F368RibbonTransfer F368CleanBP F368CleanSeamShield F368CleanBirthGuard F368CleanCounterexample; do
+for file in F368RawFourTrigger F368TwoSweep F368ThinGate F368WideGate F368RightEnd F368RightLanguage F368LeftProvenance F368TailPhase F368HomogeneousSeam F368DigitGrammar F368SeparatorReset F368SeparatorResidue F368FusedBoundary F368FusedExcludedRay F368FusedFlatRank F368FlatWord F368FlatFamily F368FlatLower F368FirstExit F368ShortestRich F368NearSeam F368CleanSeam F368BirthRepair F368ReverseSweep F368FiniteProduct F368FatalProductCertificate F368PrunedProduct F368PaddingSound F368AllowedClosure F368BufferedStep F368BufferedFrame F368BufferedEpisode F368BufferedWire F368SymbolicOuter F368SymbolicPath F368PhysicalPath F368CanonicalPath F368BufferedTable F368CodeWords F368AuthenticAllowed F368ShortRayCertificate F368ShortOrigin F368PumpedSeamCertificate F368PumpedSeam F368RibbonTransfer F368CleanBP F368CleanSeamShield F368CleanBirthGuard F368CleanCounterexample F368ExtendedFatalSupport F368ExtendedFatalCertificate F368ExtendedFatal; do
   cp "$here/$file.lean" .
   LEAN_PATH="$tmp" "${LEAN:-lean}" -o "$file.olean" "$file.lean"
 done
@@ -55,3 +55,8 @@ node "$here/f368-ribbon-ancestry-audit.cjs" | tee "$tmp/ribbon-ancestry-audit.js
 cmp "$here/f368-ribbon-ancestry-audit.json" "$tmp/ribbon-ancestry-audit.json"
 node "$here/f368-clean-first-birth-audit.cjs" | tee "$tmp/clean-first-birth-audit.json"
 cmp "$here/f368-clean-first-birth-audit.json" "$tmp/clean-first-birth-audit.json"
+
+node "$here/f368-generate-extended-fatal.cjs" > "$tmp/F368ExtendedFatalCertificate.generated.lean"
+cmp "$here/F368ExtendedFatalCertificate.lean" "$tmp/F368ExtendedFatalCertificate.generated.lean"
+node "$here/f368-extended-fatal-audit.cjs" | tee "$tmp/extended-fatal-audit.json"
+cmp "$here/f368-extended-fatal-audit.json" "$tmp/extended-fatal-audit.json"

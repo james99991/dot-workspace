@@ -942,4 +942,98 @@ theorem repairValidZeroData (n m : Nat) (L T : Side)
 #print axioms repairValidZeroData
 theorem queriedD1Undefined (L R : Side) : tick (d1 L R)=none := rfl
 #print axioms queriedD1Undefined
+/-- After a separated right run, every extra triple of A packets
+is consumed before the old-left-dependent part of the transfer. -/
+theorem trailingTripleBoot (r j : Nat) (L : Side) :
+    zrun (16*r+18+14*j)
+      (a false L (P (qpPower r (alternating (3*j+1) zeroSide)))) =
+      some (d0 L (qpPower (r+j+1) zeroSide)) := by
+  have E := rightRunSweep r (3*j+1) L zeroSide
+  rw [show rightRun r (3*j+1) zeroSide =
+      P (qpPower r (alternating (3*j+1) zeroSide)) by simp [rightRun,pushFalseZero],
+      pushFalseZero,onesAdd] at E
+  have ES : (ones (3*j)++ones 1)++run101 r++[true,true] =
+      ones (3*j)++(ones 1++run101 r++[true,true]) := by simp only [List.append_assoc]
+  rw [ES,pairPreAppend] at E
+  have B : pairPre (ones 1++run101 r++[true,true]) L =
+      pre [false,true] (bankGroups r (alternating 2 L)) := by
+    change pre [false,true] (pairPre (run101 r++[true,true]) L)=_
+    rw [pairPreAppend]
+    rfl
+  change zrun (6*r+2*(3*j+1)+8)
+    (a false L (P (qpPower r (alternating (3*j+1) zeroSide)))) =
+    some (d0 (pairPre (ones (3*j)) (pairPre (ones 1++run101 r++[true,true]) L)) zeroSide) at E
+  rw [show 16*r+18+14*j=(6*r+2*(3*j+1)+8)+(8*j+(10*r+8)) by omega,
+    zrunAdd,E,Option.bind_some,zrunAdd,peelTriples,Option.bind_some,B,
+    zrunAdd,taggedGroups,Option.bind_some,powAppend]
+  exact threePairs true L _
+
+def separatedAlternating (n m j : Nat) : Side :=
+  rightRunWithLast n (3*m+2) true (push true (alternating j zeroSide))
+
+/-- The extra right A triples preserve the fatal branch but
+increase the exact clock. The old left suffix remains symbolic. -/
+theorem separatedTripleStops (n m j : Nat) (L : Side) :
+    zrun (30*(n+1)+30*m+39+14*j)
+      (a false (push true L) (separatedAlternating (n+1) m (3*j))) =
+      some (d1 L (P (Q (qpPower (m+j+n+2) zeroSide)))) := by
+  unfold separatedAlternating
+  rw [show 30*(n+1)+30*m+39+14*j =
+      (6*(n+1)+14*m+21)+((16*(m+1)+18+14*j)+(24*n+8)) by omega,
+    zrunAdd,lastOneBirthTransfer,Option.bind_some,zrunAdd]
+  change ((zrun (16*(m+1)+18+14*j)
+    (a false (residueLeft n (push true L))
+      (P (qpPower (m+1) (alternating 1 (alternating (3*j) zeroSide)))))).bind _) = _
+  rw [←alternatingAdd 1 (3*j),show 1+3*j=3*j+1 by omega,trailingTripleBoot,Option.bind_some,
+    show m+1+j+1=(m+j+1)+1 by omega,fatalChain,
+    show m+j+1+n+1=m+j+n+2 by omega]
+
+/-- Same fatal left-strip, but with arbitrary farther right tape
+after an initial K. No zero/end-of-tape premise on that tail. -/
+private theorem fatalChainFramed (n : Nat) (L R : Side) :
+    zrun (24*n+8) (d0 (residueLeft n (push true L)) (Q (P R))) =
+      some (d1 L (P (Q (qpPower (n+1) R)))) := by
+  induction n generalizing R with
+  | zero => exact stopFatalOne L (Q (P R))
+  | succ n ih =>
+    rw [show 24*(n+1)+8=8+(16+(24*n+8)) by omega,zrunAdd,peelFatalOne,
+      Option.bind_some,zrunAdd]
+    have route (U T : Side) :
+        zrun 16 (a false U (P (Q (Q (P T))))) =
+          some (d0 U (Q (P (Q (P T))))) := by
+      have E : zrun 8 (a false U (P (Q (Q (P T))))) =
+          some (d0 (alternating 3 U) (Q (P T))) := rfl
+      rw [show (16:Nat)=8+8 by decide,zrunAdd,E,Option.bind_some]
+      exact threePairs true U _
+    rw [route,Option.bind_some,ih]
+    simp only [BB6.F368.TailPhase.qpShift]
+
+/-- After the first new left pair, an extra odd A-block
+of size 1 mod 6 forms a second pair. The odd repair clears
+only the new overlay and exposes the previous fatal ribbon. -/
+theorem separatedDoubleBirthStops (n m j : Nat) (L : Side) :
+    zrun (30*(n+1)+30*m+95+84*j)
+      (a false (push true L) (separatedAlternating (n+1) m (6*j+1))) =
+      some (d1 L (P (Q (qpPower (n+1)
+        (qpPower m (P (alternating 3 (tailBlocks j zeroSide)))))))) := by
+  unfold separatedAlternating
+  rw [show 30*(n+1)+30*m+95+84*j =
+      (6*(n+1)+14*m+21)+((6*(m+1)+14*(2*j)+23)+((56*j+10*m+61)+(24*n+8))) by omega,
+    zrunAdd,lastOneBirthTransfer,Option.bind_some,zrunAdd]
+  have E : alternating 1 (alternating (6*j+1) zeroSide)=
+      alternating (3*(2*j)+2) (push false (push false zeroSide)) := by
+    rw [←alternatingAdd 1 (6*j+1),pushFalseZero,pushFalseZero,show 1+(6*j+1)=3*(2*j)+2 by omega]
+  change ((zrun (6*(m+1)+14*(2*j)+23)
+      (a false (residueLeft n (push true L))
+        (P (qpPower (m+1) (alternating 1 (alternating (6*j+1) zeroSide)))))).bind _) = _
+  rw [E]
+  change ((zrun (6*(m+1)+14*(2*j)+23)
+      (a false (residueLeft n (push true L)) (rightRun (m+1) (3*(2*j)+2) zeroSide))).bind _) = _
+  rw [firstBirthTransfer,Option.bind_some,pushFalseZero,zrunAdd,oddReturnErasesBirth,
+    Option.bind_some,show qpPower (m+1) (P (alternating 3 (tailBlocks j zeroSide))) =
+      Q (P (qpPower m (P (alternating 3 (tailBlocks j zeroSide))))) from rfl,
+    fatalChainFramed]
+
+#print axioms separatedTripleStops
+#print axioms separatedDoubleBirthStops
 end BB6.F368.BirthRepair
