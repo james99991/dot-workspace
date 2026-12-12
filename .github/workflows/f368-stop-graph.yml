@@ -1,0 +1,39 @@
+name: F368 exact stop-language bridge
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/F368ClassifiedEpisode.lean'
+      - 'bb6/F368MoreStopFrames.lean'
+      - 'bb6/F368StopRecognizer.lean'
+      - 'bb6/F368StopGraph.lean'
+      - 'bb6/f368-stop-graph*'
+      - 'bb6/recheck-f368-stop-graph.sh'
+      - '.github/workflows/f368-stop-graph.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Kernel-check the literal halting equivalence and export
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-f368-stop-graph.sh | tee f368-stop-graph.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' f368-stop-graph.log; then
+            echo "Unexpected proof trust dependency"
+            exit 1
+          fi
+          for name in classifiedPhysicalPaths recognizesClassifiedStop blankHaltIffTrailStop noBlankHaltOfGuard avoidsRecognizer statesStep shortFramedStop19 framedStop21 framedStop35; do
+            grep -F ".$name'" f368-stop-graph.log
+          done
