@@ -50,3 +50,16 @@ Reproduce with Node, Python 3 and Lean 4.36.0-rc2:
 ```sh
 bash bb6/recheck-f368-packet-grammar.sh
 ```
+
+## The odd branch past the seam
+
+`F368PacketThinReturn.oddThinReturn` continues the odd branch through
+three 12-move thin returns. It restores the **entire** inherited left
+side `L` and places the new B after the seam on the right, giving
+`101101 B^(j+1) φ(Wₑ)` at A1 after `58+42j+e(Wₑ)` moves.
+For an empty inherited left tape, `oddEmptyWide` proves that a
+further 31 moves give A0 with empty left and right
+`P K A² B^(j+1) φ(Wₑ)`. No claim is made about later steps.
+
+`node bb6/f368-packet-thin-replay.cjs` independently checks both
+transfers, including the exact output tapes.
