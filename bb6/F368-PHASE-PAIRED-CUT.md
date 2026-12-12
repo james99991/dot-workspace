@@ -1,0 +1,9 @@
+# F368: bounded paired gaps at arbitrary bank depth
+
+Machine `1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD` (group 265). Its only undefined query is D1. All words read head outwards, P=101, A=01, K=011101, B=A³.
+
+`F368PhaseGap.gapClock` verifies that the prepared A0 configuration with left 011 L and right `P B^m A K A^g K` reaches D1 after exactly 77+14m+14g defined moves, for arbitrary m,g≥0. This starting tape is not blank. `F368PhasePairedCut.pairedWidth10StopButNotAnchored` proves that none of these stopping configurations occurs at any of the covered selected returns from the blank root if g≤6 and the canonical left word has width at most ten. There is no bound on m or on the number of selected returns. The new result includes the terminal pair g=0 with all such left tapes and six nonzero internal gaps.
+
+The kernel certificate reconstructs a 537-state exclusion DFA by combining the zero-gap guard and the six-gap guard, then checks it directly over the previous 976-state domain. The product has 9,502 rows and 16,522 edges. The independent model audit checks both successful forward-image disjointness and exact predecessor closure. The literal proof gives a positive-time selected trail **or** an earlier actual blank D1; it does not rule out D1 elsewhere. Reproduce with `bash bb6/recheck-f368-phase-paired-cut.sh` (Lean 4.36.0-rc2).
+
+The larger first-dirty-return hazard has not closed. On the stronger base, exact backward saturation grows from 50 to 505 to 1,972 to 7,630 states before the next determinization caps. Bilateral forward widening invents dirty-birth inputs after seven to ten selected returns; all four exact invented tapes have closed backward cones that omit the seed, but the corresponding arbitrary-old-tail cylinders do not. This identifies false alarms in that abstraction, not a proof of safety or of a blank halt.

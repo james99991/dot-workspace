@@ -1,0 +1,37 @@
+name: F368 selected-return paired gap exclusions
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/F368PhasePairedCut.lean'
+      - 'bb6/f368-*phase-paired-cut*.cjs'
+      - 'bb6/f368-phase-gap-bounded-guard.json'
+      - 'bb6/recheck-f368-phase-paired-cut.sh'
+      - '.github/workflows/f368-phase-paired-cut.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Verify paired-gap guards against literal selected returns
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-f368-phase-paired-cut.sh | tee f368-phase-paired-cut.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' f368-phase-paired-cut.log; then
+            echo "Unexpected proof trust dependency"
+            exit 1
+          fi
+          for name in noWordPaired authenticPairedTrail pairedWidth10StopButNotAnchored gapClock; do
+            grep -F ".$name'" f368-phase-paired-cut.log
+          done
