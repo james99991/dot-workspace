@@ -10,6 +10,8 @@ tape words written from the head outward. Let the input be
 A0 with a finite clean left beginning with one, and right
 `P K^N A^(3m+2)`, where `N≥1, m≥0`.
 
+> **Follow-up:** the [literal boundary invariant](F368-AUTHENTIC-ALLOWED.md) now connects this packed exclusion to the physical episodes and rules out the final-P family at the blank-rooted boundaries. The scope notes below describe this earlier checkpoint.
+
 ## Kernel-checked literal transfers
 
 - The first return takes `6N+14m+23` moves. It leaves the entire

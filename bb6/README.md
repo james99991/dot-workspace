@@ -1,8 +1,12 @@
 # BB(6) workspace
 
-The latest [H452 backward-gate checkpoint](H452-GATE-STAR.md) proves why exact primitive saturation cannot stabilize and checks accelerated repeated-tile preimages. The [F368 first-birth checkpoint](F368-SEAM-PROVENANCE.md) remains open, as does F321. No blank-tape verdict has been established.
+The latest [F368 authentic boundary invariant](F368-AUTHENTIC-ALLOWED.md) excludes two infinite prepared-halting families from literal blank-rooted episode boundaries. F368, F321, and H452 are all still undecided.
 
 The objective is a reproducible, unconditional blank-tape halt or nonhalt proof for **one** of these exact tables. None has a verdict here yet.
+
+## Active checkpoint: 12 December 2026
+
+The 68-state F368 invariant starts at the exact seven-step blank cut. Lean checks that every successful fused return stays in that language, connects the packed transducer to both literal tape halves, and rejects the final-P halt family at every such boundary. A separate 313-row proof removes the entire 19-step prepared stopping family from all allowed return outputs. Other D1 paths remain open. See [proof and reproducible audits](F368-AUTHENTIC-ALLOWED.md).
 
 ## Active checkpoint: 11 December 2026
 
