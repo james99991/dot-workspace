@@ -18,12 +18,25 @@ The smallest model residual after combining the new double-K guard,
 the earlier right-border and short-left guards, packet refinements, and
 the right marginal was A0 with left `0110101` and right
 `10101010101010101` (`m=2`, a 49-move prepared stop). This residual
-is not an authentic blank-tape witness. With those model refinements,
-a depth-five bilateral widening excluded the entire pure-pair ray for
-this one exact left word; with only the older framed and double-K
-guards it did not close. The exact literal stopping clock is proved;
-the ray's full ancestry, and the blank-tape verdict, are open.
+is not an authentic blank-tape witness. In the exact return model,
+the entire pure-pair ray for this **one exact left word** has a closed
+62-state backward language: the ray itself plus one nonempty layer of
+successful predecessors. Both the exact predecessor and independent
+forward image checks pass on the 825-state parametric double-K domain.
+The oldest predecessor layer is already contained in the padded
+language. The induced guard leaves the blank-rooted anchor untouched;
+this ancestry certificate is not yet a Lean theorem.
+
+The arbitrary `011` left-prefix variant does not share this small
+closure: it has at least eight nonempty predecessor layers, with 6,349
+states in the eighth frontier. For that larger family, both the ancestry
+and the blank-tape verdict remain open. The exact literal stopping clock
+is proved for both scopes.
+
 
 Independent literal replay: `node bb6/f368-pure-pair-replay.cjs`
 checks 560 prepared tapes and 321,440 defined transitions, including
 the exact final tape and the undefined query.
+
+Reproduce the exact-word model check with
+`node bb6/f368-pure-pair-ancestry-audit.cjs`.
