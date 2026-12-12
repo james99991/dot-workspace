@@ -6,6 +6,8 @@ on:
     paths:
       - 'bb6/H452AtomicDirect.lean'
       - 'bb6/H452OlderSource.lean'
+      - 'bb6/H452ForkPump.lean'
+      - 'bb6/h452-fork-pump-audit.cjs'
       - 'bb6/h452-older-source-*'
       - 'bb6/h452-atomic-direct*'
       - 'bb6/recheck-h452-atomic-direct.sh'
@@ -35,3 +37,4 @@ jobs:
           grep -F ".AtomicDirect.haltIffMixedA0'" direct.log
           grep -F ".AtomicDirect.noEmpty001'" direct.log
           grep -F ".OlderSource.haltIffOlderSources'" direct.log
+          grep -F ".ForkPump.haltIffRelayOrExit'" direct.log

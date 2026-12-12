@@ -64,3 +64,13 @@ check H452OlderStencil
 cp "$here/H452OlderSource.lean" .
 check H452OlderSource
 node "$here/h452-older-source-replay.cjs"
+node "$here/h452-fork-pump-audit.cjs" > fork-pump.json
+out=H452ForkPumpStencil.lean; : > "$out"
+first=1
+for pair in 00110:0100 00111:0100 00110010:0100100 001100111:0100100 001110010:0100100 0011100111:0100100 00010:0100100 000111:0100100; do
+  node "$here/h452-atomic-c-lean.cjs" "${pair%:*}" "${pair#*:}" < fork-pump.json > fork-part.tmp
+  if [ "$first" = 1 ]; then cat fork-part.tmp; first=0; else tail -n +3 fork-part.tmp; fi >> "$out"
+done
+check H452ForkPumpStencil
+cp "$here/H452ForkPump.lean" .
+check H452ForkPump

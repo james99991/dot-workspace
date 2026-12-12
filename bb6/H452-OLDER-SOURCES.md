@@ -35,3 +35,28 @@ the turn, and transport a common symbolic relation over the revealed tiles,
 rather than increasing the DFA cap.
 
 Run `bash bb6/recheck-h452-atomic-direct.sh` (Lean 4.36.0-rc2).
+
+## All-length fork reduction
+
+`H452ForkPump.lean` improves the fork arm without automaton-state growth.
+Let `P_n = (100)^(n+1) 0 R`. The fork at depth n is
+`C0: 00 W | 0 P_n`. Its complete inverse stencil either:
+
+1. Finds `C0: 001 X | 10 P_n` five moves earlier (`W = 11 X)); or
+2. If the next tile is `110`, removes it and grows the right bank by one
+   `100`, giving the same fork at depth n+1 three moves earlier.
+
+There is never an unbounded peel on a fixed tile word. The four finite
+cylinder certificates cover both gate stems and both possible prefixes of
+a positive odd run, excluding an endpoint with no tiles at every n>0.
+Two more cylinders exclude the exceptional short route for the two-leading
+stem at n=0. In particular there is **no terminal short-only route**.
+The five- and three-move forward rules preserve arbitrary tails and give
+the converse, not just a necessary-condition sieve.
+
+`haltIffRelayOrExit`: the exact remaining blank reachability question is
+now C0 on one of two **common left forms** `001 X`, paired with right
+`100 R` (relay) or `10 (100)^(n+1) 0 R` (fork exit). For the second form,
+`n=0` or the retained tile word is nonempty. The independent literal
+replay checks 896 additional local transfer instances including n=1000.
+No reachability of either exit has been established.

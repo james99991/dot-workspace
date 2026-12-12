@@ -40,3 +40,13 @@ function audit(U,d){
 }
 audit("",6);
 console.log(JSON.stringify({relay,fork,moves}));
+let banks=0, bankMoves=0;
+for(const n of [0,1,2,7,31,128,1000])for(const L of tails)for(const R of tails){
+ const P="100".repeat(n+1)+"0"+R;
+ const long=init(2,"001"+L,"10"+P);
+ run(long,5);eq(long,2,"0011"+L,"0"+P);
+ const relay=init(2,"00"+L,"0100"+P);
+ run(relay,3);eq(relay,2,"00110"+L,"0"+P);
+ banks+=2;bankMoves+=8;
+}
+console.log(JSON.stringify({banks,bankMoves}));
