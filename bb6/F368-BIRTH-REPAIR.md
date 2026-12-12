@@ -52,7 +52,7 @@ still invents unrepairable alarms, including examples in the
 final-`P` family. No forward closure was found.
 
 Separate backward widening produced a **49-state forbidden
-superset** for the *finite final-`P) family* in the existing
+superset** for the *finite final-`P` family* in the existing
 qualified word model. The exact predecessor and independent
 forward-image inclusions both check over that whole model
 language, and the superset rejects the blank seed. The allowed
@@ -62,6 +62,20 @@ encoded transducer with every literal F368 episode is not
 proved here. Exact inclusions in that model must not be
 reported as a literal blank-tape verdict. The independent audit
 replays 309 already-known blank cuts and 243 prepared cases.
+
+A third checker constructs a product of the allowed-input DFA,
+the packed successful scanner, and the padded forbidden-output
+DFA. The fixed graph has 899 reachable rows and 1,710 edges.
+[`noSuccessfulAllowedToFatal`](F368FatalProductCertificate.lean)
+checks graph closure and rejection in the Lean kernel for all
+successful paths of the **encoded transducer**, not a sample.
+The independently generated graph and exact automata checks
+are reproducible below. The right-sweep half of the bridge is
+now explicit in [`F368ReverseSweep.lean`](F368ReverseSweep.lean):
+the aligned zero is unique; the first reversed datum is discarded;
+and subsequent reversed data produce the actual D0 bank at
+the exact move count. The compiled fused left scanner and the
+connection to whole normalized episodes are still open.
 
 The broad all-stop backward quotient did not close: tested
 approximations either admitted known blank-prefix states or
