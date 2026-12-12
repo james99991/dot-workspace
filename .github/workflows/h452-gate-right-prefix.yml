@@ -1,0 +1,37 @@
+name: H452 exact two-sided halt gate
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/H452Backward.lean'
+      - 'bb6/H452GateRightPrefix.lean'
+      - 'bb6/h452-gate-right-prefix-audit.cjs'
+      - '.github/workflows/h452-gate-right-prefix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Check exact reachability cuts and a separate model
+        working-directory: bb6
+        run: |
+          set -euo pipefail
+          node h452-gate-right-prefix-audit.cjs
+          elan run leanprover/lean4:v4.36.0-rc2 lean -s 65536 -o H452Backward.olean H452Backward.lean
+          LEAN_PATH=. elan run leanprover/lean4:v4.36.0-rc2 lean -s 65536 H452GateRightPrefix.lean | tee gate.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' gate.log; then
+            exit 1
+          fi
+          grep -F ".literal_halt_iff_reachable_coupled_gate'" gate.log
+          grep -F ".literal_halt_iff_reachable_c_with_right'" gate.log
