@@ -1,0 +1,5 @@
+# F368: first arbitrary-gap paired stopping route
+
+`F368PhaseGap.gapClock` verifies an exact D1 clock for every m,g ≥ 0, not just for gaps divisible by three. From A0 with left 011 L and right P B^m A K A^g K followed by zeros, F368 reaches undefined D1 after exactly 77+14m+14g defined moves. It leaves L and the right word P K^(m+2) A^(g+3). The proof loads the two K tags, drains the intervening g pairs one by one without disturbing the old tail, and closes the two tags. An independent simulation checks 8,118 inputs and 4,716,558 transitions against the literal twelve entries.
+
+On the base strengthened with the previous model-only terminal double-K guard, `node f368-phase-gap-ancestry.cjs` excludes this family at all modeled selected returns for arbitrary m, gap length 1 through 6, and every canonical left tape of at most ten bits beginning 011. Its 514-state exact backward cone passed independent forward closure and leaves the blank seed. This ancestry exclusion is not in Lean yet. The arbitrary-gap backward calculation still grows; the next proof obligation is a symbolic predecessor family, not a larger cap. None of these results settles F368 from blank.
