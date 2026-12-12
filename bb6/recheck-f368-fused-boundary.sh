@@ -5,7 +5,7 @@ here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
-for file in F368RawFourTrigger F368TwoSweep F368ThinGate F368WideGate F368RightEnd F368RightLanguage F368LeftProvenance F368TailPhase F368HomogeneousSeam F368DigitGrammar F368SeparatorReset F368SeparatorResidue F368FusedBoundary F368FusedExcludedRay F368FusedFlatRank F368FlatWord F368FlatFamily F368FlatLower F368FirstExit F368ShortestRich F368NearSeam F368CleanSeam F368BirthRepair F368ReverseSweep F368FiniteProduct F368FatalProductCertificate F368PrunedProduct F368PaddingSound F368AllowedClosure F368BufferedStep F368BufferedFrame F368BufferedEpisode F368BufferedWire F368SymbolicOuter F368SymbolicPath F368PhysicalPath F368CanonicalPath F368BufferedTable F368CodeWords F368AuthenticAllowed F368ShortRayCertificate F368ShortOrigin F368PumpedSeamCertificate F368PumpedSeam F368RibbonTransfer F368CleanBP F368CleanSeamShield F368CleanBirthGuard F368CleanCounterexample F368ExtendedFatalSupport F368ExtendedFatalCertificate F368ExtendedFatal F368ExtendedFatalConsequences; do
+for file in F368RawFourTrigger F368TwoSweep F368ThinGate F368WideGate F368RightEnd F368RightLanguage F368LeftProvenance F368TailPhase F368HomogeneousSeam F368DigitGrammar F368SeparatorReset F368SeparatorResidue F368FusedBoundary F368FusedExcludedRay F368FusedFlatRank F368FlatWord F368FlatFamily F368FlatLower F368FirstExit F368ShortestRich F368NearSeam F368CleanSeam F368BirthRepair F368ReverseSweep F368FiniteProduct F368FatalProductCertificate F368PrunedProduct F368PaddingSound F368AllowedClosure F368BufferedStep F368BufferedFrame F368BufferedEpisode F368BufferedWire F368SymbolicOuter F368SymbolicPath F368PhysicalPath F368CanonicalPath F368BufferedTable F368CodeWords F368AuthenticAllowed F368ShortRayCertificate F368ShortOrigin F368PumpedSeamCertificate F368PumpedSeam F368RibbonTransfer F368CleanBP F368CleanSeamShield F368CleanBirthGuard F368CleanCounterexample F368ExtendedFatalSupport F368ExtendedFatalCertificate F368ExtendedFatal F368ExtendedFatalConsequences F368SeparatorConnector F368ConnectorOriginCertificate F368ConnectorOrigin F368PairedConnectorCertificate F368PairedConnectorOrigin; do
   cp "$here/$file.lean" .
   LEAN_PATH="$tmp" "${LEAN:-lean}" -o "$file.olean" "$file.lean"
 done
@@ -62,3 +62,12 @@ node "$here/f368-extended-fatal-audit.cjs" | tee "$tmp/extended-fatal-audit.json
 cmp "$here/f368-extended-fatal-audit.json" "$tmp/extended-fatal-audit.json"
 node "$here/f368-separator-j6-model.cjs" | tee "$tmp/separator-j6-model.json"
 cmp "$here/f368-separator-j6-model.json" "$tmp/separator-j6-model.json"
+
+node "$here/f368-generate-connector-origin.cjs" > "$tmp/F368ConnectorOriginCertificate.generated.lean"
+cmp "$here/F368ConnectorOriginCertificate.lean" "$tmp/F368ConnectorOriginCertificate.generated.lean"
+node "$here/f368-generate-paired-connector.cjs" > "$tmp/F368PairedConnectorCertificate.generated.lean"
+cmp "$here/F368PairedConnectorCertificate.lean" "$tmp/F368PairedConnectorCertificate.generated.lean"
+node "$here/f368-separator-connector-audit.cjs" | tee "$tmp/separator-connector-audit.json"
+cmp "$here/f368-separator-connector-audit.json" "$tmp/separator-connector-audit.json"
+node "$here/f368-connector-origin-audit.cjs" | tee "$tmp/connector-origin-audit.json"
+cmp "$here/f368-connector-origin-audit.json" "$tmp/connector-origin-audit.json"
