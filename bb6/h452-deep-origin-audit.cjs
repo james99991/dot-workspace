@@ -80,16 +80,20 @@ function orderClosed(p,cap=30000){
  }
  return [...seen.values()];
 }
-const L=process.argv[2]??"110010";
-const generic=L==="111", short=L==="00111", depth=generic?4:7, R=generic?"101100":short?"0000":"1011001";
-A(generic||short||["110010","1110010","1100111","11100111"].includes(L));
+const L=process.argv[2]??"110010", blocks=Number(process.argv[3]??1);
+A(blocks===1||blocks===2);
+const generic=L==="111", short=L==="00111", depth=generic?4:7*blocks;
+const R=generic?"101100":short?"0000":"1011001".repeat(blocks);
+A(blocks===1?(generic||short||["110010","1110010","1100111","11100111"].includes(L)):
+ ["1110010","11100111"].includes(L));
+const namespace="BB6.H452.DeepGate."+(blocks===1?"Origin":"TwoBlockOrigin")+".L"+L;
 const leanPat=([q,ps])=>"⟨."+"ABCDEF"[q]+",["+ps.map(([i,b])=>"("+i+","+(b==="1"?"true":"false")+")").join(",")+"]⟩";
 function normal([q,ps]){
  const l=Math.min(...ps.map(x=>x[0])),r=Math.max(...ps.map(x=>x[0])),m=new Map(ps);
  return [q,l,r,Array.from({length:1+r-l},(_,j)=>m.get(l+j)??"?").join("")];
 }
 console.log(`import H452Backward
-namespace BB6.H452.DeepGate.Origin.L${L}
+namespace ${namespace}
 open BB6.H452.Backward
 set_option maxHeartbeats 0
 set_option maxRecDepth 8192
@@ -112,8 +116,8 @@ let p=orderRoot(atGate(L,R));
 console.log("def p0 : Pat := "+leanPat(p));
 for(let i=0;i<depth;i++){
  const ps=orderParents(p);
- const main=ps.findIndex(x=>!sparse(normal(x),140,2500).closed);
- A(main>=0);A.equal(ps.filter(x=>!sparse(normal(x),140,2500).closed).length,1);
+ const main=ps.findIndex(x=>!sparse(normal(x),blocks===1?140:160,blocks===1?2500:12000).closed);
+ A(main>=0);A.equal(ps.filter(x=>!sparse(normal(x),blocks===1?140:160,blocks===1?2500:12000).closed).length,1);
  const names=[];
  for(const [j,z] of ps.entries()){
    if(j===main){
@@ -208,4 +212,4 @@ def cLong : Pat := ${leanPat(ee[0])}`);
     simpa [walk,td] using wv
 #print axioms exactCOriginFork`);
 }
-console.log("#print axioms earlier"+(generic?"B":short?"A":"C")+"\nend BB6.H452.DeepGate.Origin.L"+L);
+console.log("#print axioms earlier"+(generic?"B":short?"A":"C")+"\nend "+namespace);

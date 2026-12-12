@@ -67,3 +67,20 @@ The other four halt-gate right arms still need to be handled.
 ```sh
 bash bb6/recheck-h452-deep-origin.sh
 ```
+
+## Two blocks in the three-leading-ones arm
+
+When the halt-gate left prefix is `1110010` or `11100111`, and the
+right begins with **two** consecutive `1011001` blocks, Lean rules
+out the short fork after the first long transfer as well. The
+result supplies an earlier C exactly fourteen literal moves back.
+All remaining cells are arbitrary. The new alternative exclusion
+uses finite complete predecessor sets (646 and 659 rows in the
+largest branch for the two respective left cases). This does not
+apply to the two-leading-ones arm or to an arbitrary number of
+consecutive blocks.
+
+The right block itself cannot be forbidden everywhere: another
+Lean witness reaches C with left starting `1111` and right
+starting `1011001` at step 150 from blank. This witness is not
+in any of the four halt-gate left cases.
