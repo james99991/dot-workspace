@@ -1,0 +1,37 @@
+name: F368 higher separator certificate
+on:
+  push:
+    branches:
+      - f368-higher-certificate
+    paths:
+      - 'bb6/F368HigherFatal*.lean'
+      - 'bb6/F368ShardedProduct.lean'
+      - 'bb6/f368-generate-higher-fatal.cjs'
+      - 'bb6/recheck-f368-higher.sh'
+      - '.github/workflows/f368-higher-certificate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Regenerate and kernel-check the higher certificate
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-f368-higher.sh | tee f368-higher.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' f368-higher.log; then
+            echo "Unexpected proof trust dependency"
+            exit 1
+          fi
+          for name in prunedModelExclusion agreeRead wordSafeIff noWordOutput separatedWordsBanned nextStable authenticStableTrail separatedAbsentOnTrail excludedPreparedStops; do
+            grep -F ".$name'" f368-higher.log
+          done
