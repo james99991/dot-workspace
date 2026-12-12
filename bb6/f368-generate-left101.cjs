@@ -78,20 +78,32 @@ const row=(r)=>tuple(tuple(...r.v),list(r.kids));
 function tableProof(tag,s,check){
  const slices=Array.from({length:Math.ceil(s.rows.length/24)},(_,i)=>[24*i,Math.min(24,s.rows.length-24*i)]);
  const chunks=slices.map(([a,n],i)=>"private theorem "+tag+"Slice"+i+" :\n    (List.range' "+a+" "+n+").all ("+check+" "+tag+"Rows)=true := by decide").join("\n\n");
- const ind=slices.map(([a,n])=>"List.range' "+a+" "+n).join(" ++ ");
- const thm=slices.map((_,i)=>tag+"Slice"+i).reverse().join(",");
+ const joins=[];
+ function merge(lo,hi) {
+  if(hi-lo===1)return tag+"Slice"+lo;
+  const mid=(lo+hi)>>1, l=merge(lo,mid),r=merge(mid,hi);
+  const a=slices[lo][0], end=slices[hi-1][0]+slices[hi-1][1], name=tag+"Join"+lo+"_"+hi;
+  joins.push("private theorem "+name+" : (List.range' "+a+" "+(end-a)+").all ("+check+" "+tag+"Rows)=true := mergeChecks "+l+" "+r);
+  return name;
+ }
+ const whole=merge(0,slices.length);
  const blocks=Array.from({length:Math.ceil(s.rows.length/64)},(_,i)=>s.rows.slice(i*64,i*64+64));
  function join(v){if(v.length===1)return v[0]; const cut=Math.floor(v.length/2);return "("+join(v.slice(0,cut))+" ++ "+join(v.slice(cut))+")";}
  const data=blocks.map((b,i)=>"private def "+tag+"Data"+i+" : Array Row := "+array(b,row)).join("\n");
  return data+"\n\ndef "+tag+"Rows : Rows := "+tuple(s.rows.length,array(blocks.map((_,i)=>tag+"Data"+i)))+"\n\n"+chunks+
- "\n\nprivate theorem "+tag+"Indices : List.range "+tag+"Rows.size = "+ind+" := by decide\n\n"+
- "private theorem "+tag+"Checked : (List.range "+tag+"Rows.size).all ("+check+" "+tag+"Rows)=true := by\n"+
- "  rw ["+tag+"Indices]\n  simp only [List.all_append,"+thm+",Bool.and_true]\n";
+ "\n\n"+joins.join("\n\n")+
+ "\n\nprivate theorem "+tag+"Checked : (List.range "+tag+"Rows.size).all ("+check+" "+tag+"Rows)=true := by\n"+
+ "  rw [List.range_eq_range']\n  exact "+whole+"\n";
 }
 const header=[
 "import F368CompactProduct","import F368FatalProductCertificate","",
 "namespace BB6.F368.Left101Certificate","open BB6.F368.FiniteProduct (Row Model Follows)","open BB6.F368.CompactProduct",
 "open BB6.F368.FatalProductCertificate (allowed model)","","set_option maxHeartbeats 9000000","set_option maxRecDepth 12000","",
+ "private theorem mergeChecks {p : Nat → Bool} {s m n : Nat}",
+ "    (L : (List.range' s m).all p = true) (R : (List.range' (s + m) n).all p = true) :",
+ "    (List.range' s (m+n)).all p = true := by",
+ "  rw [← List.range'_append_1, List.all_append, L, R]",
+ "  rfl","",
 "def bannedSize : Nat := "+b.t.length,"def banned : CompactDFA := "+dfa(b),"def safe : CompactDFA := "+dfa(safe),"",
 tableProof("agree",dual,"agreeRow safe (asCompact allowed) banned"),tableProof("guard",prove,"prunedRow safe banned model"),
 "def guardRoots : List Nat := "+list(prove.roots)];
