@@ -1,0 +1,1 @@
+{"allowedStates":68,"imageStates":62,"residualStopStates":113,"shortestResidual":"10110101#0011","residualDefinedMoves":19,"blankPrefixLiteralCuts":309,"literalRootCases":{"explicit":9,"delimiter0":0,"data0":300},"shortResidualRayStates":16,"shortResidualAllowedPreimageEmpty":true,"lastPrimitiveStep":1271505,"finalPPreparedAudits":576,"blankTapeVerdict":false}

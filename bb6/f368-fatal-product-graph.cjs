@@ -39,7 +39,7 @@ function graph(){
   if(final[a]&&allow.a[p]) A(!out.a[read(out,q,final[a])]);
   r.kids=edges[a].map(([b,a2,w])=>row([a2,allow.t[p][b],read(out,q,w)]));
  }
- return {allow,out,entries,edges,final,roots,rows};
+ return {allow,out,entries,edges,final,roots,rows,states};
 }
 if(require.main===module){
  let g=graph();

@@ -65,7 +65,7 @@ def check (input output : DFA) (m : Model) (rows : Array Row) (roots : List Nat)
   zipped rows m.entries roots (start output) &&
     (List.range rows.size).all (rowCheck input output m rows)
 
-private theorem checkedPositions {α : Type} {rows : Array Row} {es : List α}
+theorem checkedPositions {α : Type} {rows : Array Row} {es : List α}
     {ids : List Nat} {f : α→Position}
     (h : zipped rows es ids f=true) {e : α} (member : e∈es) :
     ∃ i, i<rows.size ∧ (rowAt rows i).pos=f e := by
