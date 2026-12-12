@@ -5,7 +5,9 @@ on:
       - main
     paths:
       - 'bb6/F368Left101*.lean'
-      - 'bb6/f368-*candidate.cjs'
+      - 'bb6/f368-left101-candidate.cjs'
+      - 'bb6/f368-middle-fatal-candidate.cjs'
+      - 'bb6/f368-seam-fatal-candidate.cjs'
       - 'bb6/f368-generate-left101.cjs'
       - 'bb6/f368-left101-regression.cjs'
       - 'bb6/recheck-f368-left101.sh'

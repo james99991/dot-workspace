@@ -74,6 +74,14 @@ const list=(xs,f=String)=>"["+xs.map(f).join(",")+"]",array=(xs,f=String)=>"#"+l
  tuple=(...a)=>"⟨"+a.join(",")+"⟩";
 const shard=(v,f=String)=>array(Array.from({length:Math.ceil(v.length/32)},(_,i)=>v.slice(32*i,32*i+32)),b=>array(b,f));
 const dfa=(d)=>"pack "+d.t.length+" "+shard(d.t,v=>array(v))+" "+shard(d.a);
+function dfaDefs(name,d) {
+ const rows=Array.from({length:Math.ceil(d.t.length/32)},(_,i)=>d.t.slice(32*i,32*i+32));
+ const acc=Array.from({length:Math.ceil(d.a.length/32)},(_,i)=>d.a.slice(32*i,32*i+32));
+ const a=rows.map((r,i)=>"private def "+name+"Block"+i+" : Array (Array Nat) := "+array(r,v=>array(v)));
+ const b=acc.map((r,i)=>"private def "+name+"Accept"+i+" : Array Bool := "+array(r));
+ return [...a,...b,"def "+name+" : CompactDFA := pack "+d.t.length+" "+
+  array(rows.map((_,i)=>name+"Block"+i))+" "+array(acc.map((_,i)=>name+"Accept"+i))].join("\n");
+}
 const row=(r)=>tuple(tuple(...r.v),list(r.kids));
 function tableProof(tag,s,check){
  const slices=Array.from({length:Math.ceil(s.rows.length/24)},(_,i)=>[24*i,Math.min(24,s.rows.length-24*i)]);
@@ -82,8 +90,8 @@ function tableProof(tag,s,check){
  function merge(lo,hi) {
   if(hi-lo===1)return tag+"Slice"+lo;
   const mid=(lo+hi)>>1, l=merge(lo,mid),r=merge(mid,hi);
-  const a=slices[lo][0], end=slices[hi-1][0]+slices[hi-1][1], name=tag+"Join"+lo+"_"+hi;
-  joins.push("private theorem "+name+" : (List.range' "+a+" "+(end-a)+").all ("+check+" "+tag+"Rows)=true := mergeChecks "+l+" "+r);
+  const a=slices[lo][0], split=slices[mid][0], end=slices[hi-1][0]+slices[hi-1][1], name=tag+"Join"+lo+"_"+hi;
+  joins.push("private theorem "+name+" : (List.range' "+a+" "+(end-a)+").all ("+check+" "+tag+"Rows)=true := @mergeChecks ("+check+" "+tag+"Rows) "+a+" "+(split-a)+" "+(end-split)+" "+l+" "+r);
   return name;
  }
  const whole=merge(0,slices.length);
@@ -104,7 +112,7 @@ const header=[
  "    (List.range' s (m+n)).all p = true := by",
  "  rw [← List.range'_append_1, List.all_append, L, R]",
  "  rfl","",
-"def bannedSize : Nat := "+b.t.length,"def banned : CompactDFA := "+dfa(b),"def safe : CompactDFA := "+dfa(safe),"",
+"def bannedSize : Nat := "+b.t.length,dfaDefs("banned",b),dfaDefs("safe",safe),"",
 tableProof("agree",dual,"agreeRow safe (asCompact allowed) banned"),tableProof("guard",prove,"prunedRow safe banned model"),
 "def guardRoots : List Nat := "+list(prove.roots)];
 const tail=[
