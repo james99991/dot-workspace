@@ -1,0 +1,39 @@
+name: F368 right packet with no return predecessor
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/F368NoPacketRight*.lean'
+      - 'bb6/F368RightMarginal*.lean'
+      - 'bb6/f368-generate-right-marginal.cjs'
+      - 'bb6/f368-right-marginal-guard.json'
+      - 'bb6/f368-generate-no-packet-right.cjs'
+      - 'bb6/recheck-f368-no-packet-right.sh'
+      - '.github/workflows/f368-no-packet-right.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Check exact right-packet origin exclusion
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-f368-no-packet-right.sh | tee f368-no-packet-right.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' f368-no-packet-right.log; then
+            echo "Unexpected proof trust dependency"
+            exit 1
+          fi
+          for name in noWordPK nextNoPK noMarginalOutput nextFiltered noA0PP noA1PK noA1PacketRay authenticTrail; do
+            grep -F ".$name'" f368-no-packet-right.log
+          done
