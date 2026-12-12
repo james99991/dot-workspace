@@ -1,0 +1,8 @@
+'BB6.F321.repeatAffineNeedsExactSlope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.hfPeriodicNeedsExactSlope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.hfPeriodicOddImpossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.hfPeriodicSlopeDivisibility' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.evenBalancedPrimitivePeriodImpossible' depends on axioms: [propext, Quot.sound]
+'BB6.F321.preparedHFTranslation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.preparedHFTranslationNotAuthentic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.evenDoublingOrbitCannotPayMass' depends on axioms: [propext, Classical.choice, Quot.sound]
