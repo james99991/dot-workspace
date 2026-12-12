@@ -1,0 +1,9 @@
+# F368: pending frames and the internal-P turn
+
+No blank-tape halt or nonhalt verdict. The machine is `1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD`, D1 undefined. Use head-outward P=101, A=01, K=011101, J=000101, B=A³.
+
+A packet scan that stops with a pending J can leave `A J A P` above a saved token stack. The exact continuation depends on its next saved token, not on all of the old tape. For an older A, `popPendingA` consumes the frame and A in 47 moves and returns at A1. For an older J, `popPendingJ` takes 49 moves and leaves A² above the remaining old left. Both deposit the same `K P B` in front of the old right. Both old tails are symbolic. The two `pendingResume` lemmas chain directly into the verified packet parser in phase zero or two. The saved stack always has a final seed A even if no saved data tokens remain.
+
+The new internal P is not a blank end and cannot be processed by the ordinary packet parser. `turnAtInternalP` takes exactly seven literal moves from the loading control and sends the machine to state D over the first loaded left bit. This bit is zero on a known loaded token stack. The second exact interpreter `dWalk` checks the resulting D sweep on arbitrary known A/J tokens. Its only early exits are at J, where it returns to A instead of halting. `dWalkDContact` shows that if it does not exit before the unknown older tail, D0 has only zero, one or two known bits left in front of that tail. `insidePWord` composes the initial packet load, the marker turn and the D sweep. Together with `dWalkNoHalt`, this establishes the whole positive-time segment before touching the unclassified older tail for every finite packet word and either symbolic tape tail.
+
+Independent literal replay checked 36,900 endpoints and 1,982,340 transitions. Run `bash bb6/recheck-f368-phase-pending.sh` under Lean 4.36.0-rc2. Further iterations can meet old delimiters and arbitrary tail configurations, so this is not a closed blank-rooted family.
