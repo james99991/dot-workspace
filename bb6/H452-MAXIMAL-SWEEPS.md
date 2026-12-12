@@ -45,6 +45,17 @@ segments. Thus even a completely accurate finite-depth
 turn-by-turn search cannot catch all prepared halts. Nothing in
 this family is claimed to occur on the blank run.
 
+The obstruction persists **after all four checked C clamps**.
+[Lean](H452TurnClamps.lean) verifies that every primitive
+prefix of the genuine-turn family avoids the three sparse C
+patterns and the C blank-left escape pattern, for every n and
+every choice of opaque tails. The cap step is protected by the
+last written tile. For every budget k there is therefore a
+prepared halt starting at a valid turn, staying outside these
+clamps, with no halting trace expressible using k directional
+segments. The assertion is about the four proved clamps; the
+program's additional backward-expanded filter is separate.
+
 ## Independent search
 
 [The executable](h452-direction-saturation.cjs) builds a single
@@ -56,7 +67,8 @@ variant alternates separate left and right turn domains.
 checks 6,912 one-direction cases against primitive execution,
 766 authentic turns in the initial 2,500 defined steps for domain
 discrimination, and all 880 prepared ladders for exact tapes,
-clocks and turn counts. The NFA implementation itself is not a
+clocks and turn counts. Another 880 genuine-turn variants check
+the clamp predicate at every primitive prefix. The NFA implementation itself is not a
 Lean equivalence theorem.
 
 At a 60,000-state determinization cap, exact alternating turn

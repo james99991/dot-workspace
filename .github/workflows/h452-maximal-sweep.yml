@@ -5,6 +5,7 @@ on:
       - 'bb6/H452MaximalSweep.lean'
       - 'bb6/H452TurnProvenance.lean'
       - 'bb6/H452TurnLadder.lean'
+      - 'bb6/H452TurnClamps.lean'
       - 'bb6/h452-direction-saturation*.cjs'
       - 'bb6/h452-direction-saturation*.json'
       - 'bb6/recheck-h452-maximal-sweep.sh'
@@ -32,6 +33,6 @@ jobs:
             echo "Unexpected proof trust dependency"
             exit 1
           fi
-          for name in exactSweep alternatesOrStops scanCharge nonhaltOfSweepCertificate turnsLeft turnsRight haltRightZero nonhaltOfTurnCertificate exactReversals firstTurnShape exactReversalsFromActualTurn noBoundedSegmentStop preparedStopFromActualTurn; do
+          for name in exactSweep alternatesOrStops scanCharge nonhaltOfSweepCertificate turnsLeft turnsRight haltRightZero nonhaltOfTurnCertificate exactReversals firstTurnShape exactReversalsFromActualTurn noBoundedSegmentStop preparedStopFromActualTurn everyPreparedTurnPrefixCleared arbitraryClampedTurnObstruction; do
             grep -F ".$name'" h452-maximal-sweep.log
           done
