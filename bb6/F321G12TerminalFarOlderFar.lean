@@ -1,6 +1,6 @@
 import F321G12TerminalFarOlderMiddle
 
-set_option maxHeartbeats 600000
+set_option maxHeartbeats 2400000
 namespace BB6.F321
 set_option maxRecDepth 8192
 
@@ -167,7 +167,7 @@ private theorem terminalFarOlderBounds {h P Bank W Z b x : Nat}
     (scale : 48*W+Y+3*h+3=8*P)
     (L : 1537*Z+3*W=8*P+51)
     (M : b+h+20=W+512*Z) (B : b=4*x+6) :
-    13*P<20*(x+2) ∧ 3*(x+2)<2*P ∧ P<256*Z ∧ 200*Z<P ∧
+    13*P<20*(x+2) ∧ 3*(x+2)<2*P ∧ P<210*Z ∧ 200*Z<P ∧
     12*(x+2)+Z+3*h+3=8*P := by
   have tight : 2800*(Y+3*h+3)<P := by clear scale L M B; omega
   clear bank uLo
@@ -185,9 +185,20 @@ private theorem terminalFarOlderScale {h p v a U Bank P : Nat}
     (B : 3*U+12289*Bank=8*P+60) (pForm : p=4*v+6)
     (va : v+2=4*(a+2)) : 48*(a+2)+Bank+3*h+3=8*P := by omega
 
-/-- Apply the quotient obstruction directly to a previously
-ambiguous Far-to-one parent of the higher terminal-Far route. -/
-theorem nineG12TerminalFarFromOlderFar {h j p U Bank v y b c i k x d : Nat}
+private theorem terminalFarOlderFirstForm {p v a : Nat}
+    (pForm : p=4*v+6) (va : v+2=4*(a+2)) : p+2=16*(a+2) := by omega
+
+private theorem terminalFarOlderLinkedMass {b h W Z x : Nat}
+    (B : b=4*x+6) (M : b+h+20=W+512*Z) :
+    4*(x+2)+h+18=W+512*Z := by omega
+
+private theorem terminalFarOlderParameter {h j : Nat}
+    (hh : h=20892+32256*j) : 64≤h ∧ h%2=0 := by omega
+
+private theorem terminalFarOlderWeaken {P Z : Nat} (H : P<210*Z) : P<256*Z := by omega
+
+/-- Extract the exact older Far-to-one ledger and its scale bounds. -/
+theorem nineG12TerminalFarOlderFarLedger {h j p U Bank v y b c i k x d : Nat}
     {s : Nat×Nat}
     (hh : h=20892+32256*j)
     (hu : 258052*U+64513*h+304160=327680*2^h)
@@ -199,11 +210,8 @@ theorem nineG12TerminalFarFromOlderFar {h j p U Bank v y b c i k x d : Nat}
     (H : HFBlockReal (.high i) (b,c) s)
     (R : HFReverseRun [.far 1,.high k,.far 1] (v,y) s)
     (older : b=4*x+6 ∧ d=3*x+1) :
-    (∀ {old phase n : Nat}, (phase=1 ∨ phase=2) →
-      HFBlockReal (.high n) (old,phase) (x,d) → False) ∧
-    (∀ {old phase n g : Nat} {t : Nat×Nat}, (phase=1 ∨ phase=2) →
-      HFBlockReal (.high n) (old,phase) t →
-      HFReverseRun [.high g,.far 1] (x,d) t → False) := by
+    ∃ Z, (x+2)%8=2*(j%4) ∧ 13*2^h<20*(x+2) ∧ 3*(x+2)<2*2^h ∧ (d+3)%3=1 ∧
+      2^h<210*Z ∧ 200*Z<2^h ∧ 12*(x+2)+Z+3*h+3=8*2^h := by
   have b24 := nineG12HighTerminalFarNineSource24 hh hu pFrom mid e reach phase oldR dep kp H R
   obtain ⟨rfl,rfl⟩ := nineG12HighTerminalFarNine hh hu pFrom mid e reach phase oldR dep kp H R
   obtain ⟨_,a,f,A,va,_,_,_,_,_,_,_⟩ :=
@@ -227,14 +235,41 @@ theorem nineG12TerminalFarFromOlderFar {h j p U Bank v y b c i k x d : Nat}
   change b+1+5+i=hfSum s at N
   have B := terminalFarOlderMass M N Zeq dep
   have scale := terminalFarOlderScale pFrom e mid.1 va
-  have hm : 64≤h := by clear hu e pFrom L scale M N; omega
+  have hm := (terminalFarOlderParameter hh).1
   have big := adjacentAncestryPower hm
   obtain ⟨ul,_,_⟩ := nineUBounds hu (powerDominates (Nat.le_trans (by decide : 32≤64) hm))
   obtain ⟨lo,hi,zl,zh,S⟩ := terminalFarOlderBounds big ul e scale L B older.1
-  have even : h%2=0 := by clear hu e pFrom L scale M N; omega
-  exact terminalOlderFarNoZeroOrOneFar even big lo hi older.2
-    (terminalFarOlderX3 older.1 b24 older.2) zl zh S
+  have pf := terminalFarOlderFirstForm mid.1 va
+  have M' := terminalFarOlderLinkedMass older.1 B
+  have x8 := terminalOlderParentFirstResidue hh hu pFrom pf M'
+  exact ⟨Z,x8,lo,hi,terminalFarOlderX3 older.1 b24 older.2,zl,zh,S⟩
 
+/-- Apply the quotient obstruction directly to a Far-to-one
+parent of the higher terminal-Far route. -/
+theorem nineG12TerminalFarFromOlderFar {h j p U Bank v y b c i k x d : Nat}
+    {s : Nat×Nat}
+    (hh : h=20892+32256*j)
+    (hu : 258052*U+64513*h+304160=327680*2^h)
+    (pFrom : p+h+23=U+4096*Bank)
+    (mid : p=4*v+6 ∧ v<y ∧ y≤3*v ∧ (y-v)%2=1)
+    (e : 3*U+12289*Bank=8*2^h+60)
+    (reach : CounterReach v y) (phase : c=1 ∨ c=2) (oldR : CounterReach b c)
+    (dep : i+1=h) (kp : 0<k)
+    (H : HFBlockReal (.high i) (b,c) s)
+    (R : HFReverseRun [.far 1,.high k,.far 1] (v,y) s)
+    (older : b=4*x+6 ∧ d=3*x+1) :
+    (∀ {old phase n : Nat}, (phase=1 ∨ phase=2) →
+      HFBlockReal (.high n) (old,phase) (x,d) → False) ∧
+    (∀ {old phase n g : Nat} {t : Nat×Nat}, (phase=1 ∨ phase=2) →
+      HFBlockReal (.high n) (old,phase) t →
+      HFReverseRun [.high g,.far 1] (x,d) t → False) := by
+  obtain ⟨Z,_,lo,hi,d3,zl,zh,S⟩ :=
+    nineG12TerminalFarOlderFarLedger hh hu pFrom mid e reach phase oldR dep kp H R older
+  obtain ⟨hm,even⟩ := terminalFarOlderParameter hh
+  exact terminalOlderFarNoZeroOrOneFar even (adjacentAncestryPower hm) lo hi older.2 d3
+    (terminalFarOlderWeaken zl) zh S
+
+#print axioms nineG12TerminalFarOlderFarLedger
 #print axioms phaseOneTwentyTwoParent
 #print axioms nineG12TerminalFarFromOlderFar
 private theorem differentIndexClasses {j : Nat} (J : j%4=1 ∨ j%4=2)

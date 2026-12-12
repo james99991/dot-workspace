@@ -12,7 +12,7 @@ private theorem terminalOldMiddleWindow {h P Bank W Z V : Nat}
     13*P<20*V ∧ 3*V<2*P ∧ P<256*Z ∧ 12*V+Z+3*h+3=8*P := by
   omega
 
-private theorem terminalOldMiddleResidue {h j p U Bank W Z V : Nat}
+theorem terminalOlderParentFirstResidue {h j p U Bank W Z V : Nat}
     (hh : h=20892+32256*j)
     (hu : 258052*U+64513*h+304160=327680*2^h)
     (pFrom : p+h+23=U+4096*Bank)
@@ -104,7 +104,7 @@ theorem nineG12TerminalOlderMiddleCuts {h j p U Bank W Z b x y : Nat}
   have scale : 48*W+Bank+3*h+3=8*2^h := by clear hu hh; omega
   have mass : 4*(x+2)+h+18=W+512*Z := by clear hu hh; omega
   obtain ⟨lo,hi,zl,E⟩ := terminalOldMiddleWindow big tight scale ledger mass
-  exact ⟨terminalOldMiddleResidue hh hu pFrom pForm mass,
+  exact ⟨terminalOlderParentFirstResidue hh hu pFrom pForm mass,
     terminalOldPhase reach B b24 mid.1 mid.2.2,lo,hi,zl,E⟩
 
 /-- A nonempty terminal Far is impossible on either odd index class.

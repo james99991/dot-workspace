@@ -80,6 +80,25 @@ particular gap lengths. Combining the Middle and Far cases,
 `nineG12TerminalFarOlderParentNeedsFar` excludes High-only
 ancestry for either genuine parent on classes 1 and 2 modulo 4.
 
-The lower depth, older histories with more Far moves, and the
-remaining index classes still need work. No surviving ancestry
-has been linked to the blank run.
+## Two-Far histories of the Far-to-one predecessor
+
+The guarded block proof also covers exactly two Far moves. The
+first High depth must be `h−1` for either reset phase, independent
+of both later gap lengths. An adjacent pair of Far moves would
+require `64Q<X<128Q` on the only possible phase; there is no
+power of two in that open interval for `X/Q`. For a separated
+pair, the physical first-gap bound and exact quotient force
+phase one and first gap 9. Then `Q>P` and `X<2P`, excluding
+every positive final High gap. On either odd index class, a zero
+final gap also fails: the final Far requires `V=0 mod 4`, while
+the exact joined ledger requires `V=2 mod 4`.
+
+This gives **at least three Far moves** on the older interval of
+the Far-to-one branch for those two index classes, assuming the
+interval starts at one of the two reset-shaped phases. See
+`nineG12TerminalFarFromOlderFarNoTwo`. It does not impose that
+bound on the alternate Middle branch.
+
+The lower depth of the main G12 history, longer older histories,
+and the remaining index classes still need work. No surviving
+ancestry has been linked to the blank run.
