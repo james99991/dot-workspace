@@ -96,3 +96,15 @@ image hits the configured determinization cap. The
 [script](f368-residual-peel.cjs) checks inclusion at every layer.
 These finite eliminations are diagnostic, not a forever
 certificate for the full remaining stop region.
+
+The independent [residual-origin split](f368-residual-origin.log)
+partitions the 113-state stop language by when the read-only
+scanner first sees its stop: 39 states for a stop on the first
+old-left bit, 114 for a stop later in the old left, and empty
+languages for bank-only or EOF-only stops. These DFA sizes
+are for the parts, not a count of halting tapes. Both nonempty
+parts survive all seven exact image descents. The smallest
+seam example is `101011010101#01`. The [classifier script](f368-residual-origin.cjs)
+checks pairwise disjointness and recombines the parts to the
+original full stopping language. This is diagnostic work in
+the compiled model, not an all-time exclusion of either part.
