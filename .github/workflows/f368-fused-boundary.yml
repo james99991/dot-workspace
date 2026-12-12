@@ -8,6 +8,10 @@ on:
       - 'bb6/f368-flat-family-audit.cjs'
       - 'bb6/f368-first-exit-audit.cjs'
       - 'bb6/f368-first-birth.cjs'
+      - 'bb6/f368-birth-repair-*.cjs'
+      - 'bb6/f368-repair-quotient.cjs'
+      - 'bb6/f368-fatal-*.cjs'
+      - 'bb6/f368-fatal-*.json'
       - 'bb6/f368-rich-quotient.cjs'
       - 'bb6/f368-success-preimage.cjs'
       - 'bb6/f368-outer-preimage.cjs'
@@ -41,6 +45,6 @@ jobs:
             echo "Unexpected proof trust dependency"
             exit 1
           fi
-          for name in thinExitFrame fusedEpisodeFrame blankDefinedOfFamily rayLanguage rayEvenD1 rayOddD1 rayNotBoundary fusedEpisodeRank nextRichOrStopTwo firstRichAt28 flatWordExact flatWordRun sourceHeadZero sourceHeadOne fusedFlatLengthTagged shortRichPrepared qualifiedRoot qualifiedNext shortestLeftOrigin thinFirstCut taggedNearOrigin fourIsSharp inheritedPrepared68 qualifiedOriginNext cleanGuardReturn blankDefinedOfCleanCertificate; do
+          for name in thinExitFrame fusedEpisodeFrame blankDefinedOfFamily rayLanguage rayEvenD1 rayOddD1 rayNotBoundary fusedEpisodeRank nextRichOrStopTwo firstRichAt28 flatWordExact flatWordRun sourceHeadZero sourceHeadOne fusedFlatLengthTagged shortRichPrepared qualifiedRoot qualifiedNext shortestLeftOrigin thinFirstCut taggedNearOrigin fourIsSharp inheritedPrepared68 qualifiedOriginNext cleanGuardReturn blankDefinedOfCleanCertificate birthFamilyRestoresClean birthFamilyWithFinalPStops rightZeroDataForcesEof blankDefinedOfRepairCertificate; do
             grep -F ".$name'" f368-fused-boundary.log
           done
