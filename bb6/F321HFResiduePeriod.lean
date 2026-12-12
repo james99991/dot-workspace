@@ -633,6 +633,7 @@ does not yet split actual guarded block traces at that chunk. -/
 theorem remainderDigitsRepeated {q N w : Nat} (wp : 0<w)
     (root : doublingRemainder q N w=doublingRemainder q N 0) :
     ∃ m k, 0<m ∧ 0<k ∧ w=k*m ∧
+      (∀ i, doublingRemainder q N (i+m)=doublingRemainder q N i) ∧
       (∀ j, 0<j → j<m → doublingRemainder q N j≠doublingRemainder q N 0) ∧
       remainderDigits q (doublingRemainder q N) 0 w=
         (List.replicate k (remainderDigits q (doublingRemainder q N) 0 m)).flatten := by
@@ -651,7 +652,7 @@ theorem remainderDigitsRepeated {q N w : Nat} (wp : 0<w)
         rw [Nat.zero_add,Nat.add_comm]
         exact residuePeriodMultiple per j k
       rw [remainderDigitsShift S]
-  refine ⟨m,k,mp,kp,eq,min,?_⟩
+  refine ⟨m,k,mp,kp,eq,per,min,?_⟩
   rw [eq]
   exact chunks k
 
@@ -668,6 +669,8 @@ theorem hfWordActualBinaryRepetition {bs : List HFBlock} {q N : Nat}
     (wrap : 2^(hfForwardBits bs).length%q=1) :
     ∃ (chunk : List Bool) (k : Nat), 0<chunk.length ∧ 0<k ∧
       (∀ j, 0<j → j<chunk.length → doublingRemainder q N j≠N) ∧
+      (∀ i, doublingRemainder q N (i+chunk.length)=doublingRemainder q N i) ∧
+      q*hfBitValue chunk=N*(2^chunk.length-1) ∧
       hfForwardBits bs=(List.replicate k chunk).flatten := by
   let w := (hfForwardBits bs).length
   let r := doublingRemainder q N
@@ -693,13 +696,110 @@ theorem hfWordActualBinaryRepetition {bs : List HFBlock} {q N : Nat}
   rw [(hfReverseBitsExact bs).1] at val
   have B : remainderDigits q r 0 w=hfForwardBits bs :=
     bitValueInjIfSameWidth (remainderDigitsLength _) val
-  obtain ⟨m,k,mp,kp,_,least,repeated⟩ := remainderDigitsRepeated wp root
-  refine ⟨remainderDigits q r 0 m,k,?_,kp,?_,?_⟩
+  obtain ⟨m,k,mp,kp,_,mper,least,repeated⟩ := remainderDigitsRepeated wp root
+  refine ⟨remainderDigits q r 0 m,k,?_,kp,?_,?_,?_,?_⟩
   · rw [remainderDigitsLength]; exact mp
   · rw [remainderDigitsLength]
     intro j jp jm eq
     exact least j jp jm (eq.trans init.symm)
+  · rw [remainderDigitsLength]
+    exact mper
+  · rw [remainderDigitsLength]
+    have K := remainderDigitsScaled (fun i => (doublingRemainderRange qOdd Np Nq i).2)
+      doublingRemainderNext m
+    change q*hfBitValue (remainderDigits q r 0 m)+r m=2^m*r 0 at K
+    have rt : r m=r 0 := by simpa [r] using mper 0
+    rw [rt,init] at K
+    have H : N*(2^m-1)+N=2^m*N := by
+      conv => lhs; rhs; rw [←Nat.mul_one N]
+      rw [←Nat.mul_add,Nat.sub_add_cancel (Nat.pow_pos (by decide)),Nat.mul_comm]
+    exact Nat.add_right_cancel (K.trans H.symm)
   · exact B.symm.trans repeated
 
 #print axioms hfWordActualBinaryRepetition
+/-- Reduced positive binary slope for any mixed guarded block word. -/
+theorem hfWordNormalizedMixedSlope {bs : List HFBlock}
+    (ones : true∈hfForwardBits bs) (zeros : false∈hfForwardBits bs) :
+    ∃ q N, q%2=1 ∧ 0<N ∧ N<q ∧ Nat.Coprime q N ∧
+      q*(hfReverseFold bs).alpha=N*((hfReverseFold bs).delta-1) ∧
+      2^(hfForwardBits bs).length%q=1 := by
+  let p := (hfReverseFold bs).delta-1
+  let a := (hfReverseFold bs).alpha
+  let g := p.gcd a
+  let q := p/g
+  let N := a/g
+  obtain ⟨ap,lt⟩ := periodValueMixed ones zeros
+  have dt := (hfReverseBitsExact bs).2
+  have at' := (hfReverseBitsExact bs).1
+  have a0 : 0<a := by rw [show a=(hfReverseFold bs).alpha from rfl,at']; exact ap
+  have al : a<p := by change (hfReverseFold bs).alpha<(hfReverseFold bs).delta-1; rwa [at',dt]
+  have pp : 0<p := by omega
+  have gp : 0<g := Nat.gcd_pos_of_pos_left a pp
+  have pg : q*g=p := Nat.div_mul_cancel (Nat.gcd_dvd_left p a)
+  have ag : N*g=a := Nat.div_mul_cancel (Nat.gcd_dvd_right p a)
+  have cn : Nat.Coprime q N := Nat.coprime_div_gcd_div_gcd gp
+  have N0 : 0<N := Nat.pos_of_ne_zero (fun Z => by
+    rw [Z,Nat.zero_mul] at ag
+    exact (Nat.ne_of_gt a0) ag.symm)
+  have Nq : N<q := by
+    by_cases no : q≤N
+    · have P := Nat.mul_le_mul_right g no
+      rw [pg,ag] at P
+      omega
+    · exact Nat.lt_of_not_ge no
+  have widthPos : 0<(hfForwardBits bs).length := by
+    have W := List.length_pos_iff.mpr (List.ne_nil_of_mem ones)
+    exact W
+  have factor : 2^(hfForwardBits bs).length=q*g+1 := by
+    rw [pg]
+    change 2^(hfForwardBits bs).length=(hfReverseFold bs).delta-1+1
+    rw [dt,Nat.sub_add_cancel (Nat.pow_pos (by decide))]
+  have qOdd : q%2=1 := by
+    have e : 2^(hfForwardBits bs).length%2=0 := by
+      have P : (hfForwardBits bs).length=(hfForwardBits bs).length-1+1 := by omega
+      conv => lhs; lhs; rw [P]
+      rw [Nat.pow_succ,Nat.mul_mod_left]
+    rw [factor,Nat.add_mod,Nat.mul_mod] at e
+    rcases Nat.mod_two_eq_zero_or_one q with O|O
+    · simp [O] at e
+    · exact O
+  have wrap : 2^(hfForwardBits bs).length%q=1 := by
+    have q1 : 1<q := Nat.lt_of_le_of_lt N0 Nq
+    rw [factor,Nat.mul_add_mod_self_left,Nat.mod_eq_of_lt q1]
+  have frac : q*a=N*p := by
+    calc
+      q*a = q*(N*g) := by rw [ag]
+      _ = N*(q*g) := by ac_rfl
+      _ = N*p := by rw [pg]
+  exact ⟨q,N,qOdd,N0,Nq,cn,frac,wrap⟩
+
+#print axioms hfWordNormalizedMixedSlope
+/-- Use a minimal remainder return obtained by shortening an
+actual trace, without re-proving a multiplicative-order identity. -/
+theorem hfPeriodicPrimitiveReturnImpossible {bs : List HFBlock} {orb : Nat→Nat×Nat}
+    {q N : Nat}
+    (npos : 0<hfLogDelta bs) (trace : ∀ n, HFReverseRun bs (orb (n+1)) (orb n))
+    (reach : CounterReach (orb 0).1 (orb 0).2)
+    (qOdd : q%2=1) (Np : 0<N) (Nq : N<q) (cn : Nat.Coprime q N)
+    (frac : q*(hfReverseFold bs).alpha=N*((hfReverseFold bs).delta-1))
+    (per : ∀ i, doublingRemainder q N (i+(hfForwardBits bs).length)=doublingRemainder q N i)
+    (primitive : ∀ j, 0<j → j<(hfForwardBits bs).length → doublingRemainder q N j≠N) :
+    False := by
+  by_cases even : (hfForwardBits bs).length%2=0
+  · let r := doublingRemainder q N
+    have inject := doublingRemainderPrimitive Np Nq per primitive
+    have rt : r 0=N := by dsimp [r,doublingRemainder]; simp [Nat.mod_eq_of_lt Nq]
+    have δ2 : 2≤(hfReverseFold bs).delta := by
+      rw [hfDeltaWidth]
+      exact Nat.pow_le_pow_right (by decide : 1≤(2:Nat)) npos
+    have pay := normalizedSlopePays (by omega : 0<(hfReverseFold bs).delta-1)
+      frac cn (hfPeriodicSlopeDivisibility npos trace)
+    rw [←rt] at frac
+    exact hfPeriodicEvenPrimitiveResidueImpossible npos trace qOdd even
+      (doublingRemainderRange qOdd Np Nq) inject per doublingRemainderNext frac pay
+  · have m := hfBinaryMassExact bs
+    have n := hfSigmaExact bs
+    exact hfPeriodicOddImpossible (by omega) npos reach trace
+
+#print axioms hfPeriodicPrimitiveReturnImpossible
 end BB6.F321

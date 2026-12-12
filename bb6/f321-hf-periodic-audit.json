@@ -1,1 +1,1 @@
-{"primitiveWords":16508,"evenWidth":8235,"oddWidth":8273,"integralSlopeCandidates":[{"word":"01","bitWidth":3,"q":"7"}],"preparedTranslationsTested":512,"blankReachabilityEstablished":false}
+{"primitiveWords":16508,"evenWidth":8235,"oddWidth":8273,"integralSlopeCandidates":[{"word":"01","bitWidth":3,"q":"7"}],"preparedTranslationsTested":512,"lowSecondGapChecks":6240,"blankReachabilityEstablished":false}

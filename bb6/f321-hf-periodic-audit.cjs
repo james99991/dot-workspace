@@ -5,7 +5,7 @@
 const assert=require('node:assert/strict');
 const gcd=(x,y)=>y===0n?x:gcd(y,x%y);
 const counts={primitiveWords:0,evenWidth:0,oddWidth:0,integralSlopeCandidates:[],
-  preparedTranslationsTested:0,blankReachabilityEstablished:false};
+  preparedTranslationsTested:0,lowSecondGapChecks:0,blankReachabilityEstablished:false};
 function literal(a,d) {
   if(a>=d+2n)return ['0',a-d-2n,2n*d+3n];
   if(a===d+1n)return null;
@@ -40,5 +40,15 @@ for(let n=1n;n<=512n;n++){
   assert.equal(y,3n*(n+1n)-3n);
   assert.equal((3n*n-3n)%3n,0n);
   counts.preparedTranslationsTested++;
+}
+// Independently exercise the exact sufficient High-gap bound.
+for(let cap=1n;cap<=64n;cap++)for(let d0=0n;d0<=2n;d0++){
+  let a=10n*2n**cap,d=d0;
+  for(let n=0n;n<cap;n++){
+    const [branch,nextA,nextD]=literal(a,d);
+    assert.equal(branch,'0');a=nextA;d=nextD;
+    assert.ok(d>2n);
+    counts.lowSecondGapChecks++;
+  }
 }
 console.log(JSON.stringify(counts));

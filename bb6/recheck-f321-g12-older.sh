@@ -51,7 +51,7 @@ for module in F321 F321EvenValuation F321ResetTwoValuation F321OddSourceTower \
   F321G12AdjacentThreePrepared F321G12AdjacentThreeLiftMod \
   F321G12TerminalFar F321G12TerminalFarHigh F321G12TerminalFarOlderMiddle F321G12TerminalFarOlderFar F321G12TerminalFarOlderTwoFar \
   F321G12TerminalFarOlderAllWords F321G12TerminalFarOlderMassBarrier F321G12TerminalFarGapThreeEqual \
-  F321HFPeriodicBarrier F321HFResiduePeriod; do
+  F321HFPeriodicBarrier F321HFResiduePeriod F321HFNonperiodic; do
   cp "$here/$module.lean" .
   printf 'Checking %s\n' "$module"
   "$lean" -o "$module.olean" "$module.lean" 2>&1 | tee "$module.log"
