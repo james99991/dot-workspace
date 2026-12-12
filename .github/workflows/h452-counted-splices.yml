@@ -1,0 +1,36 @@
+name: H452 counted splicing obstructions
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/H452*Splice.lean'
+      - 'bb6/h452-*splice*.cjs'
+      - 'bb6/recheck-h452-counted-splices.sh'
+      - '.github/workflows/h452-counted-splices.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Check both splices and exact non-reachability
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-h452-counted-splices.sh | tee counted.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' counted.log; then
+            exit 1
+          fi
+          for name in countedSpliceWitness no_safe_counted_one_cell_splice no_safe_counted_adjacent_one_cell_splice; do
+            grep -F ".$name'" counted.log
+          done
+          test "$(grep -c -F ".countedSpliceIsUnreachable'" counted.log)" -eq 2
