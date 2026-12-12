@@ -1,0 +1,36 @@
+name: F368 unbounded double-K ancestry
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/F368TrailingParametric.lean'
+      - 'bb6/f368-*trailing-parametric*'
+      - 'bb6/recheck-f368-trailing-parametric.sh'
+      - '.github/workflows/f368-trailing-parametric.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Verify the two-parameter exclusion
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-f368-trailing-parametric.sh | tee f368-trailing-parametric.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' f368-trailing-parametric.log; then
+            echo "Unexpected proof trust dependency"
+            exit 1
+          fi
+          for name in noWordTrailing wordSafeIff parametricStopButNotAnchored authenticStableTrail; do
+            grep -F ".$name'" f368-trailing-parametric.log
+          done
