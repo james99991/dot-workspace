@@ -1,0 +1,40 @@
+name: H452 short-branch corridor reduction
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/H452Backward.lean'
+      - 'bb6/H452ShortOriginTransport.lean'
+      - 'bb6/H452GateTileOrigin.lean'
+      - 'bb6/H452ShortRail*.lean'
+      - 'bb6/h452-deep-origin-audit.cjs'
+      - 'bb6/h452-short-rail-*.cjs'
+      - 'bb6/recheck-h452-short-rail.sh'
+      - '.github/workflows/h452-short-rail.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Check exact short-branch reduction
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-h452-short-rail.sh | tee rail.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' rail.log; then
+            exit 1
+          fi
+          grep -F ".ShortRail.shortRail'" rail.log
+          grep -F ".ShortRail.shortObstructionRail'" rail.log
+          grep -F ".ShortRail.gateRepeatedRailOrigin'" rail.log
+          grep -F '"ticks":30336' rail.log

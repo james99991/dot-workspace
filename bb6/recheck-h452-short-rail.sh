@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+for file in H452Backward H452ShortOriginTransport H452GateTileOrigin H452ShortRailSupport H452ShortRail H452ShortRailGate; do
+  cp "$here/$file.lean" .
+done
+export LEAN_PATH="$PWD"
+check() { "${LEAN:-lean}" -j 1 -s 65536 -o "$1.olean" "$1.lean"; }
+check H452Backward
+for left in 111 110010 1110010 1100111 11100111; do
+  node "$here/h452-deep-origin-audit.cjs" "$left" > "H452DeepOrigin$left.lean"
+  check "H452DeepOrigin$left"
+done
+check H452ShortOriginTransport
+check H452GateTileOrigin
+check H452ShortRailSupport
+node "$here/h452-short-rail-audit.cjs" json | node "$here/h452-short-rail-lean.cjs" > H452ShortRailStencils.lean
+check H452ShortRailStencils
+check H452ShortRail
+check H452ShortRailGate
+node "$here/h452-short-rail-literal.cjs"
