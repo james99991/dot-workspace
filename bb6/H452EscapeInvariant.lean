@@ -424,5 +424,55 @@ theorem forcedLongAll (n : Nat) {s : Cfg}
     · exact False.elim (noFollowC _ _ G _ _ shape h)
   · exact long
 
+def pTail : List Bool := [true,true,false,true,true,false]
+def gStem (three : Bool) : List Bool :=
+  if three then [true,true,true,false,false] else [true,true,false,false]
+def oddTail : Nat → List Bool
+  | 0 => [true,false]
+  | n+1 => true :: true :: oddTail n
+
+private theorem readAbsorb19 (w : List Bool) : read d2 19 w=19 := by
+  induction w with
+  | nil => rfl
+  | cons b w h =>
+    change read d2 (d2.tick 19 (.bit b)) w=19
+    have e : d2.tick 19 (.bit b)=19 := by cases b <;> decide +kernel
+    rw [e,h]
+
+private theorem invalidC (rp : List Bool)
+    (sel : rp=[false] ∨ rp=[true,true] ∨ rp=[true,false,false,false])
+    (m k : Nat) (three : Bool) (L R : List Bool) :
+    accepts (bad .C) ⟨true,pTail++repeats m++gStem three++oddTail k++L,rp++R⟩=true := by
+  rw [acceptsRead]
+  simp only [bad,List.reverse_append,readAppend]
+  let start := read d2 d2.seed R.reverse
+  have B : start ∈ beforeStates .C := readBefore .C R.reverse _ (beforeRoot .C)
+  have V : (beforeStates .C).all (fun s => decide
+      (read d2 (d2.tick (d2.tick (read d2 s rp.reverse) .mark) (.bit true)) pTail=19))=true := by
+    rcases sel with rfl|rfl|rfl <;> decide +kernel
+  change d2.final (read d2 (read d2 (read d2 (read d2 (read d2
+    (d2.tick (d2.tick (read d2 start rp.reverse) .mark) (.bit true)) pTail)
+    (repeats m)) (gStem three)) (oddTail k)) L) = true
+  simp only [of_decide_eq_true (List.all_eq_true.mp V _ B),readAbsorb19]
+  decide +kernel
+
+/-- An older C with a nonempty P stack above either odd halt-left word
+cannot have a right tape outside the union of the two tile prefixes
+1001 and 101. This does not yet rule out mixed backward continuations. -/
+theorem invalidLongRight (rp : List Bool)
+    (sel : rp=[false] ∨ rp=[true,true] ∨ rp=[true,false,false,false])
+    (m k : Nat) (three : Bool) (L R : Stream) :
+    ¬ Reach (cfg .C (true ::: paste (pTail++repeats m++gStem three++oddTail k) L) (paste rp R)) := by
+  intro hr
+  obtain ⟨U,V,W⟩ := reachWord .C true _ _ L R hr
+  have a := invalidC rp sel m k three U V
+  have b := allEncodingsRejected .C _ W
+  have h : (pTail++repeats m++gStem three++oddTail k)++U =
+      pTail++repeats m++gStem three++oddTail k++U := by simp
+  rw [h,a] at b
+  cases b
+
+#print axioms invalidLongRight
+
 #print axioms forcedLongAll
 end BB6.H452.EscapeInvariant

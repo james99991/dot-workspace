@@ -32,3 +32,17 @@ and the other halt routes are not excluded.
 Recheck with `bash bb6/recheck-h452-escape-invariant.sh` (Lean 4.36.0-rc2).
 The automata are data, and the script regenerates and checks the exact
 primitive-predecessor products before checking the final theorem.
+
+## The long predecessor must start with a valid right tile
+
+The same invariant excludes an older state C with left `P^(m+1) G`
+and a right half starting `0`, `11`, or `1000`. Here G can begin
+either `1100` or `11100`, followed by any positive odd run of 1s
+and then a zero. The excluded prefixes are exactly the complement
+of `1001` or `101` on an infinite right half. No other right bits
+or farther left bits are constrained. Lean theorem:
+`BB6.H452.EscapeInvariant.invalidLongRight`.
+
+This supplies a starting condition for continuing the long case through
+mixed tile words. Once the older left stack starts with the shorter tile
+instead of P, some short predecessor alternatives are still open.
