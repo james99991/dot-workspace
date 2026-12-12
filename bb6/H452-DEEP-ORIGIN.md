@@ -31,6 +31,31 @@ with left `1110110111`. For the earlier C0 class, a separate
 certificate traces a further seven moves back to A0 with left
 `01` and right `1010000`.
 
+## Arbitrarily many repeated right blocks
+
+`peelRepeated` applies to any reachable C with left prefix `111`
+and any number of consecutive `1011001` blocks on the right. Either
+there is a reachable short C0 origin with a 1 immediately beyond
+its four right-hand zeros, or each long origin removes one whole
+block and keeps the remaining right tail exact. This is an induction
+over any number of blocks, not a bound on how long an orbit ran. In
+the short arm, the target's seventh right bit is exactly the earlier
+C0's fifth right bit. In the long arm, every farther right bit is
+preserved after shifting the reference head by seven.
+The theorem `gateRepeatedOrigin` applies the induction directly to
+the four original halt-gate left cases: the first block is forced to
+take the long path, and the same dichotomy holds for all additional
+consecutive blocks.
+An independent exact simulator checks both transfer paths on 1,024
+prepared pairs that end on the same tape. In particular, the short
+path with a 1 beyond the four zeros is physically possible from a
+prepared tape; its blank-tape reachability is what remains to prove.
+
+A separate Lean witness certifies that the broad short C0 class
+really occurs at defined transition 235 from blank, with its whole
+right half blank. Consequently that occurrence cannot produce the
+`1011001` arm through the short transfer.
+
 An independent simulator observed the C0 class ten times in the
 first two million defined transitions from blank. The **whole**
 right side was blank each time. This refutes excluding the broad

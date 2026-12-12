@@ -5,8 +5,11 @@ on:
       - main
     paths:
       - 'bb6/H452Backward.lean'
+      - 'bb6/H452ShortOrigin*.lean'
+      - 'bb6/H452GateTileOrigin.lean'
       - 'bb6/h452-deep-origin-audit.cjs'
       - 'bb6/h452-short-origin-raw.cjs'
+      - 'bb6/h452-origin-tile-audit.cjs'
       - 'bb6/recheck-h452-deep-origin.sh'
       - '.github/workflows/h452-deep-origin.yml'
   workflow_dispatch:
@@ -33,4 +36,7 @@ jobs:
           fi
           grep -F ".exactCOriginFork'" origin.log
           grep -F ".L00111.earlierA'" origin.log
+          grep -F ".authenticShortOrigin'" origin.log
+          grep -F ".peelRepeated'" origin.log
+          grep -F ".gateRepeatedOrigin'" origin.log
           test "$(grep -c "\.earlierC'" origin.log)" -eq 4
