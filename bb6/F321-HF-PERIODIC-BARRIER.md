@@ -29,11 +29,16 @@ increment and the divisibility `(δ−1) | ασ`.
   independently checks the pigeonhole proof for opposite
   residues and the resulting equal count of zeros and ones.
   The denominator then cannot divide the mass increment.
-  This is `evenDoublingOrbitCannotPayMass` in
-  `F321HFResiduePeriod.lean`. Its interface assumes the primitive
-  normalized residue orbit and its bit count are already
-  constructed; that interface to the guarded word is not
-  kernel-checked here.
+  `hfPeriodicPrimitiveMixedImpossible` links that argument to
+  the exact guarded periodic word: Lean constructs its reduced
+  slope, proves the digit count is the actual High/Far mass,
+  and excludes both parities for primitive mixed words.
+  The only extra assumption is no proper remainder return.
+  `hfWordActualBinaryRepetition` proves that the binary
+  encoding of the actual H/F word consists of repeats of the
+  shortest remainder chunk. Lifting that shorter bit
+  chunk back to a repeating guarded counter trace remains
+  separate.
 - The prepared family `(4n−2,3n−3)` does follow `H,F` forever
   (`n` increases by one per pair), as Lean verifies. Its second
   coordinate is divisible by 3. Lean proves every such prepared
@@ -70,9 +75,11 @@ positive even integer strictly less than three, as
 negation cannot be disjoint; since doubling commutes with
 negation, the initial intersection pairs the bits throughout
 the cycle. Exactly half the bits are ones, so `σ=2w` and hence
-`q=w`, contradicting `q>w`. Connecting this shortest-period
-construction to the checked Lean interface would give the
-machine-level even theorem.
+`q=w`, contradicting `q>w`. The least-return and digit
+repetition parts are now checked (`doublingRemainderLeastDivides`
+and `remainderDigitsRepeated`). The remaining Lean work is
+to split actual guarded block traces at that shorter bit
+boundary and lift the resulting primitive repeated itinerary.
 
 The diagnostic independently checks all 16,508 primitive mixed
 cyclic words with 2–17 moves. Exactly one satisfies the integral
