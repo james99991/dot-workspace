@@ -1,8 +1,11 @@
 import F321G12TerminalFarOlderFar
 
-set_option maxHeartbeats 600000
+set_option maxHeartbeats 2400000
 set_option maxRecDepth 8192
 namespace BB6.F321
+
+private theorem terminalTwoFarParameter {h j : Nat}
+    (hh : h=20892+32256*j) : 64≤h := by omega
 
 private theorem terminalTwoFarDepth {h i c D T σ : Nat}
     (big : 1000000*(h+1000)<2^h) (small : σ≤2*h+12)
@@ -99,7 +102,8 @@ private theorem terminalTwoFarFirstGap {h k T Z : Nat}
 
 private theorem terminalTwoFarSeparatedCut {h k g T X Q Z : Nat}
     (big : 1000000*(h+1000)<2^h) (gh : g<h) (kh : k<h)
-    (gp : 0<g) (kn : k≤9) (xh : X<2*2^h)
+    (guard : 0<g ∨ 8197*Z+24591*h+639119<40*2^h)
+    (kn : k≤9) (_xh : X<2*2^h) (align : 3*T=4*X+2)
     (zlo : 2^h<210*Z) (zhi : 200*Z<2^h)
     (mass : 3*T+Z+3*h+9=8*2^h)
     (L : (3+12*2^k)*T+Q=
@@ -132,15 +136,21 @@ private theorem terminalTwoFarSeparatedCut {h k g T X Q Z : Nat}
     subst k
     dsimp only [q] at S
     change 8*2^h+Q=2049*(Z+3*h+9)+6147*g+24+6144*(14+9) at S
-    have M := Nat.mul_le_mul_right Q (Nat.pow_le_pow_right (by decide : 1≤(2:Nat)) gp)
-    change 2*Q≤2^g*Q at M
-    rw [←Xq] at M
-    clear Xq L prod D
-    omega
+    by_cases zero : g=0
+    · subst g
+      change X=1*Q at Xq
+      have sharp : 8197*Z+24591*h+639119<40*2^h := by omega
+      clear L prod D
+      omega
+    · have M := Nat.mul_le_mul_right Q (Nat.pow_le_pow_right (by decide : 1≤(2:Nat)) (show 0<g from Nat.pos_of_ne_zero zero))
+      change 2*Q≤2^g*Q at M
+      rw [←Xq] at M
+      clear Xq L prod D
+      omega
 
 /-- All scales: rule out an adjacent pair of Far moves, and any
-separated pair whose terminal block is a nonempty High. The
-first Far-to-one parent must obey its exact right-counter identity. -/
+separated pair with positive terminal High (or the sharp bank bound).
+The first Far-to-one parent must obey its exact right-counter identity. -/
 theorem terminalOlderFarNoTwoFar {h x y Z old c i g k : Nat} {s : Nat×Nat}
     (big : 1000000*(h+1000)<2^h)
     (vlo : 13*2^h<20*(x+2)) (vhi : 3*(x+2)<2*2^h) (right : y=3*x+1)
@@ -148,7 +158,8 @@ theorem terminalOlderFarNoTwoFar {h x y Z old c i g k : Nat} {s : Nat×Nat}
     (mass : 12*(x+2)+Z+3*h+3=8*2^h)
     (phase : c=1 ∨ c=2) (H : HFBlockReal (.high i) (old,c) s) :
     (HFReverseRun [.high g,.far 2] (x,y) s → False) ∧
-    (0<g → 0<k → HFReverseRun [.high g,.far 1,.high k,.far 1] (x,y) s → False) := by
+    ((0<g ∨ 8197*Z+24591*h+639119<40*2^h) → 0<k →
+      HFReverseRun [.high g,.far 1,.high k,.far 1] (x,y) s → False) := by
   obtain ⟨tlo,thi,tm⟩ := terminalTwoFarSpan big vlo vhi right mass
   have cap : hfSum (x,y)<3*2^h := by omega
   have D := (hfHighBlockEdges H).2
@@ -183,7 +194,7 @@ theorem terminalOlderFarNoTwoFar {h x y Z old c i g k : Nat} {s : Nat×Nat}
       omega
     exact terminalTwoFarAdjacentCut big gh (by omega) xh (by omega)
       zh tm (by rcases dd.2 with aa|aa; exact Or.inl aa.2; exact Or.inr aa.2) LL P
-  · intro gp kp R
+  · intro guard kp R
     have gh := hfHighLengthsLt R cap g (by simp)
     have kh := hfHighLengthsLt R cap k (by simp)
     have sm : (hfReverseFold [.high g,.far 1,.high k,.far 1]).sigma≤2*h+12 := by
@@ -210,7 +221,8 @@ theorem terminalOlderFarNoTwoFar {h x y Z old c i g k : Nat} {s : Nat×Nat}
       rw [T,Dp] at *
       clear R H
       grind
-    exact terminalTwoFarSeparatedCut big gh kh gp kn xh zl zh tm LL P
+    have align : 3*hfSum (x,y)=4*(y+3)+2 := by rw [T]; omega
+    exact terminalTwoFarSeparatedCut big gh kh guard kn xh align zl zh tm LL P
 
 #print axioms terminalOlderFarNoTwoFar
 private theorem twoFarZeroGapFinalContradiction {j x y k : Nat} {s : Nat×Nat}
@@ -255,16 +267,63 @@ theorem nineG12TerminalFarFromOlderFarNoTwo {h j p U Bank v y b c i k x d : Nat}
     (E : HFBlockReal (.high ni) (old,pc) t) :
     (HFReverseRun [.high g,.far 2] (x,d) t → False) ∧
     (0<r → HFReverseRun [.high g,.far 1,.high r,.far 1] (x,d) t → False) := by
-  obtain ⟨Z,x8,lo,hi,_,zl,zh,S⟩ :=
+  obtain ⟨Z,x8,lo,hi,_,zl,zh,S,_⟩ :=
     nineG12TerminalFarOlderFarLedger hh hu pFrom mid e reach phase oldR dep kp H R older
-  have hm : 64≤h := by clear hu e pFrom; omega
+  have hm := terminalTwoFarParameter hh
   have cuts := terminalOlderFarNoTwoFar (g:=g) (k:=r) (adjacentAncestryPower hm)
     lo hi older.2 zl zh S pr E
   refine ⟨cuts.1,?_⟩
   intro rp F
   cases g with
   | zero => exact twoFarZeroGapFinalContradiction J x8 F
-  | succ g => exact cuts.2 (by omega) rp F
+  | succ g => exact cuts.2 (Or.inl (Nat.zero_lt_succ g)) rp F
 
 #print axioms nineG12TerminalFarFromOlderFarNoTwo
+private theorem olderFarBillionPower {h : Nat} (hm : 64≤h) :
+    1000000000*(h+1000)<2^h := by
+  have P (n : Nat) : 1000000000*(64+n+1000)<2^(64+n) := by
+    induction n with
+    | zero => decide
+    | succ n ih =>
+      rw [show 64+(n+1)=64+n+1 by omega,Nat.pow_succ]
+      omega
+  have E := P (h-64)
+  rwa [show 64+(h-64)=h by omega] at E
+
+private theorem olderFarSharpReserve {h P Z : Nat}
+    (big : 1000000000*(h+1000)<P)
+    (det : 77986175680576*Z=380545204736*P+9513796623*h+2597230037532) :
+    8197*Z+24591*h+639119<40*P := by
+  have M := congrArg (fun a : Nat => 8197*a) det
+  simp only [Nat.mul_add,←Nat.mul_assoc] at M
+  grind
+
+/-- All four index classes: the exact scaled determinant eliminates
+the formerly open separated two-Far history with zero terminal
+High length. No index-parity assumption is needed. -/
+theorem nineG12TerminalFarFromOlderFarNoTwoAnyIndex {h j p U Bank v y b c i k x d : Nat}
+    {s : Nat×Nat}
+    (hh : h=20892+32256*j)
+    (hu : 258052*U+64513*h+304160=327680*2^h)
+    (pFrom : p+h+23=U+4096*Bank)
+    (mid : p=4*v+6 ∧ v<y ∧ y≤3*v ∧ (y-v)%2=1)
+    (e : 3*U+12289*Bank=8*2^h+60)
+    (reach : CounterReach v y) (phase : c=1 ∨ c=2) (oldR : CounterReach b c)
+    (dep : i+1=h) (kp : 0<k)
+    (H : HFBlockReal (.high i) (b,c) s)
+    (R : HFReverseRun [.far 1,.high k,.far 1] (v,y) s)
+    (older : b=4*x+6 ∧ d=3*x+1)
+    {t : Nat×Nat} {old pc ni g r : Nat} (pr : pc=1 ∨ pc=2)
+    (E : HFBlockReal (.high ni) (old,pc) t) :
+    (HFReverseRun [.high g,.far 2] (x,d) t → False) ∧
+    (0<r → HFReverseRun [.high g,.far 1,.high r,.far 1] (x,d) t → False) := by
+  obtain ⟨Z,_,lo,hi,_,zl,zh,S,det⟩ :=
+    nineG12TerminalFarOlderFarLedger hh hu pFrom mid e reach phase oldR dep kp H R older
+  have hm := terminalTwoFarParameter hh
+  have cuts := terminalOlderFarNoTwoFar (g:=g) (k:=r) (adjacentAncestryPower hm)
+    lo hi older.2 zl zh S pr E
+  have sharp := olderFarSharpReserve (olderFarBillionPower hm) det
+  exact ⟨cuts.1,cuts.2 (Or.inr sharp)⟩
+
+#print axioms nineG12TerminalFarFromOlderFarNoTwoAnyIndex
 end BB6.F321

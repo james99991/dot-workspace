@@ -25,6 +25,8 @@ node "$here/f321-g12-terminal-far-audit.cjs" | tee "$tmp/terminal-far"
 cmp "$here/f321-g12-terminal-far-audit.json" "$tmp/terminal-far"
 node "$here/f321-g12-terminal-older-middle-audit.cjs" | tee "$tmp/terminal-older-middle"
 cmp "$here/f321-g12-terminal-older-middle-audit.json" "$tmp/terminal-older-middle"
+node "$here/f321-g12-older-allwords-audit.cjs" | tee "$tmp/older-allwords"
+cmp "$here/f321-g12-older-allwords-audit.json" "$tmp/older-allwords"
 cd "$tmp"
 export LEAN_PATH=.
 for module in F321 F321EvenValuation F321ResetTwoValuation F321OddSourceTower \
@@ -45,7 +47,8 @@ for module in F321 F321EvenValuation F321ResetTwoValuation F321OddSourceTower \
   F321HFLeadingTower F321HFLeadingTowerDual F321G12LeadingTower F321G12LeadingTowerBound \
   F321G12LeadingTowerPhase F321G12AdjacentTowerPhase F321G12AdjacentTowerFour \
   F321G12AdjacentThreePrepared F321G12AdjacentThreeLiftMod \
-  F321G12TerminalFar F321G12TerminalFarHigh F321G12TerminalFarOlderMiddle F321G12TerminalFarOlderFar F321G12TerminalFarOlderTwoFar; do
+  F321G12TerminalFar F321G12TerminalFarHigh F321G12TerminalFarOlderMiddle F321G12TerminalFarOlderFar F321G12TerminalFarOlderTwoFar \
+  F321G12TerminalFarOlderAllWords F321G12TerminalFarOlderMassBarrier F321G12TerminalFarGapThreeEqual; do
   cp "$here/$module.lean" .
   printf 'Checking %s\n' "$module"
   "$lean" -o "$module.olean" "$module.lean" 2>&1 | tee "$module.log"
