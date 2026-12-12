@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+for file in H452Backward H452ShortRailSupport H452MixedTileSteps H452AtomicInverse H452AtomicCover; do
+  cp "$here/$file.lean" .
+done
+export LEAN_PATH="$PWD"
+check() { "${LEAN:-lean}" -j 1 -s 65536 -o "$1.olean" "$1.lean"; }
+check H452Backward
+check H452ShortRailSupport
+check H452MixedTileSteps
+node "$here/h452-atomic-c-audit.cjs" json > atomic-c.json
+out=H452AtomicStencil.lean; : > "$out"
+first=1
+for pair in 111:0 111:11 111:1000 111:10010 111:1010 110:0 110:11 110:1000 110:10010 110:10011 110:1010 110:1011 111:10011 111:1011; do
+  node "$here/h452-atomic-c-lean.cjs" "${pair%:*}" "${pair#*:}" < atomic-c.json > atomic-part.tmp
+  if [ "$first" = 1 ]; then cat atomic-part.tmp; first=0; else tail -n +3 atomic-part.tmp; fi >> "$out"
+done
+check H452AtomicStencil
+check H452AtomicInverse
+check H452AtomicCover
+node "$here/h452-atomic-c-replay.cjs"

@@ -1,0 +1,35 @@
+name: H452 complete atomic C0 halt criterion
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/H452Atomic*.lean'
+      - 'bb6/H452MixedTileSteps.lean'
+      - 'bb6/h452-atomic-c-*.cjs'
+      - 'bb6/recheck-h452-atomic-cover.sh'
+      - '.github/workflows/h452-atomic-cover.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Verify all atomic branches and the halt equivalence
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-h452-atomic-cover.sh | tee atomic.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' atomic.log; then
+            exit 1
+          fi
+          grep -F ".AtomicCover.haltIffC0Origins'" atomic.log
+          grep -F '"familyMoves":286048' atomic.log
