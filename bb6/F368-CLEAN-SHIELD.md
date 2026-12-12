@@ -64,3 +64,34 @@ after one, two, and three inverse steps, the predecessor
 DFAs had 291, 1135, and 4706 states, but the next construction
 hit a determinization cap. No checked closure was found.
 These automata counts are not used in the literal proof.
+
+## Exact bank guard and independent cross-check
+
+[F368CleanBirthGuard](F368CleanBirthGuard.lean) gives an exact
+iff for the next return from a clean protected entrance: it is
+dirty precisely if its input is A0, the old left starts in a
+one, and the scanner on the paired bank from the current right
+has exited **before reading the final deposited bit**. This
+retains that bit (one) next to the first old left bit (one).
+The proof uses the first raw cut, not only an absorbing exit
+state at a later point. `haltRequiresReachableEarlyExit`
+reduces literal blank halting to the existence of this explicit
+guard on the authentic run.
+
+An [independent raw bank-language implementation](f368-clean-first-birth-audit.cjs)
+builds a 21-state guard by parsing the reverse right pairs,
+then checking the control at the first bit of the final bank
+pair. Its intersection with the 94-state protected language
+equals the 35-state dirty-birth guard from exact successful
+output preimages, in both inclusion directions. The audit
+also cross-checks the guard against real local tape effects
+from the primitive simulator.
+
+[F368CleanCounterexample](F368CleanCounterexample.lean)
+verifies why ignoring the guard fails: the prepared A0
+input with left `1L` and right `101010111010101` enters a
+dirty return after 31 moves and reaches D1 after 95, for an
+arbitrary inherited suffix `L`. With empty `L` this input is
+allowed, clean, and already seam-protected. The model check
+finds no clean protected predecessor for this particular
+cylinder; it does not exclude other first-birth guards.

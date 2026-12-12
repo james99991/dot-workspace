@@ -12,6 +12,7 @@ on:
       - 'bb6/f368-repair-quotient.cjs'
       - 'bb6/f368-authentic-allowed-*'
       - 'bb6/f368-ribbon-ancestry-*'
+      - 'bb6/f368-clean-first-birth-*'
       - 'bb6/f368-fatal-*.cjs'
       - 'bb6/f368-fatal-*.json'
       - 'bb6/f368-generate-*.cjs'
@@ -48,6 +49,6 @@ jobs:
             echo "Unexpected proof trust dependency"
             exit 1
           fi
-          for name in thinExitFrame fusedEpisodeFrame blankDefinedOfFamily rayLanguage rayEvenD1 rayOddD1 rayNotBoundary fusedEpisodeRank nextRichOrStopTwo firstRichAt28 flatWordExact flatWordRun sourceHeadZero sourceHeadOne fusedFlatLengthTagged shortRichPrepared qualifiedRoot qualifiedNext shortestLeftOrigin thinFirstCut taggedNearOrigin fourIsSharp inheritedPrepared68 qualifiedOriginNext cleanGuardReturn blankDefinedOfCleanCertificate birthFamilyRestoresClean birthFamilyWithFinalPStops rightZeroDataForcesEof blankDefinedOfRepairCertificate noSuccessfulAllowedToFatal literalRightBank canonicalPhysicalPaths numericRows wordClosed paddedMeaning nextAnchor authenticTrail fatalAbsentOnTrail residualStopIsAllowed shortRayHalts nextAnchorAvoidsShort authenticTrailAvoidsShort literalGuard21 pumpHalt21 authenticTrailAvoidsBoth literalPredecessor preparedAnchor preparedTwoEpisodeStop cleanBootSafe streamSafe nextCleanAnchorNoFirstOldSeam cleanShieldPositiveReturn haltRequiresFirstDirty; do
+          for name in thinExitFrame fusedEpisodeFrame blankDefinedOfFamily rayLanguage rayEvenD1 rayOddD1 rayNotBoundary fusedEpisodeRank nextRichOrStopTwo firstRichAt28 flatWordExact flatWordRun sourceHeadZero sourceHeadOne fusedFlatLengthTagged shortRichPrepared qualifiedRoot qualifiedNext shortestLeftOrigin thinFirstCut taggedNearOrigin fourIsSharp inheritedPrepared68 qualifiedOriginNext cleanGuardReturn blankDefinedOfCleanCertificate birthFamilyRestoresClean birthFamilyWithFinalPStops rightZeroDataForcesEof blankDefinedOfRepairCertificate noSuccessfulAllowedToFatal literalRightBank canonicalPhysicalPaths numericRows wordClosed paddedMeaning nextAnchor authenticTrail fatalAbsentOnTrail residualStopIsAllowed shortRayHalts nextAnchorAvoidsShort authenticTrailAvoidsShort literalGuard21 pumpHalt21 authenticTrailAvoidsBoth literalPredecessor preparedAnchor preparedTwoEpisodeStop cleanBootSafe streamSafe nextCleanAnchorNoFirstOldSeam cleanShieldPositiveReturn haltRequiresFirstDirty firstCutBirthIff cleanProtectedEpisodeBirthIff haltRequiresReachableEarlyExit preparedBirth31 preparedStop95 preparedParentShielded; do
             grep -F ".$name'" f368-fused-boundary.log
           done

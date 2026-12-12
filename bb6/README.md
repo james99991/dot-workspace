@@ -6,6 +6,8 @@ The objective is a reproducible, unconditional blank-tape halt or nonhalt proof 
 
 ## Active checkpoint: 12 December 2026
 
+The new [literal first-birth reduction](F368-CLEAN-SHIELD.md) proves that a clean F368 return cannot emit a first-old-left seam stop and that blank halting requires an exact bank condition before any first dirty return. The [21-move Q ribbon analysis](F368-RIBBON-ANCESTRY.md) gives exact excluded parameter strips and constructive allowed prepared parents for all the surviving parameters. No actual first birth or D1 from blank has been proved.
+
 The 68-state F368 invariant starts at the exact seven-step blank cut. Lean checks that every successful fused return stays in that language, connects the packed transducer to both literal tape halves, and rejects the final-P halt family at every such boundary. A separate 313-row proof removes the entire 19-step prepared stopping family from all allowed return outputs. Other D1 paths remain open. See [proof and reproducible audits](F368-AUTHENTIC-ALLOWED.md).
 
 ## Active checkpoint: 11 December 2026
