@@ -1,7 +1,8 @@
 "use strict";
 const A=require("node:assert/strict");
-const forkAA=process.argv[3]==="fork-aa";
-const ns=forkAA?"ForkAATerminalCertificate":"AtomicDirectCertificate";
+const forkBB=process.argv[3]==="fork-bb";
+const forkAA=forkBB||process.argv[3]==="fork-aa";
+const ns=forkBB?"ForkBBTerminalCertificate":forkAA?"ForkAATerminalCertificate":"AtomicDirectCertificate";
 const dfa=forkAA?JSON.parse(require("node:fs").readFileSync(0,"utf8")):require("./h452-atomic-direct.json");
 const tab="1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA".replaceAll("_","").match(/.{3}/g);
 function work(d,b,w,rd,[p,q,h],a){
@@ -124,7 +125,8 @@ const d=dfa[2],read=(q,w)=>w.reduce((q,a)=>d.t[q][a],q);
 if(forkAA){
 const seed=[...new Set(tables[2].before.map(z=>read(z,[0,0,1,0,0,1,0,1])))];
 const cycle=close(seed,d,[]);for(const q of cycle){const v=read(q,[0,1,0,1]);if(!cycle.includes(v))cycle.push(v);}
-const end=close(cycle.flatMap(q=>["00110010","001100111"].map(l=>read(q,[2,...[...l].map(Number)]))),d,[0,1]);
+const words=forkBB ? ["00101101110010","001011011100111","00101101101110010","001011011011100111"] : ["00110010","001100111"];
+const end=close(cycle.flatMap(q=>words.map(l=>read(q,[2,...[...l].map(Number)]))),d,[0,1]);
 A(end.every(q=>d.a[q]));
 console.error(JSON.stringify({cycle,end,sizes:dfa.map(d=>d.t.length)}));
 console.log("def cycle : List Nat := "+list(cycle));

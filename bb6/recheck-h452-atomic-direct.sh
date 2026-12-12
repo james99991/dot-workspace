@@ -90,3 +90,9 @@ cp "$here/H452ForkAATerminal.lean" "$here/H452ForkAA.lean" .
 check H452ForkAATerminal
 check H452ForkAA
 node "$here/h452-fork-aa-replay.cjs"
+node "$here/h452-fork-bb-reader.cjs" | node "$here/h452-fork-aa-pad.cjs" > bb-terminal-padded.json
+node "$here/h452-atomic-direct-product.cjs" lean fork-bb < bb-terminal-padded.json > H452ForkBBTerminalCertificate.lean
+check H452ForkBBTerminalCertificate
+cp "$here/H452ForkBBTerminal.lean" "$here/H452ForkBB.lean" .
+check H452ForkBBTerminal
+check H452ForkBB

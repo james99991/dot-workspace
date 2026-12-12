@@ -67,9 +67,9 @@ function shape(w,tiles,thr){
  if(i<0)return [w,"",""];
  return [w.slice(0,i)+t.repeat(thr),t,w.slice(i+k*t.length)];
 }
-function collect(limit,m,ls,rs){
+function collect(limit,m,ls,rs,focus=lefts){
  const groups=Array.from({length:6},()=>new Map());
- for(const L of lefts)for(let k=0;k<=limit;k++){
+ for(const L of focus)for(let k=0;k<=limit;k++){
   const z=sparse(atGate(L,"10".repeat(1+2*k)+"100100"),260,15000);
   Q(z.closed);
   for(const [q,a,b,w] of z.nodes){
@@ -96,12 +96,12 @@ function asDFA(group){
  }
  return minimize(determinize(n,[r],cap));
 }
-function target(){
+function target(focus=lefts){
  const n=nfa(cap),s=n.id(),p=n.id(),e=n.id();
  for(const a of "01"){n.edge(s,a,s);n.edge(e,a,e);}
  n.edge(s,rev("10100100"),p);
  n.edge(p,"0101",p);
- for(const l of lefts)n.edge(p,"#"+l,e);
+ for(const l of focus)n.edge(p,"#"+l,e);
  n.a[e]=true;return minimize(determinize(n,[s],cap));
 }
 function search(lim,m,ls,rs){
@@ -113,6 +113,8 @@ function search(lim,m,ls,rs){
  if(!c&&extra.every(x=>x===null)&&!result.blank){result.closed=true;}
  return result;
 }
+module.exports={collect,asDFA,dom,pre,cap,commonWord,accept,product,complement,minimize,and,target};
+if(require.main!==module) return;
 const result=search(6,1,["1111"],["0101","1010"]);
 Q(result.closed);
 console.error(JSON.stringify(result));

@@ -68,6 +68,35 @@ private theorem noAltFBA (n : Nat) (L R : Stream) :
 def cAt (n : Nat) (L R : Stream) : Cfg :=
     cfg .C (false ::: false ::: true ::: true ::: false ::: L) (rail (n+1) R)
 
+private theorem aaWalkRaw (L T : Stream) :
+    walk 8 (cfg .C (false ::: false ::: true ::: true ::: false ::: L) (true ::: false ::: true ::: false ::: true ::: false ::: true ::: false ::: T)) =
+      some (cfg .C (false ::: false ::: true ::: true ::: false ::: true ::: true ::: true ::: false ::: L) (true ::: false ::: true ::: false ::: T)) := by
+  let p0 := cfg .C (false ::: false ::: true ::: true ::: false ::: L) (true ::: false ::: true ::: false ::: true ::: false ::: true ::: false ::: T)
+  let p1 := cfg .A (true ::: true ::: false ::: true ::: true ::: false ::: L) (false ::: true ::: false ::: true ::: false ::: true ::: false ::: T)
+  let p2 := cfg .F (true ::: false ::: true ::: true ::: false ::: L) (false ::: false ::: true ::: false ::: true ::: false ::: true ::: false ::: T)
+  let p3 := cfg .A (false ::: true ::: true ::: false ::: L) (true ::: false ::: false ::: true ::: false ::: true ::: false ::: true ::: false ::: T)
+  let p4 := cfg .B (true ::: true ::: true ::: true ::: false ::: L) (false ::: false ::: true ::: false ::: true ::: false ::: true ::: false ::: T)
+  let p5 := cfg .C (false ::: false ::: true ::: true ::: true ::: false ::: L) (false ::: true ::: false ::: true ::: false ::: true ::: false ::: T)
+  let p6 := cfg .A (false ::: true ::: false ::: true ::: true ::: true ::: false ::: L) (true ::: false ::: true ::: false ::: true ::: false ::: T)
+  let p7 := cfg .B (true ::: true ::: true ::: false ::: true ::: true ::: true ::: false ::: L) (false ::: true ::: false ::: true ::: false ::: T)
+  let p8 := cfg .C (false ::: false ::: true ::: true ::: false ::: true ::: true ::: true ::: false ::: L) (true ::: false ::: true ::: false ::: T)
+  have h0 : step p0=some p1 := stepR (by rfl) _ _
+  have h1 : step p1=some p2 := stepL (by rfl) _ _
+  have h2 : step p2=some p3 := stepL (by rfl) _ _
+  have h3 : step p3=some p4 := stepR (by rfl) _ _
+  have h4 : step p4=some p5 := stepR (by rfl) _ _
+  have h5 : step p5=some p6 := stepR (by rfl) _ _
+  have h6 : step p6=some p7 := stepR (by rfl) _ _
+  have h7 : step p7=some p8 := stepR (by rfl) _ _
+  change walk 8 p0 = some p8
+  simp [walk,h0,h1,h2,h3,h4,h5,h6,h7]
+
+theorem aaWalk (n : Nat) (L R : Stream) :
+    walk 8 (cAt (n+2) L R) = some (cAt n (readTile .A L) R) := by
+  obtain ⟨T,E,D⟩ := railFour n R
+  simp only [cAt,show n+2+1=n+1+2 by omega,D,E]
+  exact aaWalkRaw L T
+
 theorem peelAA (n : Nat) (L R : Stream) (H : Reach (cAt n (readTile .A L) R)) :
     Reach (cAt (n+2) L R) := by
   obtain ⟨T,E,D⟩ := railFour n R
@@ -223,6 +252,7 @@ theorem haltIffRestrictedFork :
     exact ⟨n,G,U,X,R,g,p,E,h⟩
 
 #print axioms haltIffRestrictedFork
+#print axioms aaWalk
 #print axioms peelAA
 #print axioms peelAllA
 #print axioms noPositivePureA

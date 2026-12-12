@@ -33,3 +33,18 @@ two-leading paths are not decided. These are all-length exclusions, not
 a blank-tape verdict. The independent literal replay checks 128 local
 and 640 composed runs (28,800 literal moves). Run
 `bash bb6/recheck-h452-atomic-direct.sh` with Lean 4.36.0-rc2.
+
+## Literal clock and B-only follow-up
+
+`BB6.H452.ForkAA.aaWalk` checks the eight exact primitive steps with both
+tape tails arbitrary. It is the forward converse of the inverse AA peel.
+
+For the three-leading gate, `BB6.H452.ForkBB.noPositiveTwoOrThreeB`
+also excludes positive-bank fork exits with **exactly two or three B tiles
+and no A tiles** in the retained word. A single B before a three-leading
+gate is already covered by `noPositiveBThenAOrGate3`. The two new
+families are checked by a common 1,084-state regular certificate rooted
+in the exact literal transition table and the same three known C clamps.
+The right bank is still arbitrarily large, the odd run has arbitrary
+length, and the farther tails are unconstrained. This does not claim
+coverage for four or more B tiles or for the two-leading gate.
