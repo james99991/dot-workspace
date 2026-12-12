@@ -1,0 +1,38 @@
+name: F368 short literal frame certificate
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/F368ShortFrames*.lean'
+      - 'bb6/F368ThirdResidualFrame.lean'
+      - 'bb6/f368-short-halt-candidate.cjs'
+      - 'bb6/f368-generate-short-frames.cjs'
+      - 'bb6/recheck-f368-short-frames.sh'
+      - '.github/workflows/f368-short-frames-certificate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Regenerate and kernel-check the short literal frame certificate
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-f368-short-frames.sh | tee f368-short-frames.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' f368-short-frames.log; then
+            echo "Unexpected proof trust dependency"
+            exit 1
+          fi
+          for name in prunedModelExclusion agreeRead framedStop33 noThirtyFour wordSafeIff noWordOutput nextStable authenticStableTrail nineteenShortAbsent thirtyThreePhysicalShortAbsent sixtyThreePhysicalAbsent; do
+            grep -F ".$name'" f368-short-frames.log
+          done
