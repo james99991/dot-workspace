@@ -1,0 +1,35 @@
+name: H452 compressed escape exclusions
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/H452CompressedBackward.lean'
+      - 'bb6/H452EscapeSmall.lean'
+      - 'bb6/h452-escape-cover-*.cjs'
+      - 'bb6/recheck-h452-escape-cover.sh'
+      - '.github/workflows/h452-escape-cover.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Verify cylinder coverage and the four-block gate corollary
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-h452-escape-cover.sh | tee cover.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' cover.log; then
+            exit 1
+          fi
+          grep -F ".EntrancePeel.forcedLongFour'" cover.log
+          grep -F ".CompressedBackward.exclusion'" cover.log
