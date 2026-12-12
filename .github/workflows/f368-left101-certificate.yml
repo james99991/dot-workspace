@@ -1,0 +1,38 @@
+name: F368 left-word and seam-origin certificate
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/F368Left101*.lean'
+      - 'bb6/f368-*candidate.cjs'
+      - 'bb6/f368-generate-left101.cjs'
+      - 'bb6/f368-left101-regression.cjs'
+      - 'bb6/recheck-f368-left101.sh'
+      - '.github/workflows/f368-left101-certificate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Regenerate and kernel-check the left-word and seam-origin certificate
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-f368-left101.sh | tee f368-left101.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' f368-left101.log; then
+            echo "Unexpected proof trust dependency"
+            exit 1
+          fi
+          for name in prunedModelExclusion agreeRead wordSafeIff noWordOutput nextStable authenticStableTrail exact101AbsentOnTrail singleMiddleAbsentOnTrail seamOneBandAbsentOnTrail; do
+            grep -F ".$name'" f368-left101.log
+          done
