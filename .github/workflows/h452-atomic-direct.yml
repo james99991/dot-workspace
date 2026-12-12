@@ -9,6 +9,12 @@ on:
       - 'bb6/H452ForkPump.lean'
       - 'bb6/H452ForkAA*.lean'
       - 'bb6/H452ForkBB*.lean'
+      - 'bb6/H452BBDebt*.lean'
+      - 'bb6/H452GuardedProduct.lean'
+      - 'bb6/H452ForkRailGuard.lean'
+      - 'bb6/h452-debt-inverse-audit.cjs'
+      - 'bb6/bb-debt-terminal-reader.json'
+      - 'bb6/h452-fork-bblong-*.cjs'
       - 'bb6/h452-fork-bb-reader.cjs'
       - 'bb6/h452-fork-aa-*.cjs'
       - 'bb6/h452-fork-pump-audit.cjs'
@@ -47,3 +53,5 @@ jobs:
           grep -F ".ForkAA.noPositivePureA'" direct.log
           grep -F ".ForkAA.aaWalk'" direct.log
           grep -F ".ForkBB.noPositiveTwoOrThreeB'" direct.log
+          grep -F ".BBDebtTerminal.noDebtRun'" direct.log
+          grep -F ".ForkBBLongBridge.noPositiveFourOrFiveB'" direct.log

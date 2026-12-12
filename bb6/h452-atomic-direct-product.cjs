@@ -1,8 +1,10 @@
 "use strict";
 const A=require("node:assert/strict");
+const longBB=process.argv[3]==="fork-bblong";
+const debtTerminal=process.argv[3]==="debt-terminal";
 const forkBB=process.argv[3]==="fork-bb";
-const forkAA=forkBB||process.argv[3]==="fork-aa";
-const ns=forkBB?"ForkBBTerminalCertificate":forkAA?"ForkAATerminalCertificate":"AtomicDirectCertificate";
+const forkAA=longBB||debtTerminal||forkBB||process.argv[3]==="fork-aa";
+const ns=longBB?"ForkBBLongCertificate":debtTerminal?"BBDebtTerminalCertificate":forkBB?"ForkBBTerminalCertificate":forkAA?"ForkAATerminalCertificate":"AtomicDirectCertificate";
 const dfa=forkAA?JSON.parse(require("node:fs").readFileSync(0,"utf8")):require("./h452-atomic-direct.json");
 const tab="1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA".replaceAll("_","").match(/.{3}/g);
 function work(d,b,w,rd,[p,q,h],a){
@@ -27,6 +29,22 @@ function guard(c,[p,z],a){
  return [5,0];
 }
 function allowed([p,z]){return (p===2||p===4)&&(p===2||z===1);}
+function actualGuard(src,g,a){
+ if(!longBB||src!==0)return guard(src===2,g,a);
+ const [p,x,t,z]=g;
+ if(p===6){
+  if(a<2)return [6,(2*x+a)&31,+(a===1&&(x===4||z===1)),+(a===0&&t===1)];
+  return t?[7,4]:[8,1];
+ }
+ if(p===7&&a===0)return [8,1];
+ if(p===7&&a===1)return x===1?[8,0]:[7,x-1];
+ if(p===8&&a<2)return [8,x];
+ return [9,0];
+}
+function actualAllowed(src,g){
+ if(!longBB||src!==0)return allowed(g);
+ return g[0]===7||(g[0]===8&&g[1]===1);
+}
 function build(i){
  const op=tab[i],src=i>>1,b=i&1,w=+op[0],rd=op[1]==="R",t=op.charCodeAt(2)-65,c=src===2;
  const ds=dfa[src],dt=dfa[t],sink=dt.t.findIndex((a,i)=>!dt.a[i]&&a.every(b=>b===i));
@@ -36,12 +54,12 @@ function build(i){
   if(!seen.has(k)){seen.set(k,rows.length);rows.push({W,G,q,K:[]});}
   return seen.get(k);
  }
- id([0,0,-1],c?[0,0]:[4,1],0);
+ id([0,0,-1],longBB&&src===0?[6,0,0,0]:c?[0,0]:[4,1],0);
  for(const r of rows){
   const {W,G,q}=r;
   // No dead-state shortcuts in the kernel certificate.
-  A(!accept(dt,W)||!allowed(G)||ds.a[q],JSON.stringify({i,W,G,q}));
-  r.K=[0,1,2].map(a=>id(work(dt,b,w,rd,W,a),guard(c,G,a),ds.t[q][a]));
+  A(!accept(dt,W)||!actualAllowed(src,G)||ds.a[q],JSON.stringify({i,W,G,q}));
+  r.K=[0,1,2].map(a=>id(work(dt,b,w,rd,W,a),actualGuard(src,G,a),ds.t[q][a]));
  }
  return {rows,skip,i,src,t,b,w,rd,c,sink};
 }
@@ -67,13 +85,22 @@ function blocks(name,xs,render,type){
  parts.forEach((v,i)=>console.log("private def "+name+i+" : Array "+type+" := "+array(v,render)));
  return array(parts.map((_,i)=>name+i));
 }
-function row(x){return "⟨"+renderWork(x.W)+","+renderGuard(x.G)+","+x.q+","+array(x.K)+"⟩";}
+function slot(g){
+ if(!longBB)return renderGuard(g);
+ const [p,x,t,z]=g;
+ if(p===6)return ".before ⟨"+!!t+","+!!z+","+list(bools(x).slice(0,5))+"⟩";
+ if(p===7)return ".left "+x;
+ if(p===8)return ".done "+!!x;
+ if(p===9)return ".reject";
+ return ".old ("+renderGuard(g)+")";
+}
+function row(x){return "⟨"+renderWork(x.W)+","+slot(x.G)+","+x.q+","+array(x.K)+"⟩";}
 function close(states,d,alpha){
  const p=[...new Set(states)];
  for(const q of p)for(const a of alpha){let u=d.t[q][a];if(!p.includes(u))p.push(u);}
  return p;
 }
-console.log("import H452EscapeGuard\nnamespace BB6.H452."+ns+"\nopen BB6.H452.Backward\nopen BB6.H452.GatePreimage\nopen BB6.H452.LadderSupport\nset_option maxHeartbeats 6000000\nset_option maxRecDepth 8192");
+console.log((longBB?"import H452ForkRailGuard\nimport H452GuardedProduct":"import H452EscapeGuard")+"\nnamespace BB6.H452."+ns+"\nopen BB6.H452.Backward\nopen BB6.H452.GatePreimage\nopen "+(longBB?"BB6.H452.LadderSupport (mergeChecks)\nopen BB6.H452.GuardedProduct":"BB6.H452.LadderSupport")+"\nset_option maxHeartbeats 6000000\nset_option maxRecDepth 8192");
 console.log(`def cell {T : Type} (x : Array (Array T)) (q : Nat) (d : T) : T :=
    ((x[q/32]?.getD #[])[q%32]?).getD d
 def mkReader (tr : Array (Array (Array Nat))) (ok : Array (Array Bool)) : Reader Nat :=
@@ -96,9 +123,11 @@ for(const field of ["before","after"]){
 }
 for(const r of reports){
  const {i,src,t,b,w,rd,c,rows}=r;
- const args="(preReader d"+t+" "+!!b+" "+!!w+" "+rd+") (BB6.H452.EscapeGuard.clamp "+c+") d"+src;
- const rr=blocks("dataRows"+i+"_",rows,row,"ProductRow");
- console.log("private def rows"+i+" : ProductRows := ⟨"+rows.length+","+rr+"⟩");
+ const g=longBB?"(BB6.H452.ForkRailGuard.guard ."+"ABCDEF"[src]+")":"(BB6.H452.EscapeGuard.clamp "+c+")";
+ const tp=longBB?" BB6.H452.ForkRailGuard.State":"";
+ const args="(preReader d"+t+" "+!!b+" "+!!w+" "+rd+") "+g+" d"+src;
+ const rr=blocks("dataRows"+i+"_",rows,row,"(ProductRow"+tp+")");
+ console.log("private def rows"+i+" : ProductRows"+tp+" := ⟨"+rows.length+","+rr+"⟩");
  const chunks=[];
  for(let j=0;j<rows.length;j+=32){
   let n=Math.min(32,rows.length-j);
@@ -115,17 +144,20 @@ for(const r of reports){
  const total=join(0,chunks.length);
  console.log(`theorem rule${i} (x : Word)
     (H : accepts (preReader d${t} ${!!b} ${!!w} ${rd}) x=true)
-    (G : accepts (BB6.H452.EscapeGuard.clamp ${c}) x=true) : accepts d${src} x=true :=
+    (G : accepts ${g} x=true) : accepts d${src} x=true :=
   productSound ${args} rows${i} (by rw [List.range_eq_range']; exact ${total.name})
     ⟨${row(rows[0])},rfl,rfl,rfl,rfl⟩ x H G`);
 }
 
 
-const d=dfa[2],read=(q,w)=>w.reduce((q,a)=>d.t[q][a],q);
+const d=dfa[debtTerminal?0:2],read=(q,w)=>w.reduce((q,a)=>d.t[q][a],q);
 if(forkAA){
-const seed=[...new Set(tables[2].before.map(z=>read(z,[0,0,1,0,0,1,0,1])))];
-const cycle=close(seed,d,[]);for(const q of cycle){const v=read(q,[0,1,0,1]);if(!cycle.includes(v))cycle.push(v);}
-const words=forkBB ? ["00101101110010","001011011100111","00101101101110010","001011011011100111"] : ["00110010","001100111"];
+const mode=debtTerminal?0:2;
+const right=debtTerminal?[...("1100000100100")].reverse().map(Number):[0,0,1,0,0,1,0,1];
+const pump=debtTerminal?[1]:[0,1,0,1];
+const seed=[...new Set(tables[mode].before.map(z=>read(z,right)))];
+const cycle=close(seed,d,[]);for(const q of cycle){const v=read(q,pump);if(!cycle.includes(v))cycle.push(v);}
+const words=longBB ? ["00101101101101110010","001011011011011100111","00101101101101101110010","001011011011011011100111"] : debtTerminal?["110110010","1101100111","1101101110010","11011011100111"]:forkBB ? ["00101101110010","001011011100111","00101101101110010","001011011011100111"] : ["00110010","001100111"];
 const end=close(cycle.flatMap(q=>words.map(l=>read(q,[2,...[...l].map(Number)]))),d,[0,1]);
 A(end.every(q=>d.a[q]));
 console.error(JSON.stringify({cycle,end,sizes:dfa.map(d=>d.t.length)}));

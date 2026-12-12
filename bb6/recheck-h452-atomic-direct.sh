@@ -96,3 +96,25 @@ check H452ForkBBTerminalCertificate
 cp "$here/H452ForkBBTerminal.lean" "$here/H452ForkBB.lean" .
 check H452ForkBBTerminal
 check H452ForkBB
+node "$here/h452-debt-inverse-audit.cjs" > debt-inverse.json
+node "$here/h452-atomic-c-lean.cjs" 110111 11 < debt-inverse.json > H452BBDebtStencil.lean
+check H452BBDebtStencil
+cp "$here/H452BBDebt.lean" "$here/H452BBDebtTerminal.lean" .
+check H452BBDebt
+node "$here/h452-fork-aa-pad.cjs" < "$here/bb-debt-terminal-reader.json" > debt-padded.json
+node "$here/h452-atomic-direct-product.cjs" lean debt-terminal < debt-padded.json > H452BBDebtTerminalCertificate.lean
+check H452BBDebtTerminalCertificate
+check H452BBDebtTerminal
+cp "$here/H452GuardedProduct.lean" "$here/H452ForkRailGuard.lean" .
+check H452GuardedProduct
+check H452ForkRailGuard
+node "$here/h452-fork-bblong-reader.cjs" | node "$here/h452-fork-aa-pad.cjs" > bb-long-padded.json
+node "$here/h452-atomic-direct-product.cjs" lean fork-bblong < bb-long-padded.json |
+  node "$here/h452-fork-bblong-split.cjs" > long-rules
+check H452ForkBBLongReaders
+export FORK_LEAN_BIN="${LEAN:-lean}"
+xargs -P "${FORK_LEAN_PARALLEL:-3}" -I{} bash -c   '"$FORK_LEAN_BIN" -j 1 -s 65536 -o "$1.olean" "$1.lean"' _ '{}' < long-rules
+check H452ForkBBLongCertificate
+cp "$here/H452ForkBBLong.lean" "$here/H452ForkBBLongBridge.lean" .
+check H452ForkBBLong
+check H452ForkBBLongBridge

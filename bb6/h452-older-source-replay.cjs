@@ -50,3 +50,17 @@ for(const n of [0,1,2,7,31,128,1000])for(const L of tails)for(const R of tails){
  banks+=2;bankMoves+=8;
 }
 console.log(JSON.stringify({banks,bankMoves}));
+let longBB=0,longBBMoves=0;
+for(const n of [1,2,7,31,128,1000])for(const B of [4,5])for(const odd of [1,3,7,25])for(const R of tails){
+ const L=tails[(B+odd+R.length)%tails.length];
+ const W="110".repeat(B)+"11100"+"1".repeat(odd)+"0"+L;
+ const P="100".repeat(n+1)+"0"+R;
+ const z=init(2,"001"+W.slice(2),"10"+P);
+ run(z,5);eq(z,2,"00"+W,"0"+P);
+ run(z,3*n);eq(z,2,"00"+"110".repeat(n)+W,"01000"+R);
+ run(z,3);eq(z,2,"00"+"110".repeat(n+1)+W,"00"+R);
+ const c=6+3*(n+B+1)+odd+7;
+ run(z,c); A.equal(z.q,5); A(!z.bits.has(z.h));
+ longBB++;longBBMoves+=8+3*n+c;
+}
+console.log(JSON.stringify({longBB,longBBMoves}));

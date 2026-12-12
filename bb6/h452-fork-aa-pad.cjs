@@ -2,7 +2,6 @@
 const A=require("node:assert/strict");
 const pick=(here,there)=>require("node:fs").existsSync(__dirname+"/"+here)?here:there;
 const {minimize}=require(pick("./h452-dfa-kernel.cjs","../h452-dfa-kernel.cjs"));
-const d0=JSON.parse(require("node:fs").readFileSync(0,"utf8"));
 function padLeft(x){
  const may=x.a.slice();
  let change=true;while(change){change=false;x.t.forEach(([z],i)=>{if(!may[i]&&may[z]){may[i]=true;change=true;}});}
@@ -32,4 +31,8 @@ function padRight(x){
  }
  return minimize({t:table,a});
 }
-console.log(JSON.stringify(d0.map(padLeft).map(padRight)));
+module.exports={padLeft,padRight};
+if(require.main===module){
+ const d0=JSON.parse(require("node:fs").readFileSync(0,"utf8"));
+ console.log(JSON.stringify(d0.map(padLeft).map(padRight)));
+}
