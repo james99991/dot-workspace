@@ -450,6 +450,88 @@ theorem noEmpty001 (G R : Stream) (g : Gate G) :
   · exact core false L odd eq
   · exact core true L odd eq
 
+def powers (v : List Bool) : Nat → List Bool
+  | 0 => []
+  | n+1 => powers v n ++ v
+
+def pasTile : List Bool := [true,true,true,false,true,true,false]
+def forkBand : List Bool := [true,false,false]
+def forkRight (n : Nat) : List Bool :=
+  [true,false] ++ powers forkBand n ++ forkBand ++ forkBand ++ [false]
+def forkLeft (m : Nat) : List Bool :=
+  [false,true,true,false,true,true,false] ++ powers pasTile m ++ [true,true,true,false,false]
+
+private theorem appendReversePower (v : List Bool) (n : Nat) :
+    (powers v n).reverse=powers v.reverse n := by
+  have swap (k : Nat) : v.reverse ++ powers v.reverse k = powers v.reverse k ++ v.reverse := by
+    induction k with
+    | zero => simp [powers]
+    | succ k ih =>
+      change v.reverse ++ (powers v.reverse k ++ v.reverse) =
+        (powers v.reverse k ++ v.reverse) ++ v.reverse
+      rw [← List.append_assoc, ih]
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [powers,List.reverse_append,ih]
+    exact swap n
+
+private theorem fixedPowers (s : Nat) (v : List Bool) (h : read d2 s v = s) (n : Nat) :
+    read d2 s (powers v n)=s := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change read d2 s (powers v n ++ v)=s
+    rw [readAppend,ih,h]
+
+private theorem acceptForkDoublePump (n m k : Nat) (L R : List Bool) :
+    accepts (bad .C) ⟨false,forkLeft m++oddRun k++L,forkRight n++R⟩=true := by
+  rw [acceptsRead]
+  simp only [bad, forkRight, forkLeft, List.reverse_append, appendReversePower, readAppend]
+  let start := read d2 d2.seed R.reverse
+  have B : start∈beforeStates .C := readBefore .C R.reverse _ (beforeRoot .C)
+  have H0 : (beforeStates .C).all (fun s => decide
+      (read d2 (read d2 (read d2 s ([false] : List Bool).reverse) forkBand.reverse) forkBand.reverse=21))=true :=
+    by decide +kernel
+  change _ = true
+  rw [of_decide_eq_true (List.all_eq_true.mp H0 _ B)]
+  rw [fixedPowers 21 forkBand.reverse (by decide +kernel)]
+  have mid : read d2 (d2.tick (d2.tick (read d2 21 ([true,false] : List Bool).reverse) .mark)
+       (.bit false)) [false,true,true,false,true,true,false] = 242 := by decide +kernel
+  rw [mid, fixedPowers 242 pasTile (by decide +kernel)]
+  let S : List Nat := [95,36,19]
+  have loop (j : Nat) (s : Nat) (H : s∈S) : read d2 s (oddRun j)=19 := by
+    induction j generalizing s with
+    | zero =>
+      exact of_decide_eq_true (List.all_eq_true.mp
+        (show S.all (fun s => decide (read d2 s [true,false]=19))=true by decide +kernel) _ H)
+    | succ j ih =>
+      change read d2 (d2.tick (d2.tick s (.bit true)) (.bit true)) (oddRun j)=19
+      exact ih _ (of_decide_eq_true (List.all_eq_true.mp
+        (show S.all (fun s => decide (read d2 s [true,true]∈S))=true by decide +kernel) _ H))
+  rw [show read d2 242 [true,true,true,false,false]=95 by decide +kernel]
+  rw [loop k 95 (by decide)]
+  exact endRead d2 [19] L 19 (by decide) (by decide +kernel) (fun b=>by cases b <;> decide +kernel)
+
+/-- Excludes independently unbounded AB repetitions and a positive fork bank,
+for the three-leading gate. All farther right and left bits are arbitrary. -/
+theorem noForkDoublePump (n m : Nat) (L R : Stream) (odd : LeftPrefixOdd L []) :
+    ¬ Reach (cfg .C (false ::: paste (forkLeft m) L) (paste (forkRight n) R)) := by
+  intro H
+  obtain ⟨k,T,E⟩ := factorOdd L odd
+  rw [E] at H
+  have join (x y : List Bool) (S : Stream) : paste x (paste y S) = paste (x++y) S := by
+    induction x with
+    | nil => rfl
+    | cons b x ih => simp only [paste,List.cons_append,ih]
+  rw [join] at H
+  obtain ⟨u,v,root⟩ := reachWord .C false _ _ T R H
+  have e := allEncodingsRejected .C _ root
+  rw [acceptForkDoublePump n m k u v] at e
+  cases e
+
+#print axioms noForkDoublePump
+
 theorem haltIffMixedA0 :
     (∃ s, Reach s ∧ step s = none) ↔ BB6.H452.AtomicCover.MixedA0 :=
   haltIffMixedC0.trans BB6.H452.AtomicCover.mixedC0IffA0

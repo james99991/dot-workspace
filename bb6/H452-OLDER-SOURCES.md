@@ -60,3 +60,22 @@ now C0 on one of two **common left forms** `001 X`, paired with right
 `n=0` or the retained tile word is nonempty. The independent literal
 replay checks 896 additional local transfer instances including n=1000.
 No reachability of either exit has been established.
+
+### A doubly unbounded exclusion inside the fork exit
+
+The same closed DFA excludes the fork-exit family with n>0, a nonempty
+retained word `(AB)^k` (A=`1110`, B=`110`), and the three-leading
+gate `11100 (odd ones) 0`. It allows arbitrary outer tails and independently
+arbitrary n and k. The right-bank reader loops at state 21 on another
+reversed `100`; reading the first AB block reaches state 242, which
+loops on another `1110110`. The two loops, gate parity, and trailing
+padding use the already certified literal backward-closed set.
+See `BB6.H452.AtomicDirect.noForkDoublePump`.
+
+As a diagnostic for what to try next, the existing DFA sees these positive
+banks through just three states at tile boundaries: after an A or B from
+the beginning it is at 148 or 8, respectively; 148 takes B to 242, 242
+takes A to 148, and the other tile moves go to the sink 8. Only 242
+accepts the whole three-leading gate family, and none of these states
+accepts the whole two-leading gate family. This does not exclude other
+words by this invariant and does not decide the original machine.

@@ -38,3 +38,4 @@ jobs:
           grep -F ".AtomicDirect.noEmpty001'" direct.log
           grep -F ".OlderSource.haltIffOlderSources'" direct.log
           grep -F ".ForkPump.haltIffRelayOrExit'" direct.log
+          grep -F ".AtomicDirect.noForkDoublePump'" direct.log
