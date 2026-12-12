@@ -29,14 +29,18 @@ D1 is already reached. `fatalAbsentOnTrail` excludes the entire
 family at those anchored visits. Neither theorem chooses between
 an eventual halt and arbitrarily many returns.
 
-The remaining D1 alternative is real on the **prepared** allowed
-language: A0, left `011`, right `10101101` reaches D1 after
-19 defined moves, with left empty and right `10101110101`.
-`residualStopIsAllowed` verifies that directly against the
-literal transition table. No ancestry from blank is known.
-This is the shortest modeled allowed stop word
+The allowed language alone does not exclude D1. A0 with
+left `011` and right `10101101` reaches D1 after 19 defined
+moves. This is the shortest modeled allowed stop word
 `10110101#0011`; its shortestness is an independent DFA check,
-not required for the theorem.
+not required for the theorem. [ShortOrigin](F368ShortOrigin.lean)
+extends the exact halt to any old left suffix after `011`,
+then proves that **none of this second infinite family can
+occur as the output of a successful allowed episode**. The
+seed is not in this family either, so the exact blank-rooted
+anchor sequence can also avoid the entire family. This
+strengthens the previous prepared witness without deciding
+the D1 alternative for the rest of the language.
 
 ## Proof layers and trust boundaries
 
@@ -71,10 +75,9 @@ The [independent audit](f368-authentic-allowed-audit.cjs) tests
 regular-language closure with a separate forward-image
 construction, finds and replays the prepared residual stop in
 the primitive simulator, and records which delimiter starts
-occur in the known authentic prefix. The same independent model
-audit finds no successful allowed predecessor for the entire
-shortest-stop cylinder with arbitrary left suffix after `011`;
-that extra preimage calculation is not part of the Lean theorem. The proof files'
+occur in the known authentic prefix. It independently verifies the
+empty allowed predecessor language of the shortest-stop cylinder,
+complementing the kernel-checked 313-row product. The proof files'
 `#print axioms` outputs are checked by CI. No finite replay
 or prepared tape substitutes for the blank-rooted theorem.
 
@@ -83,3 +86,13 @@ inside the allowed invariant. The independently built residual
 DFA has 113 states; proving any of its preimages reachable needs
 new ancestry constraints. Enlarging the replay cap by itself
 does not attack that question.
+
+
+A separate [descending post-image experiment](f368-residual-peel.log)
+takes successive exact successful images of the allowed language.
+The shortest remaining encoded stop grows from 13 to 29 bytes
+through seven images, but stops are still present and the eighth
+image hits the configured determinization cap. The
+[script](f368-residual-peel.cjs) checks inclusion at every layer.
+These finite eliminations are diagnostic, not a forever
+certificate for the full remaining stop region.
