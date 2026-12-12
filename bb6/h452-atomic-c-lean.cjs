@@ -39,7 +39,8 @@ const root=tree(source.root,0);
 function fill(node,trace=[]){
  if(!node.kids.length){
   let x;
-  if(node.q[1][0][1]==="0")x=[2,"00","00"+rr.slice(1)];
+  if(ll==="0011")x=[0,"01","1000"];
+  else if(node.q[1][0][1]==="0")x=[2,"00","00"+rr.slice(1)];
   else if(rr==="10011")x=[2,"1110"+ll,rr.slice(4)];
   else if(rr==="1011")x=[2,"110"+ll,rr.slice(3)];
   else throw Error(rr);

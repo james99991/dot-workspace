@@ -36,3 +36,12 @@ checks all local rules, plus 8,128 prepared halt paths and 286,048
 literal steps. Prepared examples are not claims of blank reachability.
 
 Recheck with `bash bb6/recheck-h452-atomic-cover.sh` (Lean 4.36.0-rc2).
+
+## The mixed C0 family has an exact A0 entrance
+
+Every mixed word U G begins with two 1s; write it `11 X`.
+The corresponding C0 tape `0011 X | 00 R` is reachable exactly when
+A0 `01 X | 1000 R` is reachable. The reverse route is forced by one
+additional two-row predecessor rejection, and the forward route is
+literally two moves, `A0 B1 → C0`. Both sides preserve their full farther
+tapes. The exact equivalence is `BB6.H452.AtomicCover.mixedC0IffA0`.

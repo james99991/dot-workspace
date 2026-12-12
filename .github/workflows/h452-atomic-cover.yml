@@ -6,6 +6,7 @@ on:
     paths:
       - 'bb6/H452Atomic*.lean'
       - 'bb6/H452MixedTileSteps.lean'
+      - 'bb6/H452MixedEntrance.lean'
       - 'bb6/h452-atomic-c-*.cjs'
       - 'bb6/recheck-h452-atomic-cover.sh'
       - '.github/workflows/h452-atomic-cover.yml'
@@ -32,4 +33,5 @@ jobs:
             exit 1
           fi
           grep -F ".AtomicCover.haltIffC0Origins'" atomic.log
+          grep -F ".AtomicCover.mixedC0IffA0'" atomic.log
           grep -F '"familyMoves":286048' atomic.log

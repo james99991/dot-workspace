@@ -41,6 +41,22 @@ for(const L of ["110","111"])for(const R of L==="110"?["11","1000","10010","1001
  A.equal(leaves.length,exp);
  rows.push({L,R,root:p,tree,leaves});
 }
+{
+ const L="0011",R="00",root=orderRoot(atGate(L,R));
+ let front=[root],tree=[];
+ for(const [mode,read] of [[1,"1"],[0,"0"]]){
+  const layer=[], next=[];
+  for(const q of front){
+   const arc=orderParents(q).map(z=>{
+    if(z[0]===mode&&z[1][0][1]===read){next.push(z);return {z,live:true};}
+    const c=actualOrdered(z);A(c);return {z,excluded:c};
+   });
+   layer.push({q,arc});
+  }
+  A.equal(next.length,1);tree.push(layer);front=next;
+ }
+ rows.push({L,R,root,tree,leaves:front.map(q=>({q,depth:2}))});
+}
 for(const r of rows){
  const ds=r.tree?.flatMap(l=>l.flatMap(p=>p.arc.filter(a=>a.excluded).map(a=>a.excluded.length)))??[r.excluded.length];
  console.error(JSON.stringify({L:r.L,R:r.R,branches:r.leaves?.map(x=>[x.depth,fmt(x.q)]),dead:ds.length,total:ds.reduce((a,b)=>a+b,0),max:Math.max(...ds)}));
