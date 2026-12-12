@@ -95,3 +95,20 @@ arbitrary inherited suffix `L`. With empty `L` this input is
 allowed, clean, and already seam-protected. The model check
 finds no clean protected predecessor for this particular
 cylinder; it does not exclude other first-birth guards.
+
+## Packet-turn grammar experiment
+
+The [mod-three audit](f368-packet-turns-audit.cjs) uses right
+packet tokens P=101, K=011101 and A=01 when the old-left
+head is 1. Its one-exception grammar requires every A run to
+have length divisible by three, except for at most one run of
+length 1 modulo three. Intersected with the protected language,
+this 107-state candidate excludes the entire early-exit guard
+and includes the first 320 modeled blank cuts. It **is not
+closed**: a prepared allowed A1 parent with left `000001`
+and right `1011101` returns to the A0 counterexample with
+left `1` and right `1010111010101`. The script checks the
+literal transfer independently. Allowing two such exceptional
+runs instead admits a real birth input. The [full table](f368-packet-turns-audit.log)
+records all three tests. This points to exceptional-run
+provenance rather than a larger raw replay bound.

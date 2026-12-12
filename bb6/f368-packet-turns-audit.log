@@ -1,0 +1,3 @@
+{"exceptions":0,"grammarStates":11,"candidateStates":88,"birthInCandidate":null,"firstModelPrefixMiss":24,"closureFailure":"10101110101#01","preparedParent":"10110101#00001"}
+{"exceptions":1,"grammarStates":19,"candidateStates":107,"birthInCandidate":null,"firstModelPrefixMiss":-1,"closureFailure":"1010101110101#01","preparedParent":"1011101#1000001"}
+{"exceptions":2,"grammarStates":27,"candidateStates":150,"birthInCandidate":"1010111010101110101#01","firstModelPrefixMiss":-1,"closureFailure":"1010101110101#01","preparedParent":"1011101#1000001"}
