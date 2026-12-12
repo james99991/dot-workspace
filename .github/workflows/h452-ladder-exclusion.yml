@@ -1,0 +1,33 @@
+name: H452 unbounded turn-ladder exclusion
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/H452Ladder*.lean'
+      - 'bb6/h452-ladder-*.cjs'
+      - 'bb6/recheck-h452-ladder-exclusion.sh'
+      - '.github/workflows/h452-ladder-exclusion.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Check exact ladder predecessor closure and non-reachability
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-h452-ladder-exclusion.sh | tee ladder.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' ladder.log; then
+            exit 1
+          fi
+          grep -F ".noBoundedTailTurnLadder'" ladder.log
