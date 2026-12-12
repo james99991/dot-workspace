@@ -57,3 +57,32 @@ Recheck with pinned Lean 4.36.0-rc2:
 ~~~sh
 LEAN=/path/to/lean bash bb6/recheck-f368-fused-boundary.sh
 ~~~
+
+## Two additional fixed right words
+
+The same refined DFA also rejects both right words below at A0
+with left `1L` for every old left suffix L. This is not a new
+automaton search: both input prefixes land in its rejecting
+sink, where any older left suffix remains rejected.
+
+- `101010111010101`, the [earlier 95-move clean-parent example](F368-CLEAN-SHIELD.md).
+- `101011101010110110101`, which reaches D1 in 67 defined moves,
+  leaving L untouched.
+
+[The literal corollaries](F368ExtendedFatalConsequences.lean)
+include the exact 67-move transfer and both blank-rooted
+exclusions.
+
+## Next candidate: j=6, model status only
+
+A separate backward search against the refined domain found a
+635-state forbidden DFA covering the **whole j=6 family**. The
+fixed candidate has a 620-state allowed complement. The
+[independent check](f368-separator-j6-model.cjs) confirms it
+contains the blank cut, excludes all j=6 targets, and closes
+under both successful preimages and successful images in the
+encoded return model. This larger DFA has **not** been checked
+by Lean or linked to an authentic literal trail here. It still
+leaves prepared stops in the wider classes (smallest remaining
+trailing counts j=9 and j=7 respectively). The executable check
+requires no extended blank replay.

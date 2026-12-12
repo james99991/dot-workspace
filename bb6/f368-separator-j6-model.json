@@ -1,0 +1,1 @@
+{"forbiddenStates":635,"allowedStates":620,"imageStates":448,"preimageStates":582,"allJ6ExcludedInModel":true,"witnesses":[{"j":0,"step":3,"tape":{"x":"0","L":"1","R":"1010111010101101010101010101010101"}},{"j":1,"step":6,"tape":{"x":"0","L":"1","R":"101011101010110101010101010101"}}],"leanLiteralBridgeForThisDFA":false,"blankTapeVerdict":false}
