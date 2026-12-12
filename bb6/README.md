@@ -1,6 +1,6 @@
 # BB(6) workspace
 
-The latest [F368 separator invariant](F368-EXTENDED-FATAL.md) excludes two more infinite prepared-halting families from literal blank-rooted episode boundaries. F368, F321, and H452 are all still undecided.
+The latest [F368 framed-family invariant](F368-FRAMED-FATAL.md) excludes both prepared empty-left ancestor families across all their fatal exponents and proves an older-left-one condition for direct stops. The [verified j=6 exclusion](F368-HIGHER-CERTIFICATE.md) is separate. F368, F321, and H452 are all still undecided.
 
 The objective is a reproducible, unconditional blank-tape halt or nonhalt proof for **one** of these exact tables. None has a verdict here yet.
 
