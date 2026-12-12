@@ -9,13 +9,13 @@ const cfg=([q,l,r])=>"cfg ."+qs[q]+" "+stream(l,"L")+" "+stream(r,"R");
 const emit=console.log;
 const [ll,rr]=process.argv.slice(2);
 const source=input.find(({L,R})=>L===ll&&R===rr);A(source);
-const name="BB6.H452.AtomicStencil."+(source.mode===0?"A":"")+"L"+ll+"R"+rr;
+const name=source.name ? "BB6.H452.ForkAAStencil."+source.name : "BB6.H452.AtomicStencil."+(source.mode===0?"A":"")+"L"+ll+"R"+rr;
 emit("import H452ShortRailSupport\nopen BB6.H452.Backward BB6.H452.ShortRail");
 if(source.excluded){
  emit(`namespace ${name}
 private def cert : List Pat := [${source.excluded.map(p).join(",\n")}]
 private theorem valid : certificateOK cert=true := by decide +kernel
-theorem forbid (L R : Stream) : ¬ Reach (${cfg([2,ll,rr])}) := by
+theorem forbid (L R : Stream) : ¬ Reach (${cfg([source.mode??2,ll,rr])}) := by
   intro H
   apply certificateSound cert valid H (${p(source.root)}) (by decide)
   refine ⟨rfl,?_⟩

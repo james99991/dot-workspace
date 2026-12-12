@@ -74,3 +74,19 @@ done
 check H452ForkPumpStencil
 cp "$here/H452ForkPump.lean" .
 check H452ForkPump
+node "$here/h452-fork-aa-reader.cjs" json > terminal-reader.json
+node "$here/h452-fork-aa-pad.cjs" < terminal-reader.json > terminal-padded.json
+node "$here/h452-atomic-direct-product.cjs" lean fork-aa < terminal-padded.json > H452ForkAATerminalCertificate.lean
+check H452ForkAATerminalCertificate
+node "$here/h452-fork-aa-audit.cjs" json | node "$here/h452-fork-aa-adapt.cjs" > fork-aa-adapted.json
+out=H452ForkAAStencil.lean; : > "$out"
+first=1
+for pair in 00101110:1101 000111:1101 01:110100100 01:110101 1111:100100 001101110:1010 0010111:1010 1:0 11:10; do
+  node "$here/h452-atomic-c-lean.cjs" "${pair%:*}" "${pair#*:}" < fork-aa-adapted.json > fork-aa-part.tmp
+  if [ "$first" = 1 ]; then cat fork-aa-part.tmp; first=0; else tail -n +3 fork-aa-part.tmp; fi >> "$out"
+done
+check H452ForkAAStencil
+cp "$here/H452ForkAATerminal.lean" "$here/H452ForkAA.lean" .
+check H452ForkAATerminal
+check H452ForkAA
+node "$here/h452-fork-aa-replay.cjs"

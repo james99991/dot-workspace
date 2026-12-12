@@ -1,6 +1,8 @@
 "use strict";
 const A=require("node:assert/strict");
-const dfa=require("./h452-atomic-direct.json");
+const forkAA=process.argv[3]==="fork-aa";
+const ns=forkAA?"ForkAATerminalCertificate":"AtomicDirectCertificate";
+const dfa=forkAA?JSON.parse(require("node:fs").readFileSync(0,"utf8")):require("./h452-atomic-direct.json");
 const tab="1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA".replaceAll("_","").match(/.{3}/g);
 function work(d,b,w,rd,[p,q,h],a){
  const t=(q,a)=>d.t[q][a];
@@ -70,7 +72,7 @@ function close(states,d,alpha){
  for(const q of p)for(const a of alpha){let u=d.t[q][a];if(!p.includes(u))p.push(u);}
  return p;
 }
-console.log("import H452EscapeGuard\nnamespace BB6.H452.AtomicDirectCertificate\nopen BB6.H452.Backward\nopen BB6.H452.GatePreimage\nopen BB6.H452.LadderSupport\nset_option maxHeartbeats 6000000\nset_option maxRecDepth 8192");
+console.log("import H452EscapeGuard\nnamespace BB6.H452."+ns+"\nopen BB6.H452.Backward\nopen BB6.H452.GatePreimage\nopen BB6.H452.LadderSupport\nset_option maxHeartbeats 6000000\nset_option maxRecDepth 8192");
 console.log(`def cell {T : Type} (x : Array (Array T)) (q : Nat) (d : T) : T :=
    ((x[q/32]?.getD #[])[q%32]?).getD d
 def mkReader (tr : Array (Array (Array Nat))) (ok : Array (Array Bool)) : Reader Nat :=
@@ -119,6 +121,17 @@ for(const r of reports){
 
 
 const d=dfa[2],read=(q,w)=>w.reduce((q,a)=>d.t[q][a],q);
+if(forkAA){
+const seed=[...new Set(tables[2].before.map(z=>read(z,[0,0,1,0,0,1,0,1])))];
+const cycle=close(seed,d,[]);for(const q of cycle){const v=read(q,[0,1,0,1]);if(!cycle.includes(v))cycle.push(v);}
+const end=close(cycle.flatMap(q=>["00110010","001100111"].map(l=>read(q,[2,...[...l].map(Number)]))),d,[0,1]);
+A(end.every(q=>d.a[q]));
+console.error(JSON.stringify({cycle,end,sizes:dfa.map(d=>d.t.length)}));
+console.log("def cycle : List Nat := "+list(cycle));
+console.log("def terminalStates : List Nat := "+list(end));
+console.log("end BB6.H452."+ns);
+process.exit();
+}
 const loop=[...new Set(tables[2].before.map(z=>read(z,[0,0,2,0,0,0])))];
 for(const u of loop){const v=read(u,[1,1]);if(!loop.includes(v))loop.push(v);}
 const end=close(loop.map(u=>read(u,[1,0])),d,[0,1]);
