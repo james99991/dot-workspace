@@ -1,0 +1,42 @@
+name: H452 gate preimage and loop verification
+on:
+  push:
+    paths:
+      - 'bb6/H452Backward.lean'
+      - 'bb6/H452GatePreimage.lean'
+      - 'bb6/H452GateCalendar.lean'
+      - 'bb6/H452DirectionalStar.lean'
+      - 'bb6/H452MixedTiles.lean'
+      - 'bb6/h452-dfa-kernel.cjs'
+      - 'bb6/h452-gate-preimage.cjs'
+      - 'bb6/h452-left-loop-preimage.cjs'
+      - 'bb6/h452-tile-loop-probe.cjs'
+      - 'bb6/recheck-h452-gate-star.sh'
+      - '.github/workflows/h452-gate-star.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Verify literal predecessor interface and exact repeated blocks
+        run: |
+          set -euo pipefail
+          lean +leanprover/lean4:v4.36.0-rc2 --version
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-h452-gate-star.sh | tee h452-gate-star.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' h452-gate-star.log; then
+            echo "Unexpected proof trust dependency"
+            exit 1
+          fi
+          for name in preRightLiteral preLeftLiteral nonhaltOfBackwardCertificate exactLayersStrictEveryThree primitiveGateStagesNeverFix cVisits leftStarSound rightStarSound cyclesLeft cyclesRight rightTileRepeat leftTileRepeat tileAR1 tileCL1 tileEL0 rightTileAppend leftTileAppend; do
+            grep -F ".$name'" h452-gate-star.log
+          done

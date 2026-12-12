@@ -1,5 +1,7 @@
 # BB(6) workspace
 
+The latest [H452 backward-gate checkpoint](H452-GATE-STAR.md) proves why exact primitive saturation cannot stabilize and checks accelerated repeated-tile preimages. The [F368 first-birth checkpoint](F368-SEAM-PROVENANCE.md) remains open, as does F321. No blank-tape verdict has been established.
+
 The objective is a reproducible, unconditional blank-tape halt or nonhalt proof for **one** of these exact tables. None has a verdict here yet.
 
 ## Active checkpoint: 11 December 2026
