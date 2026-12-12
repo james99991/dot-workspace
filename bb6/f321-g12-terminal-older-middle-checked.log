@@ -1,0 +1,8 @@
+'BB6.F321.nineG12TerminalOlderMiddleCuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.terminalOlderMiddleNoSimpleParent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12TerminalOlderMiddleHigherOneFar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.nineG12TerminalFarFromOlderMiddle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.olderMiddleHigherGapSourceResidues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.olderMiddleGapFiveNotNonseedEqual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseOneEightForcesEqual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BB6.F321.phaseOneEightNotValuationFour' depends on axioms: [propext, Classical.choice, Quot.sound]
