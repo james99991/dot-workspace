@@ -1,0 +1,37 @@
+name: H452 maximal sweep and turn verification
+on:
+  push:
+    paths:
+      - 'bb6/H452MaximalSweep.lean'
+      - 'bb6/H452TurnProvenance.lean'
+      - 'bb6/H452TurnLadder.lean'
+      - 'bb6/h452-direction-saturation*.cjs'
+      - 'bb6/h452-direction-saturation*.json'
+      - 'bb6/recheck-h452-maximal-sweep.sh'
+      - '.github/workflows/h452-maximal-sweep.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Kernel-check sweep boundaries and replay the turn ladder
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-h452-maximal-sweep.sh | tee h452-maximal-sweep.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' h452-maximal-sweep.log; then
+            echo "Unexpected proof trust dependency"
+            exit 1
+          fi
+          for name in exactSweep alternatesOrStops scanCharge nonhaltOfSweepCertificate turnsLeft turnsRight haltRightZero nonhaltOfTurnCertificate exactReversals firstTurnShape exactReversalsFromActualTurn noBoundedSegmentStop preparedStopFromActualTurn; do
+            grep -F ".$name'" h452-maximal-sweep.log
+          done
