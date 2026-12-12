@@ -1,0 +1,39 @@
+name: F368 short-left stop exclusions
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bb6/F368StopLeft*.lean'
+      - 'bb6/f368-left-shards-*.cjs'
+      - 'bb6/f368-left-shards-guard.json'
+      - 'bb6/f368-generate-stop-left.cjs'
+      - 'bb6/f368-split-stop-certificate.py'
+      - 'bb6/recheck-f368-stop-left.sh'
+      - '.github/workflows/f368-stop-left.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0-rc2
+      - name: Kernel-check the exact-left shard exclusions
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.36.0-rc2 bash bb6/recheck-f368-stop-left.sh | tee f368-stop-left.log
+          if grep -Eq 'sorryAx|ofReduceBool|implemented_by' f368-stop-left.log; then
+            echo "Unexpected proof trust dependency"
+            exit 1
+          fi
+          for name in classifiedPhysicalPaths recognizesClassifiedStop blankHaltIffTrailStop encodedLeftShort noStopAtLeftBound shortLeftReturns seedStable seedFromBlank; do
+            grep -F ".$name'" f368-stop-left.log
+          done
