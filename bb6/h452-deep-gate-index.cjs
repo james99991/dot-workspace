@@ -49,7 +49,7 @@ for(let i=0;i<rows.length;i+=16){
 function check(l,r){
  if(l+1===r)return parts[l];
  const m=(l+r)>>1,a=check(l,m),b=check(m,r),name="c"+l+"_"+r;
- console.log("private theorem "+name+" : (List.range' "+a.i+" "+(a.n+b.n)+").all (checkRow pats edges "+rows.length+") = true := mergeChecks "+a.name+" "+b.name);
+ console.log("private theorem "+name+" : (List.range' "+a.i+" "+(a.n+b.n)+").all (checkRow pats edges "+rows.length+") = true := mergeChecks (f := checkRow pats edges "+rows.length+") (i := "+a.i+") (m := "+a.n+") (n := "+b.n+") "+a.name+" "+b.name);
  return {name,i:a.i,n:a.n+b.n};
 }
 root=check(0,parts.length);
