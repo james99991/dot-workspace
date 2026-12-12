@@ -1,4 +1,5 @@
 import H452LadderCertificate
+import H452LadderSeams
 
 namespace BB6.H452.LadderExclusion
 open BB6.H452.Backward
@@ -208,37 +209,37 @@ open BB6.H452.TurnLadder (firstTurn tile cap)
 open BB6.H452.DirectionalStar (copies)
 
 private theorem legalLayer (tab : Array (List Nat)) (w : List Bool) (i s : Nat)
-    (I : w.length+i≤4) (Q : s∈tab.getD i [])
-    (Step : ∀ j<4, ∀ b : Bool, (tab.getD j []).all
+    (I : w.length+i≤5) (Q : s∈tab.getD i [])
+    (Step : ∀ j<5, ∀ b : Bool, (tab.getD j []).all
       (fun p => decide (d2.tick p (.bit b)∈tab.getD (j+1) []))=true) :
     read d2 s w ∈ tab.getD (i+w.length) [] := by
   induction w generalizing i s with
   | nil => simpa [read] using Q
   | cons b w ih =>
-    have H : i<4 := by simp at I; omega
+    have H : i<5 := by simp at I; omega
     have B := of_decide_eq_true (List.all_eq_true.mp (Step i H b) _ Q)
-    have E : w.length+(i+1)≤4 := by simp at I; omega
+    have E : w.length+(i+1)≤5 := by simp at I; omega
     have T := ih (i+1) _ E B
     change read d2 (d2.tick s (.bit b)) w ∈ tab.getD (i+(w.length+1)) []
     simpa [show i+(w.length+1)=(i+1)+w.length by omega] using T
 
-private theorem rightStep (i : Nat) (H : i<4) (b : Bool) :
+private theorem rightStep (i : Nat) (H : i<5) (b : Bool) :
     (tailRight.getD i []).all (fun p => decide (d2.tick p (.bit b)∈tailRight.getD (i+1) []))=true := by
-  have E : i=0 ∨ i=1 ∨ i=2 ∨ i=3 := by omega
-  rcases E with rfl|rfl|rfl|rfl <;> cases b <;> decide
+  have E : i=0 ∨ i=1 ∨ i=2 ∨ i=3 ∨ i=4 := by omega
+  rcases E with rfl|rfl|rfl|rfl|rfl <;> cases b <;> decide
 
-private theorem leftStep (i : Nat) (H : i<4) (b : Bool) :
+private theorem leftStep (i : Nat) (H : i<5) (b : Bool) :
     (tailLeft.getD i []).all (fun p => decide (d2.tick p (.bit b)∈tailLeft.getD (i+1) []))=true := by
-  have E : i=0 ∨ i=1 ∨ i=2 ∨ i=3 := by omega
-  rcases E with rfl|rfl|rfl|rfl <;> cases b <;> decide
+  have E : i=0 ∨ i=1 ∨ i=2 ∨ i=3 ∨ i=4 := by omega
+  rcases E with rfl|rfl|rfl|rfl|rfl <;> cases b <;> decide
 
 def postRight (s : Nat) : Nat :=
   d2.tick (d2.tick (d2.tick (read d2 s [false,false,true]) .mark) (.bit false)) (.bit false)
 
-private theorem repeatEntry (i : Nat) (H : i≤4) :
+private theorem repeatEntry (i : Nat) (H : i≤5) :
     (tailRight.getD i []).all (fun s => decide (postRight s ∈ repeatStates))=true := by
-  have E : i=0 ∨ i=1 ∨ i=2 ∨ i=3 ∨ i=4 := by omega
-  rcases E with rfl|rfl|rfl|rfl|rfl <;> decide
+  have E : i=0 ∨ i=1 ∨ i=2 ∨ i=3 ∨ i=4 ∨ i=5 := by omega
+  rcases E with rfl|rfl|rfl|rfl|rfl|rfl <;> decide
 
 private theorem repeatStep :
     repeatStates.all (fun s => decide (read d2 s tile ∈ repeatStates))=true := by decide
@@ -254,14 +255,14 @@ private theorem repeatRead (n s : Nat) (H : s∈repeatStates) :
 private theorem capEntry :
     repeatStates.all (fun s => decide (read d2 s cap∈tailLeft.getD 0 []))=true := by decide
 
-private theorem leftFinal (i : Nat) (H : i≤4) :
+private theorem leftFinal (i : Nat) (H : i≤5) :
     (tailLeft.getD i []).all d2.final=true := by
-  have E : i=0 ∨ i=1 ∨ i=2 ∨ i=3 ∨ i=4 := by omega
-  rcases E with rfl|rfl|rfl|rfl|rfl <;> decide
+  have E : i=0 ∨ i=1 ∨ i=2 ∨ i=3 ∨ i=4 ∨ i=5 := by omega
+  rcases E with rfl|rfl|rfl|rfl|rfl|rfl <;> decide
 
-theorem ladderAccepted (n : Nat) (L R : List Bool) (HL : L.length≤4) (HR : R.length≤4) :
+theorem ladderAccepted (n : Nat) (L R : List Bool) (HL : L.length≤5) (HR : R.length≤5) :
     accepts (bad .C) (firstTurn (copies tile n++(cap++L)) R)=true := by
-  have XR : R.reverse.length+0≤4 := by simpa using HR
+  have XR : R.reverse.length+0≤5 := by simpa using HR
   have A := legalLayer tailRight R.reverse 0 0 XR (by decide) rightStep
   simp only [Nat.zero_add,List.length_reverse] at A
   have B := of_decide_eq_true (List.all_eq_true.mp (repeatEntry R.length HR) _ A)
@@ -278,7 +279,7 @@ theorem ladderAccepted (n : Nat) (L R : List Bool) (HL : L.length≤4) (HR : R.l
   exact List.all_eq_true.mp (leftFinal L.length HL) _ (by simpa using F)
 
 theorem noBoundedTailTurnLadder (n : Nat) (L R : List Bool)
-    (HL : L.length≤4) (HR : R.length≤4) :
+    (HL : L.length≤5) (HR : R.length≤5) :
     ¬ Reach (literal .C (firstTurn (copies tile n++(cap++L)) R)) := by
   intro H
   have E := allEncodingsRejected _ _ H
@@ -286,7 +287,7 @@ theorem noBoundedTailTurnLadder (n : Nat) (L R : List Bool)
   cases E
 
 #print axioms noBoundedTailTurnLadder
-theorem haltingLadderNotFromBlank (n : Nat) (L R : List Bool) (HL : L.length≤4) (HR : R.length≤4) :
+theorem haltingLadderNotFromBlank (n : Nat) (L R : List Bool) (HL : L.length≤5) (HR : R.length≤5) :
     HaltsAt (18+15*n) (literal .C (firstTurn (copies tile n++(cap++L)) R)) ∧
     ¬ Reach (literal .C (firstTurn (copies tile n++(cap++L)) R)) := by
   refine ⟨?_,noBoundedTailTurnLadder n L R HL HR⟩

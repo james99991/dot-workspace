@@ -2,7 +2,7 @@
 const A=require("node:assert/strict");
 const {raw}=require("./h452-splice-literal.cjs");
 const table="1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA".replaceAll("_","").match(/.{3}/g);
-const tails=["0000","0001","0100","0111","1000","1010","1110","1111"];
+const tails=Array.from({length:32},(_,i)=>i.toString(2).padStart(5,"0"));
 let checks=0,steps=0;
 for(let n=0;n<24;n++) for(const U of tails)for(const V of tails){
  const L="0"+"11000".repeat(n)+"10010"+U,R="0100"+V;

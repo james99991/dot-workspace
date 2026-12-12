@@ -122,10 +122,10 @@ function layer(start,n){
  return p;
 }
 const d=dfa[2],read=(q,w)=>w.reduce((q,a)=>d.t[q][a],q);
-const tailsR=layer([0],4),tile=[1,1,0,0,0],post=[0,0,1,2,0,0],cap=[1,0,0,1,0];
+const tailsR=layer([0],5),tile=[1,1,0,0,0],post=[0,0,1,2,0,0],cap=[1,0,0,1,0];
 const rot=[...new Set(tailsR.flat().map(q=>read(q,post)))];
 for(const q of rot){let r=read(q,tile);if(!rot.includes(r))rot.push(r);}
-const tailsL=layer(rot.map(q=>read(q,cap)),4);
+const tailsL=layer(rot.map(q=>read(q,cap)),5);
 A(tailsL.flat().every(q=>d.a[q]));
 console.log("def tailRight : Array (List Nat) := "+array(tailsR,x=>list(x)));
 console.log("def tailLeft : Array (List Nat) := "+array(tailsL,x=>list(x)));

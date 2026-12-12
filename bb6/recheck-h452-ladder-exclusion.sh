@@ -5,7 +5,7 @@ here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 node "$here/h452-ladder-literal-audit.cjs"
-node "$here/h452-ladder-pumped-cone-audit.cjs" json > "$tmp/cone.json"
+node "$here/h452-ladder-edge-rays-audit.cjs" > "$tmp/cone.json"
 cmp "$tmp/cone.json" "$here/h452-ladder-pumped-cone.json"
 node "$here/h452-ladder-product.cjs" lean > "$tmp/source.lean"
 python3 "$here/h452-split-ladder-product.py" "$tmp/source.lean" "$tmp/compile"
