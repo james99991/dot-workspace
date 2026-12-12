@@ -48,11 +48,12 @@ if(selected==="base"){
  emit("end BB6.H452.EntrancePeel.Base");process.exit();
 }
 const {history}=input[0].find(x=>x.R===selected);
+const followEscape=selected==="0111";
 const paths=history.map(r=>new Map(r.map(x=>[JSON.stringify(x.p),x])));
 let id=0;
 function tree(q,d){
  const node={idx:id++,q,kids:[]};
- if(d===11)return node;
+ if(d===history.length || (followEscape&&d===5&&q[0]===0))return node;
  const row=paths[d].get(JSON.stringify(q));A(row);
  node.kids=row.arcs.map(a=>a.dead?{cert:a.dead}:tree(a.q,d+1));
  return node;
@@ -60,7 +61,7 @@ function tree(q,d){
 const root=tree(history[0][0].p,0);
 function fill(node,trace=[]){
  if(!node.kids.length){
-  let x=node.q[0]===0?[0,"010110","1010100"+selected]:[2,"101101110110","0111"+selected.slice(3)];
+  let x=followEscape?(node.q[0]===0?[0,"0110110","100110111"]:[2,"11111110110","10111"]):node.q[0]===0?[0,"010110","1010100"+selected]:[2,"101101110110","0111"+selected.slice(3)];
   const seq=[node,...trace];
   for(let i=0;i<seq.length;i++){
     const n=seq[i];
@@ -72,7 +73,7 @@ function fill(node,trace=[]){
   }
  }else for(const kid of node.kids)if(!kid.cert)fill(kid,[node,...trace]);
 }
-fill(root);A.deepEqual(root.x,[0,"0101101110110",selected]);
+fill(root);A.deepEqual(root.x,followEscape?[2,"101101110110",selected]:[0,"0101101110110",selected]);
 emit(`namespace BB6.H452.EntrancePeel.R${selected}
 set_option maxHeartbeats 0
 private theorem rejectBlank {p : Pat} (hb : rejectsBlank p = true) : ¬ patternHolds p blank := by

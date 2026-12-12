@@ -4,7 +4,7 @@ here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
-for file in H452Backward H452ShortOriginTransport H452GateTileOrigin H452ShortRailSupport H452ShortRail H452ShortRailGate H452CoupledOrigin H452EntrancePeel H452DeepGateSupport; do
+for file in H452Backward H452ShortOriginTransport H452GateTileOrigin H452ShortRailSupport H452ShortRail H452ShortRailGate H452CoupledOrigin H452EntrancePeel H452EscapePeel H452DeepGateSupport; do
   cp "$here/$file.lean" .
 done
 export LEAN_PATH="$PWD"
@@ -31,4 +31,8 @@ for r in 1010000 101010010 base; do
   check "$name"
 done
 check H452EntrancePeel
+node "$here/h452-escape-peel-audit.cjs" | node "$here/h452-entrance-peel-lean.cjs" 0111 > H452EntrancePeel0111.lean
+check H452EntrancePeel0111
+check H452EscapePeel
+node "$here/h452-escape-peel-replay.cjs"
 node "$here/h452-entrance-peel-replay.cjs"

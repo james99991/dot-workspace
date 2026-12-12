@@ -28,3 +28,19 @@ its small rejected-branch certificates use no auxiliary clamps. Separate
 prepared replay tests both viable paths on 1,536 full tape pairs, totaling
 16,896 defined transitions. Recheck with
 `bash bb6/recheck-h452-entrance-peel.sh` (Lean 4.36.0-rc2).
+
+## The C1 escape has two exact earlier entrances
+
+For `m≥1`, trace C1 `10110 P^m G | 0111 D` backward. There are exactly two
+candidate predecessor paths in the stencil:
+
+| Earlier mode | Earlier left | Earlier right | Moves to C1 escape |
+| --- | --- | --- | ---: |
+| A0 | `0110110 P^(m−1) G` | `100110111 D` | 5 |
+| C1 | `1111 P^m G` | `10111 D` | 7 |
+
+Both tape suffixes stay exact. The proof `BB6.H452.EntrancePeel.followEscape`
+uses the literal predecessor checker and exact state reconstruction. The
+separate replay checks both paths on 1,024 prepared tapes, over 6,144 defined
+moves. This further narrows the source of the escape, but neither alternative
+has been excluded from blank.

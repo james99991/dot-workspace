@@ -6,6 +6,8 @@ on:
     paths:
       - 'bb6/H452EntrancePeel.lean'
       - 'bb6/h452-entrance-peel-*.cjs'
+      - 'bb6/H452EscapePeel.lean'
+      - 'bb6/h452-escape-peel-*.cjs'
       - 'bb6/recheck-h452-entrance-peel.sh'
       - '.github/workflows/h452-entrance-peel.yml'
   workflow_dispatch:
@@ -31,4 +33,6 @@ jobs:
             exit 1
           fi
           grep -F ".EntrancePeel.gateThreeLeadingEscape'" entrance.log
+          grep -F ".EntrancePeel.followEscape'" entrance.log
+          grep -F '"moves":6144' entrance.log
           grep -F '"moves":16896' entrance.log
