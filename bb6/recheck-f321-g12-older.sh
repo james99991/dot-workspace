@@ -45,7 +45,7 @@ for module in F321 F321EvenValuation F321ResetTwoValuation F321OddSourceTower \
   F321HFLeadingTower F321HFLeadingTowerDual F321G12LeadingTower F321G12LeadingTowerBound \
   F321G12LeadingTowerPhase F321G12AdjacentTowerPhase F321G12AdjacentTowerFour \
   F321G12AdjacentThreePrepared F321G12AdjacentThreeLiftMod \
-  F321G12TerminalFar F321G12TerminalFarHigh F321G12TerminalFarOlderMiddle; do
+  F321G12TerminalFar F321G12TerminalFarHigh F321G12TerminalFarOlderMiddle F321G12TerminalFarOlderFar; do
   cp "$here/$module.lean" .
   printf 'Checking %s\n' "$module"
   "$lean" -o "$module.olean" "$module.lean" 2>&1 | tee "$module.log"

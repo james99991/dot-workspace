@@ -7,8 +7,8 @@ The [prior terminal-Far result](F321-G12-TERMINAL-FAR.md) forces
 `H^(h−1) F H^9 F` on its higher, two-Far branch. Its phase-one
 anchor (b) is 22 mod 24, excluding Equal. Here we trace the
 alternative where that anchor was produced by a genuine Middle. A
-Far that outputs second counter 1 is **not** a Middle and is not
-ruled out by these results.
+Far that outputs second counter 1 is **not** a Middle. The
+second proof below handles it separately and joins the two cases.
 
 This follows the proof pattern of [Skelet #26](https://discuss.bbchallenge.org/t/skelet-26-and-15-do-not-halt-coq-proof/183):
 move the proof obligation through the exceptional reset, preserving
@@ -17,7 +17,7 @@ power-of-two ledger as in [Pomme's proof](https://github.com/google-deepmind/cry
 rather than the trailing factor of Skelet #26. No tape replay cap is
 used for the Lean claims.
 
-## Kernel-checked cuts
+## Middle predecessor: kernel-checked cuts
 
 Let `P=2^h`, `h=20892+32256j`, and write `W,Z` for the
 previous terminal-Far ledger coordinates. For the older Middle input
@@ -61,5 +61,25 @@ first remaining lift indices are 49,472 (gap three) and 135,080
     node f321-g12-terminal-older-middle-audit.cjs
     bash recheck-f321-g12-older.sh
 
-The lower depth, words with more Far moves, the other index classes,
-and the possible Far-to-phase-one predecessor still need work.
+## Far-to-one predecessor: kernel-checked cuts
+
+`phaseOneTwentyTwoParent` checks the literal counter transition:
+a reachable anchor in the required residue comes either from a
+Middle with odd gap or from `(x,3x+1)` by Far. In the latter case,
+the same ledger gives `X=3V−2` and the stronger upper bound
+`200Z<P`. High alone cannot reach this right counter from either
+reset phase. A single Far between two High blocks forces initial
+depth `h−1`, phase one. Its final High gap (g) would satisfy
+
+    X = 2^g Q
+    Q = Z + 3h + 3g + 33.
+
+The physical bounds force `256Q<X<512Q`, so no such gap exists.
+This excludes **every** one-Far history of this form, not just
+particular gap lengths. Combining the Middle and Far cases,
+`nineG12TerminalFarOlderParentNeedsFar` excludes High-only
+ancestry for either genuine parent on classes 1 and 2 modulo 4.
+
+The lower depth, older histories with more Far moves, and the
+remaining index classes still need work. No surviving ancestry
+has been linked to the blank run.
