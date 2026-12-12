@@ -53,3 +53,14 @@ node "$here/h452-atomic-direct-product.cjs" lean > H452AtomicDirectCertificate.l
 check H452AtomicDirectCertificate
 cp "$here/H452AtomicDirect.lean" .
 check H452AtomicDirect
+node "$here/h452-older-source-audit.cjs" > older-source.json
+out=H452OlderStencil.lean; : > "$out"
+first=1
+for pair in 0100:1000 011:1000 0101:1000 1101:00; do
+  node "$here/h452-atomic-c-lean.cjs" "${pair%:*}" "${pair#*:}" < older-source.json > older-part.tmp
+  if [ "$first" = 1 ]; then cat older-part.tmp; first=0; else tail -n +3 older-part.tmp; fi >> "$out"
+done
+check H452OlderStencil
+cp "$here/H452OlderSource.lean" .
+check H452OlderSource
+node "$here/h452-older-source-replay.cjs"

@@ -342,6 +342,44 @@ theorem noDirect (L R : Stream) (h : LeftPrefixOdd L []) : ¬ Reach (shortOrigin
   rw [acceptDirect k u v] at e
   cases e
 
+private def olderDirectLoop : List Nat := [49,36,19]
+private def olderDirectEnd : List Nat := [19]
+
+private theorem olderLoopOdd (k s : Nat) (H : s∈olderDirectLoop) :
+    read d2 s (oddRun k)∈olderDirectEnd := by
+  induction k generalizing s with
+  | zero =>
+    exact of_decide_eq_true (List.all_eq_true.mp
+      (show olderDirectLoop.all (fun s => decide (read d2 s [true,false]∈olderDirectEnd))=true by decide +kernel) _ H)
+  | succ k ih =>
+    change read d2 (d2.tick (d2.tick s (.bit true)) (.bit true)) (oddRun k)∈olderDirectEnd
+    apply ih
+    exact of_decide_eq_true (List.all_eq_true.mp
+      (show olderDirectLoop.all (fun s => decide (read d2 s [true,true]∈olderDirectLoop))=true by decide +kernel) _ H)
+
+private theorem acceptOlderDirect (k : Nat) (L R : List Bool) :
+    accepts (bad .C) ⟨false,[false,false]++oddRun k++L,[false,true,false,false,false]++R⟩=true := by
+  rw [acceptsRead]
+  simp only [bad,List.reverse_append,readAppend]
+  let start := read d2 d2.seed R.reverse
+  have B : start∈beforeStates .C := readBefore .C R.reverse _ (beforeRoot .C)
+  have E : (beforeStates .C).all (fun s => decide
+      (read d2 (d2.tick (d2.tick (read d2 s [false,false,false,true,false]) .mark) (.bit false)) [false,false]∈olderDirectLoop))=true := by decide +kernel
+  have J := olderLoopOdd k _ (of_decide_eq_true (List.all_eq_true.mp E _ B))
+  exact endRead d2 olderDirectEnd L _ J (by decide +kernel) (fun b=>by cases b <;> decide +kernel)
+
+theorem noOlderDirect (L R : Stream) (h : LeftPrefixOdd L []) : ¬ Reach (cfg .C (false ::: false ::: false ::: L) (false ::: true ::: false ::: false ::: false ::: R)) := by
+  intro r
+  obtain ⟨k,T,E⟩ := factorOdd L h
+  rw [E] at r
+  have H : Reach (cfg .C (false ::: paste ([false,false]++oddRun k) T) (paste [false,true,false,false,false] R)) := r
+  obtain ⟨u,v,root⟩ := reachWord .C false _ _ T R H
+  have e := allEncodingsRejected .C _ root
+  rw [acceptOlderDirect k u v] at e
+  cases e
+
+#print axioms noOlderDirect
+
 def MixedC0 : Prop :=
   ∃ (G : Stream) (U : List BB6.H452.MixedTile.TileKind) (R : Stream),
     Gate G ∧ Reach (shortOrigin (BB6.H452.MixedTile.readWord U G) R)

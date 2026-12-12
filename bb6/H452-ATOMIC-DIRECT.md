@@ -27,3 +27,5 @@ exclusion is `BB6.H452.AtomicDirect.noEmpty001`. Neither theorem is a
 halt or nonhalt verdict; other mixed entrances are still open.
 
 Run `bash bb6/recheck-h452-atomic-direct.sh` (Lean 4.36.0-rc2).
+
+[Follow-up: exact earlier C0 origins](H452-OLDER-SOURCES.md).

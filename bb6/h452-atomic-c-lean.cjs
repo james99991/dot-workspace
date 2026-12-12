@@ -9,7 +9,7 @@ const cfg=([q,l,r])=>"cfg ."+qs[q]+" "+stream(l,"L")+" "+stream(r,"R");
 const emit=console.log;
 const [ll,rr]=process.argv.slice(2);
 const source=input.find(({L,R})=>L===ll&&R===rr);A(source);
-const name="BB6.H452.AtomicStencil.L"+ll+"R"+rr;
+const name="BB6.H452.AtomicStencil."+(source.mode===0?"A":"")+"L"+ll+"R"+rr;
 emit("import H452ShortRailSupport\nopen BB6.H452.Backward BB6.H452.ShortRail");
 if(source.excluded){
  emit(`namespace ${name}
@@ -39,7 +39,9 @@ const root=tree(source.root,0);
 function fill(node,trace=[]){
  if(!node.kids.length){
   let x;
-  if(ll==="0011")x=[0,"01","1000"];
+  const known=source.leaves.find(a=>JSON.stringify(a.q)===JSON.stringify(node.q));
+  if(known?.x)x=known.x;
+  else if(ll==="0011")x=[0,"01","1000"];
   else if(node.q[1][0][1]==="0")x=[2,"00","00"+rr.slice(1)];
   else if(rr==="10011")x=[2,"1110"+ll,rr.slice(4)];
   else if(rr==="1011")x=[2,"110"+ll,rr.slice(3)];
@@ -55,7 +57,7 @@ function fill(node,trace=[]){
   }
  }else for(const kid of node.kids)if(!kid.cert)fill(kid,[node,...trace]);
 }
-fill(root);A.deepEqual(root.x,[2,ll,rr]);
+fill(root);A.deepEqual(root.x,[source.mode??2,ll,rr]);
 emit(`namespace ${name}
 set_option maxHeartbeats 0
 private theorem rejectBlank {p : Pat} (hb : rejectsBlank p = true) : ¬ patternHolds p blank := by
