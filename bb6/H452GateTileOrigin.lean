@@ -14,19 +14,22 @@ def AtGateArm (s : Cfg) : Prop :=
 
 private theorem fromEarlier {s u : Cfg} (hr : Reach u) (mode : u.mode=.C)
     (left : LeftSeven u.tape) (t : walk 7 u = some s) :
-    ∃ v, Reach v ∧ CHeadSeven v ∧ (∀ i ≥ 1, v.tape i=s.tape (i+7)) ∧ walk 7 v=some s := by
+    ∃ v, Reach v ∧ CHeadSeven v ∧ (∀ i ≥ 1, v.tape i=s.tape (i+7)) ∧ (∀ i ≤ 0, v.tape (i-7)=s.tape i) ∧ walk 7 v=some s := by
   rcases u with ⟨q,T⟩
   change q=.C at mode
   subst q
-  obtain ⟨U,w,shift⟩ := longRun left
+  obtain ⟨U,w,shift,leftShift⟩ := longRunBoth left
   have E : s=⟨.C,U⟩ := Option.some.inj (t.symm.trans w)
-  refine ⟨_,hr,⟨⟨rfl,left.1,left.2.1,left.2.2.1⟩,left⟩,?_,t⟩
-  intro i hi
-  rw [E]
-  exact (shift i hi).symm
+  refine ⟨_,hr,⟨⟨rfl,left.1,left.2.1,left.2.2.1⟩,left⟩,?_,?_,t⟩
+  · intro i hi
+    rw [E]
+    exact (shift i hi).symm
+  · intro i hi
+    rw [E]
+    exact (leftShift i hi).symm
 
-theorem gateFirstPeelSeven {s : Cfg} (hr : Reach s) (h : AtGateArm s) :
-    ∃ u, Reach u ∧ CHeadSeven u ∧ (∀ i ≥ 1, u.tape i=s.tape (i+7)) ∧ walk 7 u=some s := by
+theorem gateFirstPeelBoth {s : Cfg} (hr : Reach s) (h : AtGateArm s) :
+    ∃ u, Reach u ∧ CHeadSeven u ∧ (∀ i ≥ 1, u.tape i=s.tape (i+7)) ∧ (∀ i ≤ 0, u.tape (i-7)=s.tape i) ∧ walk 7 u=some s := by
   rcases h with h|h|h|h
   · obtain ⟨u,hu,p,t⟩ := L110010.earlierC hr h
     exact fromEarlier hu p.1 ⟨p.2 (0,true) (by decide),p.2 (-1,true) (by decide),
@@ -44,6 +47,11 @@ theorem gateFirstPeelSeven {s : Cfg} (hr : Reach s) (h : AtGateArm s) :
     exact fromEarlier hu p.1 ⟨p.2 (0,true) (by decide),p.2 (-1,true) (by decide),
       p.2 (-2,true) (by decide),p.2 (-3,false) (by decide),p.2 (-4,true) (by decide),
       p.2 (-5,true) (by decide),p.2 (-6,false) (by decide)⟩ t
+
+theorem gateFirstPeelSeven {s : Cfg} (hr : Reach s) (h : AtGateArm s) :
+    ∃ u, Reach u ∧ CHeadSeven u ∧ (∀ i ≥ 1, u.tape i=s.tape (i+7)) ∧ walk 7 u=some s := by
+  obtain ⟨u,hu,head,shift,_,w⟩ := gateFirstPeelBoth hr h
+  exact ⟨u,hu,head,shift,w⟩
 
 theorem gateFirstPeel {s : Cfg} (hr : Reach s) (h : AtGateArm s) :
     ∃ u, Reach u ∧ CHead u ∧ (∀ i ≥ 1, u.tape i=s.tape (i+7)) ∧ walk 7 u=some s := by

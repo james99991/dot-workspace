@@ -10,6 +10,8 @@ on:
       - 'bb6/H452ShortRail*.lean'
       - 'bb6/h452-deep-origin-audit.cjs'
       - 'bb6/h452-short-rail-*.cjs'
+      - 'bb6/H452CoupledOrigin.lean'
+      - 'bb6/h452-coupled-origin-replay.cjs'
       - 'bb6/recheck-h452-short-rail.sh'
       - '.github/workflows/h452-short-rail.yml'
   workflow_dispatch:
@@ -38,4 +40,6 @@ jobs:
           grep -F ".ShortRail.shortObstructionRail'" rail.log
           grep -F ".ShortRail.gateRepeatedRailOrigin'" rail.log
           grep -F ".ShortRail.gateRepeatedFixedRail'" rail.log
+          grep -F ".CoupledOrigin.coupledRailOrigin'" rail.log
+          grep -F '"moves":179712' rail.log
           grep -F '"ticks":30336' rail.log

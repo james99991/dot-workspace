@@ -4,7 +4,7 @@ here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
-for file in H452Backward H452ShortOriginTransport H452GateTileOrigin H452ShortRailSupport H452ShortRail H452ShortRailGate; do
+for file in H452Backward H452ShortOriginTransport H452GateTileOrigin H452ShortRailSupport H452ShortRail H452ShortRailGate H452CoupledOrigin; do
   cp "$here/$file.lean" .
 done
 export LEAN_PATH="$PWD"
@@ -21,4 +21,6 @@ node "$here/h452-short-rail-audit.cjs" json | node "$here/h452-short-rail-lean.c
 check H452ShortRailStencils
 check H452ShortRail
 check H452ShortRailGate
+check H452CoupledOrigin
+node "$here/h452-coupled-origin-replay.cjs"
 node "$here/h452-short-rail-literal.cjs"

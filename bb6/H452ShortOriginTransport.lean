@@ -87,9 +87,9 @@ def LeftSeven (T : Int → Bool) : Prop :=
   T 0=true ∧ T (-1)=true ∧ T (-2)=true ∧ T (-3)=false ∧
   T (-4)=true ∧ T (-5)=true ∧ T (-6)=false
 
-theorem longRun {T : Int → Bool} (h : LeftSeven T) :
+theorem longRunBoth {T : Int → Bool} (h : LeftSeven T) :
     ∃ U, walk 7 ⟨.C,T⟩ = some ⟨.C,U⟩ ∧
-        ∀ i ≥ 1, U (i+7) = T i := by
+        (∀ i ≥ 1, U (i+7) = T i) ∧ (∀ i ≤ 0, U i = T (i-7)) := by
   let t1 := moved (-1) true T
   let t2 := moved (-1) false t1
   let t3 := moved (-1) false t2
@@ -119,7 +119,7 @@ theorem longRun {T : Int → Bool} (h : LeftSeven T) :
   have z7 : step ⟨.E,t6⟩ = some ⟨.C,t7⟩ := by
     have r : t6 0=false := by simp [t6,t5,t4,t3,t2,t1,moved,h6]
     simp [step,instruction,r,t7]
-  refine ⟨t7,?_,?_⟩
+  refine ⟨t7,?_,?_,?_⟩
   · rw [walk,z1]
     change walk 6 ⟨.D,t1⟩ = _
     rw [walk,z2]
@@ -146,6 +146,23 @@ theorem longRun {T : Int → Bool} (h : LeftSeven T) :
     simp only [t7,t6,t5,t4,t3,t2,t1,moved,a1,a2,a3,a4,a5,a6,a7,ite_false]
     rw [EQ]
 
+  · intro i hi
+    have a1 : i + (-1) ≠ 0 := by omega
+    have a2 : i + (-1) + (-1) ≠ 0 := by omega
+    have a3 : i + (-1) + (-1) + (-1) ≠ 0 := by omega
+    have a4 : i + (-1) + (-1) + (-1) + (-1) ≠ 0 := by omega
+    have a5 : i + (-1) + (-1) + (-1) + (-1) + (-1) ≠ 0 := by omega
+    have a6 : i + (-1) + (-1) + (-1) + (-1) + (-1) + (-1) ≠ 0 := by omega
+    have a7 : i + (-1) + (-1) + (-1) + (-1) + (-1) + (-1) + (-1) ≠ 0 := by omega
+    have EQ : i + (-1) + (-1) + (-1) + (-1) + (-1) + (-1) + (-1) = i-7 := by omega
+    simp only [t7,t6,t5,t4,t3,t2,t1,moved,a1,a2,a3,a4,a5,a6,a7,ite_false]
+    rw [EQ]
+
+theorem longRun {T : Int → Bool} (h : LeftSeven T) :
+    ∃ U, walk 7 ⟨.C,T⟩ = some ⟨.C,U⟩ ∧ ∀ i ≥ 1, U (i+7) = T i := by
+  obtain ⟨U,w,right,_⟩ := longRunBoth h
+  exact ⟨U,w,right⟩
+
 /-- The left read into the repeated origin arm consists of three ones. -/
 def CHead (s : Cfg) : Prop :=
   s.mode = .C ∧ s.tape 0=true ∧ s.tape (-1)=true ∧ s.tape (-2)=true
@@ -160,10 +177,10 @@ def Tiles (T : Int → Bool) (n : Nat) : Prop :=
 
 def CHeadSeven (s : Cfg) : Prop := CHead s ∧ LeftSeven s.tape
 
-theorem peelOneSeven {s : Cfg} (hr : Reach s) (head : CHead s) (tile : Tile s.tape 0) :
+theorem peelOneBoth {s : Cfg} (hr : Reach s) (head : CHead s) (tile : Tile s.tape 0) :
     ∃ u, Reach u ∧
-      ((patternHolds cShort u ∧ u.tape 5=true ∧ (∀ i ≤ 0, u.tape (i-2)=s.tape i) ∧ walk 6 u=some s) ∨
-       (CHeadSeven u ∧ (∀ i ≥ 1, u.tape i = s.tape (i+7)) ∧ walk 7 u=some s)) := by
+      ((patternHolds cShort u ∧ u.tape 5=true ∧ (∀ i ≤ 0, u.tape (i-2)=s.tape i) ∧ (∀ i ≥ 5, u.tape i=s.tape (i+2)) ∧ walk 6 u=some s) ∨
+       (CHeadSeven u ∧ (∀ i ≥ 1, u.tape i = s.tape (i+7)) ∧ (∀ i ≤ 0, u.tape (i-7)=s.tape i) ∧ walk 7 u=some s)) := by
   obtain ⟨mode,h0,h1,h2⟩ := head
   obtain ⟨r1,r2,r3,r4,r5,r6,r7⟩ := tile
   simp only [Int.zero_add] at r1 r2 r3 r4 r5 r6 r7
@@ -178,28 +195,43 @@ theorem peelOneSeven {s : Cfg} (hr : Reach s) (head : CHead s) (tile : Tile s.ta
     subst q
     obtain ⟨U,run,away,left⟩ := shortRunBoth hs
     have es : s = ⟨.C,U⟩ := Option.some.inj (ws.symm.trans run)
-    refine ⟨_,hu,Or.inl ⟨hs,?_,?_,ws⟩⟩
+    refine ⟨_,hu,Or.inl ⟨hs,?_,?_,?_,ws⟩⟩
     · have e := away 7 (by decide)
       rw [es] at r7
       exact e.symm.trans r7
     · intro i hi
       rw [es]
       exact (left i hi).symm
+    · intro i hi
+      rw [es]
+      have e := (away (i+2) (by omega)).symm
+      simpa only [show i+2-2=i by omega] using e
   · rcases u with ⟨q,T⟩
     have Q : q=.C := hl.1
     subst q
     have H : LeftSeven T := ⟨hl.2 (0,true) (by decide),hl.2 (-1,true) (by decide),
       hl.2 (-2,true) (by decide),hl.2 (-3,false) (by decide),hl.2 (-4,true) (by decide),
       hl.2 (-5,true) (by decide),hl.2 (-6,false) (by decide)⟩
-    obtain ⟨U,run,away⟩ := longRun H
+    obtain ⟨U,run,away,left⟩ := longRunBoth H
     have es : s = ⟨.C,U⟩ := Option.some.inj (wl.symm.trans run)
-    refine ⟨_,hu,Or.inr ⟨⟨⟨rfl,?_,?_,?_⟩,H⟩,?_,wl⟩⟩
+    refine ⟨_,hu,Or.inr ⟨⟨⟨rfl,?_,?_,?_⟩,H⟩,?_,?_,wl⟩⟩
     · exact hl.2 (0,true) (by decide)
     · exact hl.2 (-1,true) (by decide)
     · exact hl.2 (-2,true) (by decide)
     · intro i hi
       rw [es]
       exact (away i hi).symm
+    · intro i hi
+      rw [es]
+      exact (left i hi).symm
+
+theorem peelOneSeven {s : Cfg} (hr : Reach s) (head : CHead s) (tile : Tile s.tape 0) :
+    ∃ u, Reach u ∧
+      ((patternHolds cShort u ∧ u.tape 5=true ∧ (∀ i ≤ 0, u.tape (i-2)=s.tape i) ∧ walk 6 u=some s) ∨
+       (CHeadSeven u ∧ (∀ i ≥ 1, u.tape i = s.tape (i+7)) ∧ walk 7 u=some s)) := by
+  obtain ⟨u,hu,⟨p,h,l,_,w⟩|⟨head,r,_,w⟩⟩ := peelOneBoth hr head tile
+  · exact ⟨u,hu,Or.inl ⟨p,h,l,w⟩⟩
+  · exact ⟨u,hu,Or.inr ⟨head,r,w⟩⟩
 
 theorem peelOne {s : Cfg} (hr : Reach s) (head : CHead s) (tile : Tile s.tape 0) :
     ∃ u, Reach u ∧
